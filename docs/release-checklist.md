@@ -22,6 +22,7 @@ history.
 - [ ] `cpack --config build/debug/CPackConfig.cmake -B build/packages` produces the release
   tarball.
 - [ ] The manual builds with MkDocs and all navigation entries resolve.
+- [ ] README screenshots match the current UI and contain no private paths or credentials.
 - [ ] No development-process records, draft status notes or links to local archives remain in
   the design documents.
 - [ ] `THIRD_PARTY_NOTICES.md` matches the dependencies in the tree.

@@ -9,6 +9,18 @@ one application.
 > Windows and macOS are not yet validated. See the
 > [user manual](docs/manual/index.md) for the complete capability and limitation list.
 
+## Screenshots
+
+Screenshots from the current Linux build; click an image to open it at full resolution.
+
+| C/C++ workspace | Rust Debug |
+|:---:|:---:|
+| [![C/C++ workspace with the gusu project, clangd diagnostics, Outline and build targets](docs/images/cpp-workspace.png)](docs/images/cpp-workspace.png) | [![Rust Debug perspective with lldb-dap, breakpoints, locals and call stack](docs/images/rust-debug.png)](docs/images/rust-debug.png) |
+
+| Find in Files | Markdown preview |
+|:---:|:---:|
+| [![Find in Files across the project with matches highlighted in the editor](docs/images/find-in-files.png)](docs/images/find-in-files.png) | [![Markdown editor with source and rendered preview side by side](docs/images/markdown-preview.png)](docs/images/markdown-preview.png) |
+
 ## Highlights
 
 - **C/C++:** clangd diagnostics, completion, hover, definitions, references, Outline, type
@@ -114,7 +126,7 @@ See [Getting started](docs/manual/getting-started.md) for first-project instruct
 | `htmlview/` | Litehtml-backed HTML view used by Markdown preview |
 | `thirdparty/` | QCW, tree-sitter grammars and runtime, md4c and litehtml |
 | `tests/` | Offscreen CTest executables |
-| `docs/` | User manual and design notes |
+| `docs/` | User manual, screenshots and design notes |
 
 ## Contributing and issues
 
