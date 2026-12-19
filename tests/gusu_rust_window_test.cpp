@@ -37,6 +37,8 @@
 #include <QThread>
 #include <QTreeView>
 #include <QMimeData>
+#include <QPoint>
+#include <QPointF>
 #include <QUrl>
 #include <QItemSelectionModel>
 #include <QAction>
@@ -281,7 +283,8 @@ int main(int argc, char** argv)
     auto* shared = window->sharedFolder();
     if (shared)
     {
-        QDragEnterEvent enter { QPointF(4, 4), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier };
+        // Qt 6.10's QDragEnterEvent takes QPoint; the QPointF overload is newer.
+        QDragEnterEvent enter { QPoint(4, 4), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier };
         QApplication::sendEvent(shared, &enter);
         check(enter.isAccepted(), QStringLiteral("dropping files on the editor area is accepted"));
         QDropEvent drop { QPointF(4, 4), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier };
