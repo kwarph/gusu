@@ -1,0 +1,21 @@
+// SPDX-FileCopyrightText: 2026 Cheng Lei <kwarph@users.noreply.github.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+#pragma once
+
+#include "SuTextHighlight.h"
+
+#include <QString>
+
+QT_BEGIN_NAMESPACE
+
+/**
+ * @brief Highlights a Rust text snapshot with the editor's engine.
+ *
+ * @details Used by the syntax-highlight provider behind the diff view and by the editor's
+ * fold-preview tooltip. There is no lexical fallback: above the language cap, or when the
+ * grammar/query is unavailable, the snapshot has no spans.
+ */
+SuTextHighlightSpans suRustHighlightSnapshot(const QString& text);
+
+QT_END_NAMESPACE

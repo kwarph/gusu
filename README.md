@@ -1,0 +1,130 @@
+# gusu
+
+gusu is a native desktop IDE for **C/C++ and Rust**, built with Qt 6 Widgets and the QCW
+workbench. It combines project management, editors with tree-sitter syntax and language-server
+intelligence, build/run/debug, search, version control, Markdown preview and an image viewer in
+one application.
+
+> **Preview status:** this is a `0.1.x` preview. Linux (X11/Wayland) is the supported platform;
+> Windows and macOS are not yet validated. See the
+> [user manual](docs/manual/index.md) for the complete capability and limitation list.
+
+## Highlights
+
+- **C/C++:** clangd diagnostics, completion, hover, definitions, references, Outline, type
+  hierarchy, rename, code actions and formatting; CMake, Meson and Make project support.
+- **Rust:** rust-analyzer diagnostics, completion with auto-import, navigation, Outline, rename
+  and formatting; Cargo builds and lldb-dap debugging.
+- **Editors:** shared tabs, sessions, find/replace, comments, folding, symbols and
+  syntax-tree highlighting for C/C++, Rust, CMake, Meson, Make, TOML, JSON, YAML, SQL, XML, HTML,
+  CSS and shell scripts; lexical source highlighting and a live preview for Markdown. Images
+  open in a read-only viewer.
+- **Vim mode:** built-in optional modal editing for every text editor, off by default. Supports
+  Normal, Insert, Replace, Visual, VisualLine, VisualBlock, OperatorPending and CommandLine
+  modes; counts, motions, operators and text objects; named, numbered and clipboard registers;
+  marks and jumps; macros and `.` repeat; folds, bracket matching, indent and join; literal
+  search; and a bottom `:` command line with ranges, regular-expression substitution, `:g`/`:v`,
+  `:normal`, file commands, persistent command/search history and path completion. Toggle it
+  from Editor preferences, Edit > Vim Mode or the main toolbar.
+- **Build, Run and Debug:** CMake File API/CTest artifacts, Meson, Make and Cargo adapters, build
+  steps, run configurations, consoles and DAP debugging through GDB or lldb-dap.
+- **Navigation and search:** Find in Files, Replace in Files, Find References, project-wide
+  search results, Outline, type hierarchy and navigation history.
+- **Git:** status decorations, Changes and diff views, staging, commits, history, branches,
+  remote operations and stash.
+- **Markdown:** live litehtml preview with tables, code-block copy, local image lightbox,
+  links and a heading Outline.
+- **Extensible plugins:** language, editor, IDE profile and shared plugins under `plugins/`.
+
+## Requirements
+
+- Linux with X11 or Wayland
+- Qt **6.10** or newer (Widgets, Concurrent, Svg)
+- CMake 3.23 or newer, a C++17 compiler and Ninja
+- Git and the submodules under `thirdparty/`
+
+C/C++ and Rust language features need the tools you would use from a terminal: `clangd`,
+`rust-analyzer`, CMake/Meson/Make, Cargo/rustup, and GDB or lldb-dap. A missing tool is reported
+in the UI and does not prevent the editor from opening the file.
+
+## Build and run
+
+```bash
+git clone https://github.com/kwarph/gusu.git
+cd gusu
+git submodule update --init
+git -C thirdparty/qcw config submodule.third_party/qcw-docking.url https://github.com/kwarph/qcw-docking.git
+git -C thirdparty/qcw submodule update --init --recursive
+cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -G Ninja
+cmake --build build/debug -j6
+```
+
+Start the C/C++ product:
+
+```bash
+./build/debug/bin/gusu_cpp --workspace my-workspace
+```
+
+Start the Rust product:
+
+```bash
+./build/debug/bin/rust/gusu_rust --workspace my-workspace
+```
+
+Run the checks:
+
+```bash
+ctest --test-dir build/debug -j6 --output-on-failure
+```
+
+To stage an installable tree with the applications, plugins, themes, translations, manuals and
+third-party notices:
+
+```bash
+cmake --install build/debug --prefix "$HOME/gusu"
+```
+
+The staged tree uses relative library paths but still expects the system Qt 6.10+ runtime.
+
+Create a `.tar.gz` from the same install layout:
+
+```bash
+cpack --config build/debug/CPackConfig.cmake -B build/packages
+```
+
+See [Getting started](docs/manual/getting-started.md) for first-project instructions and
+[Preferences and key bindings](docs/manual/preferences-keybindings.md) for toolchain setup.
+
+## Documentation
+
+- [User manual](docs/manual/index.md)
+- Design and maintenance notes are under [`docs/`](docs/); these are developer documents, not a
+  replacement for the user manual.
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+- [Changelog](CHANGELOG.md)
+- [Release checklist](docs/release-checklist.md)
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `apps/` | The `gusu_cpp` and `gusu_rust` application entry points |
+| `core/` | Editors, services, LSP client infrastructure, projects, VCS, workbench and contracts |
+| `plugins/` | Language editors, build systems, debug, VCS, search and view plugins |
+| `htmlview/` | Litehtml-backed HTML view used by Markdown preview |
+| `thirdparty/` | QCW, tree-sitter grammars and runtime, md4c and litehtml |
+| `tests/` | Offscreen CTest executables |
+| `docs/` | User manual and design notes |
+
+## Contributing and issues
+
+Bug reports and feature requests are welcome at
+<https://github.com/kwarph/gusu/issues>. Include the gusu version, platform, tool versions and
+reproduction steps. Before opening a large change, read [CONTRIBUTING.md](CONTRIBUTING.md) and
+[AGENTS.md](AGENTS.md) for the module boundaries and build/test conventions. Security reports
+are covered by [SECURITY.md](SECURITY.md).
+
+## License
+
+gusu is distributed under the BSD-3-Clause license; see [LICENSE](LICENSE). Third-party
+components retain their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

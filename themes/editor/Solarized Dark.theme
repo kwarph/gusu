@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "variant": "dark",
+  "editor": {
+    "background": "#002b36",
+    "foreground": "#839496",
+    "selectionBackground": "#073642",
+    "selectionForeground": "#93a1a1",
+    "currentLine": "#073642",
+    "lineNumber": "#586e75",
+    "gutterBackground": "#073642",
+    "rulerBackground": "#073642"
+  },
+  "syntax": {
+    "normal": { "color": "#839496" },
+    "keyword": { "color": "#859900" },
+    "type": { "color": "#b58900" },
+    "builtin": { "color": "#cb4b16" },
+    "number": { "color": "#2aa198" },
+    "string": { "color": "#2aa198" },
+    "comment": { "color": "#586e75", "italic": true },
+    "preprocessor": { "color": "#cb4b16" },
+    "function": { "color": "#268bd2" },
+    "field": { "color": "#268bd2" },
+    "variable": { "color": "#268bd2" },
+    "namespace": { "color": "#268bd2" },
+    "macro": { "color": "#cb4b16" },
+    "operator": { "color": "#859900" }
+  }
+}

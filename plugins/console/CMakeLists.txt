@@ -1,0 +1,2 @@
+add_subdirectory(buildconsole)
+add_subdirectory(runconsole)

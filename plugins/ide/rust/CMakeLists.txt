@@ -1,0 +1,7 @@
+add_subdirectory(project)
+add_subdirectory(build/cargo)
+add_subdirectory(toolchain)
+add_subdirectory(perspective)
+add_subdirectory(debugperspective)
+add_subdirectory(projectview)
+add_subdirectory(window)

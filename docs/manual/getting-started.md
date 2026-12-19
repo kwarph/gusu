@@ -1,0 +1,109 @@
+# Getting started
+
+## Requirements
+
+Building the preview from source needs:
+
+- Linux (X11 or Wayland); Windows and macOS are not validated yet;
+- CMake 3.23 or newer and a C++17 compiler;
+- Qt 6.10 or newer with the `Widgets`, `Concurrent` and `Svg` components;
+- Ninja (recommended generator) and Git;
+- the bundled submodules under `thirdparty/qcw` and `thirdparty/qcw/third_party/qcw-docking`.
+
+The IDE can work without external toolchains, but C/C++ and Rust language features need the
+tools you would normally use from a terminal:
+
+| Tool | Used for |
+|---|---|
+| clangd | C/C++ diagnostics, completion, navigation, Outline, rename, formatting |
+| rust-analyzer | Rust diagnostics, completion, navigation, Outline, rename, formatting |
+| CMake, Meson, Make | C/C++ project configuration and builds |
+| Cargo / rustup | Rust builds, tests, toolchains and rust-analyzer |
+| GDB or lldb-dap | C/C++ and Rust debugging |
+| bear | optional compile-commands export for Make projects |
+
+A missing tool is not fatal: the affected service shows an explanation and the editor remains
+usable as a text editor. Tests that need a missing tool are skipped.
+
+## Build from source
+
+```bash
+git clone https://github.com/kwarph/gusu.git
+cd gusu
+git submodule update --init
+git -C thirdparty/qcw config submodule.third_party/qcw-docking.url https://github.com/kwarph/qcw-docking.git
+git -C thirdparty/qcw submodule update --init --recursive
+cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -G Ninja
+cmake --build build/debug -j6
+```
+
+The explicit nested update works around the qcw-docking URL that QCW currently stores as an SSH
+URL. If your network allows SSH, `git clone --recurse-submodules` also works.
+
+Run the C/C++ product:
+
+```bash
+./build/debug/bin/gusu_cpp --workspace my-workspace
+```
+
+Run the Rust product:
+
+```bash
+./build/debug/bin/rust/gusu_rust --workspace my-workspace
+```
+
+`--workspace` takes the workspace name. The platforms' application data locations hold the
+workspace lock, project list, settings and session state.
+
+Run the test suite:
+
+```bash
+ctest --test-dir build/debug -j6 --output-on-failure
+```
+
+Stage an installable layout (applications, plugins, themes, translations, documentation and
+notices) with:
+
+```bash
+cmake --install build/debug --prefix "$HOME/gusu"
+```
+
+The staged layout uses relative library paths and still expects the system Qt 6.10+ runtime.
+
+Create a release tarball from the same layout with:
+
+```bash
+cpack --config build/debug/CPackConfig.cmake -B build/packages
+```
+
+The test suite uses the offscreen Qt platform and its own per-test configuration roots. Real
+clangd/Git/GDB/LLDB/Meson/Make tests are skipped with code 77 when the corresponding tool is
+not installed.
+
+## First launch and first project
+
+1. Start `gusu_cpp` (or `gusu_rust`) with a workspace name.
+2. Choose **File > New Project...** if no project is open yet. Pick the project type (for
+   example CMake, Make, Meson or Cargo) and a name/location.
+3. The wizard recognizes an existing project at the chosen location when the project type can
+   identify it; this lets a normal CMake, Make, Meson or Cargo directory be added without
+   recreating it.
+4. The project appears in the **Project** view. Double-click a file (or select it and press
+   Enter) to open it.
+5. Use **Edit > Find**, the editor Find bar, or **Search** views to inspect the project.
+6. Use **Build**, **Run** and **Debug** from the menus or the main toolbar once a configuration
+   is selected.
+
+The Project view's **Link with Editor** mode (toolbar toggle, on by default) expands and selects
+the active editor's file. The view's filter bar and **Project Filters...** can hide dotfiles,
+build output, compiled artifacts or custom glob patterns; all built-in filters are off by
+default.
+
+## Where to go next
+
+- Open a C/C++ project and use `Ctrl+Shift+Space`, `F2`, `F12`, `Shift+F12`, `Ctrl+Shift+I` and the
+  Outline: see [Editors](editors.md).
+- Open a Rust project and use rust-analyzer completion, navigation, automatic imports and
+  Outline: see [Editors](editors.md).
+- Configure toolchains, compilers and debuggers under **Preferences**: see
+  [Preferences and key bindings](preferences-keybindings.md).

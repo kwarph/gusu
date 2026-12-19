@@ -1,0 +1,14 @@
+upstream: https://github.com/mity/md4c
+commit: f9e5eb232b95b737373ae706648cb75bd259ed1a (2026-10-19)
+vendored: src/{md4c.c,md4c.h,md4c-html.c,md4c-html.h,entity.c,entity.h}, LICENSE.md, README.md
+local changes:
+- md4c.h / md4c.c: MD_BLOCK_H_DETAIL carries text_beg/text_end UTF-8 byte offsets of the
+  heading text; populated from the heading block's source lines.
+- md4c-html.h / md4c-html.c: md_html_ex() adds an optional heading observer; when supplied,
+  Markdown headings get a temporary data-md4c-heading index attribute so callers can associate
+  the reported source offsets with the rendered heading. md_html() keeps its upstream signature
+  and unchanged output.
+- thirdparty/md4c/CMakeLists.txt compiles the static target with hidden visibility: Qt6Gui links
+  the system libmd4c, and unhidden symbols would let our extended md4c-html bind to the system
+  parser (wrong MD_BLOCK_H_DETAIL layout).
+(gusu also writes its own CMakeLists.txt.)

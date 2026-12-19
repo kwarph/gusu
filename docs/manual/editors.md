@@ -1,0 +1,102 @@
+# Editors
+
+## Common editor behavior
+
+Every editor shares the same tab, close, save, search and session-restore behavior. The active
+editor shows its path in the tab title, with a dirty marker when there are unsaved changes. A
+file has one tab: opening the same path again activates that tab rather than creating a second
+one.
+
+Useful everyday actions:
+
+| Action | Shortcut / entry |
+|---|---|
+| Find / Replace | `Ctrl+F` / `Ctrl+H` |
+| Next / previous match | `F3` / `Shift+F3` |
+| Go to line | `Ctrl+L` |
+| Back / forward | `Alt+Left` / `Alt+Right` |
+| Previous / next edit location | `Ctrl+Alt+Left` / `Ctrl+Alt+Right` |
+| Toggle comment | `Ctrl+/` |
+| Add / remove block comment | `Ctrl+Shift+/` / `Ctrl+Shift+\` |
+| Expand / shrink selection | `Shift+Alt+Right` / `Shift+Alt+Left` |
+| Indent / outdent | `Tab` / `Shift+Tab` |
+| Delete / duplicate line | `Ctrl+D` / `Ctrl+Shift+D` |
+| Move line | `Alt+Up` / `Alt+Down` |
+| Format | `Ctrl+Shift+I` |
+| Go to definition | `F12` or `Ctrl+click` |
+| Find references | `Shift+F12` |
+| Rename symbol | `F2` |
+| Go to header/source (C/C++) | `Ctrl+Tab` |
+| Completion | `Ctrl+Shift+Space` |
+
+Ctrl+click and F12 open a definition; Shift+F12 opens Find References in the Search Results
+panel. Rename is a WYSIWYG, reference-based rename: it first shows every reference, then applies
+the replacement atomically only when every file can be read and written. If a file changed
+since the reference query, nothing is written.
+
+### Preview modes (Markdown and HTML)
+
+The Markdown and HTML editors show the source and a rendered preview. Their top-right toolbar
+offers **Editor Only**, **Editor and Preview** and **Preview Only**; **Preview Only** is the
+default. The chosen mode is stored with the tab. The preview is read-only and offline: it does
+not run JavaScript or fetch remote resources. Markdown uses md4c and a GitHub-like stylesheet;
+HTML renders the document's own HTML and embedded CSS through the same static HTML view. In Preview Only mode,
+or when the preview has focus, Find searches the rendered preview in its own find strip.
+
+### Comments
+
+Comment syntax follows the language:
+
+- C/C++, Rust, CSS and SQL use `/* ... */` block comments; C/C++, Rust and SQL also have line
+  comments;
+- XML `<!-- ... -->`; HTML `<!-- ... -->`; XML and HTML have no line-comment command;
+- CSS `/* ... */`; no line-comment command;
+- Shell, YAML, TOML, CMake, Make and Meson use `#` line comments;
+- strict JSON has no comment command;
+- SQL uses `--` and `/* ... */`.
+
+The editor's context menu and the Edit commands are language-aware; a command that would
+produce invalid syntax is not offered.
+
+### Theme and font
+
+Editor colors come from the selected editor theme and the UI palette. Changing the appearance
+or editor theme updates open editors immediately. The current line highlight, problem underline
+and gutter markers use the semantic color roles described in the preferences pages.
+
+### Large files
+
+Text above the syntax engine's 128 KiB limit opens without tree-sitter parsing. Some languages
+have a viewport-driven lexical fallback (C/C++, JSON, YAML); XML, HTML, CSS, Shell, CMake, Meson
+and Rust currently open such files as plain text. Folding falls back to approximate
+brace/comment ranges where the language uses braces and indentation ranges for the
+indentation-oriented formats. Global Fold All, Unfold All and Fold Comments commands are
+disabled above 20,000 blocks, but local fold markers still work.
+
+Documents above 32 MB open read-only. A non-UTF-8 file also opens read-only with an explanation.
+Saves preserve the detected BOM and CRLF/LF convention.
+
+### Language services
+
+The C/C++ editor connects to clangd and the Rust editor connects to rust-analyzer. When the
+server is available, you get diagnostics, completion, hover, definitions, references, Outline,
+Workspace edits, code actions, rename and formatting. Language services are attached only to
+files they can analyze; a missing server leaves the editor usable as text.
+
+C/C++ has an optional **format on save** switch under **Preferences > Editor > C/C++**; it is off
+by default. SQL has a built-in project-local DDL index for keyword/function/table/column
+completion, hover and Definition jumps on `.sql` files. It does not connect to a database.
+
+### Open With
+
+The Project view's **Open With** menu is the escape hatch when the default editor is not what
+you want. **Other...** shows every text editor in a filterable list; selecting an editor asks
+the normal close confirmation for an already-open file. See
+[Workspace and projects](workspace-projects.md#open-with-and-editor-choice).
+
+### Vim mode
+
+Enable **Edit > Vim Mode** or the main-toolbar toggle. Vim mode starts in normal mode and supports
+normal/insert/visual modes, motions and counts, text objects, registers, marks, macros, search,
+`:w`, `:q`, `:wq`, `:e`, `:saveas`, ranges and substitutions. It is off by default. The full
+key list is in [Preferences and key bindings](preferences-keybindings.md#vim-mode).

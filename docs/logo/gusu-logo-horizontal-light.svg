@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 160" width="560" height="160">
+  <!-- 图形标：512 图形缩放到 144 -->
+  <g transform="translate(8,8) scale(0.28125)">
+      <path d="M214 132c-40 0-40 44-40 70 0 28-18 38-38 42 20 4 38 14 38 42 0 26 0 70 40 70"
+            fill="none" stroke="#2E7D6E" stroke-width="30" stroke-linecap="round"/>
+      <path d="M298 132c40 0 40 44 40 70 0 28 18 38 38 42-20 4-38 14-38 42 0 26 0 70-40 70"
+            fill="none" stroke="#2E7D6E" stroke-width="30" stroke-linecap="round"/>
+      <path d="M180 310h152" stroke="#172026" stroke-width="8" stroke-linecap="round" opacity="0.85"/>
+    <rect x="238" y="206" width="36" height="58" rx="4" fill="#E05A3A"/>
+  </g>
+  <!-- 字标 -->
+  <text x="188" y="88" font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace"
+        font-size="62" font-weight="700" letter-spacing="-2" fill="#172026">gusu</text>
+  <text x="190" y="122" font-family="Inter, system-ui, sans-serif"
+        font-size="13" font-weight="600" letter-spacing="3.6" fill="#2E7D6E">OPEN SOURCE C/C++ IDE</text>
+</svg>

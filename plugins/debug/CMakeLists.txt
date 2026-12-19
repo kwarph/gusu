@@ -1,0 +1,6 @@
+add_subdirectory(debugservice)
+add_subdirectory(debugview)
+add_subdirectory(variablesview)
+add_subdirectory(registersview)
+add_subdirectory(breakpointsview)
+add_subdirectory(debugconsole)

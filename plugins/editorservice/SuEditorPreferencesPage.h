@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 Cheng Lei <kwarph@users.noreply.github.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+#pragma once
+
+#include <QcwPreferencesPage.h>
+
+QT_BEGIN_NAMESPACE
+
+class QCheckBox;
+class QLineEdit;
+class QPushButton;
+class QSpinBox;
+
+/**
+ * @class SuEditorPreferencesPage
+ * @brief The generic editor presentation and input preferences.
+ *
+ * @details The values are workspace-level SuEditorSettings; changing a control writes them
+ * immediately and publishes the settings topic so every open editor applies them. Formatting
+ * style remains clang-format's project `.clang-format`.
+ */
+class SuEditorPreferencesPage : public QcwPreferencesPage
+{
+    Q_OBJECT
+public:
+    explicit SuEditorPreferencesPage(QWidget* parent = nullptr);
+
+    QString settingsGroup() const override;
+    QString name() const override;
+    bool matchesFilter(const QString& filterText) const override;
+    void restoreDefaults() override;
+    void loadSettings() override;
+
+private:
+    void chooseFont();
+    void useSystemFont();
+    void updateFontDisplay();
+    void writeSettings();
+
+    QLineEdit* mFontEdit { nullptr };
+    QPushButton* mFontButton { nullptr };
+    QPushButton* mSystemFontButton { nullptr };
+    QCheckBox* mOnlyMonospacedFonts { nullptr };
+    QCheckBox* mEnableVim { nullptr };
+    QSpinBox* mTabWidth { nullptr };
+    QCheckBox* mInsertSpaces { nullptr };
+    QCheckBox* mWordWrap { nullptr };
+    QCheckBox* mLineNumbers { nullptr };
+    QCheckBox* mOverviewRuler { nullptr };
+    QCheckBox* mAutoCompletion { nullptr };
+    QSpinBox* mCompletionMinChars { nullptr };
+    QCheckBox* mProblemsInline { nullptr };
+    QCheckBox* mProblemsGutter { nullptr };
+    QCheckBox* mProblemLines { nullptr };
+    QCheckBox* mInformationProblems { nullptr };
+};
+
+QT_END_NAMESPACE

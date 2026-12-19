@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2026 Cheng Lei <kwarph@users.noreply.github.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+#pragma once
+
+#include "SuGlobal.h"
+
+#define GUSU_VERSION_MAJOR @PROJECT_VERSION_MAJOR@
+#define GUSU_VERSION_MINOR @PROJECT_VERSION_MINOR@
+#define GUSU_VERSION_PATCH @PROJECT_VERSION_PATCH@
+
+/**
+ * @brief Composes a numeric version from its components.
+ * @details The result compares like a version number, so code can test
+ *          @c GUSU_VERSION >= GUSU_VERSION_CHECK(1, 2, 0) at compile time.
+ */
+#define GUSU_VERSION_CHECK(major, minor, patch) ((major << 16) | (minor << 8) | (patch))
+
+/// The version of the headers this code is compiled against.
+#define GUSU_VERSION GUSU_VERSION_CHECK(GUSU_VERSION_MAJOR, GUSU_VERSION_MINOR, GUSU_VERSION_PATCH)
+
+/// The version of the headers this code is compiled against, as "MAJOR.MINOR.PATCH".
+#define GUSU_VERSION_STR "@PROJECT_VERSION@"
+
+/**
+ * @brief Returns the version of the library that is loaded at runtime.
+ * @return A static "MAJOR.MINOR.PATCH" string owned by the library.
+ *
+ * A program can be compiled against one set of headers and load a different
+ * library at run time; use this function when reporting the version actually
+ * in use.
+ */
+GUSU_EXPORT const char* gusuVersion() noexcept;

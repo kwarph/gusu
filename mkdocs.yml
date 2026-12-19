@@ -1,0 +1,45 @@
+site_name: gusu IDE User Manual
+site_description: User guide for the gusu C/C++ and Rust IDE
+site_url: https://kwarph.github.io/gusu/
+repo_url: https://github.com/kwarph/gusu
+repo_name: kwarph/gusu
+docs_dir: docs/manual
+site_dir: build/manual-site
+use_directory_urls: true
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Workspace and projects: workspace-projects.md
+  - Editors: editors.md
+  - File types and language support: file-types.md
+  - Navigation and search: navigation-search.md
+  - Build, run and debug: build-run-debug.md
+  - Version control: version-control.md
+  - Markdown and images: markdown-images.md
+  - Preferences and key bindings: preferences-keybindings.md
+  - Troubleshooting and limitations: troubleshooting.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true

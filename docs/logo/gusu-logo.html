@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>gusu Logo 规范 v1.0</title>
+<style>
+  :root{
+    --ink:#172026; --jade:#2E7D6E; --jade-bright:#7FE3D2;
+    --moon:#F6F2E7; --cinnabar:#E05A3A; --cinnabar-bright:#FF7A5C;
+    --smoke:#6B7A80;
+  }
+  body{margin:0;font:15px/1.7 Inter,system-ui,sans-serif;color:var(--ink);background:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:56px 24px}
+  h1{font-size:28px;letter-spacing:-.5px;margin:0 0 4px}
+  h2{font-size:18px;margin:48px 0 12px;padding-bottom:8px;border-bottom:1px solid #e6e6e6}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .sw{border-radius:10px;overflow:hidden;border:1px solid #e6e6e6}
+  .sw i{display:block;height:64px}
+  .sw span{display:block;padding:8px 10px;font-size:12px;font-family:ui-monospace,monospace}
+  .boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .board{display:grid;place-items:center;min-height:180px;border-radius:14px;border:1px solid #e6e6e6}
+  .board.dark{background:var(--ink);border-color:#2a3439}
+  .board.light{background:#fff}
+  .board img{width:96px;height:96px}
+  .rules{columns:2;column-gap:32px;padding-left:20px}
+  .rules li{break-inside:avoid;margin-bottom:6px}
+  code{background:#f4f4f4;padding:1px 5px;border-radius:4px;font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #eee}
+  th{font-weight:600;color:#555}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>gusu Logo 规范</h1>
+  <p style="color:#666;margin:0">v1.0 · 开源 C/C++ IDE · 姑苏码门<br/>2026-11-25, designed by DeepSeek.</p>
+
+
+  <h2>核心概念</h2>
+  <p>两个 C/C++ 花括号 { } 围成苏州园林的月洞门 / 石拱桥；门中是代码光标，底部是水巷倒影。</p>
+  <ul>
+    <li>{ }：C/C++ 代码块、IDE、编译与结构感</li>
+    <li>月洞门 / 拱桥：姑苏、苏州园林、水巷</li>
+    <li>朱砂色光标：编辑器、代码正在发生</li>
+    <li>水平水线：桥影、水巷，也像 IDE 的基线</li>
+    <li>整体负形：门中有“码”，简洁可缩放</li>
+  </ul>
+  <h2>图形结构</h2>
+  <ol>
+    <li>外框：圆角方形 app icon 底，墨黛色。</li>
+    <li>主体：左右两个花括号，向内弯成月洞门 / 拱桥轮廓。</li>
+    <li>中心：一个朱砂色竖向代码光标。</li>
+    <li>下方：一条月白色水平短线，作为水面与桥影。</li>
+    <li>图形可单独使用；横版组合为“图形 + gusu 字标”。</li>
+  </ol>
+
+  <h2>图形标</h2>
+  <div class="boards">
+    <div class="board dark"><img src="gusu-logo-primary-dark.svg" alt="深色背景"></div>
+    <div class="board light"><img src="gusu-logo-primary-light.svg" alt="浅色背景"></div>
+  </div>
+
+  <h2>配色</h2>
+  <div class="swatches">
+    <div class="sw"><i style="background:var(--ink)"></i><span>墨黛 #172026</span></div>
+    <div class="sw"><i style="background:var(--jade)"></i><span>青玉 #2E7D6E</span></div>
+    <div class="sw"><i style="background:var(--jade-bright)"></i><span>亮青玉 #7FE3D2</span></div>
+    <div class="sw"><i style="background:var(--moon)"></i><span>月白 #F6F2E7</span></div>
+    <div class="sw"><i style="background:var(--cinnabar)"></i><span>朱砂 #E05A3A</span></div>
+    <div class="sw"><i style="background:var(--cinnabar-bright)"></i><span>亮朱砂 #FF7A5C</span></div>
+    <div class="sw"><i style="background:var(--smoke)"></i><span>烟灰 #6B7A80</span></div>
+  </div>
+
+  <h2>最小尺寸</h2>
+  <table>
+    <tr><th>版本</th><th>最小尺寸</th><th>说明</th></tr>
+    <tr><td>彩色完整版</td><td>64 px</td><td>含水线</td></tr>
+    <tr><td>彩色简化版</td><td>24 px</td><td>去水线</td></tr>
+    <tr><td>Favicon</td><td>16 px</td><td>专用简化</td></tr>
+    <tr><td>横版组合</td><td>高 40 px</td><td>低于则只用图形标</td></tr>
+  </table>
+
+  <h2>错误用法</h2>
+  <ol class="rules">
+    <li>拉伸或旋转图形标</li>
+    <li>改变括号与水线比例</li>
+    <li>光标换成非朱砂色</li>
+    <li>括号方向反转为 <code>}{</code></li>
+    <li>加阴影、渐变、发光</li>
+    <li>字标改为 <code>GUSU</code> 或 <code>Gusu</code></li>
+    <li>字标使用非等宽字体</li>
+    <li>高饱和背景不加底板</li>
+    <li>16px 使用完整版</li>
+    <li>安全留白内加文字</li>
+  </ol>
+</div>
+</body>
+</html>

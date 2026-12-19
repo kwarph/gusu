@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/gusu">
+        <file>icons/gusu.svg</file>
+        <file>editor-themes/Gusu Light.theme</file>
+        <file>editor-themes/Gusu Dark.theme</file>
+    </qresource>
+</RCC>

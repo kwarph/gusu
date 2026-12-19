@@ -1,0 +1,4 @@
+[submodule "thirdparty/qcw"]
+	path = thirdparty/qcw
+	url = https://github.com/kwarph/qcw.git
+	branch = main

@@ -1,0 +1,7 @@
+upstream: https://github.com/litehtml/litehtml
+commit: 646872a412feebcf57c247041a5436629b021986 (2026-12-16)
+vendored: src/, include/, cmake/, doc/, CMakeLists.txt, LICENSE, README.md
+local changes:
+- src/line_box.cpp: inline backgrounds move with their per-line fragment boxes in
+  line_box::y_shift; skipping the per-line inline parts there avoids shifting every fragment once
+  per line box (visible as wrapped inline code backgrounds drifting in baseline-aligned table cells).

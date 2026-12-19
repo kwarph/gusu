@@ -1,0 +1,5 @@
+add_subdirectory(vcsservice)
+add_subdirectory(changesview)
+add_subdirectory(diffview)
+add_subdirectory(historyview)
+add_subdirectory(console)

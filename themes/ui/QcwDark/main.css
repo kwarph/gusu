@@ -1,0 +1,115 @@
+QToolBar {
+    background: transparent;
+    border: none;
+    /* One icon size for every tool bar, including the ones a host application or a
+       plugin builds itself; without this, QToolBar falls back to the widget style's
+       PM_ToolBarIconSize, which differs between styles and themes. */
+    icon-size: 16px;
+}
+
+QToolButton {
+    background: transparent;
+    border: none;
+    border-radius: 4px;
+}
+
+QToolBar QToolButton {
+    width: 19px;
+    height: 19px;
+}
+
+QToolButton:hover {
+    background-color: #464c4f;
+}
+
+QToolButton:pressed {
+    background-color: #585d5f;
+}
+
+QToolButton:checked {
+    background-color: #54585a;
+}
+
+QToolBar QToolButton:disabled {
+    background: transparent;
+}
+
+QScrollBar {
+    background: transparent;
+    border: none;
+}
+
+QScrollBar:vertical {
+    width: 12px;
+}
+
+QScrollBar:horizontal {
+    height: 12px;
+}
+
+QScrollBar::handle {
+    background-color: #41474d;
+    border-radius: 3px;
+}
+
+QScrollBar::handle:vertical {
+    min-height: 24px;
+    margin: 2px 3px;
+}
+
+QScrollBar::handle:horizontal {
+    min-width: 24px;
+    margin: 3px 2px;
+}
+
+QScrollBar::handle:hover {
+    background-color: #525a61;
+}
+
+QScrollBar::add-line, QScrollBar::sub-line {
+    width: 0;
+    height: 0;
+    border: none;
+    background: none;
+}
+
+QScrollBar::add-page, QScrollBar::sub-page {
+    background: transparent;
+}
+
+/* The overlay bar looks like the real one, but its handle is see-through: it floats over
+   the content, which has to stay readable beneath it. The 3 px margins of real handles are
+   left out, the 14 px width of a bar already doing their job. */
+
+QcwOverlayScrollBar {
+    background: transparent;
+    border: none;
+}
+
+QcwOverlayScrollBar:vertical {
+    width: 14px;
+}
+
+QcwOverlayScrollBar:horizontal {
+    height: 14px;
+}
+
+QcwOverlayScrollBar::handle {
+    background-color: rgba(200, 206, 210, 90);
+    border: none;
+    border-radius: 3px;
+}
+
+QcwOverlayScrollBar::handle:vertical {
+    min-height: 24px;
+    margin: 0 3px;
+}
+
+QcwOverlayScrollBar::handle:horizontal {
+    min-width: 24px;
+    margin: 3px 0;
+}
+
+QcwOverlayScrollBar::handle:hover {
+    background-color: rgba(200, 206, 210, 140);
+}
