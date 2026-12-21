@@ -20,7 +20,7 @@ class SuVcsService;
  * forwarded here while they run, so the operation stays visible instead of disappearing until
  * a completion notification. The view owns no process and never runs Git itself.
  */
-class GUSU_EXPORT SuVcsConsole : public SuConsole
+class SuVcsConsole : public SuConsole
 {
     Q_OBJECT
 public:

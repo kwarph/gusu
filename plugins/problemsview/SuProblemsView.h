@@ -19,7 +19,7 @@ class SuProblemsModel;
  * creator owns one shared SuProblemsModel per process; every view uses its own proxy and
  * sort/filter state over it.
  */
-class GUSU_EXPORT SuProblemsView : public SuTableView
+class SuProblemsView : public SuTableView
 {
     Q_OBJECT
 public:

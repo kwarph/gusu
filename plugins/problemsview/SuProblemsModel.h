@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include "SuGlobal.h"
 #include "SuProblems.h"
 #include "QcwTableModel.h"
 
@@ -26,7 +25,7 @@ QT_BEGIN_NAMESPACE
  * reported it. Removing that owner's record moves the row to another owner in the group; removing
  * the last one removes the row. setMergeDuplicates(false) shows every record instead.
  */
-class GUSU_EXPORT SuProblemsModel : public QcwTableModel
+class SuProblemsModel : public QcwTableModel
 {
     Q_OBJECT
 public:

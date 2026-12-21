@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include "SuGlobal.h"
-
 #include <QString>
 
 QT_BEGIN_NAMESPACE
@@ -20,7 +18,7 @@ class QPalette;
  * custom properties, no grid, and only widely supported selectors/properties. Palette changes
  * are reflected by regenerating and re-applying the stylesheet.
  */
-class GUSU_EXPORT SuMarkdownPreviewStyle
+class SuMarkdownPreviewStyle
 {
 public:
     SuMarkdownPreviewStyle() = delete;

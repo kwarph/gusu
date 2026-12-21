@@ -17,7 +17,7 @@ QT_BEGIN_NAMESPACE
  * (Builtin) when it is used as a value or a callee, while type positions are already captured
  * as type_identifier by the query.
  */
-class GUSU_EXPORT SuRustHighlighter : public SuTreeSitterHighlighter
+class SuRustHighlighter : public SuTreeSitterHighlighter
 {
     Q_OBJECT
 public:

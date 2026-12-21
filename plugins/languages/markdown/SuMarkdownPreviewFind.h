@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include "SuGlobal.h"
-
 #include <QObject>
 #include <QRegularExpression>
 
@@ -25,7 +23,7 @@ class SuHtmlView;
  * cursor. The editor routes Find, Find Next and Find Previous here when the preview pane owns the
  * focus (or preview-only mode is active).
  */
-class GUSU_EXPORT SuMarkdownPreviewFind : public QObject
+class SuMarkdownPreviewFind : public QObject
 {
     Q_OBJECT
 public:

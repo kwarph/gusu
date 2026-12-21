@@ -36,6 +36,8 @@ const QSet<QString>& cmakeKeywords()
         QStringLiteral("EXCLUDE_FROM_ALL"),
         QStringLiteral("ON"),
         QStringLiteral("OFF"),
+        QStringLiteral("TRUE"),
+        QStringLiteral("FALSE"),
         QStringLiteral("AND"),
         QStringLiteral("NOT"),
         QStringLiteral("ALL"),

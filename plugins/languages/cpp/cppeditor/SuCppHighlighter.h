@@ -10,7 +10,7 @@ QT_BEGIN_NAMESPACE
 class QTextDocument;
 
 /// True when @p token is one of the C++ keywords the lexical and tree-sitter highlighters share.
-GUSU_EXPORT bool suCppIsKeyword(const QString& token);
+bool suCppIsKeyword(const QString& token);
 
 /**
  * @class SuCppHighlighter
@@ -21,7 +21,7 @@ GUSU_EXPORT bool suCppIsKeyword(const QString& token);
  * block state bit for an unterminated block comment. Type, namespace and variable resolution is
  * provided by the tree-sitter engine.
  */
-class GUSU_EXPORT SuCppHighlighter : public SuHighlighter
+class SuCppHighlighter : public SuHighlighter
 {
     Q_OBJECT
 public:

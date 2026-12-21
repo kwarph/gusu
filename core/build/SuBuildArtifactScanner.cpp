@@ -149,7 +149,6 @@ void scanDirectory(ScanState& state, const QDir& directory, int depth, const QSt
         }
 
 #ifdef Q_OS_WIN
-        const QString suffix = entry.suffix().toLower();
         if (suffix != QLatin1String("exe") && suffix != QLatin1String("com"))
         {
             continue;

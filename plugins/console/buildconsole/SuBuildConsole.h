@@ -20,7 +20,7 @@ class SuBuildService;
  * does to the console — a new build clears it, output is appended and the result is announced —
  * while the text surface, the find bar and the output policy live in SuConsole.
  */
-class GUSU_EXPORT SuBuildConsole : public SuConsole
+class SuBuildConsole : public SuConsole
 {
     Q_OBJECT
 public:

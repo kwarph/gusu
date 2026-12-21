@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include "SuGlobal.h"
-
 #include <QList>
 #include <QString>
 #include <QStringList>
@@ -29,7 +27,7 @@
  *
  * The renderer is independent of the editor UI; SuHtmlView can display Result::html directly.
  */
-class GUSU_EXPORT SuMarkdownRenderer
+class SuMarkdownRenderer
 {
 public:
     struct Heading

@@ -49,7 +49,7 @@ class SuSearchResultsViewPrivate;
  * longer holds. The result title and the counts live in the one-line status above the filter bar
  * (or "No results.").
  */
-class GUSU_EXPORT SuSearchResultsView : public SuTreeView
+class SuSearchResultsView : public SuTreeView
 {
     Q_OBJECT
 public:

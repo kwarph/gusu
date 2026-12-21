@@ -15,7 +15,7 @@ QT_BEGIN_NAMESPACE
  * resource still parses (the highlighter then reports unavailable and the editor falls back to
  * the lexical SuCppHighlighter).
  */
-GUSU_EXPORT const SuTreeSitterLanguage& suCppTreeSitterLanguage();
+const SuTreeSitterLanguage& suCppTreeSitterLanguage();
 
 /**
  * @brief Neutralizes Qt/C++ macros the tree-sitter grammar cannot parse.
@@ -25,6 +25,6 @@ GUSU_EXPORT const SuTreeSitterLanguage& suCppTreeSitterLanguage();
  * text is untouched. Every rewritten token is returned as a byte range so the highlighter can
  * paint the original text as a macro.
  */
-GUSU_EXPORT QVector<QPair<quint32, quint32>> suCppSourceNormalizer(QByteArray& source);
+QVector<QPair<quint32, quint32>> suCppSourceNormalizer(QByteArray& source);
 
 QT_END_NAMESPACE

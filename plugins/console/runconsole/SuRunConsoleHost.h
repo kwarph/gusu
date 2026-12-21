@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include "SuGlobal.h"
 #include "SuRunTypes.h"
 
 #include <QcwView.h>
@@ -32,7 +31,7 @@ class SuRunService;
  * tabs, reuses a finished page for an identical run key, caps finished history and asks before
  * closing pages or the host while a process is still active. It stores no window pointer.
  */
-class GUSU_EXPORT SuRunConsoleHost : public QcwView
+class SuRunConsoleHost : public QcwView
 {
     Q_OBJECT
 public:

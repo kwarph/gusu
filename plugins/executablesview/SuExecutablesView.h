@@ -24,7 +24,7 @@ class SuExecutablesProxyModel;
  * Enter and the Run action start the selected executable through SuRunService; Refresh asks
  * the build service to rescan.
  */
-class GUSU_EXPORT SuExecutablesView : public SuTreeView
+class SuExecutablesView : public SuTreeView
 {
     Q_OBJECT
 public:

@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include "SuGlobal.h"
 #include "SuSearchTypes.h"
 
 #include <QcwTreeModel.h>
@@ -63,7 +62,7 @@ struct SuSearchResultsRoles
  * Rows are one column. A group row is a top-level row with children; a match row has none.
  * The tree items carry no data of their own; the model answers from its group list by row.
  */
-class GUSU_EXPORT SuSearchResultsModel : public QcwTreeModel
+class SuSearchResultsModel : public QcwTreeModel
 {
     Q_OBJECT
 public:

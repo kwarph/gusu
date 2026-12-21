@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include "SuGlobal.h"
-
 #include <QDialog>
 #include <QString>
 
@@ -20,7 +18,7 @@ class SuImageViewer;
  * menu close it; the viewer's context menu hands the local file to the system image viewer.
  * The dialog deletes itself on close, so the user can keep editing while it is open.
  */
-class GUSU_EXPORT SuMarkdownImageViewer : public QDialog
+class SuMarkdownImageViewer : public QDialog
 {
     Q_OBJECT
 public:

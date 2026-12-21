@@ -17,7 +17,7 @@ QT_BEGIN_NAMESPACE
  * conventional uppercase-class heuristic to qualified names and restores keyword roles by
  * value, while leaving lowercase namespaces (`std::`) as namespaces.
  */
-class GUSU_EXPORT SuCppTreeSitterHighlighter : public SuTreeSitterHighlighter
+class SuCppTreeSitterHighlighter : public SuTreeSitterHighlighter
 {
     Q_OBJECT
 public:
