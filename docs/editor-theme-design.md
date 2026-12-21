@@ -21,7 +21,7 @@ core/resources/editor-themes/
   Gusu Light.theme
   Gusu Dark.theme
 
-themes/editor/                 ← 随可执行文件部署的可选主题
+themes/editor/                 ← 随应用前缀部署的可选主题，安装到 share/gusu/themes/editor/
   Solarized Light.theme
   Solarized Dark.theme
 
@@ -30,7 +30,8 @@ themes/editor/                 ← 随可执行文件部署的可选主题
 ```
 
 - 内置主题进 Qt resource，prefix `/gusu`，运行时路径 `:/gusu/editor-themes`；
-- 随程序部署的主题扫描 `<applicationDirPath>/themes/editor`；`gusu_deploy_qcw_data`
+- 随程序部署的主题扫描 `<prefix>/share/gusu/themes/editor`（`prefix` 是可执行文件目录的父目录）；
+  `gusu_deploy_qcw_data`
   显式复制 `themes/editor`，因此 `GUSU_USE_SYSTEM_QCW=ON` 时也可见；
 - 用户主题扫描 `<AppConfigLocation>/themes/editor`，**最后扫描**，同名主题覆盖内置与随程序
   部署的主题；

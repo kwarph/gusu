@@ -18,11 +18,4 @@ target_link_libraries(${TARGET} PRIVATE
     Qt6::Widgets
 )
 
-add_custom_command(TARGET ${TARGET} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/bin/plugins"
-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    "$<TARGET_FILE:${TARGET}>" "${CMAKE_BINARY_DIR}/bin/plugins/"
-    COMMENT "Deploying ${TARGET} to bin/plugins"
-)
-
-gusu_mark_shared_plugin(${TARGET})
+gusu_deploy_plugin(${TARGET} "lib/gusu/plugins/gusucommon")

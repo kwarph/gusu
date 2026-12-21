@@ -8,8 +8,9 @@ history.
 
 - Linux is the supported platform for the preview release. Windows and macOS jobs are added only
   after the POSIX path, plugin suffix and settings-location assumptions are resolved.
-- The preview package contains `gusu_cpp` and `gusu_rust`, their plugin trees, editor themes,
-  translations, the user manual and third-party notices.
+- The preview package contains `gusu_cpp` and `gusu_rust` in `bin/`, shared libraries in `lib/`,
+  the gusu plugin buckets under `lib/gusu/plugins/`, editor themes and translations under
+  `share/gusu/`, the user manual under `share/doc/gusu/` and third-party notices.
 
 ## Pre-release verification
 
@@ -17,8 +18,11 @@ history.
 - [ ] `ctest --test-dir build/debug -j6 --output-on-failure` passes.
 - [ ] `cmake --install build/debug --prefix "$PWD/build/install-test"` produces a staged tree
   whose `gusu_cpp` and `gusu_rust` start in offscreen mode with that layout.
+- [ ] The staged tree has `bin/gusu_cpp` and `bin/gusu_rust` directly in `bin/`, all gusu
+  plugins under `lib/gusu/plugins/{gusucommon,gusucpp,gusurust}/`, and the QCW/editor themes and
+  translations under `share/gusu/`.
 - [ ] `QT_QPA_PLATFORM=offscreen build/install-test/bin/gusu_cpp --help` and
-  `QT_QPA_PLATFORM=offscreen build/install-test/bin/rust/gusu_rust --help` exit successfully.
+  `QT_QPA_PLATFORM=offscreen build/install-test/bin/gusu_rust --help` exit successfully.
 - [ ] `cpack --config build/debug/CPackConfig.cmake -B build/packages` produces the release
   tarball.
 - [ ] The manual builds with MkDocs and all navigation entries resolve.

@@ -94,11 +94,12 @@ int main(int argc, char** argv)
           QStringLiteral("the built-in editor themes are registered"));
 
     // One file per theme, and the user's config directory is scanned last: a user file with the
-    // same stem as a theme deployed next to the executable must win. Both fixtures use a unique
+    // same stem as a theme deployed in the resource prefix must win. Both fixtures use a unique
     // name so parallel tests and a developer's real themes are not touched.
     {
         const QString precedenceName = QStringLiteral("gusu-precedence-%1").arg(QCoreApplication::applicationPid());
-        const QString appRoot = QDir { QApplication::applicationDirPath() }.filePath(QStringLiteral("themes/editor"));
+        const QString appRoot = QDir { QDir { QApplication::applicationDirPath() }.absoluteFilePath(QStringLiteral("..")) }
+                                    .filePath(QStringLiteral("share/gusu/themes/editor"));
         const QString userRoot = QDir { QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation) }.filePath(
             QStringLiteral("themes/editor"));
         QDir().mkpath(appRoot);
@@ -123,7 +124,7 @@ int main(int argc, char** argv)
         SuEditorThemeManager::instance().reload();
         const SuEditorTheme precedenceTheme = SuEditorThemeManager::instance().theme(precedenceName);
         check(precedenceTheme.background() == QColor(QStringLiteral("#222222")),
-              QStringLiteral("a user theme overrides the same-named theme next to the executable"));
+              QStringLiteral("a user theme overrides the same-named theme in the resource prefix"));
         check(precedenceTheme.style(SuHighlightRole::Comment).underline &&
                   precedenceTheme.style(SuHighlightRole::Comment).strikeThrough,
               QStringLiteral("the theme JSON carries underline and strike-through styles"));

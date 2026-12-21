@@ -18,6 +18,7 @@
 #include <QcwServiceRegistry.h>
 #include <QcwPathUtils.h>
 #include <QcwPluginManager.h>
+#include <QcwResourcePaths.h>
 
 #include <QDir>
 #include <QFileInfo>
@@ -92,6 +93,7 @@ public:
 public:
     SuWorkbench* owner;
     QLatin1String windowType;
+    QStringList pluginBuckets;
     QString applicationDescription;
     QString requestedWorkspace;
     QString workspace;
@@ -101,10 +103,11 @@ public:
 
 // -----------------------------------------------------------------------------
 
-SuWorkbench::SuWorkbench(const QLatin1String& mainWindowType) :
+SuWorkbench::SuWorkbench(const QLatin1String& mainWindowType, const QStringList& pluginBuckets) :
     impl { new SuWorkbenchPrivate { this } }
 {
     impl->windowType = mainWindowType;
+    impl->pluginBuckets = pluginBuckets;
 }
 
 SuWorkbench::~SuWorkbench()
@@ -208,6 +211,12 @@ bool SuWorkbench::setConfigDirectory()
         SuWorkspaceSettings::setLastWorkspace(workspace);
         return true;
     }
+}
+
+void SuWorkbench::configureResourcePaths(QcwResourcePaths& paths)
+{
+    paths.setComponent(QStringLiteral("gusu"));
+    paths.setPluginBuckets(impl->pluginBuckets);
 }
 
 QcwWindow* SuWorkbench::createWindow()

@@ -17,6 +17,7 @@
 #include "SuWindow.h"
 #include "SuWindowCreator.h"
 #include "SuWorkspacePaths.h"
+#include "TestPluginPaths.h"
 #include "TestProjectCreator.h"
 
 #include <QAction>
@@ -56,7 +57,7 @@ void check(bool condition, const QString& message)
 
 bool load(const QString& fileName)
 {
-    return QcwPluginLoader::loadPlugin(QDir { QStringLiteral(GUSU_PLUGIN_DIR) }.filePath(fileName));
+    return loadGusuTestPlugin(fileName);
 }
 
 bool writeFile(const QString& path, const QByteArray& data)

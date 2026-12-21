@@ -10,6 +10,7 @@
 #include "SuProjectManager.h"
 #include "SuProjectPreferences.h"
 #include "SuWorkspacePaths.h"
+#include "TestPluginPaths.h"
 
 #include <QApplication>
 #include <QcwPluginLoader.h>
@@ -58,11 +59,6 @@ QString readFile(const QString& path)
     return QString::fromUtf8(file.readAll());
 }
 
-bool loadPlugin(const QString& directory, const QString& fileName)
-{
-    return QcwPluginLoader::loadPlugin(QDir { directory }.filePath(fileName));
-}
-
 } // namespace
 
 int main(int argc, char** argv)
@@ -72,22 +68,21 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("gusu.dev"));
 
-    const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgscppcmakeproject.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppcmakeproject.so")),
           QStringLiteral("CMake project plugin loads"));
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgscppmakeproject.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppmakeproject.so")),
           QStringLiteral("Make project plugin loads"));
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgscppmesonproject.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppmesonproject.so")),
           QStringLiteral("Meson project plugin loads"));
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgscppcmakebuild.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppcmakebuild.so")),
           QStringLiteral("CMake build-system plugin loads"));
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgscppmesonbuild.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppmesonbuild.so")),
           QStringLiteral("Meson build-system plugin loads"));
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgscppmakebuild.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppmakebuild.so")),
           QStringLiteral("Make build-system plugin loads"));
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgscpptoolchain.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscpptoolchain.so")),
           QStringLiteral("C/C++ toolchain plugin loads"));
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgscppsupport.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppsupport.so")),
           QStringLiteral("C/C++ support plugin loads"));
 
     const QString workspaceName = QStringLiteral("cpp-plugins-test-%1").arg(QCoreApplication::applicationPid());

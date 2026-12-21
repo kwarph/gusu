@@ -3,6 +3,7 @@
 
 #include "SuRustWindowTypes.h"
 #include "SuWorkbench.h"
+#include "SuVersion.h"
 
 #include <QApplication>
 
@@ -10,10 +11,10 @@ int main(int argc, char* argv[])
 {
     QApplication app { argc, argv };
 
-    SuWorkbench workbench { SuRustWindowTypes::Window };
-    if (!workbench.initialize(QStringLiteral("gusu_rust"), QStringLiteral("Gusu Rust IDE"),
-                              QStringLiteral("gusu.org"), QStringLiteral("gusu"), QStringLiteral("0.1.0"), true,
-                              true))
+    SuWorkbench workbench { SuRustWindowTypes::Window,
+                            QStringList { QStringLiteral("gusucommon"), QStringLiteral("gusurust") } };
+    if (!workbench.initialize(QStringLiteral("gusu_rust"), QStringLiteral("Gusu Rust IDE"), QStringLiteral("gusu.org"),
+                              QStringLiteral("gusu"), gusuVersion(), true, true))
     {
         return workbench.exitCode();
     }

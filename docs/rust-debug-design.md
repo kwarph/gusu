@@ -26,7 +26,7 @@ catalog, not rust-analyzer's experimental runnables.
   LLDB entry runs `lldb-dap`), clears `DEBUGINFOD_URLS` unless opted in, sends
   `stopOnEntry`/the `main` function breakpoint and drives the generic DAP client.
 - The debug service, DAP client, breakpoints, Variables/Registers/Break Points/Debugger
-  Console views and the Run console are language-neutral and deployed to `bin/rust/plugins`.
+  Console views and the Run console are language-neutral and deployed to `lib/gusu/plugins/gusucommon`.
 
 The Rust profile adds the debug perspective and the first-use debugger choice on top of these
 shared pieces.
@@ -55,7 +55,8 @@ shared pieces.
 - right column: Variables, Registers and Type Hierarchy;
 - bottom row: Debug (with Problems, Search Results and VCS History), and a bottom-right tool
   folder with Break Points, Debugger Console, Run console, Processes and Build Console;
-- plugin marked `gusu_mark_ide_plugin(... rust)` so it deploys to `bin/rust/plugins`;
+- plugin deployed with `gusu_deploy_plugin(... "lib/gusu/plugins/gusurust")`, so only the Rust
+  product loads it;
 - `SuRustWindow::debugPerspectiveType()` returns the debug perspective id.
 
 The layout is intentionally identical to the C++ debug perspective; only the project view

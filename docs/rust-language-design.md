@@ -41,17 +41,20 @@ project view are loaded only by `gusu_rust`.
 
 ### 2.1 Deployment layout
 
-Two applications, two plugin directories, because `QcwPluginLoader` scans
-`applicationDirPath()/plugins`:
+Both applications share one prefix. `SuWorkbench::configureResourcePaths()` selects the
+`gusu` resource namespace and the application's plugin buckets; `QcwResourcePaths` resolves
+them:
 
 ```text
-build/debug/bin/cpp/{gusu_cpp,plugins/,translations/}
-build/debug/bin/rust/{gusu_rust,plugins/,translations/}
+<prefix>/bin/{gusu_cpp,gusu_rust}
+<prefix>/lib/gusu/plugins/{gusucommon,gusucpp,gusurust}/
+<prefix>/share/gusu/{themes,translations}/
 ```
 
-A single deployment target copies each plugin to the app directories it belongs to. Tests keep
-using `$<TARGET_FILE_DIR:gusu_cpp>/plugins`; Rust-specific tests get their own
-`GUSU_RUST_PLUGIN_DIR`.
+`gusucommon` holds the profile-neutral language/editor and shared plugins; `gusucpp` and
+`gusurust` hold the two IDE profiles. Each plugin's CMakeLists states its directory directly
+through `gusu_deploy_plugin()`. Tests load from `GUSU_PLUGIN_DIR` (gusucommon) and, for profile
+plugins, `GUSU_APP_PLUGIN_DIR` resolved by `tests/TestPluginPaths.h`.
 
 ## 3. Syntax highlighting
 
@@ -283,11 +286,10 @@ document symbols, completion) and returns 77 when rust-analyzer or cargo is miss
 - `apps/gusu_rust`: `SuWorkbench` with app name `gusu_rust`, display name "Gusu Rust IDE" and
   window type `gusu.SuRustWindow`, so settings, logs and workspaces are separate from
   `gusu_cpp`.
-- Deployment: `gusu_rust` lives in `bin/rust/`; `gusu_deploy_plugin_to_app()` copies language
-  and shared plugins plus the Rust IDE profile into `bin/rust/plugins`. The canonical
-  `bin/plugins` stays for tests and for `gusu_cpp`, which continues to load the Rust language
-  support and its project/build/toolchain plugins. C++ profile plugins never enter the Rust
-  product's plugin directory.
+- Deployment: `gusu_rust` lives in `bin/gusu_rust`. `gusu_rust` loads `gusucommon` and
+  `gusurust`; `gusu_cpp` loads `gusucommon` and `gusucpp`. The C++ product still gets the Rust
+  language support and its project/build/toolchain plugins from `gusucommon`. C++ profile
+  plugins never enter `gusurust`.
 - Tests: `gusu_rust_window_test` covers creator, perspective/project view and .rs editor
   selection; `gusu_rust_app_help` and `gusu_rust_app_startup` cover the executable.
 - Run works through the generic Run service: the Cargo adapter supplies filtered executable

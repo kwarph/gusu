@@ -49,7 +49,7 @@ Run the C/C++ product:
 Run the Rust product:
 
 ```bash
-./build/debug/bin/rust/gusu_rust --workspace my-workspace
+./build/debug/bin/gusu_rust --workspace my-workspace
 ```
 
 `--workspace` takes the workspace name. The platforms' application data locations hold the
@@ -68,7 +68,9 @@ notices) with:
 cmake --install build/debug --prefix "$HOME/gusu"
 ```
 
-The staged layout uses relative library paths and still expects the system Qt 6.10+ runtime.
+The staged layout uses one application prefix: executables in `bin/`, shared libraries in
+`lib/`, gusu plugins in `lib/gusu/plugins/<bucket>/`, and themes/translations in
+`share/gusu/`. It uses relative library paths and still expects the system Qt 6.10+ runtime.
 
 Create a release tarball from the same layout with:
 

@@ -2,6 +2,10 @@
 # dependency. Every GUI-dependent test runs offscreen and gets its own configuration root, so
 # tests can run in parallel without sharing settings or workspaces.
 
+set(GUSU_COMMON_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucommon")
+set(GUSU_CPP_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucpp")
+set(GUSU_RUST_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusurust")
+
 function(gusu_add_test target)
     add_executable(${target} ${ARGN})
     target_link_libraries(${target} PRIVATE gusucore)
@@ -53,7 +57,7 @@ gusu_add_test(gusu_cmake_sync_editor_test gusu_cmake_sync_editor_test.cpp TestPr
 target_include_directories(gusu_cmake_sync_editor_test PRIVATE
     ${CMAKE_SOURCE_DIR}/plugins/languages/cmake)
 target_compile_definitions(gusu_cmake_sync_editor_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 target_link_libraries(gusu_cmake_sync_editor_test PRIVATE treesittercmake gusuplugincontracts)
 set_target_properties(gusu_cmake_sync_editor_test PROPERTIES AUTOMOC ON)
@@ -114,7 +118,7 @@ set_tests_properties(gusu_make_build_integration_test PROPERTIES SKIP_RETURN_COD
 
 gusu_add_test(gusu_rust_project_plugins_test gusu_rust_project_plugins_test.cpp)
 target_compile_definitions(gusu_rust_project_plugins_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 gusu_add_test(gusu_build_preferences_test gusu_build_preferences_test.cpp TestProjectCreator.h FakeBuildSystem.h)
 set_target_properties(gusu_build_preferences_test PROPERTIES AUTOMOC ON)
@@ -134,7 +138,7 @@ gusu_add_test(gusu_process_registry_test gusu_process_registry_test.cpp)
 gusu_add_test(gusu_processes_view_test gusu_processes_view_test.cpp)
 gusu_add_test(gusu_process_status_widget_test gusu_process_status_widget_test.cpp)
 target_compile_definitions(gusu_processes_view_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 target_link_libraries(gusu_processes_view_test PRIVATE gusuplugincontracts)
 add_dependencies(gusu_processes_view_test gsprocessesview)
@@ -183,7 +187,7 @@ set_target_properties(gusu_project_manager_test PROPERTIES AUTOMOC ON)
 gusu_add_test(gusu_project_filter_test gusu_project_filter_test.cpp TestProjectCreator.h)
 set_target_properties(gusu_project_filter_test PROPERTIES AUTOMOC ON)
 target_compile_definitions(gusu_project_filter_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 add_dependencies(gusu_project_filter_test gsgenericeditor gsyamleditor)
 gusu_add_test(gusu_project_link_test gusu_project_link_test.cpp TestProjectCreator.h)
@@ -253,7 +257,7 @@ gusu_add_test(gusu_vcs_editor_decoration_test gusu_vcs_editor_decoration_test.cp
 target_include_directories(gusu_vcs_editor_decoration_test PRIVATE
     ${CMAKE_SOURCE_DIR}/plugins/editorservice)
 target_compile_definitions(gusu_vcs_editor_decoration_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 set_target_properties(gusu_vcs_editor_decoration_test PROPERTIES AUTOMOC ON)
 add_dependencies(gusu_vcs_editor_decoration_test gsgenericeditor)
@@ -281,21 +285,21 @@ set_tests_properties(gusu_debug_gdb_service_test PROPERTIES RUN_SERIAL TRUE TIME
 gusu_add_test(gusu_debug_lldb_service_test gusu_debug_lldb_service_test.cpp)
 set_tests_properties(gusu_debug_lldb_service_test PROPERTIES RUN_SERIAL TRUE TIMEOUT 60)
 target_compile_definitions(gusu_debug_lldb_service_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 target_link_libraries(gusu_debug_lldb_service_test PRIVATE gusuplugincontracts)
 add_dependencies(gusu_debug_lldb_service_test gsdebugservice)
 gusu_add_test(gusu_rust_debug_test gusu_rust_debug_test.cpp)
 set_tests_properties(gusu_rust_debug_test PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 SKIP_RETURN_CODE 77)
 target_compile_definitions(gusu_rust_debug_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 target_link_libraries(gusu_rust_debug_test PRIVATE gusuplugincontracts)
 add_dependencies(gusu_rust_debug_test gsdebugservice)
 gusu_add_test(gusu_rust_debug_window_test gusu_rust_debug_window_test.cpp)
 set_tests_properties(gusu_rust_debug_window_test PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 SKIP_RETURN_CODE 77)
 target_compile_definitions(gusu_rust_debug_window_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 target_link_libraries(gusu_rust_debug_window_test PRIVATE gusuplugincontracts)
 add_dependencies(gusu_rust_debug_window_test
@@ -305,7 +309,7 @@ add_dependencies(gusu_rust_debug_window_test
     gsregistersview gsbreakpointsview gsdebugconsole gsrustdebugperspective
 )
 target_compile_definitions(gusu_debug_gdb_service_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 target_link_libraries(gusu_debug_gdb_service_test PRIVATE gusuplugincontracts)
 add_dependencies(gusu_debug_gdb_service_test gsdebugservice)
@@ -333,7 +337,7 @@ gusu_add_test(gusu_vim_test gusu_vim_test.cpp)
 gusu_add_test(gusu_occurrences_test gusu_occurrences_test.cpp)
 gusu_add_test(gusu_format_on_save_test gusu_format_on_save_test.cpp)
 target_compile_definitions(gusu_format_on_save_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
 gusu_add_test(gusu_editor_settings_test gusu_editor_settings_test.cpp
     ${CMAKE_SOURCE_DIR}/plugins/editorservice/SuEditorPreferencesPage.cpp
     ${CMAKE_SOURCE_DIR}/plugins/editorservice/SuEditorAppearancePreferencesPage.cpp
@@ -437,7 +441,7 @@ gusu_add_test(gusu_window_new_menu_test gusu_window_new_menu_test.cpp)
 gusu_add_test(gusu_help_test gusu_help_test.cpp)
 target_link_libraries(gusu_help_test PRIVATE QCW::qcw gusuplugincontracts)
 target_compile_definitions(gusu_help_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
 add_dependencies(gusu_help_test gsgenericeditor)
 gusu_add_test(gusu_workspace_settings_test gusu_workspace_settings_test.cpp)
 gusu_add_test(gusu_bool_utils_test gusu_bool_utils_test.cpp)
@@ -465,13 +469,13 @@ set_tests_properties(gusu_problems_model_test PROPERTIES
 if(UNIX)
     gusu_add_test(gusu_outline_view_test gusu_outline_view_test.cpp)
     target_compile_definitions(gusu_outline_view_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     add_dependencies(gusu_outline_view_test gsoutline)
 
     gusu_add_test(gusu_cpp_outline_test gusu_cpp_outline_test.cpp)
     target_compile_definitions(gusu_cpp_outline_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     target_include_directories(gusu_cpp_outline_test PRIVATE
         ${CMAKE_SOURCE_DIR}/plugins/languages/cpp/cppeditor
@@ -480,7 +484,7 @@ if(UNIX)
 
     gusu_add_test(gusu_cpp_outline_clangd_test gusu_cpp_outline_clangd_test.cpp)
     target_compile_definitions(gusu_cpp_outline_clangd_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
         GUSU_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
     )
     add_dependencies(gusu_cpp_outline_clangd_test gscppeditor gscppclangd)
@@ -488,7 +492,7 @@ if(UNIX)
 
     gusu_add_test(gusu_search_plugin_test gusu_search_plugin_test.cpp TestProjectCreator.h)
     target_compile_definitions(gusu_search_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     target_include_directories(gusu_search_plugin_test PRIVATE
         ${CMAKE_SOURCE_DIR}/plugins/searchservice
@@ -501,7 +505,7 @@ if(UNIX)
 
     gusu_add_test(gusu_problems_view_test gusu_problems_view_test.cpp)
     target_compile_definitions(gusu_problems_view_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     target_include_directories(gusu_problems_view_test PRIVATE
         ${CMAKE_SOURCE_DIR}/plugins/problemsview
@@ -510,13 +514,13 @@ if(UNIX)
 
     gusu_add_test(gusu_service_plugins_test gusu_service_plugins_test.cpp)
     target_compile_definitions(gusu_service_plugins_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     add_dependencies(gusu_service_plugins_test gsbuildservice gseditorservice gscppclangd gsrunservice gsvcsservice)
 
     gusu_add_test(gusu_preferences_tree_test gusu_preferences_tree_test.cpp)
     target_compile_definitions(gusu_preferences_tree_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     add_dependencies(gusu_preferences_tree_test
         gseditorservice gscppclangd gscppsupport gscppeditor gscpptoolchain
@@ -524,7 +528,7 @@ if(UNIX)
 
     gusu_add_test(gusu_editor_service_test gusu_editor_service_test.cpp)
     target_compile_definitions(gusu_editor_service_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     target_link_libraries(gusu_editor_service_test PRIVATE gusuplugincontracts)
     add_dependencies(gusu_editor_service_test gsgenericeditor)
@@ -533,13 +537,13 @@ if(UNIX)
 
     gusu_add_test(gusu_lsp_client_integration_test gusu_lsp_client_integration_test.cpp)
     target_compile_definitions(gusu_lsp_client_integration_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
         GUSU_FAKE_LSP="$<TARGET_FILE:gusu_fake_lsp>"
     )
     add_dependencies(gusu_lsp_client_integration_test gusu_fake_lsp gscppclangd)
     gusu_add_test(gusu_lsp_crash_test gusu_lsp_crash_test.cpp)
     target_compile_definitions(gusu_lsp_crash_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
         GUSU_FAKE_LSP="$<TARGET_FILE:gusu_fake_lsp>"
     )
     add_dependencies(gusu_lsp_crash_test gusu_fake_lsp gscppclangd)
@@ -580,7 +584,7 @@ if(UNIX)
     add_executable(gusu_editor_open_bench gusu_editor_open_bench.cpp)
     target_link_libraries(gusu_editor_open_bench PRIVATE gusucore)
     target_compile_definitions(gusu_editor_open_bench PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_editor_open_bench gscppeditor gsgenericeditor gseditorservice gscppsupport gsjsoneditor gsyamleditor)
     set_target_properties(gusu_editor_open_bench PROPERTIES AUTOMOC ON)
     gusu_add_test(gusu_tree_sitter_highlighter_test gusu_tree_sitter_highlighter_test.cpp)
@@ -600,17 +604,17 @@ if(UNIX)
     gusu_add_test(gusu_meson_editor_plugin_test gusu_meson_editor_plugin_test.cpp)
     target_link_libraries(gusu_meson_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_meson_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
 
 
     gusu_add_test(gusu_make_editor_plugin_test gusu_make_editor_plugin_test.cpp)
     target_link_libraries(gusu_make_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_make_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     gusu_add_test(gusu_rust_project_restore_test gusu_rust_project_restore_test.cpp)
     target_link_libraries(gusu_rust_project_restore_test PRIVATE QCW::qcw)
     target_compile_definitions(gusu_rust_project_restore_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     gusu_add_test(gusu_toml_highlighter_test gusu_toml_highlighter_test.cpp)
     target_link_libraries(gusu_toml_highlighter_test PRIVATE treesittertoml)
     target_compile_definitions(gusu_toml_highlighter_test PRIVATE
@@ -629,7 +633,7 @@ if(UNIX)
     gusu_add_test(gusu_rust_editor_plugin_test gusu_rust_editor_plugin_test.cpp)
     target_link_libraries(gusu_rust_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_rust_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_rust_editor_plugin_test gsrusteditor gsgenericeditor gseditorservice)
     gusu_add_test(gusu_rust_analyzer_root_discovery_test gusu_rust_analyzer_root_discovery_test.cpp
         ${CMAKE_SOURCE_DIR}/plugins/languages/rust/analyzer/SuRustAnalyzerRootDiscovery.cpp)
@@ -638,24 +642,24 @@ if(UNIX)
     gusu_add_test(gusu_rust_analyzer_integration_test gusu_rust_analyzer_integration_test.cpp)
     target_link_libraries(gusu_rust_analyzer_integration_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_rust_analyzer_integration_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_rust_analyzer_integration_test gsrustanalyzer)
     gusu_add_test(gusu_rust_lsp_outline_test gusu_rust_lsp_outline_test.cpp)
 target_link_libraries(gusu_rust_lsp_outline_test PRIVATE QCW::qcw gusuplugincontracts)
 target_compile_definitions(gusu_rust_lsp_outline_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
 add_dependencies(gusu_rust_lsp_outline_test gsrusteditor gsgenericeditor gseditorservice gsrustanalyzer)
 set_tests_properties(gusu_rust_lsp_outline_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
 gusu_add_test(gusu_lsp_outline_model_test gusu_lsp_outline_model_test.cpp)
 gusu_add_test(gusu_rust_std_outline_test gusu_rust_std_outline_test.cpp)
     target_link_libraries(gusu_rust_std_outline_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_rust_std_outline_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_rust_std_outline_test gsrusteditor gsgenericeditor gseditorservice)
     set_tests_properties(gusu_rust_std_outline_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
     gusu_add_test(gusu_rust_window_test gusu_rust_window_test.cpp TestProjectCreator.h FakeBuildSystem.h)
     target_compile_definitions(gusu_rust_window_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     target_link_libraries(gusu_rust_window_test PRIVATE QCW::qcw gusuplugincontracts)
     add_dependencies(gusu_rust_window_test
         gsgenericeditor gseditorservice gsrusteditor gsoutline gsproblemsview gssearchresultsview
@@ -690,42 +694,42 @@ gusu_add_test(gusu_rust_std_outline_test gusu_rust_std_outline_test.cpp)
     gusu_add_test(gusu_toml_editor_plugin_test gusu_toml_editor_plugin_test.cpp)
     target_link_libraries(gusu_toml_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_toml_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_toml_editor_plugin_test gstomleditor gsgenericeditor gseditorservice)
     gusu_add_test(gusu_json_editor_plugin_test gusu_json_editor_plugin_test.cpp)
     target_link_libraries(gusu_json_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_json_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_json_editor_plugin_test gsjsoneditor gsgenericeditor gseditorservice)
     gusu_add_test(gusu_sql_editor_plugin_test gusu_sql_editor_plugin_test.cpp)
     target_link_libraries(gusu_sql_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_sql_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_sql_editor_plugin_test gssqllanguage gsqleditor gsgenericeditor gseditorservice)
     gusu_add_test(gusu_yaml_editor_plugin_test gusu_yaml_editor_plugin_test.cpp)
     target_link_libraries(gusu_yaml_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_yaml_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_yaml_editor_plugin_test gsyamleditor gsgenericeditor gseditorservice)
     gusu_add_test(gusu_xml_editor_plugin_test gusu_xml_editor_plugin_test.cpp)
     target_link_libraries(gusu_xml_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_xml_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_xml_editor_plugin_test gsxmleditor gsgenericeditor gseditorservice)
     gusu_add_test(gusu_shell_editor_plugin_test gusu_shell_editor_plugin_test.cpp)
     target_link_libraries(gusu_shell_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_shell_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_shell_editor_plugin_test gsshelleditor gsgenericeditor gseditorservice)
     gusu_add_test(gusu_css_editor_plugin_test gusu_css_editor_plugin_test.cpp)
     target_link_libraries(gusu_css_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_css_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_css_editor_plugin_test gscsseditor gsgenericeditor gseditorservice)
     gusu_add_test(gusu_html_editor_plugin_test gusu_html_editor_plugin_test.cpp)
     target_link_libraries(gusu_html_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts gusuhtmlview)
     target_compile_definitions(gusu_html_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_html_editor_plugin_test gshtmleditor gsgenericeditor gseditorservice)
     gusu_add_test(gusu_markdown_editor_plugin_test gusu_markdown_editor_plugin_test.cpp)
     gusu_add_test(gusu_html_view_test gusu_html_view_test.cpp
@@ -740,12 +744,12 @@ gusu_add_test(gusu_rust_std_outline_test gusu_rust_std_outline_test.cpp)
     target_link_libraries(gusu_markdown_renderer_test PRIVATE md4c)
     target_link_libraries(gusu_markdown_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts gusuhtmlview)
     target_compile_definitions(gusu_markdown_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_markdown_editor_plugin_test gsmarkdowneditor gsgenericeditor gseditorservice)
     gusu_add_test(gusu_image_editor_plugin_test gusu_image_editor_plugin_test.cpp)
     target_link_libraries(gusu_image_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_image_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
     add_dependencies(gusu_image_editor_plugin_test gsimageeditor gsgenericeditor gseditorservice)
     gusu_add_test(gusu_make_highlighter_test gusu_make_highlighter_test.cpp)
     target_link_libraries(gusu_make_highlighter_test PRIVATE treesittermake)
@@ -781,7 +785,7 @@ set_target_properties(gusu_debug_launch_dialog_test PROPERTIES AUTOMOC ON)
 gusu_add_test(gusu_debug_execution_line_test gusu_debug_execution_line_test.cpp)
 gusu_add_test(gusu_debug_perspective_test gusu_debug_perspective_test.cpp)
 target_compile_definitions(gusu_debug_perspective_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 target_link_libraries(gusu_debug_perspective_test PRIVATE gusuplugincontracts)
 add_dependencies(gusu_debug_perspective_test
@@ -792,7 +796,7 @@ add_dependencies(gusu_debug_perspective_test
 )
 gusu_add_test(gusu_rust_debug_perspective_test gusu_rust_debug_perspective_test.cpp)
 target_compile_definitions(gusu_rust_debug_perspective_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 target_link_libraries(gusu_rust_debug_perspective_test PRIVATE gusuplugincontracts)
 add_dependencies(gusu_rust_debug_perspective_test
@@ -803,7 +807,7 @@ add_dependencies(gusu_rust_debug_perspective_test
 )
 gusu_add_test(gusu_debug_view_test gusu_debug_view_test.cpp TestProjectCreator.h)
 target_compile_definitions(gusu_debug_view_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     GUSU_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
 )
 # The model classes live in the view plugins now; the test includes SuDebugModel.h for its
@@ -816,45 +820,45 @@ add_dependencies(gusu_debug_view_test gsdebugservice gsdebugview gsvariablesview
     gsbreakpointsview gsdebugconsole)
 gusu_add_test(gusu_debug_plugin_test gusu_debug_plugin_test.cpp)
 target_compile_definitions(gusu_debug_plugin_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     GUSU_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
 )
 target_link_libraries(gusu_debug_plugin_test PRIVATE gusuplugincontracts)
 add_dependencies(gusu_debug_plugin_test gsdebugservice)
 gusu_add_test(gusu_diffview_plugin_test gusu_diffview_plugin_test.cpp)
 target_compile_definitions(gusu_diffview_plugin_test PRIVATE
-    GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
 target_link_libraries(gusu_diffview_plugin_test PRIVATE gusuplugincontracts)
 add_dependencies(gusu_diffview_plugin_test gsdiffview gscppeditor)
     gusu_add_test(gusu_cpp_editor_plugin_test gusu_cpp_editor_plugin_test.cpp)
     target_compile_definitions(gusu_cpp_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     target_link_libraries(gusu_cpp_editor_plugin_test PRIVATE gusuplugincontracts)
     add_dependencies(gusu_cpp_editor_plugin_test gscppeditor gsgenericeditor gscppclangd gseditorservice)
     gusu_add_test(gusu_cmake_editor_plugin_test gusu_cmake_editor_plugin_test.cpp)
     target_compile_definitions(gusu_cmake_editor_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     target_link_libraries(gusu_cmake_editor_plugin_test PRIVATE gusuplugincontracts)
     add_dependencies(gusu_cmake_editor_plugin_test gscmake gsgenericeditor gseditorservice)
 
     gusu_add_test(gusu_problems_navigation_test gusu_problems_navigation_test.cpp)
     target_compile_definitions(gusu_problems_navigation_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     add_dependencies(gusu_problems_navigation_test gsproblemsview gsgenericeditor)
     gusu_add_test(gusu_clangd_integration_test gusu_clangd_integration_test.cpp)
     target_compile_definitions(gusu_clangd_integration_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     add_dependencies(gusu_clangd_integration_test gscppclangd)
     set_tests_properties(gusu_clangd_integration_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 90)
 
     gusu_add_test(gusu_cpp_project_plugins_test gusu_cpp_project_plugins_test.cpp)
     target_compile_definitions(gusu_cpp_project_plugins_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     add_dependencies(gusu_cpp_project_plugins_test
         gscppcmakeproject gscppmakeproject gscppmesonproject
@@ -867,7 +871,7 @@ add_dependencies(gusu_diffview_plugin_test gsdiffview gscppeditor)
 
     gusu_add_test(gusu_vcs_absence_test gusu_vcs_absence_test.cpp TestProjectCreator.h)
     target_compile_definitions(gusu_vcs_absence_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     target_link_libraries(gusu_vcs_absence_test PRIVATE gusuplugincontracts)
     add_dependencies(gusu_vcs_absence_test
@@ -878,7 +882,7 @@ add_dependencies(gusu_diffview_plugin_test gsdiffview gscppeditor)
 
     gusu_add_test(gusu_vcs_plugin_test gusu_vcs_plugin_test.cpp TestProjectCreator.h)
     target_compile_definitions(gusu_vcs_plugin_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     target_link_libraries(gusu_vcs_plugin_test PRIVATE gusuplugincontracts)
     add_dependencies(gusu_vcs_plugin_test
@@ -893,7 +897,7 @@ add_dependencies(gusu_diffview_plugin_test gsdiffview gscppeditor)
     target_include_directories(gusu_vcs_e2e_test PRIVATE
         ${CMAKE_SOURCE_DIR}/plugins/ide/cpp/projectview)
     target_compile_definitions(gusu_vcs_e2e_test PRIVATE
-        GUSU_PLUGIN_DIR="$<TARGET_FILE_DIR:gusu_cpp>/plugins"
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     )
     target_link_libraries(gusu_vcs_e2e_test PRIVATE gusuplugincontracts)
     set_target_properties(gusu_vcs_e2e_test PROPERTIES AUTOMOC ON)
@@ -921,3 +925,30 @@ set_tests_properties(gusu_app_startup PROPERTIES
     LABELS "app"
 )
 endif()
+
+# Component tests whose plugin list includes plugins from an application bucket rather than the
+# profile-neutral gusucommon bucket.
+foreach(target IN ITEMS
+    gusu_vcs_absence_test
+    gusu_vcs_plugin_test
+    gusu_search_plugin_test
+    gusu_debug_perspective_test
+    gusu_cpp_project_plugins_test
+    gusu_rust_project_plugins_test
+    gusu_preferences_tree_test
+    gusu_service_plugins_test)
+    if(TARGET ${target})
+        target_compile_definitions(${target} PRIVATE
+            GUSU_APP_PLUGIN_DIR="${GUSU_CPP_PLUGIN_DIR}")
+    endif()
+endforeach()
+
+foreach(target IN ITEMS
+    gusu_rust_window_test
+    gusu_rust_debug_window_test
+    gusu_rust_debug_perspective_test)
+    if(TARGET ${target})
+        target_compile_definitions(${target} PRIVATE
+            GUSU_APP_PLUGIN_DIR="${GUSU_RUST_PLUGIN_DIR}")
+    endif()
+endforeach()

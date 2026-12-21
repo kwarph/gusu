@@ -14,7 +14,7 @@ gusu 是一个 **C/C++ IDE**，基于 QCW 工作台框架，Qt 6 Widgets / C++17
 - Build（`SuBuildService` + CMake/Meson/Make/Cargo 适配器）、Build Steps、Build Console、Problems、
   Run 与 Executables；
 - Rust/Cargo 项目创建、构建与工具链设置、Rust 编辑器与 rust-analyzer LSP（诊断/hover/定义/符号/补全/references/rename/格式化）；
-  独立 Rust IDE 产品 `gusu_rust`（RustWindow/perspective/debugperspective/projectview、独立 app 与插件目录；Rust Run/Debug 走通用服务）；
+  独立 Rust IDE 产品 `gusu_rust`（RustWindow/perspective/debugperspective/projectview、`bin/gusu_rust` 与 `gusurust` 插件 bucket；Rust Run/Debug 走通用服务）；
 - 语言编辑器：C/C++、Rust、CMake、Meson、Makefile、Cargo.toml/TOML、JSON、YAML、XML、HTML、CSS、
   Shell、Markdown、SQL（tree-sitter 高亮/折叠/快照，能力见 §4）；只读图片查看器、Outline、Type Hierarchy；
 - Debug（DAP + gdb/lldb-dap/cdt-gdb-adapter 的线程/栈/变量/寄存器/断点/调试控制台；C/C++ 与 Rust 共用）；
@@ -41,8 +41,8 @@ cmake --build build/debug -j6
 # 运行 C/C++ IDE
 ./build/debug/bin/gusu_cpp --workspace gusu
 
-# 运行 Rust IDE（独立 app 与插件目录）
-./build/debug/bin/rust/gusu_rust --workspace gusu
+# 运行 Rust IDE
+./build/debug/bin/gusu_rust --workspace gusu
 
 # 全量测试（175 个 ctest）
 ctest --test-dir build/debug -j6 --output-on-failure
@@ -60,6 +60,16 @@ QT_QPA_PLATFORM=offscreen \
   `cmake -S . -B build/debug -DGUSU_USE_SYSTEM_QCW=ON -DQCW_PREFIX="$HOME/Libs"`。
 - QCW 及其嵌套 `qcw-docking` 跟随 main、不钉 tag；更新顺序：先 qcw-docking，再 qcw 指针，
   最后 gusu 的 `thirdparty/qcw` 指针。提交信息用 `deps: ...`。
+- 构建树就是应用前缀：`bin/` 放可执行文件，`lib/` 放共享库，gusu 插件放
+  `lib/gusu/plugins/<bucket>/`（`gusucommon`、`gusucpp`、`gusurust`），主题/翻译放
+  `share/gusu/{themes,translations}`，文档放 `share/doc/gusu`。`gusu_rust` 与
+  `gusu_cpp` 同在 `bin/`；构建树不复制系统 Qt。
+- `SuWorkbench::configureResourcePaths()` 把资源命名空间设为 `gusu` 并给出本应用的
+  plugin bucket；QCW 的 `QcwResourcePaths` 解析 `lib/gusu/plugins`、`share/gusu` 等目录。
+  每个插件 CMakeLists 直接调用 `gusu_deploy_plugin(target "lib/gusu/plugins/<bucket>")`，
+  不再使用 kind/profile 元数据。
+- 测试默认把 `GUSU_PLUGIN_DIR` 指向 `gusucommon`；需要 C++/Rust IDE profile 插件的测试再加
+  `GUSU_APP_PLUGIN_DIR`，并用 `tests/TestPluginPaths.h` 的 `loadGusuTestPlugin()` 查找。
 - **只有目录结构变更才默认全量重建；普通修改/新增文件用增量构建。** 移动或重命名源文件/目录、
   增删插件目标、把源文件加入或移出 target 时，先 `cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug`，
   再 `cmake --build build/debug -j6`；只有增量构建出现无法解释的陈旧符号、链接错误或 ABI 崩溃时，
@@ -287,7 +297,7 @@ docs/                 设计文档；见 §3
 | `gsrusteditor` | Rust 语言插件：`SuRustEditor`、tree-sitter 高亮/折叠、快照高亮、LSP documentSymbol Outline（语法树兜底） |
 | `gsrustanalyzer` | Rust 语言服务插件：`SuRustAnalyzerService`（rust-analyzer）、root discovery、Problems connector、`lsp/rust/rust-analyzer` 设置页 |
 | `gsrustwindow` / `gsrustperspective` / `gsrustdebugperspective` / `gsrustprojectview` | Rust IDE profile：`SuRustWindow`、Rust 主透视、Rust Debug 透视、Rust ProjectView |
-| `gusu_rust` | Rust IDE 应用入口，`bin/rust/gusu_rust`；加载 `bin/rust/plugins` |
+| `gusu_rust` | Rust IDE 应用入口，`bin/gusu_rust`；加载 `gusucommon` + `gusurust` 插件 bucket |
 
 `GUSU_USE_SYSTEM_QCW=ON` 时 `gusucore` 安装并导出 `gusu::core`，供外部 consumer 使用。
 

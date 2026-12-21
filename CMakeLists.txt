@@ -8,11 +8,10 @@ project(gusu
 include(GNUInstallDirs)
 
 if(UNIX AND NOT APPLE)
-    # Installed binaries live under bin/, bin/plugins/, bin/rust/ and bin/rust/plugins/.
-    # The extra relative entries are harmless for locations that do not match and let one
-    # install RPATH cover applications, plugins and libraries in the staged package.
-    set(CMAKE_INSTALL_RPATH
-        "$ORIGIN;$ORIGIN/../${CMAKE_INSTALL_LIBDIR};$ORIGIN/../../${CMAKE_INSTALL_LIBDIR};$ORIGIN/../../../${CMAKE_INSTALL_LIBDIR}")
+    # Executables live in bin/, libraries in lib/, and gusu plugins in lib/gusu/plugins/<bucket>.
+    # The entries that do not match a target's location are harmless; one install RPATH covers
+    # applications, shared libraries and plugins.
+    set(CMAKE_INSTALL_RPATH "$ORIGIN;$ORIGIN/../${CMAKE_INSTALL_LIBDIR};$ORIGIN/../../..")
 endif()
 
 set(CMAKE_CXX_STANDARD 17)
@@ -90,25 +89,25 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 
-# QCW resolves its themes and translations next to the executable at run time. An installed
-# qcw_DATA_DIR already holds both catalogs; the bundled build keeps them in the submodule.
-# gusu's editor syntax themes live under the same `themes/` root, but must also be deployed
-# when QCW is installed (its data directory does not contain them).
+# The workbench resolves themes and translations from the resource prefix.
+# An installed qcw_DATA_DIR already holds QCW's catalogs; the bundled build keeps them in the
+# submodule. gusu's editor syntax themes live under the same `themes/` root, but must also be
+# deployed when QCW is installed (its data directory does not contain them).
 add_custom_target(gusu_deploy_qcw_data ALL
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-    "${GUSU_QCW_THEMES_DIR}" "${CMAKE_BINARY_DIR}/bin/themes"
+    "${GUSU_QCW_THEMES_DIR}" "${CMAKE_BINARY_DIR}/share/gusu/themes"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-    "${CMAKE_CURRENT_SOURCE_DIR}/themes/editor" "${CMAKE_BINARY_DIR}/bin/themes/editor"
+    "${CMAKE_CURRENT_SOURCE_DIR}/themes/editor" "${CMAKE_BINARY_DIR}/share/gusu/themes/editor"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-    "${GUSU_QCW_TRANSLATIONS_DIR}" "${CMAKE_BINARY_DIR}/bin/translations"
-    COMMENT "Deploying QCW and editor themes and translations to bin"
+    "${GUSU_QCW_TRANSLATIONS_DIR}" "${CMAKE_BINARY_DIR}/share/gusu/translations"
+    COMMENT "Deploying QCW and editor themes and translations to share/gusu"
 )
 
 if(DEFINED GUSU_QCWDOCKING_TRANSLATIONS_DIR AND EXISTS "${GUSU_QCWDOCKING_TRANSLATIONS_DIR}")
     add_custom_command(TARGET gusu_deploy_qcw_data POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "${GUSU_QCWDOCKING_TRANSLATIONS_DIR}" "${CMAKE_BINARY_DIR}/bin/translations"
-        COMMENT "Deploying qcw-docking translations to bin"
+        "${GUSU_QCWDOCKING_TRANSLATIONS_DIR}" "${CMAKE_BINARY_DIR}/share/gusu/translations"
+        COMMENT "Deploying qcw-docking translations to share/gusu"
     )
 endif()
 
@@ -120,54 +119,20 @@ add_library(gusuplugincontracts INTERFACE)
 target_include_directories(gusuplugincontracts INTERFACE
     "${CMAKE_CURRENT_SOURCE_DIR}/plugins/contracts")
 
-# Plugin taxonomy used by the packaging step: language/editor plugins are profile-neutral,
-# IDE plugins belong to one product profile. The loader is still driven by the deployed
-# directory, but these properties let later packaging split the sets without reclassifying
-# targets by their names.
-# A product that owns a private plugin directory gets the plugins it can load, not every
-# plugin in the build tree. The canonical bin/plugins copy stays for tests and for the
-# gusu_cpp product; each helper below also copies into bin/rust/plugins when the target
-# belongs to the Rust product's plugin set.
-function(gusu_deploy_plugin_to_app target app)
-    add_custom_command(TARGET ${target} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/bin/${app}/plugins"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "$<TARGET_FILE:${target}>" "${CMAKE_BINARY_DIR}/bin/${app}/plugins/"
-        COMMENT "Deploying ${target} to bin/${app}/plugins"
-    )
-endfunction()
-
-function(gusu_mark_language_plugin target language)
+# Every gusu plugin is a standalone library in one explicit bucket directory. The loader is not
+# recursive; the application passes the bucket names it loads to QcwWorkbench. The destination
+# is the directory below the prefix, used both for the build tree and for installation.
+function(gusu_deploy_plugin target destination)
     set_target_properties(${target} PROPERTIES
-        GUSU_PLUGIN_KIND "language"
-        GUSU_LANGUAGE "${language}"
+        LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${destination}"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${destination}"
     )
-    set_property(GLOBAL APPEND PROPERTY GUSU_PLUGIN_TARGETS ${target})
-    # Language/editor support is profile-neutral: both products load it.
-    gusu_deploy_plugin_to_app(${target} rust)
+    install(TARGETS ${target}
+        LIBRARY DESTINATION "${destination}"
+        RUNTIME DESTINATION "${destination}"
+    )
 endfunction()
 
-function(gusu_mark_ide_plugin target profile)
-    set_target_properties(${target} PROPERTIES
-        GUSU_PLUGIN_KIND "ide"
-        GUSU_IDE_PROFILE "${profile}"
-    )
-    set_property(GLOBAL APPEND PROPERTY GUSU_PLUGIN_TARGETS ${target})
-    if(profile STREQUAL "rust")
-        gusu_deploy_plugin_to_app(${target} rust)
-    endif()
-endfunction()
-
-function(gusu_mark_shared_plugin target)
-    set_target_properties(${target} PROPERTIES
-        GUSU_PLUGIN_KIND "shared"
-    )
-    set_property(GLOBAL APPEND PROPERTY GUSU_PLUGIN_TARGETS ${target})
-    gusu_deploy_plugin_to_app(${target} rust)
-endfunction()
-
-# Every gusu view plugin is a standalone library: the loader is not recursive, so the
-# library has to sit directly in <appdir>/plugins, where QcwWorkbench looks.
 function(gusu_add_view_plugin target)
     qt_add_plugin(${target} ${ARGN})
 
@@ -183,16 +148,7 @@ function(gusu_add_view_plugin target)
         Qt6::Widgets
     )
 
-    add_custom_command(TARGET ${target} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/bin/plugins"
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-        "$<TARGET_FILE:${target}>" "${CMAKE_BINARY_DIR}/bin/plugins/"
-        COMMENT "Deploying ${target} to bin/plugins"
-    )
-
-    # A view plugin that is not otherwise marked is shared infrastructure (Problems,
-    # Search, diff, debug views, ...): both products load it.
-    gusu_mark_shared_plugin(${target})
+    gusu_deploy_plugin(${target} "lib/gusu/plugins/gusucommon")
 endfunction()
 
 add_subdirectory(thirdparty)
@@ -208,32 +164,12 @@ add_subdirectory(plugins)
 if(NOT GUSU_USE_SYSTEM_QCW)
     install(TARGETS qcommonworkbench qcwdocking
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+        RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}
     )
 endif()
 
-get_property(gusu_plugin_targets GLOBAL PROPERTY GUSU_PLUGIN_TARGETS)
-list(REMOVE_DUPLICATES gusu_plugin_targets)
-foreach(plugin_target IN LISTS gusu_plugin_targets)
-    install(TARGETS ${plugin_target}
-        LIBRARY DESTINATION ${CMAKE_INSTALL_BINDIR}/plugins
-        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/plugins
-    )
-    get_target_property(plugin_kind ${plugin_target} GUSU_PLUGIN_KIND)
-    get_target_property(plugin_profile ${plugin_target} GUSU_IDE_PROFILE)
-    if(plugin_kind STREQUAL "language" OR plugin_kind STREQUAL "shared" OR plugin_profile STREQUAL "rust")
-        install(TARGETS ${plugin_target}
-            LIBRARY DESTINATION ${CMAKE_INSTALL_BINDIR}/rust/plugins
-            RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}/rust/plugins
-        )
-    endif()
-endforeach()
-
-install(DIRECTORY "${CMAKE_BINARY_DIR}/bin/themes/" DESTINATION "${CMAKE_INSTALL_BINDIR}/themes")
-install(DIRECTORY "${CMAKE_BINARY_DIR}/bin/translations/" DESTINATION "${CMAKE_INSTALL_BINDIR}/translations")
-install(DIRECTORY "${CMAKE_BINARY_DIR}/bin/rust/themes/" DESTINATION "${CMAKE_INSTALL_BINDIR}/rust/themes")
-install(DIRECTORY "${CMAKE_BINARY_DIR}/bin/rust/translations/"
-    DESTINATION "${CMAKE_INSTALL_BINDIR}/rust/translations")
+install(DIRECTORY "${CMAKE_BINARY_DIR}/share/gusu/themes/" DESTINATION "share/gusu/themes")
+install(DIRECTORY "${CMAKE_BINARY_DIR}/share/gusu/translations/" DESTINATION "share/gusu/translations")
 
 install(FILES LICENSE README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md THIRD_PARTY_NOTICES.md
     DESTINATION "${CMAKE_INSTALL_DOCDIR}")
@@ -259,8 +195,9 @@ set(GUSU_RETIRED_PLUGINS
     libgscargoeditor.so
 )
 set(GUSU_RETIRED_PLUGIN_DIRS
-    "${CMAKE_BINARY_DIR}/bin/plugins"
-    "${CMAKE_BINARY_DIR}/bin/rust/plugins"
+    "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucommon"
+    "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucpp"
+    "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusurust"
 )
 foreach(retired IN LISTS GUSU_RETIRED_PLUGINS)
     foreach(plugin_dir IN LISTS GUSU_RETIRED_PLUGIN_DIRS)
@@ -269,6 +206,20 @@ foreach(retired IN LISTS GUSU_RETIRED_PLUGINS)
             message(STATUS "gusu: removed retired plugin ${plugin_dir}/${retired}")
         endif()
     endforeach()
+endforeach()
+
+# The earlier layout kept plugins and resources under bin/. Remove those copies from existing
+# build trees: the app-local resource sources would otherwise find them before the new prefix
+# layout and hide missing migrations.
+foreach(stale_directory IN ITEMS
+    "${CMAKE_BINARY_DIR}/bin/plugins"
+    "${CMAKE_BINARY_DIR}/bin/rust"
+    "${CMAKE_BINARY_DIR}/bin/themes"
+    "${CMAKE_BINARY_DIR}/bin/translations")
+    if(EXISTS "${stale_directory}")
+        file(REMOVE_RECURSE "${stale_directory}")
+        message(STATUS "gusu: removed retired deployment directory ${stale_directory}")
+    endif()
 endforeach()
 
 add_subdirectory(apps)

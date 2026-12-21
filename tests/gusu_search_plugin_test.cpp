@@ -27,6 +27,7 @@
 #include "SuWindow.h"
 #include "SuWorkspacePaths.h"
 #include "TestProjectCreator.h"
+#include "TestPluginPaths.h"
 
 #include <QAction>
 #include <QApplication>
@@ -95,7 +96,7 @@ void check(bool condition, const QString& message)
 
 bool load(const QString& fileName)
 {
-    return QcwPluginLoader::loadPlugin(QDir { QStringLiteral(GUSU_PLUGIN_DIR) }.filePath(fileName));
+    return loadGusuTestPlugin(fileName);
 }
 
 SuSearchResult result(const QString& title, int matches)

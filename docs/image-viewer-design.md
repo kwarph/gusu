@@ -37,7 +37,7 @@ viewer.
 ## 4. Image editor plugin
 
 `plugins/languages/image` builds `gsimageeditor` (`SuImageEditorCreator` plus `SuImageEditor`).
-It is profile-neutral (`gusu_mark_shared_plugin`) and deploys to both product plugin directories.
+It is profile-neutral and deploys to `lib/gusu/plugins/gusucommon`, loaded by both products.
 
 - **File types.** The creator registers the `image` file type (the suffixes above) and associates
   it with the stable view type `gusu.SuImageEditor` (`SuEditorViewTypes::ImageEditor`). The generic

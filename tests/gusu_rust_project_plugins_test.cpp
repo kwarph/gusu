@@ -9,6 +9,7 @@
 #include "SuProjectPreferences.h"
 #include "SuToolchainProvider.h"
 #include "SuWorkspacePaths.h"
+#include "TestPluginPaths.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -36,11 +37,6 @@ void check(bool condition, const QString& message)
     }
 }
 
-bool loadPlugin(const QString& directory, const QString& fileName)
-{
-    return QcwPluginLoader::loadPlugin(QDir { directory }.filePath(fileName));
-}
-
 QString readFile(const QString& path)
 {
     QFile file { path };
@@ -58,16 +54,15 @@ int main(int argc, char** argv)
     QCoreApplication::setApplicationName(QStringLiteral("gusu-rust-project-plugins-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
-    const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgsrustproject.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgsrustproject.so")),
           QStringLiteral("Rust project plugin loads"));
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgscargobuild.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscargobuild.so")),
           QStringLiteral("Cargo build-system plugin loads"));
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgsrusttoolchain.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgsrusttoolchain.so")),
           QStringLiteral("Rust toolchain plugin loads"));
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgscppcmakebuild.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppcmakebuild.so")),
           QStringLiteral("CMake build-system plugin loads"));
-    check(loadPlugin(pluginDirectory, QStringLiteral("libgscpptoolchain.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscpptoolchain.so")),
           QStringLiteral("C/C++ toolchain plugin loads"));
     check(preferencesManager->getPage(QStringLiteral("rust/build/systems/cargo")) != nullptr &&
               preferencesManager->getPage(QStringLiteral("rust/build/toolchains")) != nullptr,

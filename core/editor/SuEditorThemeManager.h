@@ -19,11 +19,12 @@ QT_BEGIN_NAMESPACE
  * @brief Registry and selection policy for editor syntax themes.
  *
  * @details One JSON file per theme (`<Name>.theme`). Built-ins come from the Qt resource,
- * bundled themes from `<applicationDirPath>/themes/editor`, and user themes from
+ * bundled themes from `<prefix>/share/gusu/themes/editor`, and user themes from
  * `<AppConfigLocation>/themes/editor`. Later directories override an earlier theme with the same
- * name, so a user file can replace a built-in or bundled theme. The selection follows the UI
- * theme by default and can be pinned to one theme independently. The manager only covers the
- * editor; Problems/VCS/search colors stay in SuColorScheme.
+ * name, so a user file can replace a built-in or bundled theme. The prefix is the parent of the
+ * executable directory. The selection follows the UI theme by default and can be pinned to one
+ * theme independently. The manager only covers the editor; Problems/VCS/search colors stay in
+ * SuColorScheme.
  */
 class GUSU_EXPORT SuEditorThemeManager
 {

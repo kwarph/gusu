@@ -13,6 +13,7 @@
 #include "SuServices.h"
 #include "SuWindow.h"
 #include "SuWindowCreator.h"
+#include "TestPluginPaths.h"
 
 #include <QApplication>
 #include <QDir>
@@ -47,7 +48,7 @@ void check(bool condition, const QString& message)
 
 bool load(const QString& fileName)
 {
-    return QcwPluginLoader::loadPlugin(QDir { QStringLiteral(GUSU_PLUGIN_DIR) }.filePath(fileName));
+    return loadGusuTestPlugin(fileName);
 }
 
 bool waitFor(const std::function<bool()>& predicate, int timeoutMs)

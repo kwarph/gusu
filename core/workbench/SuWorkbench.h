@@ -7,8 +7,11 @@
 
 #include <QcwWorkbench.h>
 
+#include <QStringList>
+
 QT_BEGIN_NAMESPACE
 
+class QcwResourcePaths;
 class SuWorkbenchPrivate;
 
 /**
@@ -24,7 +27,7 @@ class GUSU_EXPORT SuWorkbench : public QcwWorkbench
 {
     Q_OBJECT
 public:
-    explicit SuWorkbench(const QLatin1String& mainWindowType);
+    explicit SuWorkbench(const QLatin1String& mainWindowType, const QStringList& pluginBuckets);
     ~SuWorkbench() override;
 
     QLatin1String mainWindowType() const;
@@ -38,6 +41,7 @@ public:
 protected:
     bool processCommandLineArguments() override;
     bool setConfigDirectory() override;
+    void configureResourcePaths(QcwResourcePaths& paths) override;
 
     QcwWindow* createWindow() override;
     bool preStart() override;

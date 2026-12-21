@@ -195,9 +195,9 @@ void SuEditorThemeManager::scan() const
     mThemes.clear();
     mLoaded = true;
 
-    // Built-in themes come from the resource, bundled themes from next to the executable, and
-    // user themes from the config directory. Later roots override an earlier theme with the
-    // same name, so the user stays in control of a theme shipped with the application.
+    // Built-in themes come from the resource, bundled themes from the resource prefix, and user
+    // themes from the config directory. Later roots override an earlier theme with the same
+    // name, so the user stays in control of a theme shipped with the application.
     const auto scanRoot = [this](const QString& root)
     {
         const QDir directory { root };
@@ -217,11 +217,12 @@ void SuEditorThemeManager::scan() const
 
     // A library consumer may create the manager without a QCoreApplication instance, in which
     // case applicationDirPath() is empty. Do not turn that into a scan of a relative
-    // "themes/editor" under whatever the process working directory happens to be.
+    // "share/gusu/themes/editor" under whatever the process working directory happens to be.
     const QString applicationDirectory = QCoreApplication::applicationDirPath();
     if (!applicationDirectory.isEmpty())
     {
-        scanRoot(QDir { applicationDirectory }.filePath(QStringLiteral("themes/editor")));
+        const QString prefix = QDir { applicationDirectory }.absoluteFilePath(QStringLiteral(".."));
+        scanRoot(QDir { prefix }.filePath(QStringLiteral("share/gusu/themes/editor")));
     }
 
     // Scan the user root last: it may override a built-in or a theme deployed next to the

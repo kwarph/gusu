@@ -18,6 +18,7 @@
 #include "SuTypeHierarchyTypes.h"
 #include "SuVcsViewTypes.h"
 #include "SuWindow.h"
+#include "TestPluginPaths.h"
 
 #include <QApplication>
 #include <QTextStream>
@@ -58,7 +59,7 @@ QcwView* viewOfType(QcwWindow& window, const QString& type)
 
 bool load(const QString& file)
 {
-    return QcwPluginLoader::loadPlugin(QStringLiteral(GUSU_PLUGIN_DIR) + QLatin1Char { '/' } + file);
+    return loadGusuTestPlugin(file);
 }
 
 SuPerspective* createPerspective(SuWindow* window, const QString& type)

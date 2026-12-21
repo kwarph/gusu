@@ -3,6 +3,7 @@
 
 #include "SuCppWindowTypes.h"
 #include "SuWorkbench.h"
+#include "SuVersion.h"
 
 #include <QApplication>
 
@@ -10,9 +11,10 @@ int main(int argc, char* argv[])
 {
     QApplication app { argc, argv };
 
-    SuWorkbench workbench { SuCppWindowTypes::Window };
+    SuWorkbench workbench { SuCppWindowTypes::Window,
+                            QStringList { QStringLiteral("gusucommon"), QStringLiteral("gusucpp") } };
     if (!workbench.initialize(QStringLiteral("gusu_cpp"), QStringLiteral("Gusu C/C++ IDE"), QStringLiteral("gusu.org"),
-                              QStringLiteral("gusu"), QStringLiteral("0.1.0"), true, true))
+                              QStringLiteral("gusu"), gusuVersion(), true, true))
     {
         return workbench.exitCode();
     }

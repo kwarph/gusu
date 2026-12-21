@@ -6,6 +6,7 @@
 #include "SuGlobalPreferencesPage.h"
 #include "SuPreferenceCategories.h"
 #include "SuPreferencesOverviewPage.h"
+#include "TestPluginPaths.h"
 
 #include <QApplication>
 #include <QLabel>
@@ -24,12 +25,6 @@ namespace
 
 int failures = 0;
 
-const QString& pluginDirectory()
-{
-    static const QString directory = QStringLiteral(GUSU_PLUGIN_DIR);
-    return directory;
-}
-
 void check(bool ok, const QString& message)
 {
     std::fprintf(stderr, "%s %s\n", ok ? "ok  " : "FAIL", qUtf8Printable(message));
@@ -41,7 +36,7 @@ void check(bool ok, const QString& message)
 
 void load(const QString& name, const QString& what)
 {
-    check(QcwPluginLoader::loadPlugin(pluginDirectory() + QLatin1Char('/') + name), what);
+    check(loadGusuTestPlugin(name), what);
 }
 
 void settle()

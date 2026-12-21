@@ -95,42 +95,46 @@ Project types, build systems and run configurations belong to the product's IDE 
 
 ## 5. Deployment layout
 
-Each product owns its executable, application identity and window type:
+All products share one installation prefix and its resource directories:
 
 ```text
-gusu_cpp/
+<prefix>/
   bin/gusu_cpp
-  bin/plugins/             # canonical build-tree plugin directory
-  bin/themes/
-  bin/translations/
-
-gusu_rust/
-  bin/rust/gusu_rust
-  bin/rust/plugins/        # language/shared plugins + Rust IDE profile
-  bin/rust/themes/
-  bin/rust/translations/
+  bin/gusu_rust
+  lib/gusu/plugins/gusucommon/   # profile-neutral language/editor + shared plugins
+  lib/gusu/plugins/gusucpp/      # C++ IDE profile
+  lib/gusu/plugins/gusurust/     # Rust IDE profile
+  share/gusu/themes/
+  share/gusu/translations/
 ```
 
-`gusu_rust` has a private plugin directory populated from the CMake plugin taxonomy: language
-and shared plugins plus the Rust IDE profile. `gusu_cpp` uses the canonical `bin/plugins`
-directory, which is also used by the test suite; the C++ product does not have a separate private
-plugin directory. Language plugins may appear in both products. The important property is that
-each application loads a known plugin set and a single window type.
+Both applications load `gusucommon`; `gusu_cpp` also loads `gusucpp`, and `gusu_rust` also loads
+`gusurust`. `SuWorkbench::configureResourcePaths()` sets the QCW resource namespace `gusu` and
+the application's bucket list; QCW's `QcwResourcePaths` resolves the directories and
+`QcwWorkbench` loads them before any window exists. The prefix is the parent of the executable
+directory, so the build tree (`build/debug`) and an installed prefix use the same relative
+layout.
 
 `QcwPluginLoader` expects a flat plugin directory and does not recurse by default. The paths
-above are packaging paths; the loader is configured with the plugin directory for the product.
-Do not rely on directory nesting alone for isolation.
+above are explicit plugin directories passed to the loader; do not rely on directory nesting
+alone for isolation.
 
 ## 6. Plugin loading and profile filtering
 
 Per-product plugin directories are the isolation mechanism because filtering happens before any
-plugin registers contributions, services or preferences. CMake records each plugin's kind
-(`language`, `shared`, `ide`) and IDE profile (`cpp`, `rust`); the deploy/install rules use those
-properties to populate the product directories.
+plugin registers contributions, services or preferences. CMake does not record a plugin kind or
+profile: each plugin's `CMakeLists.txt` states its destination directly through
+`gusu_deploy_plugin(target "lib/gusu/plugins/<bucket>")`. A profile-neutral plugin goes to
+`gusucommon`; a product-specific plugin goes to `gusucpp` or `gusurust`. The bucket is the only
+deployment classification.
 
 The loader itself does not inspect a plugin's kind or profile. If several products share one
 plugin directory, every plugin in that directory is loaded. Filtering after registration is not
 sufficient: command, service and preference registries are process-global.
+
+The component test suite mirrors this with two macros: `GUSU_PLUGIN_DIR` points at
+`gusucommon`, and tests that need a profile bucket add `GUSU_APP_PLUGIN_DIR` and locate files
+through `tests/TestPluginPaths.h`.
 
 ## 7. Commands, menus and action sets
 
@@ -200,11 +204,15 @@ plugins/
     rust/                  # Rust window, Cargo project, toolchain, preferences
 ```
 
-CMake marks plugin targets with `GUSU_PLUGIN_KIND` and `GUSU_LANGUAGE` or `GUSU_IDE_PROFILE`:
+Each plugin's `CMakeLists.txt` states its contribution directly, for example:
 
-- `gusu_mark_language_plugin(target cpp)`
-- `gusu_mark_ide_plugin(target rust)`
-- `gusu_mark_shared_plugin(target)`
+```cmake
+gusu_deploy_plugin(gsoutline "lib/gusu/plugins/gusucommon")
+gusu_deploy_plugin(gsrustperspective "lib/gusu/plugins/gusurust")
+```
+
+The helper sets both the build output directory and the install destination. There is no
+plugin-kind or IDE-profile target property.
 
 ## 11. Verification
 
@@ -212,8 +220,9 @@ The test suite covers the isolation properties that exist today:
 
 - a product starts without language plugins and opens unknown files in the generic editor;
 - a missing language service degrades gracefully;
-- the Rust product's plugin directory contains the language/shared plugins and the Rust IDE
-  profile, and its application identity and window type are separate from `gusu_cpp`;
+- the Rust and C++ applications load `gusucommon` plus their own profile bucket, and their
+  application identities and window types are separate;
 - the C++ and Rust window types, perspectives and project views are registered through their
   own contracts;
-- the full suite runs with the canonical `bin/plugins` directory.
+- component tests load `gusucommon` by default and the profile bucket explicitly where needed;
+  application smoke tests exercise the `SuWorkbench` bucket configuration.

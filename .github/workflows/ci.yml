@@ -51,8 +51,11 @@ jobs:
         run: |
           cmake --install build/ci --prefix build/install
           test -x build/install/bin/gusu_cpp
-          test -x build/install/bin/rust/gusu_rust
-          test -d build/install/bin/plugins
-          test -d build/install/bin/rust/plugins
+          test -x build/install/bin/gusu_rust
+          test -d build/install/lib/gusu/plugins/gusucommon
+          test -d build/install/lib/gusu/plugins/gusucpp
+          test -d build/install/lib/gusu/plugins/gusurust
+          test -d build/install/share/gusu/themes
+          test -d build/install/share/gusu/translations
           QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME="$PWD/build/install-config" \
             build/install/bin/gusu_cpp --help >/dev/null

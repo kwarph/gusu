@@ -80,7 +80,7 @@ Start the C/C++ product:
 Start the Rust product:
 
 ```bash
-./build/debug/bin/rust/gusu_rust --workspace my-workspace
+./build/debug/bin/gusu_rust --workspace my-workspace
 ```
 
 Run the checks:
@@ -96,7 +96,9 @@ third-party notices:
 cmake --install build/debug --prefix "$HOME/gusu"
 ```
 
-The staged tree uses relative library paths but still expects the system Qt 6.10+ runtime.
+The staged tree puts executables in `bin/`, shared libraries in `lib/`, the gusu plugins in
+`lib/gusu/plugins/<bucket>/`, and themes/translations in `share/gusu/`. It uses relative library
+paths but still expects the system Qt 6.10+ runtime.
 
 Create a `.tar.gz` from the same install layout:
 
