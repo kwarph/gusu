@@ -7,6 +7,22 @@ project(gusu
 
 include(GNUInstallDirs)
 
+# The application prefix has a fixed shared-library directory. GNUInstallDirs may otherwise
+# select lib64 on hosts that use it, while plugin RPATHs and the packaging scripts assume lib.
+if(NOT CMAKE_INSTALL_LIBDIR STREQUAL "lib")
+    message(STATUS "gusu: using lib instead of CMAKE_INSTALL_LIBDIR=${CMAKE_INSTALL_LIBDIR} for the application prefix")
+    set(CMAKE_INSTALL_LIBDIR "lib" CACHE PATH "Object code libraries (gusu prefix layout)" FORCE)
+endif()
+
+# Windows loads a DLL from the directory of the executable before PATH, and qt.conf does not
+# affect that lookup. Keep the DLLs next to the applications on Windows; on other platforms
+# all shared libraries stay in lib/.
+if(WIN32)
+    set(GUSU_LIBRARY_RUNTIME_INSTALL_DIR "${CMAKE_INSTALL_BINDIR}")
+else()
+    set(GUSU_LIBRARY_RUNTIME_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}")
+endif()
+
 if(UNIX AND NOT APPLE)
     # Executables live in bin/, libraries in lib/, and gusu plugins in lib/gusu/plugins/<bucket>.
     # The entries that do not match a target's location are harmless; one install RPATH covers
@@ -24,16 +40,41 @@ set(CMAKE_AUTORCC ON)
 
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
+# The real-clangd outline test points clangd at the build's compile database. Generate it
+# by default so Release and CI builds exercise the same path as a local Debug build.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     message(STATUS "Setting build type to 'Debug' as none was specified.")
     set(CMAKE_BUILD_TYPE Debug CACHE STRING "Choose the type of build." FORCE)
     set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug" "Release" "MinSizeRel" "RelWithDebInfo")
 endif()
 
-add_compile_options(
-    $<$<COMPILE_LANGUAGE:CXX>:-Werror=uninitialized>
-    $<$<COMPILE_LANGUAGE:CXX>:-Werror=return-type>
-)
+# gusu adds QCW with EXCLUDE_FROM_ALL: its libraries are used, but its test executables are
+# not built. If QCW still registers them with CTest, the suite contains tests whose
+# executables do not exist. Keep the embedded QCW tests disabled; gusu has its own suite.
+set(QCW_BUILD_TESTS OFF CACHE BOOL "Build the QCW test suite" FORCE)
+set(QCWDOCK_BUILD_TESTS OFF CACHE BOOL "Build the QCW docking test suite" FORCE)
+
+# QCW and qcwdocking currently add GCC-style -Werror=... flags unconditionally. Do not let
+# those options break an MSVC build; the warning policy can be restored once QCW guards its
+# flags for MSVC.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    set(QCW_TREAT_WARNINGS_AS_ERRORS OFF CACHE BOOL "Treat QCW warnings as errors" FORCE)
+    set(QCWDOCK_TREAT_WARNINGS_AS_ERRORS OFF CACHE BOOL "Treat qcwdocking warnings as errors" FORCE)
+endif()
+
+if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+    add_compile_options(
+        $<$<COMPILE_LANGUAGE:CXX>:/we4700>
+        $<$<COMPILE_LANGUAGE:CXX>:/we4715>
+    )
+else()
+    add_compile_options(
+        $<$<COMPILE_LANGUAGE:CXX>:-Werror=uninitialized>
+        $<$<COMPILE_LANGUAGE:CXX>:-Werror=return-type>
+    )
+endif()
 
 if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     add_compile_definitions(GUSU_DEBUG)
@@ -164,7 +205,7 @@ add_subdirectory(plugins)
 if(NOT GUSU_USE_SYSTEM_QCW)
     install(TARGETS qcommonworkbench qcwdocking
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-        RUNTIME DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        RUNTIME DESTINATION ${GUSU_LIBRARY_RUNTIME_INSTALL_DIR}
     )
 endif()
 
@@ -174,10 +215,23 @@ install(DIRECTORY "${CMAKE_BINARY_DIR}/share/gusu/translations/" DESTINATION "sh
 install(FILES LICENSE README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md THIRD_PARTY_NOTICES.md
     DESTINATION "${CMAKE_INSTALL_DOCDIR}")
 install(DIRECTORY docs/manual DESTINATION "${CMAKE_INSTALL_DOCDIR}")
-install(DIRECTORY thirdparty
-    DESTINATION "${CMAKE_INSTALL_DOCDIR}"
-    FILES_MATCHING PATTERN "LICENSE*"
+# Install the third-party license files without copying the vendored source tree (or any
+# nested build directories) into share/doc. Preserve each file's directory below thirdparty/.
+file(GLOB_RECURSE GUSU_THIRDPARTY_FILES
+    LIST_DIRECTORIES false
+    CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/*"
 )
+foreach(thirdparty_file IN LISTS GUSU_THIRDPARTY_FILES)
+    get_filename_component(thirdparty_name "${thirdparty_file}" NAME)
+    file(RELATIVE_PATH thirdparty_relative "${CMAKE_CURRENT_SOURCE_DIR}" "${thirdparty_file}")
+    if(thirdparty_name MATCHES "^LICENSE"
+            AND NOT thirdparty_relative MATCHES "(^|/)build(/|$)"
+            AND NOT thirdparty_relative MATCHES "(^|/)\\.git(/|$)")
+        get_filename_component(thirdparty_dir "${thirdparty_relative}" DIRECTORY)
+        install(FILES "${thirdparty_file}" DESTINATION "${CMAKE_INSTALL_DOCDIR}/${thirdparty_dir}")
+    endif()
+endforeach()
 install(FILES
     core/resources/icons/codicons/LICENSE
     core/resources/icons/codicons/LICENSE-CODE
@@ -257,15 +311,4 @@ if(GUSU_USE_SYSTEM_QCW)
         DESTINATION "${GUSU_CMAKE_DIR}")
 else()
     message(STATUS "gusu: CMake package install disabled (bundled QCW is not exported)")
-endif()
-
-if(UNIX)
-    set(CPACK_PACKAGE_NAME "gusu")
-    set(CPACK_PACKAGE_VENDOR "gusu contributors")
-    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Native C/C++ and Rust IDE")
-    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-    set(CPACK_PACKAGE_FILE_NAME "gusu-${PROJECT_VERSION}-${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}")
-    set(CPACK_GENERATOR "TGZ")
-    set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE")
-    include(CPack)
 endif()

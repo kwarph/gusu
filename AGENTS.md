@@ -60,16 +60,24 @@ QT_QPA_PLATFORM=offscreen \
   `cmake -S . -B build/debug -DGUSU_USE_SYSTEM_QCW=ON -DQCW_PREFIX="$HOME/Libs"`。
 - QCW 及其嵌套 `qcw-docking` 跟随 main、不钉 tag；更新顺序：先 qcw-docking，再 qcw 指针，
   最后 gusu 的 `thirdparty/qcw` 指针。提交信息用 `deps: ...`。
-- 构建树就是应用前缀：`bin/` 放可执行文件，`lib/` 放共享库，gusu 插件放
+- 构建树和安装树就是应用前缀：`bin/` 放可执行文件，gusu 插件放
   `lib/gusu/plugins/<bucket>/`（`gusucommon`、`gusucpp`、`gusurust`），主题/翻译放
   `share/gusu/{themes,translations}`，文档放 `share/doc/gusu`。`gusu_rust` 与
-  `gusu_cpp` 同在 `bin/`；构建树不复制系统 Qt。
+  `gusu_cpp` 同在 `bin/`；构建树不复制 Qt。Linux 的共享库在 `lib/`；Windows 的加载器
+  不会搜索 `lib/` 来解析 exe 的导入表，因此 Windows 构建/安装把 gusu/QCW 的 DLL 放
+  `bin/`，gusu 与 Qt 插件仍放 `lib/`。
+- 发布包由 `scripts/package-linux.sh`（Release build，需要 `patchelf`）和
+  `scripts/package-windows.ps1`（`windeployqt`）生成到 `dist/`；CI 和 release workflow
+  调用同一套脚本。Linux 包把 Qt 库和非系统依赖收进 `lib/`（系统仍需提供 C/C++ 运行时和
+  图形/显示驱动栈），Windows 包把 Qt DLL 与应用 DLL 一起放在 `bin/`。
 - `SuWorkbench::configureResourcePaths()` 把资源命名空间设为 `gusu` 并给出本应用的
   plugin bucket；QCW 的 `QcwResourcePaths` 解析 `lib/gusu/plugins`、`share/gusu` 等目录。
   每个插件 CMakeLists 直接调用 `gusu_deploy_plugin(target "lib/gusu/plugins/<bucket>")`，
   不再使用 kind/profile 元数据。
 - 测试默认把 `GUSU_PLUGIN_DIR` 指向 `gusucommon`；需要 C++/Rust IDE profile 插件的测试再加
   `GUSU_APP_PLUGIN_DIR`，并用 `tests/TestPluginPaths.h` 的 `loadGusuTestPlugin()` 查找。
+- gusu 以 `EXCLUDE_FROM_ALL` 嵌入 QCW；`QCW_BUILD_TESTS` 和 `QCWDOCK_BUILD_TESTS` 在
+  gusu 构建中强制关闭，避免 CTest 注册没有构建的 QCW 测试。QCW 测试在 QCW 仓库单独构建。
 - **只有目录结构变更才默认全量重建；普通修改/新增文件用增量构建。** 移动或重命名源文件/目录、
   增删插件目标、把源文件加入或移出 target 时，先 `cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug`，
   再 `cmake --build build/debug -j6`；只有增量构建出现无法解释的陈旧符号、链接错误或 ABI 崩溃时，

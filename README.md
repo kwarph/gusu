@@ -5,8 +5,9 @@ workbench. It combines project management, editors with tree-sitter syntax and l
 intelligence, build/run/debug, search, version control, Markdown preview and an image viewer in
 one application.
 
-> **Preview status:** this is a `0.1.x` preview. Linux (X11/Wayland) is the supported platform;
-> Windows and macOS are not yet validated. See the
+> **Preview status:** this is a `0.1.x` preview. Linux (X11/Wayland) is the reference platform.
+> CI builds, packages and smoke-tests Windows; the full test suite and feature
+> validation are still Linux-first. macOS is not yet validated. See the
 > [user manual](docs/manual/index.md) for the complete capability and limitation list.
 
 ## Screenshots
@@ -89,22 +90,44 @@ Run the checks:
 ctest --test-dir build/debug -j6 --output-on-failure
 ```
 
-To stage an installable tree with the applications, plugins, themes, translations, manuals and
-third-party notices:
+To inspect the gusu install tree on its own (Qt is added by the packaging scripts):
 
 ```bash
 cmake --install build/debug --prefix "$HOME/gusu"
 ```
 
-The staged tree puts executables in `bin/`, shared libraries in `lib/`, the gusu plugins in
-`lib/gusu/plugins/<bucket>/`, and themes/translations in `share/gusu/`. It uses relative library
-paths but still expects the system Qt 6.10+ runtime.
+The tree puts executables in `bin/`, shared libraries in `lib/`, the gusu plugins in
+`lib/gusu/plugins/<bucket>/`, and themes/translations in `share/gusu/`. The install step alone
+does not add Qt; the packaging scripts below do.
 
-Create a `.tar.gz` from the same install layout:
+Build a release package with the Qt runtime from a Release build:
 
 ```bash
-cpack --config build/debug/CPackConfig.cmake -B build/packages
+cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -G Ninja
+cmake --build build/release -j6
+ctest --test-dir build/release -j6 --output-on-failure
+scripts/package-linux.sh --build-dir build/release
 ```
+
+The Linux script requires `patchelf`. It writes `dist/gusu-<version>-Linux-<arch>.tar.gz` with
+the Qt libraries in `lib/`, the selected Qt plugins in `lib/qt6/plugins/`, Qt and gusu
+translations in `share/gusu/translations/`, and `bin/qt.conf`. The package still relies on the
+target's C/C++ runtime and graphics/display-driver stack (OpenGL, EGL, GLX and Vulkan); other
+shared-library dependencies are bundled. Windows releases are built from a Visual Studio
+environment with:
+
+```powershell
+cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DGUSU_BUILD_TESTS=OFF -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl
+cmake --build build/release -j6
+.\scripts\package-windows.ps1 -BuildDir build/release
+```
+
+On Windows the Qt, gusu and QCW DLLs are placed next to the executables in `bin/` because the
+Windows loader does not search `lib/` for an executable's imports; the gusu and Qt plugins stay
+under `lib/`. With an MSVC build, windeployqt places the Visual C++ Redistributable installer
+in `bin/` (for example `vc_redist.x64.exe`); run it on machines that do not already have the
+MSVC runtime. The scripts run packaged smoke tests and validate the staged layout before
+creating the archive.
 
 See [Getting started](docs/manual/getting-started.md) for first-project instructions and
 [Preferences and key bindings](docs/manual/preferences-keybindings.md) for toolchain setup.

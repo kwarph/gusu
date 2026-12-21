@@ -27,10 +27,10 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build libgl1-mesa-dev libxkbcommon-x11-0 libxkbcommon-dev \
+          sudo apt-get install -y ninja-build patchelf xvfb libgl1-mesa-dev libxkbcommon-x11-0 libxkbcommon-dev \
             libxcb-cursor0 libxcb-xinerama0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
             libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xfixes0 libxcb-xkb1 \
-            libfontconfig1 libfreetype6
+            libxcb-util1 libxcb-xinput0 libfontconfig1 libfreetype6
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
@@ -39,7 +39,7 @@ jobs:
           cache: true
 
       - name: Configure
-        run: cmake -S . -B build/ci -DCMAKE_BUILD_TYPE=Debug -G Ninja
+        run: cmake -S . -B build/ci -DCMAKE_BUILD_TYPE=Release -G Ninja
 
       - name: Build
         run: cmake --build build/ci -j2
@@ -47,15 +47,74 @@ jobs:
       - name: Test
         run: ctest --test-dir build/ci -j2 --output-on-failure
 
-      - name: Install smoke test
+      - name: Package
+        run: scripts/package-linux.sh --build-dir build/ci --output-dir dist
+
+      - name: X11 smoke test
         run: |
-          cmake --install build/ci --prefix build/install
-          test -x build/install/bin/gusu_cpp
-          test -x build/install/bin/gusu_rust
-          test -d build/install/lib/gusu/plugins/gusucommon
-          test -d build/install/lib/gusu/plugins/gusucpp
-          test -d build/install/lib/gusu/plugins/gusurust
-          test -d build/install/share/gusu/themes
-          test -d build/install/share/gusu/translations
-          QT_QPA_PLATFORM=offscreen XDG_CONFIG_HOME="$PWD/build/install-config" \
-            build/install/bin/gusu_cpp --help >/dev/null
+          stage_dir=$(find build/ci/package/linux -mindepth 1 -maxdepth 1 -type d -name 'gusu-*' | head -n1)
+          test -n "$stage_dir"
+          smoke_root=$(mktemp -d)
+          trap 'rm -rf "$smoke_root"' EXIT
+          mkdir -p "$smoke_root"/{home,config,cache,data,state,runtime}
+          chmod 700 "$smoke_root/runtime"
+          xvfb-run -a timeout --kill-after=2 15 env -u QT_PLUGIN_PATH -u QML2_IMPORT_PATH -u QML_IMPORT_PATH \
+            -u QT_QPA_PLATFORM_PLUGIN_PATH -u LD_LIBRARY_PATH -u LD_PRELOAD \
+            HOME="$smoke_root/home" XDG_CONFIG_HOME="$smoke_root/config" \
+            XDG_CACHE_HOME="$smoke_root/cache" XDG_DATA_HOME="$smoke_root/data" \
+            XDG_STATE_HOME="$smoke_root/state" XDG_RUNTIME_DIR="$smoke_root/runtime" \
+            QT_QPA_PLATFORM=xcb "$stage_dir/bin/gusu_cpp" --help >/dev/null
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: gusu-linux
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    name: Windows / Qt 6.10
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Check out submodules
+        shell: pwsh
+        run: |
+          git submodule update --init
+          git -C thirdparty/qcw config submodule.third_party/qcw-docking.url https://github.com/kwarph/qcw-docking.git
+          git -C thirdparty/qcw submodule update --init --recursive
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.10.1'
+          arch: 'win64_msvc2022_64'
+          cache: true
+
+      - name: Configure
+        shell: pwsh
+        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release -DGUSU_BUILD_TESTS=OFF -DQCW_BUILD_TESTS=OFF -DQCWDOCK_BUILD_TESTS=OFF -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl
+
+      - name: Build
+        shell: pwsh
+        run: cmake --build build/ci -j2
+
+      - name: Package
+        shell: pwsh
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/package-windows.ps1 -BuildDir build/ci -OutputDir dist
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: gusu-windows
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 7

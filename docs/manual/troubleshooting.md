@@ -67,8 +67,9 @@ reload leaves the unsaved buffer intact. See [Workspace and projects](workspace-
 
 ## Supported platform and known boundaries
 
-- The public preview is Linux-first. Windows and macOS are not yet validated; POSIX shell
-  commands and path assumptions remain in some build and test paths.
+- The public preview is Linux-first. CI builds, packages and smoke-tests Windows, but the full
+  test suite and feature validation remain Linux-first; macOS is not yet validated. POSIX
+  shell commands and path assumptions remain in some build and test paths.
 - Language features for XML, CSS and Shell are syntax-only: no language server, preview,
   validation, formatter or Outline. HTML has a static preview but no language server,
   validation, formatter or Outline.

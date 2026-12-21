@@ -4,7 +4,8 @@
 
 Building the preview from source needs:
 
-- Linux (X11 or Wayland); Windows and macOS are not validated yet;
+- Linux (X11 or Wayland); Windows builds and packages are covered by CI, but the full test
+  suite is currently Linux-first; macOS is not validated yet;
 - CMake 3.23 or newer and a C++17 compiler;
 - Qt 6.10 or newer with the `Widgets`, `Concurrent` and `Svg` components;
 - Ninja (recommended generator) and Git;
@@ -61,8 +62,8 @@ Run the test suite:
 ctest --test-dir build/debug -j6 --output-on-failure
 ```
 
-Stage an installable layout (applications, plugins, themes, translations, documentation and
-notices) with:
+Stage the gusu install layout (applications, plugins, themes, translations, documentation
+and notices) on its own (Qt is added by the packaging scripts) with:
 
 ```bash
 cmake --install build/debug --prefix "$HOME/gusu"
@@ -70,13 +71,16 @@ cmake --install build/debug --prefix "$HOME/gusu"
 
 The staged layout uses one application prefix: executables in `bin/`, shared libraries in
 `lib/`, gusu plugins in `lib/gusu/plugins/<bucket>/`, and themes/translations in
-`share/gusu/`. It uses relative library paths and still expects the system Qt 6.10+ runtime.
+`share/gusu/`. The install step does not add Qt.
 
-Create a release tarball from the same layout with:
-
-```bash
-cpack --config build/debug/CPackConfig.cmake -B build/packages
-```
+Create a release package with the Qt runtime from a Release build with
+`scripts/package-linux.sh` (requires `patchelf`) or `scripts/package-windows.ps1` on Windows.
+The scripts add the Qt runtime, write `bin/qt.conf`, validate the layout and run packaged
+smoke tests. Linux packages keep the Qt libraries in `lib/` and the Qt plugins in
+`lib/qt6/plugins/`; Windows packages put the Qt, gusu and QCW DLLs in `bin/` because the
+Windows loader does not search `lib/` for an executable's imports. An MSVC Windows package
+also carries the Visual C++ Redistributable installer in `bin/`; run it on machines that do
+not already have the MSVC runtime.
 
 The test suite uses the offscreen Qt platform and its own per-test configuration roots. Real
 clangd/Git/GDB/LLDB/Meson/Make tests are skipped with code 77 when the corresponding tool is

@@ -6,30 +6,47 @@ history.
 
 ## Release scope
 
-- Linux is the supported platform for the preview release. Windows and macOS jobs are added only
-  after the POSIX path, plugin suffix and settings-location assumptions are resolved.
-- The preview package contains `gusu_cpp` and `gusu_rust` in `bin/`, shared libraries in `lib/`,
-  the gusu plugin buckets under `lib/gusu/plugins/`, editor themes and translations under
-  `share/gusu/`, the user manual under `share/doc/gusu/` and third-party notices.
+- Linux and Windows are built and packaged by CI and the preview release workflow. macOS
+  packaging is not part of the preview release yet. The full ctest suite runs on Linux; the
+  Windows job currently builds, packages and smoke-tests the applications.
+- The Linux package bundles the Qt runtime, Qt plugins, Qt translations and the non-system
+  shared libraries they need. It leaves the C/C++ runtime and the graphics/display-driver stack
+  to the target system. It contains `gusu_cpp` and `gusu_rust` in `bin/`, shared libraries in
+  `lib/`, the gusu plugin buckets under `lib/gusu/plugins/`, Qt plugins under
+  `lib/qt6/plugins/`, editor themes and translations under `share/gusu/`, the user manual under
+  `share/doc/gusu/` and third-party notices.
+- The Windows package bundles the same application data. Because the Windows loader does not
+  search `lib/` for an executable's imports, the Qt, gusu and QCW DLLs are in `bin/`; the gusu
+  and Qt plugin buckets remain under `lib/`. Both packages include `bin/qt.conf`.
+- With an MSVC build, windeployqt places the Visual C++ Redistributable installer in `bin/`
+  rather than loose CRT DLLs. It must be present in the archive and documented for machines
+  that do not already have the MSVC runtime.
 
 ## Pre-release verification
 
-- [ ] `cmake --build build/debug -j6` completes.
-- [ ] `ctest --test-dir build/debug -j6 --output-on-failure` passes.
-- [ ] `cmake --install build/debug --prefix "$PWD/build/install-test"` produces a staged tree
-  whose `gusu_cpp` and `gusu_rust` start in offscreen mode with that layout.
-- [ ] The staged tree has `bin/gusu_cpp` and `bin/gusu_rust` directly in `bin/`, all gusu
-  plugins under `lib/gusu/plugins/{gusucommon,gusucpp,gusurust}/`, and the QCW/editor themes and
-  translations under `share/gusu/`.
-- [ ] `QT_QPA_PLATFORM=offscreen build/install-test/bin/gusu_cpp --help` and
-  `QT_QPA_PLATFORM=offscreen build/install-test/bin/gusu_rust --help` exit successfully.
-- [ ] `cpack --config build/debug/CPackConfig.cmake -B build/packages` produces the release
-  tarball.
+- [ ] `cmake --build build/release -j6` completes.
+- [ ] The Linux test suite (`ctest --test-dir build/release -j6 --output-on-failure`) passes.
+- [ ] `scripts/package-linux.sh --build-dir build/release` produces a tarball in `dist/` and
+  its packaged smoke tests pass.
+- [ ] `scripts/package-windows.ps1 -BuildDir build/release` produces a zip in `dist/` and its
+  packaged smoke tests pass.
+- [ ] The Linux archive has `gusu_cpp` and `gusu_rust` in `bin/`, the Qt runtime in `lib/`, the
+  gusu plugins under `lib/gusu/plugins/{gusucommon,gusucpp,gusurust}/`, the Qt plugins under
+  `lib/qt6/plugins/`, and the themes/translations under `share/gusu/`.
+- [ ] The Windows archive has the applications and their Qt/gusu/QCW DLLs in `bin/`, the gusu
+  plugins in `lib/gusu/plugins/{gusucommon,gusucpp,gusurust}/`, and the Qt plugins under
+  `lib/qt6/plugins/`.
+- [ ] A package starts from an extracted directory on a machine without the build tree; the
+  Windows package starts without a Qt installation in `PATH`.
+- [ ] If the Windows package is an MSVC build, verify `bin/` contains the Visual C++
+  Redistributable installer (or that the required runtime DLLs are bundled) and that the
+  prerequisite is documented.
 - [ ] The manual builds with MkDocs and all navigation entries resolve.
 - [ ] README screenshots match the current UI and contain no private paths or credentials.
 - [ ] No development-process records, draft status notes or links to local archives remain in
   the design documents.
-- [ ] `THIRD_PARTY_NOTICES.md` matches the dependencies in the tree.
+- [ ] `THIRD_PARTY_NOTICES.md` matches the dependencies in the tree, including the bundled Qt
+  runtime.
 
 ## Release actions
 
@@ -38,19 +55,28 @@ history.
 - [ ] Enable GitHub Pages with **Source: GitHub Actions**, then allow the `docs` workflow to
   publish the manual.
 - [ ] Push a `v0.1.0` tag to trigger `.github/workflows/release.yml`; review the generated
-  prerelease notes and tarball before announcing the release.
+  prerelease notes and both the Linux and Windows packages before announcing the release.
 - [ ] Confirm the QCW submodule setup documented in [README](../README.md) and
   [Getting started](manual/getting-started.md) works for a fresh clone. The nested
   `qcw-docking` URL is SSH; the documented explicit HTTPS configuration works around it.
 
 ## Verification commands
 
+Linux:
+
 ```bash
-cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -G Ninja
-cmake --build build/debug -j6
-ctest --test-dir build/debug -j6 --output-on-failure
-cmake --install build/debug --prefix "$PWD/build/install-test"
-cpack --config build/debug/CPackConfig.cmake -B build/packages
+cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -G Ninja
+cmake --build build/release -j6
+ctest --test-dir build/release -j6 --output-on-failure
+scripts/package-linux.sh --build-dir build/release
+```
+
+Windows (from a Visual Studio developer environment):
+
+```powershell
+cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DGUSU_BUILD_TESTS=OFF -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl
+cmake --build build/release
+.\scripts\package-windows.ps1 -BuildDir build/release
 ```
 
 ## Manual verification
@@ -62,4 +88,5 @@ cpack --config build/debug/CPackConfig.cmake -B build/packages
 - [ ] Start `gusu_rust`, create a Cargo project, edit, build and debug it.
 - [ ] Check **Help > User Manual**, **Help > About** and **Help > About Plugins** in both products;
   the About dialog shows the version, Qt, platform and loaded plugins.
-- [ ] Check that the installation tree works without the build tree.
+- [ ] Check that each extracted release package works without the build tree and without a
+  separately installed Qt.

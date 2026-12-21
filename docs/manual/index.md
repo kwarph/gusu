@@ -6,9 +6,10 @@ navigating code, building, running and debugging, version control, Markdown prev
 preferences.
 
 !!! note "Preview status"
-    The current public preview is Linux-first. Windows and macOS builds are not yet supported
-    or validated. See [Troubleshooting and limitations](troubleshooting.md) for the exact
-    boundaries of this release.
+    The current public preview is Linux-first. CI builds, packages and smoke-tests
+    Windows, but the full test suite and feature validation remain Linux-first. macOS is not
+    yet supported or validated. See [Troubleshooting and limitations](troubleshooting.md) for
+    the exact boundaries of this release.
 
 ## Find a task
 
