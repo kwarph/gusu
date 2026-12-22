@@ -483,12 +483,13 @@ $qtConfContent = "[Paths]`r`nPrefix = ..`r`nLibraries = bin`r`nPlugins = lib/qt6
 [System.IO.File]::WriteAllText($qtConfPath, $qtConfContent, [System.Text.Encoding]::ASCII)
 
 # Verify the Windows-specific layout: the applications and their DLLs are together in bin/.
+# Qt6Concurrent needs no entry here: QtConcurrent::run is header-only in practice, so the
+# binaries have no PE import from Qt6Concurrent.dll even though CMake links Qt6::Concurrent.
 $requiredQtDlls = @(
     "Qt6Core.dll",
     "Qt6Gui.dll",
     "Qt6Widgets.dll",
-    "Qt6Svg.dll",
-    "Qt6Concurrent.dll"
+    "Qt6Svg.dll"
 )
 foreach ($dll in $requiredQtDlls) {
     Assert-File (Join-Path $binDir $dll) "Qt runtime DLL"
