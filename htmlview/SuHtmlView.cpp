@@ -120,11 +120,10 @@ void collectHtmlText(const litehtml::element::ptr& element, QString& buffer, QLi
     }
     if (element->is_text())
     {
-        const std::shared_ptr<litehtml::render_item> render = element->get_render_item();
-        if (!render || !render->is_visible())
-        {
-            return;
-        }
+        // Line layout folds whitespace text nodes into line breaks by marking their render item
+        // as skipped. The text is still part of the reading order and separates the inline
+        // content on either side ("jump, other"), so do not drop it here. Hidden text is already
+        // excluded by the display:none and visibility checks above.
         QString text;
         if (const std::string* rendered = element->rendered_text())
         {
