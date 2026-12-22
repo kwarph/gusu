@@ -132,6 +132,9 @@ namespace litehtml
 
         std::unique_ptr<std::vector<wrapped_text_fragment>> m_text_fragments;
         bool                                                m_is_text_fragment = false;
+        // Byte range in display_text() painted by a wrapped text-fragment render item.
+        size_t                                              m_text_fragment_offset = 0;
+        size_t                                              m_text_fragment_length = 0;
         // Resolved bidi direction of this text run on the line it was placed on; a text fragment carries the
         // direction resolved for its line item, a plain inline-text item the direction of the whole run.
         css_direction m_text_direction = css_direction_ltr;
@@ -807,15 +810,15 @@ namespace litehtml
         bool collapse_top_margin() const
         {
             return !src_el()->is_block_formatting_context() && m_borders.top == 0_px && m_padding.top == 0_px &&
-                   m_element->in_normal_flow() && m_element->css().get_float() == float_none && m_margins.top >= 0_px &&
-                   !is_flex_item() && !is_grid_item() && !is_root();
+                   m_element->in_normal_flow() && m_element->css().get_float() == float_none && !is_flex_item() &&
+                   !is_grid_item() && !is_root();
         }
 
         bool collapse_bottom_margin() const
         {
             return !src_el()->is_block_formatting_context() && m_borders.bottom == 0_px && m_padding.bottom == 0_px &&
-                   m_element->in_normal_flow() && m_element->css().get_float() == float_none &&
-                   m_margins.bottom >= 0_px && !is_flex_item() && !is_grid_item() && !is_root();
+                   m_element->in_normal_flow() && m_element->css().get_float() == float_none && !is_flex_item() &&
+                   !is_grid_item() && !is_root();
         }
 
         bool is_visible() const
@@ -842,7 +845,7 @@ namespace litehtml
         // How far position: relative moves this element (0, 0 when it isn't relatively positioned)
         position relative_shift(const containing_block_context& containing_block_size) const;
         void     calc_outlines(pixel_t parent_width);
-        pixel_t  calc_auto_margins(pixel_t parent_width); // returns left margin
+        pixel_t  calc_auto_margins(pixel_t parent_width, bool containing_block_rtl = false); // returns left margin delta
 
         virtual std::shared_ptr<render_item> init();
         /**
@@ -856,20 +859,22 @@ namespace litehtml
         // The first in-flow line box or table row, without a synthesized fallback baseline.
         virtual std::optional<pixel_t> get_first_in_flow_baseline();
         /**
-         * Get first baseline position. Default position is element bottom without bottom margin.
+         * Get first baseline position. The default is the bottom margin edge (CSS 2.1 10.8.1),
+         * which is the baseline of a replaced element or an inline-block without in-flow line boxes.
          * @returns offset of the first baseline from element top
          */
         virtual pixel_t get_first_baseline()
         {
-            return height() - margin_bottom();
+            return height();
         }
         /**
-         * Get the last baseline position.  The default position is element bottom without bottom margin.
+         * Get the last baseline position. The default is the bottom margin edge (CSS 2.1 10.8.1),
+         * which is the baseline of a replaced element or an inline-block without in-flow line boxes.
          * @returns offset of the last baseline from element top
          */
         virtual pixel_t get_last_baseline()
         {
-            return height() - margin_bottom();
+            return height();
         }
         /**
          * Whether the box or one of its in-flow descendants has a line box. An inline block without
@@ -985,6 +990,19 @@ namespace litehtml
         bool is_text_fragment() const
         {
             return m_is_text_fragment;
+        }
+        size_t text_fragment_offset() const
+        {
+            return m_text_fragment_offset;
+        }
+        size_t text_fragment_length() const
+        {
+            return m_text_fragment_length;
+        }
+        void set_text_fragment_range(size_t offset, size_t length)
+        {
+            m_text_fragment_offset = offset;
+            m_text_fragment_length = length;
         }
         void set_is_text_fragment(bool v)
         {
@@ -1114,6 +1132,11 @@ namespace litehtml
         void get_rendering_boxes(const std::function<void(const position&)>& redraw_box,
                                  bool                                        include_outline = true) const;
     };
+
+    // Paints an element together with any opacity, mask, blend and transform layer around it.
+    void draw_element_layer(const std::shared_ptr<render_item>& el, uint_ptr hdc, pixel_t x, pixel_t y,
+                            const position* clip, const clipping* draw_clipping, const clipping* cur_clipping,
+                            const clipping* abs_clipping, const clipping* fixed_clipping);
 } // namespace litehtml
 
 #endif // LITEHTML_RENDER_ITEM_H

@@ -58,6 +58,7 @@ namespace litehtml
         {
             element_type type = type_inline_start;
             position     pos;
+            size_t       box_index = 0; // Index of this fragment in the element's inline boxes.
         };
 
       private:
@@ -85,6 +86,17 @@ namespace litehtml
 
         position&       pos();
         const position& pos() const;
+        size_t get_inline_box_index() const
+        {
+            return is_inline_part() ? m_state.get<inline_box>().box_index : 0;
+        }
+        void set_inline_box_index(size_t index)
+        {
+            if(is_inline_part())
+            {
+                m_state.get<inline_box>().box_index = index;
+            }
+        }
         void            place_to(pixel_t x, pixel_t y);
         pixel_t         width() const;
         pixel_t         top() const;
@@ -255,9 +267,11 @@ namespace litehtml
             const pixel_t avail = m_right - m_left - m_width - clone_closing_width();
             return avail > 0_px ? avail : 0_px;
         }
+        bool can_fit_float(pixel_t width) const;
 
         void    add_item(line_box_item item);
         bool    can_hold(const line_box_item& item, white_space ws) const;
+        bool    can_break_before(const line_box_item& item) const;
         bool    is_empty() const;
         pixel_t baseline() const;
         pixel_t top_margin() const;

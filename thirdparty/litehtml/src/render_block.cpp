@@ -12,13 +12,18 @@
 
 litehtml::pixel_t litehtml::render_item_block::place_float(const std::shared_ptr<render_item>& el, pixel_t top,
                                                            const containing_block_context& self_size,
-                                                           formatting_context*             fmt_ctx)
+                                                           formatting_context* fmt_ctx, bool reflow_line)
 {
-    pixel_t line_top  = fmt_ctx->get_cleared_top(el, top);
-    pixel_t line_left = 0_px;
+    const pixel_t line_top   = fmt_ctx->get_cleared_top(el, top);
+    const pixel_t ret_width  = el->render(0_px, line_top, self_size, fmt_ctx);
+    return position_float(el, ret_width, self_size, fmt_ctx, reflow_line);
+}
 
-    auto ret_width = el->render(line_left, line_top, self_size, fmt_ctx);
-
+litehtml::pixel_t litehtml::render_item_block::position_float(const std::shared_ptr<render_item>& el,
+                                                              pixel_t rendered_width,
+                                                              const containing_block_context& self_size,
+                                                              formatting_context* fmt_ctx, bool reflow_line)
+{
     formatting_context::new_position new_pos;
     formatting_context::el_position  el_pos;
     el_pos.el_pos           = el->pos();
@@ -40,9 +45,12 @@ litehtml::pixel_t litehtml::render_item_block::place_float(const std::shared_ptr
         el->pos().x = new_pos.left + el->content_offset_left();
         el->pos().y = new_pos.top + el->content_offset_top();
     }
-    ret_width += self_size.render_width.value - new_pos.width;
+    auto ret_width = rendered_width + self_size.render_width.value - new_pos.width;
     fmt_ctx->add_float(el, self_size.context_idx);
-    fix_line_width(el->src_el()->css().get_float(), self_size, fmt_ctx);
+    if(reflow_line)
+    {
+        fix_line_width(el->src_el()->css().get_float(), self_size, fmt_ctx);
+    }
 
     return ret_width;
 }
@@ -157,6 +165,11 @@ std::shared_ptr<litehtml::render_item> litehtml::render_item_block::init()
                 {
                     not_ws_added = true;
                 }
+            } else if(el->src_el()->is_float() && not_ws_added)
+            {
+                // A float that follows inline content stays in the same anonymous block so line
+                // layout places it on the current line and reflows the inline content around it.
+                inlines.push_back(std::move(el));
             } else
             {
                 if(not_ws_added)
@@ -296,10 +309,12 @@ litehtml::pixel_t litehtml::render_item_block::_render(pixel_t x, pixel_t y,
     pixel_t natural_width = 0_px;
     if(clamped)
     {
+        const auto               old_margins    = m_margins;
         containing_block_context natural_size    = self_size;
         formatting_context       natural_fmt_ctx = *fmt_ctx; // keep the measuring pass from leaving floats behind
         natural_size.width.value = natural_size.render_width.value = self_size.unclamped_render_width;
         natural_width = _render_content(x, y, second_pass, natural_size, &natural_fmt_ctx);
+        m_margins     = old_margins;
     }
     auto ret_width = content_measured ? measured_width : _render_content(x, y, second_pass, self_size, fmt_ctx);
     if(clamped)

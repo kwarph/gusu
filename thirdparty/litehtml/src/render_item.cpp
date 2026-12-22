@@ -21,6 +21,12 @@ namespace
                                     litehtml::display_table_column_group);
     }
 
+    // CSS 2.1 8.3: vertical margins do not apply to non-replaced inline elements.
+    bool vertical_margins_apply(const litehtml::css_properties& style, bool is_replaced)
+    {
+        return margins_apply(style) && (style.get_display() != litehtml::display_inline || is_replaced);
+    }
+
     // The table paints its internal boxes (cells, rows, columns and captions) itself instead of
     // going through the generic draw traversal, so an opacity layer cannot wrap them. They must not
     // become stacking contexts either, or their positioned descendants would be unreachable in the
@@ -32,77 +38,77 @@ namespace
                                     litehtml::display_table_footer_group, litehtml::display_table_column,
                                     litehtml::display_table_column_group, litehtml::display_table_caption);
     }
-
-    // Draws the element's own boxes and, when it establishes a stacking context, everything it
-    // paints as one atomic unit. An element with opacity less than 1 is drawn into an isolated
-    // container layer that is composited with that opacity afterwards
-    // (https://drafts.csswg.org/css-color-4/#propdef-opacity). An element with a mask is drawn into
-    // an isolated layer that is composited through the mask (https://drafts.csswg.org/css-masking-1/).
-    // Masking is applied before opacity, as required by the compositing order. An element with a
-    // mix-blend-mode is drawn into an isolated layer blended with what is below it, after its
-    // opacity (https://drafts.fxtf.org/compositing-1/#mix-blend-mode).
-    void draw_element_layer(const std::shared_ptr<litehtml::render_item>& el, litehtml::uint_ptr hdc,
-                            litehtml::pixel_t x, litehtml::pixel_t y, const litehtml::position* clip,
-                            const litehtml::clipping* draw_clipping, const litehtml::clipping* cur_clipping,
-                            const litehtml::clipping* abs_clipping, const litehtml::clipping* fixed_clipping)
-    {
-        const float                   opacity   = el->src_el()->css().get_opacity();
-        litehtml::document::ptr       doc       = el->src_el()->get_document();
-        litehtml::document_container* container = doc->container();
-        const bool                    layer     = opacity < 1.0f && el->creates_stacking_context();
-        const litehtml::mask&         mask      = el->src_el()->css().get_mask();
-        const bool                    masked    = !mask.is_empty() && el->creates_stacking_context();
-        const litehtml::mix_blend_mode blend     = el->src_el()->css().get_mix_blend_mode();
-        const bool blended = blend != litehtml::mix_blend_mode_normal && el->creates_stacking_context();
-        litehtml::transform_matrix     xform{};
-        const bool transformed =
-            el->has_paint_transform() && el->creates_stacking_context() && el->compute_paint_transform(x, y, xform);
-
-        if(transformed)
-        {
-            container->push_transform(hdc, xform);
-            doc->enter_paint_transform();
-        }
-        if(blended)
-        {
-            container->push_blend(hdc, blend);
-        }
-        if(layer)
-        {
-            container->push_opacity(hdc, opacity);
-        }
-        if(masked)
-        {
-            std::vector<litehtml::mask_layer> layers;
-            litehtml::position                pos  = el->pos();
-            pos.x                                 += x;
-            pos.y                                 += y;
-            mask.get_layers(pos, el->src_el().get(), el, layers);
-            container->push_mask(hdc, layers);
-        }
-        const litehtml::position* draw_clip = transformed ? nullptr : clip;
-        el->src_el()->draw(hdc, x, y, draw_clip, draw_clipping, el);
-        el->draw_stacking_context(hdc, x, y, draw_clip, el->creates_stacking_context(), cur_clipping, abs_clipping,
-                                  fixed_clipping);
-        if(masked)
-        {
-            container->pop_mask(hdc);
-        }
-        if(layer)
-        {
-            container->pop_opacity(hdc);
-        }
-        if(blended)
-        {
-            container->pop_blend(hdc);
-        }
-        if(transformed)
-        {
-            container->pop_transform(hdc);
-            doc->exit_paint_transform();
-        }
-    }
 } // namespace
+
+// Draws the element's own boxes and, when it establishes a stacking context, everything it
+// paints as one atomic unit. An element with opacity less than 1 is drawn into an isolated
+// container layer that is composited with that opacity afterwards
+// (https://drafts.csswg.org/css-color-4/#propdef-opacity). An element with a mask is drawn into
+// an isolated layer that is composited through the mask (https://drafts.csswg.org/css-masking-1/).
+// Masking is applied before opacity, as required by the compositing order. An element with a
+// mix-blend-mode is drawn into an isolated layer blended with what is below it, after its
+// opacity (https://drafts.fxtf.org/compositing-1/#mix-blend-mode).
+void litehtml::draw_element_layer(const std::shared_ptr<litehtml::render_item>& el, litehtml::uint_ptr hdc,
+                                  litehtml::pixel_t x, litehtml::pixel_t y, const litehtml::position* clip,
+                                  const litehtml::clipping* draw_clipping, const litehtml::clipping* cur_clipping,
+                                  const litehtml::clipping* abs_clipping, const litehtml::clipping* fixed_clipping)
+{
+    const float                   opacity   = el->src_el()->css().get_opacity();
+    litehtml::document::ptr       doc       = el->src_el()->get_document();
+    litehtml::document_container* container = doc->container();
+    const bool                    layer     = opacity < 1.0f && el->creates_stacking_context();
+    const litehtml::mask&         mask      = el->src_el()->css().get_mask();
+    const bool                    masked    = !mask.is_empty() && el->creates_stacking_context();
+    const litehtml::mix_blend_mode blend     = el->src_el()->css().get_mix_blend_mode();
+    const bool blended = blend != litehtml::mix_blend_mode_normal && el->creates_stacking_context();
+    litehtml::transform_matrix     xform{};
+    const bool transformed =
+        el->has_paint_transform() && el->creates_stacking_context() && el->compute_paint_transform(x, y, xform);
+
+    if(transformed)
+    {
+        container->push_transform(hdc, xform);
+        doc->enter_paint_transform();
+    }
+    if(blended)
+    {
+        container->push_blend(hdc, blend);
+    }
+    if(layer)
+    {
+        container->push_opacity(hdc, opacity);
+    }
+    if(masked)
+    {
+        std::vector<litehtml::mask_layer> layers;
+        litehtml::position                pos  = el->pos();
+        pos.x                                 += x;
+        pos.y                                 += y;
+        mask.get_layers(pos, el->src_el().get(), el, layers);
+        container->push_mask(hdc, layers);
+    }
+    const litehtml::position* draw_clip = transformed ? nullptr : clip;
+    el->src_el()->draw(hdc, x, y, draw_clip, draw_clipping, el);
+    el->draw_stacking_context(hdc, x, y, draw_clip, el->creates_stacking_context(), cur_clipping, abs_clipping,
+                              fixed_clipping);
+    if(masked)
+    {
+        container->pop_mask(hdc);
+    }
+    if(layer)
+    {
+        container->pop_opacity(hdc);
+    }
+    if(blended)
+    {
+        container->pop_blend(hdc);
+    }
+    if(transformed)
+    {
+        container->pop_transform(hdc);
+        doc->exit_paint_transform();
+    }
+}
 
 litehtml::render_item::render_item(std::shared_ptr<element> _src_el) :
     m_element(std::move(_src_el))
@@ -112,10 +118,13 @@ litehtml::render_item::render_item(std::shared_ptr<element> _src_el) :
 
     if(margins_apply(css()))
     {
-        m_margins.left   = doc->to_pixels(src_el()->css().get_margins().left, fm, 0_px);
-        m_margins.right  = doc->to_pixels(src_el()->css().get_margins().right, fm, 0_px);
-        m_margins.top    = doc->to_pixels(src_el()->css().get_margins().top, fm, 0_px);
-        m_margins.bottom = doc->to_pixels(src_el()->css().get_margins().bottom, fm, 0_px);
+        m_margins.left  = doc->to_pixels(src_el()->css().get_margins().left, fm, 0_px);
+        m_margins.right = doc->to_pixels(src_el()->css().get_margins().right, fm, 0_px);
+        if(vertical_margins_apply(css(), src_el()->is_replaced()))
+        {
+            m_margins.top    = doc->to_pixels(src_el()->css().get_margins().top, fm, 0_px);
+            m_margins.bottom = doc->to_pixels(src_el()->css().get_margins().bottom, fm, 0_px);
+        }
     }
 
     m_padding.left   = doc->to_pixels(src_el()->css().get_padding().left, fm, 0_px);
@@ -675,8 +684,14 @@ void litehtml::render_item::calc_outlines(pixel_t parent_width)
         m_margins.left  = m_element->css().get_margins().left.calc_percent(parent_width);
         m_margins.right = m_element->css().get_margins().right.calc_percent(parent_width);
 
-        m_margins.top    = m_element->css().get_margins().top.calc_percent(parent_width);
-        m_margins.bottom = m_element->css().get_margins().bottom.calc_percent(parent_width);
+        if(vertical_margins_apply(m_element->css(), src_el()->is_replaced()))
+        {
+            m_margins.top    = m_element->css().get_margins().top.calc_percent(parent_width);
+            m_margins.bottom = m_element->css().get_margins().bottom.calc_percent(parent_width);
+        } else
+        {
+            m_margins.top = m_margins.bottom = 0_px;
+        }
     }
 
     if(!ignores_padding())
@@ -689,7 +704,7 @@ void litehtml::render_item::calc_outlines(pixel_t parent_width)
     }
 }
 
-litehtml::pixel_t litehtml::render_item::calc_auto_margins(pixel_t parent_width)
+litehtml::pixel_t litehtml::render_item::calc_auto_margins(pixel_t parent_width, bool containing_block_rtl)
 {
     if(is_one_of(css().get_display(), display_block, display_table, display_flex, display_grid) &&
        src_el()->css().get_position() != element_position_absolute && src_el()->css().get_float() == float_none)
@@ -722,6 +737,15 @@ litehtml::pixel_t litehtml::render_item::calc_auto_margins(pixel_t parent_width)
                 m_pos.width + m_borders.left + m_borders.right + m_padding.left + m_padding.right + m_margins.left;
             m_margins.right = parent_width - el_width;
             m_margins.right = std::max<pixel_t>(m_margins.right, 0_px);
+        } else if(containing_block_rtl)
+        {
+            // CSS 2.1 10.3.3: in RTL an over-constrained block ignores margin-left and solves for it.
+            pixel_t el_width = m_pos.width + m_borders.left + m_borders.right + m_padding.left + m_padding.right +
+                               m_margins.right;
+            pixel_t new_left = parent_width - el_width;
+            pixel_t delta    = new_left - m_margins.left;
+            m_margins.left   = new_left;
+            return delta;
         }
     }
     return 0_px;
@@ -1575,6 +1599,11 @@ void litehtml::render_item::render_positioned_element(const std::shared_ptr<rend
                 }
                 width += el->content_offset_width();
             }
+        }
+        if(el->src_el()->is_replaced() && css().get_direction() == css_direction_rtl &&
+           !el->css().get_margins().left.is_predefined() && !el->css().get_margins().right.is_predefined())
+        {
+            left = containing_block_size.width.value - right - width;
         }
     } else if(!css_left.is_predefined() && css_right.is_predefined() && !el_width.is_predefined())
     {

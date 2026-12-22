@@ -29,6 +29,32 @@ namespace
                (cp >= 0x3040 && cp <= 0x9FFF) || (cp >= 0xAC00 && cp <= 0xD7AF);
     }
 
+    bool is_cjk_break_codepoint(char32_t cp)
+    {
+        return (cp >= 0x3040 && cp <= 0x9FFF) || (cp >= 0xAC00 && cp <= 0xD7AF);
+    }
+
+    bool has_cjk_text_edge(const std::shared_ptr<litehtml::render_item>& prev,
+                           const std::shared_ptr<litehtml::render_item>& cur)
+    {
+        if(!prev->src_el()->is_text() || !cur->src_el()->is_text())
+        {
+            return false;
+        }
+        const std::string* prev_txt = prev->src_el()->rendered_text();
+        const std::string* cur_txt  = cur->src_el()->rendered_text();
+        if(!prev_txt || prev_txt->empty() || !cur_txt || cur_txt->empty())
+        {
+            return false;
+        }
+        int prev_idx = static_cast<int>(prev_txt->size());
+        litehtml::prev_utf8_char(*prev_txt, prev_idx);
+        const char32_t prev_cp = litehtml::read_utf8_char(*prev_txt, prev_idx);
+        int            cur_idx = 0;
+        const char32_t cur_cp  = litehtml::read_utf8_char(*cur_txt, cur_idx);
+        return is_cjk_break_codepoint(prev_cp) || is_cjk_break_codepoint(cur_cp);
+    }
+
     bidi_dir classify_item_bidi(const litehtml::line_box_item& item)
     {
         if(item.get_type() != litehtml::line_box_item::type_text_part)
@@ -812,6 +838,7 @@ std::vector<litehtml::line_box_item> litehtml::line_box::finish(bool            
     {
         std::shared_ptr<render_item> element;
         position                     box;
+        size_t                       item_index = 0;
 
         inline_item_box() = default;
         explicit inline_item_box(const std::shared_ptr<render_item>& el) :
@@ -906,6 +933,7 @@ std::vector<litehtml::line_box_item> litehtml::line_box::finish(bool            
                 lbi.get_el()->pos().y = shift.y;
             }
             inlines.emplace_back(lbi.get_el());
+            inlines.back().item_index = index;
             const bool has_start      = type == line_box_item::type_inline_start ||
                                         lbi.get_el()->css().get_box_decoration_break() == box_decoration_break_clone;
             inlines.back().box.x      = lbi.left() + shift.x + (has_start ? lbi.get_el()->margin_left() : 0_px);
@@ -926,8 +954,9 @@ std::vector<litehtml::line_box_item> litehtml::line_box::finish(bool            
                 {
                     inlines.back().box.width = end_x - inlines.back().box.x;
                 }
-                m_inline_boxes.push_back(
-                    {inlines.back().element, inlines.back().element->add_inline_box_recorded(inlines.back().box)});
+                const size_t box_index = inlines.back().element->add_inline_box_recorded(inlines.back().box);
+                m_items[inlines.back().item_index].set_inline_box_index(box_index);
+                m_inline_boxes.push_back({inlines.back().element, box_index});
                 inlines.pop_back();
             }
         }
@@ -943,7 +972,9 @@ std::vector<litehtml::line_box_item> litehtml::line_box::finish(bool            
         }
         iter->box.width = end + iter->element->relative_shift(containing_block_size).x - iter->box.x -
                           (clone ? iter->element->margin_right() : 0_px);
-        m_inline_boxes.push_back({iter->element, iter->element->add_inline_box_recorded(iter->box)});
+        const size_t box_index = iter->element->add_inline_box_recorded(iter->box);
+        m_items[iter->item_index].set_inline_box_index(box_index);
+        m_inline_boxes.push_back({iter->element, box_index});
     }
 
     // The continuation boxes of the still open inline elements start the next line, outermost first.
@@ -1010,6 +1041,57 @@ litehtml::pixel_t litehtml::line_box::clone_closing_width() const
     return width;
 }
 
+bool litehtml::line_box::can_break_before(const line_box_item& item) const
+{
+    if(item.get_type() != line_box_item::type_text_part)
+    {
+        return true;
+    }
+    const auto& cur = item.get_el()->src_el();
+    if(!cur->is_inline())
+    {
+        return true;
+    }
+    if(cur->is_space() || cur->is_white_space() || cur->is_break())
+    {
+        return true;
+    }
+    auto last_el = get_last_text_part();
+    if(!last_el)
+    {
+        return true;
+    }
+    const auto& prev = last_el->src_el();
+    if(prev->is_space() || prev->is_white_space() || prev->is_break())
+    {
+        return true;
+    }
+    // Atomic inline boxes offer a break opportunity on both sides.
+    if(prev->css().get_display() != display_inline_text || cur->css().get_display() != display_inline_text)
+    {
+        return true;
+    }
+    // An inline box with horizontal offsets keeps its legacy break behavior at the boundary.
+    for(auto iter = m_items.rbegin(); iter != m_items.rend(); ++iter)
+    {
+        if(iter->get_type() == line_box_item::type_text_part)
+        {
+            break;
+        }
+        if(iter->get_el()->content_offset_left() != 0_px || iter->get_el()->content_offset_right() != 0_px)
+        {
+            return true;
+        }
+    }
+    // Word pieces produced by split_text from the same text run stay breakable. Adjacent inline
+    // elements do not create a soft wrap opportunity on their own.
+    if(prev->parent() == cur->parent())
+    {
+        return true;
+    }
+    return has_cjk_text_edge(last_el, item.get_el());
+}
+
 bool litehtml::line_box::can_hold(const line_box_item& item, white_space ws) const
 {
     if(!item.get_el()->src_el()->is_inline())
@@ -1027,10 +1109,11 @@ bool litehtml::line_box::can_hold(const line_box_item& item, white_space ws) con
 
         auto last_el = get_last_text_part();
 
-        // the first word is always can be hold
+        // A line box created for collapsed whitespace has no items yet and was positioned for
+        // the whitespace width. Check the first real item against the actual line box width.
         if(!last_el)
         {
-            return true;
+            return !m_items.empty() || m_left + m_width + item.width() + clone_closing_width() <= m_right;
         }
 
         // force new line if the last placed element was line break
@@ -1071,6 +1154,29 @@ bool litehtml::line_box::have_last_space() const
     return false;
 }
 
+bool litehtml::line_box::can_fit_float(pixel_t width) const
+{
+    pixel_t used = m_width;
+    for(auto iter = m_items.rbegin(); iter != m_items.rend(); ++iter)
+    {
+        if(iter->get_type() == line_box_item::type_text_part && iter->get_el()->src_el()->is_white_space())
+        {
+            used -= iter->width();
+            continue;
+        }
+        break;
+    }
+
+    if(used <= 0_px)
+    {
+        // A lone float may be wider than its containing block and still starts as high as possible.
+        return true;
+    }
+
+    const pixel_t available = m_right - m_left - used - clone_closing_width();
+    return width <= available;
+}
+
 bool litehtml::line_box::is_empty() const
 {
     if(m_items.empty())
@@ -1084,13 +1190,15 @@ bool litehtml::line_box::is_empty() const
     }
     for(const auto& el : m_items)
     {
-        if(el.get_type() != line_box_item::type_text_part &&
-           el.get_el()->css().get_box_decoration_break() == box_decoration_break_clone &&
-           el.get_el()->padding_left() + el.get_el()->padding_right() + el.get_el()->border_left() +
-                   el.get_el()->border_right() >
-               0_px)
+        if(el.get_type() != line_box_item::type_text_part)
         {
-            return false;
+            const auto& item = el.get_el();
+            if(item->margin_left() != 0_px || item->margin_right() != 0_px ||
+               (item->css().get_box_decoration_break() == box_decoration_break_clone &&
+                item->padding_left() + item->padding_right() + item->border_left() + item->border_right() > 0_px))
+            {
+                return false;
+            }
         }
         if(el.get_type() == line_box_item::type_text_part)
         {

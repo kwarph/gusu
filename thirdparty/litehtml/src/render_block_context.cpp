@@ -49,6 +49,12 @@ litehtml::pixel_t litehtml::render_item_block_context::_render_content(pixel_t /
                el->src_el()->css().get_position() == element_position_fixed)
             {
                 el->render(0_px, child_top, child_size, fmt_ctx);
+                if(el->src_el()->css().get_position() == element_position_absolute &&
+                   css().get_direction() == css_direction_rtl)
+                {
+                    // The static position of an out-of-flow box in an RTL block is at the right edge.
+                    el->pos().x += child_size.render_width.value - el->width();
+                }
             } else
             {
                 child_top           = fmt_ctx->get_cleared_top(el, child_top);
@@ -58,32 +64,23 @@ litehtml::pixel_t litehtml::render_item_block_context::_render_content(pixel_t /
 
                 el->calc_outlines(self_size.width);
 
+                const pixel_t cleared_top    = child_top;
+                const pixel_t el_margin_top  = el->get_margins().top;
+                const bool    collapse_first = is_first && collapse_top_margin();
+
                 // Collapse top margin
-                if(is_first && collapse_top_margin())
+                if(collapse_first)
                 {
-                    if(el->get_margins().top > 0_px)
-                    {
-                        child_top -= el->get_margins().top;
-                        if(el->get_margins().top > get_margins().top)
-                        {
-                            top_margin = el->get_margins().top;
-                        }
-                    }
+                    top_margin = collapse_margins(m_margins.top, el_margin_top);
+                    child_top -= el_margin_top;
                 } else
                 {
-                    if(el->get_margins().top > 0_px)
-                    {
-                        if(last_margin > el->get_margins().top)
-                        {
-                            child_top -= el->get_margins().top;
-                        } else
-                        {
-                            child_top -= last_margin;
-                        }
-                    }
+                    const pixel_t collapsed = collapse_margins(last_margin, el_margin_top);
+                    child_top += collapsed - last_margin - el_margin_top;
                 }
 
-                pixel_t rw = 0_px;
+                pixel_t rw                = 0_px;
+                pixel_t auto_margin_width = child_width;
 
                 // Check if we need to move block to the next line
                 if(el->src_el()->is_replaced() || el->src_el()->is_block_formatting_context() ||
@@ -104,6 +101,7 @@ litehtml::pixel_t litehtml::render_item_block_context::_render_content(pixel_t /
                     el_pos.container_width = child_size.render_width;
                     el_pos.el_margins      = el->get_margins();
                     auto new_pos           = fmt_ctx->place_to_left(el_pos);
+                    auto_margin_width      = new_pos.available_width;
                     if(new_pos.found)
                     {
                         child_top   = new_pos.top;
@@ -120,9 +118,29 @@ litehtml::pixel_t litehtml::render_item_block_context::_render_content(pixel_t /
                 } else
                 {
                     rw = el->render(child_left, child_top, child_size.new_width(child_width), fmt_ctx);
+
+                    // The child may collapse its top margin with its first child's margin during
+                    // layout; reposition it and following siblings using the resulting margin.
+                    const pixel_t actual_margin_top = el->get_margins().top;
+                    if(actual_margin_top != el_margin_top)
+                    {
+                        pixel_t corrected_top;
+                        if(collapse_first)
+                        {
+                            corrected_top = cleared_top - actual_margin_top;
+                            top_margin    = collapse_margins(m_margins.top, actual_margin_top);
+                        } else
+                        {
+                            const pixel_t collapsed = collapse_margins(last_margin, actual_margin_top);
+                            corrected_top = cleared_top + collapsed - last_margin - actual_margin_top;
+                        }
+                        el->pos().y += corrected_top - child_top;
+                        child_top = corrected_top;
+                    }
                 }
 
-                pixel_t auto_margin = el->calc_auto_margins(child_width);
+                pixel_t auto_margin =
+                    el->calc_auto_margins(auto_margin_width, css().get_direction() == css_direction_rtl);
                 if(auto_margin != 0_px)
                 {
                     el->pos().x += auto_margin;
@@ -157,7 +175,7 @@ litehtml::pixel_t litehtml::render_item_block_context::_render_content(pixel_t /
             if((self_size.size_mode & containing_block_context::size_mode_measure_height) == 0 ||
                self_size.height.type == containing_block_context::cbc_value_type_auto)
             {
-                m_margins.bottom = std::max(m_margins.bottom, last_margin);
+                m_margins.bottom = collapse_margins(m_margins.bottom, last_margin);
                 if(last_margin_el)
                 {
                     last_margin_el->get_margins().bottom = 0_px;
@@ -191,7 +209,7 @@ litehtml::pixel_t litehtml::render_item_block_context::get_first_baseline()
             return content_offset_top() + item->top() + item->get_first_baseline();
         }
     }
-    return height() - margin_bottom();
+    return height();
 }
 
 litehtml::pixel_t litehtml::render_item_block_context::get_last_baseline()
@@ -204,7 +222,7 @@ litehtml::pixel_t litehtml::render_item_block_context::get_last_baseline()
             return content_offset_top() + (*item)->top() + (*item)->get_last_baseline();
         }
     }
-    return height() - margin_bottom();
+    return height();
 }
 
 bool litehtml::render_item_block_context::has_in_flow_line_boxes() const
@@ -230,7 +248,14 @@ void litehtml::render_item_block_context::calc_intrinsic_size()
 
         if(el->css().get_float() == float_left || (el->css().get_float() == float_right && has_float))
         {
-            float_width_min += el->get_intrinsic_min_size().width;
+            // Floats wrap when the available width is too narrow, so a run of floats needs only
+            // its widest float for the min-content width. A float with 'clear' starts a new band.
+            float_width_min = std::max(float_width_min, el->get_intrinsic_min_size().width);
+            if(has_float && el->src_el()->css().get_clear() != clear_none)
+            {
+                m_intrinsic_max_size.width = std::max(m_intrinsic_max_size.width, float_width_max);
+                float_width_max            = 0_px;
+            }
             float_width_max += el->get_intrinsic_max_size().width;
             has_float        = true;
             continue;

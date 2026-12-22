@@ -39,8 +39,8 @@ containers; it is not a copy or a derived work of qlitehtml.
 Vendored revisions are recorded in `thirdparty/litehtml/UPSTREAM` and
 `thirdparty/md4c/UPSTREAM`:
 
-- litehtml `646872a412feebcf57c247041a5436629b021986` (2026-12-16; includes built-in text
-  selection/focus/anchor support)
+- litehtml `8e38959686ce431f3ee05c502d7b122c516be41b` (2026-12-19; includes built-in text
+  selection/focus/anchor support and the wrapped inline-background alignment fix)
 - md4c `f9e5eb232b95b737373ae706648cb75bd259ed1a` (2026-10-19; 0.6.x API)
 
 Only litehtml's library sources are vendored (`src/`, `include/`, `CMakeLists.txt`, `cmake/`,

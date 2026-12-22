@@ -228,6 +228,19 @@ void litehtml::formatting_context::clear_floats(int context)
 litehtml::pixel_t litehtml::formatting_context::get_cleared_top(const std::shared_ptr<render_item>& el,
                                                                 pixel_t                             line_top) const
 {
+    if(el->src_el()->css().get_float() != float_none)
+    {
+        // CSS 2.1 9.5.1: the top of a float may not be higher than the top of an earlier float.
+        for(const auto& fb : m_floats_left)
+        {
+            line_top = std::max(line_top, fb.pos.top() - m_current_top);
+        }
+        for(const auto& fb : m_floats_right)
+        {
+            line_top = std::max(line_top, fb.pos.top() - m_current_top);
+        }
+    }
+
     switch(el->src_el()->css().get_clear())
     {
     case clear_left:
@@ -258,14 +271,6 @@ litehtml::pixel_t litehtml::formatting_context::get_cleared_top(const std::share
         }
         break;
     default:
-        if(el->src_el()->css().get_float() != float_none)
-        {
-            pixel_t fh = get_floats_height(el->src_el()->css().get_float());
-            if(fh != 0_px && fh > line_top)
-            {
-                line_top = fh;
-            }
-        }
         break;
     }
     return line_top;
@@ -352,9 +357,10 @@ litehtml::formatting_context::new_position litehtml::formatting_context::place_t
                 new_position pos;
                 pos.found    = was_changed;
                 pos.new_line = next_line;
-                pos.top      = pos_el.y - m_current_top - el_pos.el_margins.top;
-                pos.left     = pos_el.x - m_current_left - el_pos.el_margins.left;
-                pos.width    = min_right - max_left;
+                pos.top             = pos_el.y - m_current_top - el_pos.el_margins.top;
+                pos.left            = pos_el.x - m_current_left - el_pos.el_margins.left;
+                pos.width           = min_right - max_left;
+                pos.available_width = pos.width;
 
                 if(left_side)
                 {
@@ -371,7 +377,8 @@ litehtml::formatting_context::new_position litehtml::formatting_context::place_t
     }
     // position not found
     new_position pos;
-    pos.found = false;
+    pos.found           = false;
+    pos.available_width = el_pos.container_width;
     return pos;
 }
 
@@ -457,9 +464,10 @@ litehtml::formatting_context::new_position litehtml::formatting_context::place_t
                 new_position pos;
                 pos.found    = was_changed;
                 pos.new_line = next_line;
-                pos.top      = pos_el.y - m_current_top - el_pos.el_margins.top;
-                pos.left     = pos_el.x - m_current_left - el_pos.el_margins.left;
-                pos.width    = min_right - max_left;
+                pos.top             = pos_el.y - m_current_top - el_pos.el_margins.top;
+                pos.left            = pos_el.x - m_current_left - el_pos.el_margins.left;
+                pos.width           = min_right - max_left;
+                pos.available_width = pos.width;
 
                 if(left_side)
                 {
@@ -476,7 +484,8 @@ litehtml::formatting_context::new_position litehtml::formatting_context::place_t
     }
     // position not found
     new_position pos;
-    pos.found = false;
+    pos.found           = false;
+    pos.available_width = el_pos.container_width;
     return pos;
 }
 
