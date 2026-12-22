@@ -75,7 +75,7 @@ int main(int argc, char** argv)
           QStringLiteral("the generic editor plugin loads"));
     check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgseditorservice.so")),
           QStringLiteral("the editor service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscmake.so")),
+    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscmakeeditor.so")),
           QStringLiteral("the CMake plugin loads"));
 
     QString error;

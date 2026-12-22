@@ -20,6 +20,7 @@
 #include "SuTextEditor.h"
 #include "SuTextViewer.h"
 #include "SuWindow.h"
+#include "TestPluginPaths.h"
 
 #include <QApplication>
 #include <QCoreApplication>
@@ -31,7 +32,6 @@
 #include <QScrollBar>
 #include <QTextDocument>
 #include <QTextStream>
-#include <QcwPluginLoader.h>
 #include <QcwTabFolder.h>
 
 #include <ctime>
@@ -132,12 +132,11 @@ int main(int argc, char** argv)
     QCoreApplication::setApplicationName(QStringLiteral("gusu-editor-open-bench"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
-    const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
     for (const QString& name : { QStringLiteral("libgseditorservice.so"), QStringLiteral("libgsgenericeditor.so"),
                                  QStringLiteral("libgscppeditor.so"), QStringLiteral("libgscppsupport.so"),
                                  QStringLiteral("libgsjsoneditor.so"), QStringLiteral("libgsyamleditor.so") })
     {
-        if (!QcwPluginLoader::loadPlugin(pluginDirectory + QLatin1Char { '/' } + name))
+        if (!loadGusuTestPlugin(name))
         {
             QTextStream { stderr } << "cannot load " << name << '\n';
             return 2;

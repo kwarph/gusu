@@ -7,7 +7,8 @@ Building the preview from source needs:
 - Linux (X11 or Wayland); Windows builds and packages are covered by CI, but the full test
   suite is currently Linux-first; macOS is not validated yet;
 - CMake 3.23 or newer and a C++17 compiler;
-- Qt 6.10 or newer with the `Widgets`, `Concurrent` and `Svg` components;
+- Qt 6.10 or newer with the `Widgets`, `Concurrent` and `Svg` components (the minimum for
+  source builds; the official preview packages bundle Qt 6.12.x);
 - Ninja (recommended generator) and Git;
 - the bundled submodules under `thirdparty/qcw` and `thirdparty/qcw/third_party/qcw-docking`.
 

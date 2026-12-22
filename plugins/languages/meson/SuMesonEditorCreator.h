@@ -21,7 +21,7 @@ QT_BEGIN_NAMESPACE
 class SuMesonEditorCreator : public QcwViewCreator, public SuSyntaxHighlightProvider
 {
     Q_OBJECT
-    Q_PLUGIN_METADATA(IID "org.qcw.QcwViewCreator" FILE "gscmeson.json")
+    Q_PLUGIN_METADATA(IID "org.qcw.QcwViewCreator" FILE "gsmesoneditor.json")
     Q_INTERFACES(QcwViewCreator SuSyntaxHighlightProvider)
     QCW_PLUGIN_INTERFACE
 

@@ -1,8 +1,8 @@
-set(TARGET gscmeson)
+set(TARGET gsmesoneditor)
 
 qt_add_plugin(${TARGET}
     PluginInfo.h
-    gscmeson.json
+    gsmesoneditor.json
     SuMesonEditor.h SuMesonEditor.cpp
     SuMesonEditorCreator.h SuMesonEditorCreator.cpp
     SuMesonTreeSitter.h SuMesonTreeSitter.cpp

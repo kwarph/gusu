@@ -10,10 +10,18 @@ permissions:
 
 jobs:
   linux:
-    name: Linux / Qt 6.10
+    name: Linux / Qt ${{ matrix.qt }}
     runs-on: ubuntu-24.04
     env:
       QT_QPA_PLATFORM: offscreen
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - qt: '6.12.1'
+            mode: full
+          - qt: '6.10.1'
+            mode: compat
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -35,8 +43,12 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.10.1'
+          version: ${{ matrix.qt }}
           cache: true
+
+      - name: Install rust-analyzer
+        if: matrix.mode == 'full'
+        run: rustup component add rust-analyzer rust-src
 
       - name: Configure
         run: cmake -S . -B build/ci -DCMAKE_BUILD_TYPE=Release -G Ninja
@@ -45,12 +57,15 @@ jobs:
         run: cmake --build build/ci -j2
 
       - name: Test
+        if: matrix.mode == 'full'
         run: ctest --test-dir build/ci -j2 --output-on-failure
 
       - name: Package
+        if: matrix.mode == 'full'
         run: scripts/package-linux.sh --build-dir build/ci --output-dir dist
 
       - name: X11 smoke test
+        if: matrix.mode == 'full'
         run: |
           stage_dir=$(find build/ci/package/linux -mindepth 1 -maxdepth 1 -type d -name 'gusu-*' | head -n1)
           test -n "$stage_dir"
@@ -66,6 +81,7 @@ jobs:
             QT_QPA_PLATFORM=xcb "$stage_dir/bin/gusu_cpp" --help >/dev/null
 
       - name: Upload package
+        if: matrix.mode == 'full'
         uses: actions/upload-artifact@v4
         with:
           name: gusu-linux
@@ -74,8 +90,16 @@ jobs:
           retention-days: 7
 
   windows:
-    name: Windows / Qt 6.10
+    name: Windows / Qt ${{ matrix.qt }}
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - qt: '6.12.1'
+            mode: package
+          - qt: '6.10.1'
+            mode: compat
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -95,7 +119,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.10.1'
+          version: ${{ matrix.qt }}
           arch: 'win64_msvc2022_64'
           cache: true
 
@@ -108,10 +132,12 @@ jobs:
         run: cmake --build build/ci -j2
 
       - name: Package
+        if: matrix.mode == 'package'
         shell: pwsh
         run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/package-windows.ps1 -BuildDir build/ci -OutputDir dist
 
       - name: Upload package
+        if: matrix.mode == 'package'
         uses: actions/upload-artifact@v4
         with:
           name: gusu-windows

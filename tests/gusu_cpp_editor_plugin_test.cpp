@@ -17,6 +17,7 @@
 #include "SuDocumentSyntax.h"
 #include "SuFoldingController.h"
 #include "SuTextEditor.h"
+#include "TestPluginPaths.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -173,16 +174,15 @@ int main(int argc, char** argv)
         settings.sync();
     }
 
-    const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgsgenericeditor.so")),
           QStringLiteral("the generic editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscppeditor.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppeditor.so")),
           QStringLiteral("the C++ editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscppsupport.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppsupport.so")),
           QStringLiteral("the C++ support plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgseditorservice.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgseditorservice.so")),
           QStringLiteral("the editor service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscppclangd.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppclangd.so")),
           QStringLiteral("the clangd service plugin loads"));
     check(preferencesManager->getPage(QStringLiteral("lsp/cpp/clangd")) != nullptr,
           QStringLiteral("the clangd plugin registers the LSP page"));
@@ -243,7 +243,7 @@ int main(int argc, char** argv)
                   QStringLiteral("Restore Default puts the built-in text back into the editor"));
         }
     }
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscppclangd.so")),
+    check(loadGusuTestPlugin(QStringLiteral("libgscppclangd.so")),
           QStringLiteral("the language service plugin loads"));
 
     // The editor test does not need a real server; pointing the executable at a missing path

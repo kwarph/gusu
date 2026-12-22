@@ -132,9 +132,10 @@ The loader itself does not inspect a plugin's kind or profile. If several produc
 plugin directory, every plugin in that directory is loaded. Filtering after registration is not
 sufficient: command, service and preference registries are process-global.
 
-The component test suite mirrors this with two macros: `GUSU_PLUGIN_DIR` points at
-`gusucommon`, and tests that need a profile bucket add `GUSU_APP_PLUGIN_DIR` and locate files
-through `tests/TestPluginPaths.h`.
+The component test suite mirrors this through `tests/TestPluginPaths.h`: `GUSU_PLUGIN_DIR`
+points at the build's plugin directory (conventionally `gusucommon`) and the helper searches
+all three sibling buckets (`gusucommon`, `gusucpp`, `gusurust`) that exist, so a plugin can move
+between buckets without changing a test's macros.
 
 ## 7. Commands, menus and action sets
 

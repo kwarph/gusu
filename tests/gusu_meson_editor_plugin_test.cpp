@@ -75,7 +75,7 @@ int main(int argc, char** argv)
           QStringLiteral("the generic editor plugin loads"));
     check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgseditorservice.so")),
           QStringLiteral("the editor service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgscmeson.so")),
+    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgsmesoneditor.so")),
           QStringLiteral("the Meson plugin loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("the services start"));

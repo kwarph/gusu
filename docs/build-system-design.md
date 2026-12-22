@@ -809,8 +809,8 @@ is not executable fails at preflight instead of starting a partial build.
 ### 8.8 Build-file resource synchronization
 
 `SuProjectBuildFileSync` is a service contract with a host router in `core/project`. The CMake
-language plugin (`gscmake`) registers `SuCmakeProjectSync`; the Meson language plugin
-(`gscmeson`) registers `SuMesonProjectSync`. The router dispatches automatic resource-sink
+language plugin (`gscmakeeditor`) registers `SuCmakeProjectSync`; the Meson language plugin
+(`gsmesoneditor`) registers `SuMesonProjectSync`. The router dispatches automatic resource-sink
 operations and `Add Existing Files...` by path and aggregates the results.
 
 - **CMake**: adds, moves and removes literal source arguments in the nearest `CMakeLists.txt`,

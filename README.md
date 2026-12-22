@@ -52,9 +52,12 @@ Screenshots from the current Linux build; click an image to open it at full reso
 ## Requirements
 
 - Linux with X11 or Wayland
-- Qt **6.10** or newer (Widgets, Concurrent, Svg)
+- Qt **6.10** or newer (Widgets, Concurrent, Svg) to build from source
 - CMake 3.23 or newer, a C++17 compiler and Ninja
 - Git and the submodules under `thirdparty/`
+
+The official preview packages bundle Qt **6.12.x**, so running them does not require a
+separately installed Qt. Qt 6.10 is the source-build API compatibility floor.
 
 C/C++ and Rust language features need the tools you would use from a terminal: `clangd`,
 `rust-analyzer`, CMake/Meson/Make, Cargo/rustup, and GDB or lldb-dap. A missing tool is reported

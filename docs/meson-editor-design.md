@@ -2,7 +2,7 @@
 
 ## 1. Scope
 
-The Meson language plugin (`gscmeson`) owns:
+The Meson language plugin (`gsmesoneditor`) owns:
 
 - the exact file names `meson.build`, `meson.options` and `meson_options.txt`;
 - the `gusu.SuMesonEditor` view type, built on `SuTextEditor`;

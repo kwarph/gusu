@@ -1,8 +1,8 @@
-set(TARGET gscmake)
+set(TARGET gscmakeeditor)
 
 qt_add_plugin(${TARGET}
     PluginInfo.h
-    gscmake.json
+    gscmakeeditor.json
     SuCmakeEditor.h SuCmakeEditor.cpp
     SuCmakeEditorCreator.h SuCmakeEditorCreator.cpp
     SuCmakeFileModel.h SuCmakeFileModel.cpp

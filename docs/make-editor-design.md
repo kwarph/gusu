@@ -1,6 +1,6 @@
 # Makefile editor
 
-`gsmake` (`gusu.SuMakeEditor`) is the language plugin for plain Make:
+`gsmakeeditor` (`gusu.SuMakeEditor`) is the language plugin for plain Make:
 
 - exact names `GNUmakefile`, `Makefile`, `makefile`, plus `*.mk`;
 - vendored [tree-sitter-make](https://github.com/tree-sitter-grammars/tree-sitter-make) v1.1.1

@@ -54,7 +54,7 @@ int main(int argc, char** argv)
     const QString dir = QStringLiteral(GUSU_PLUGIN_DIR);
     check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgsgenericeditor.so")), QStringLiteral("generic editor loads"));
     check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgseditorservice.so")), QStringLiteral("editor service loads"));
-    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgsmake.so")), QStringLiteral("Make plugin loads"));
+    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgsmakeeditor.so")), QStringLiteral("Make plugin loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("services start"));
     auto* registry = SuFileTypeRegistry::instance();

@@ -1,8 +1,8 @@
-set(TARGET gsmake)
+set(TARGET gsmakeeditor)
 
 qt_add_plugin(${TARGET}
     PluginInfo.h
-    gsmake.json
+    gsmakeeditor.json
     SuMakeEditor.h SuMakeEditor.cpp
     SuMakeEditorCreator.h SuMakeEditorCreator.cpp
     SuMakeTreeSitter.h SuMakeTreeSitter.cpp

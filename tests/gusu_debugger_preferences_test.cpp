@@ -103,7 +103,14 @@ int main(int argc, char** argv)
 #endif
 
     const QList<SuDebuggerEntry> detected = SuDebuggerScanner::scan({ gdbKind(), lldbKind() });
-    check(detected.size() == 2, QStringLiteral("the scanner finds both debuggers"));
+    bool foundFakeGdb = false;
+    bool foundFakeLldb = false;
+    for (const SuDebuggerEntry& entry : detected)
+    {
+        foundFakeGdb = foundFakeGdb || entry.path == gdbPath;
+        foundFakeLldb = foundFakeLldb || entry.path == lldbPath;
+    }
+    check(foundFakeGdb && foundFakeLldb, QStringLiteral("the scanner finds both debuggers"));
 
     bool gdbOk = false;
     bool lldbOk = false;
@@ -111,13 +118,16 @@ int main(int argc, char** argv)
     {
         if (entry.type == QStringLiteral("GDB"))
         {
-            gdbOk = entry.path == gdbPath && entry.adapterProgram == gdbPath && entry.dapSupported &&
-                    entry.adapterArguments == QStringList { QStringLiteral("-i=dap"), QStringLiteral("-q") } &&
-                    entry.version.contains(QStringLiteral("15.0.50"));
+            gdbOk = gdbOk || (entry.path == gdbPath && entry.adapterProgram == gdbPath &&
+                              entry.dapSupported &&
+                              entry.adapterArguments ==
+                                  QStringList { QStringLiteral("-i=dap"), QStringLiteral("-q") } &&
+                              entry.version.contains(QStringLiteral("15.0.50")));
         }
         if (entry.type == QStringLiteral("LLDB"))
         {
-            lldbOk = entry.path == lldbPath && entry.adapterProgram == lldbDapPath && entry.dapSupported;
+            lldbOk = lldbOk || (entry.path == lldbPath && entry.adapterProgram == lldbDapPath &&
+                                entry.dapSupported);
         }
     }
     check(gdbOk, QStringLiteral("GDB 15 advertises its DAP interpreter"));
@@ -257,7 +267,15 @@ int main(int argc, char** argv)
         }
 
         page.restoreDefaults();
-        check(SuDebuggerStore::entries(QStringLiteral("cpp")).size() == 2 &&
+        const QList<SuDebuggerEntry> restored = SuDebuggerStore::entries(QStringLiteral("cpp"));
+        bool restoredGdb = false;
+        bool restoredLldb = false;
+        for (const SuDebuggerEntry& entry : restored)
+        {
+            restoredGdb = restoredGdb || entry.path == gdbPath;
+            restoredLldb = restoredLldb || entry.path == lldbPath;
+        }
+        check(restoredGdb && restoredLldb &&
                   !SuDebuggerStore::defaultId(QStringLiteral("cpp")).isEmpty(),
               QStringLiteral("Restore Defaults redetects and picks a default"));
         check(!QSettings {}.contains(QStringLiteral("gusu/debug/useDebuginfod")),

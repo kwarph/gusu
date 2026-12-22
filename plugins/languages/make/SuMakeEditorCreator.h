@@ -21,7 +21,7 @@ QT_BEGIN_NAMESPACE
 class SuMakeEditorCreator : public QcwViewCreator, public SuSyntaxHighlightProvider
 {
     Q_OBJECT
-    Q_PLUGIN_METADATA(IID "org.qcw.QcwViewCreator" FILE "gsmake.json")
+    Q_PLUGIN_METADATA(IID "org.qcw.QcwViewCreator" FILE "gsmakeeditor.json")
     Q_INTERFACES(QcwViewCreator SuSyntaxHighlightProvider)
     QCW_PLUGIN_INTERFACE
 

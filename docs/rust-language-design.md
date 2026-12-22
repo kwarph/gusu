@@ -53,8 +53,8 @@ them:
 
 `gusucommon` holds the profile-neutral language/editor and shared plugins; `gusucpp` and
 `gusurust` hold the two IDE profiles. Each plugin's CMakeLists states its directory directly
-through `gusu_deploy_plugin()`. Tests load from `GUSU_PLUGIN_DIR` (gusucommon) and, for profile
-plugins, `GUSU_APP_PLUGIN_DIR` resolved by `tests/TestPluginPaths.h`.
+through `gusu_deploy_plugin()`. Tests locate plugins through `tests/TestPluginPaths.h`, which
+searches the `gusucommon`, `gusucpp` and `gusurust` buckets next to `GUSU_PLUGIN_DIR`.
 
 ## 3. Syntax highlighting
 

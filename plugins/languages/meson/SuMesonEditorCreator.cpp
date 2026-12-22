@@ -87,7 +87,7 @@ void SuMesonEditorCreator::doRegisterContributions()
     registry->registerFileType(fileType);
     registry->associateEditor(fileType.id, QString { SuEditorViewTypes::MesonEditor });
 
-    // The host router owns one backend per language; CMake registers its own in gscmake.
+    // The host router owns one backend per language; CMake registers its own in gscmakeeditor.
     suRegisterProjectBuildFileSync(std::make_unique<SuMesonProjectSync>());
 }
 

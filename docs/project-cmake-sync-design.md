@@ -112,7 +112,7 @@ Wiring:
 - `suRegisterProjectBuildFileSync()` owns one host service: the first call adds a router,
   subsequent calls add a backend. Path-based calls go to the first backend that claims the path;
   `pathsCreated/Moved/Removed` fan out to every backend, and each backend filters paths it does
-  not handle. `gscmake` registers `SuCmakeProjectSync` in `doRegisterContributions()`; the
+  not handle. `gscmakeeditor` registers `SuCmakeProjectSync` in `doRegisterContributions()`; the
   Meson plugin registers its own backend through the same function.
 
 `core/project` only knows the generic interface; no CMake text or grammar lives in core.

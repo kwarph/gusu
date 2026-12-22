@@ -17,6 +17,7 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QTextCursor>
 #include <QTemporaryDir>
@@ -65,6 +66,24 @@ bool writeFile(const QString& path, const QByteArray& content)
     return file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(content) == content.size();
 }
 
+bool rustAnalyzerUsable()
+{
+    const QString analyzer = QStandardPaths::findExecutable(QStringLiteral("rust-analyzer"));
+    if (analyzer.isEmpty() || QStandardPaths::findExecutable(QStringLiteral("cargo")).isEmpty())
+    {
+        return false;
+    }
+    QProcess process;
+    process.start(analyzer, { QStringLiteral("--version") });
+    if (!process.waitForStarted(3000) || !process.waitForFinished(3000))
+    {
+        process.kill();
+        process.waitForFinished(1000);
+        return false;
+    }
+    return process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
+}
+
 class TestWindow : public QcwWindow
 {
 public:
@@ -80,8 +99,7 @@ int main(int argc, char** argv)
     QApplication app { argc, argv };
     QCoreApplication::setApplicationName(QStringLiteral("gusu-rust-lsp-outline-test"));
 
-    if (QStandardPaths::findExecutable(QStringLiteral("rust-analyzer")).isEmpty() ||
-        QStandardPaths::findExecutable(QStringLiteral("cargo")).isEmpty())
+    if (!rustAnalyzerUsable())
     {
         QTextStream { stdout } << "skip: rust-analyzer or cargo is not installed\n";
         return 77;

@@ -220,7 +220,14 @@ int main(int argc, char** argv)
 
         page.restoreDefaults();
         const QList<SuCompilerEntry> restored = SuCompilerStore::entries(QStringLiteral("cpp"));
-        check(restored.size() == 1 && restored.first().source == QStringLiteral("auto"),
+        bool hasFakeCompiler = false;
+        bool allAuto = true;
+        for (const SuCompilerEntry& entry : restored)
+        {
+            hasFakeCompiler = hasFakeCompiler || entry.cxxCompiler == gxxPath;
+            allAuto = allAuto && entry.source == QStringLiteral("auto");
+        }
+        check(hasFakeCompiler && allAuto,
               QStringLiteral("Restore Defaults clears the list and redetects"));
     }
 

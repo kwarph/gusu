@@ -14,6 +14,7 @@
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QTextStream>
 #include <QTemporaryDir>
@@ -55,6 +56,24 @@ bool waitFor(const std::function<bool()>& condition, int timeoutMs)
     }
     return condition();
 }
+
+bool rustAnalyzerUsable()
+{
+    const QString analyzer = QStandardPaths::findExecutable(QStringLiteral("rust-analyzer"));
+    if (analyzer.isEmpty() || QStandardPaths::findExecutable(QStringLiteral("cargo")).isEmpty())
+    {
+        return false;
+    }
+    QProcess process;
+    process.start(analyzer, { QStringLiteral("--version") });
+    if (!process.waitForStarted(3000) || !process.waitForFinished(3000))
+    {
+        process.kill();
+        process.waitForFinished(1000);
+        return false;
+    }
+    return process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
+}
 } // namespace
 
 int main(int argc, char** argv)
@@ -62,8 +81,7 @@ int main(int argc, char** argv)
     QApplication app { argc, argv };
     QCoreApplication::setApplicationName(QStringLiteral("gusu-rust-analyzer-integration-test"));
 
-    if (QStandardPaths::findExecutable(QStringLiteral("rust-analyzer")).isEmpty() ||
-        QStandardPaths::findExecutable(QStringLiteral("cargo")).isEmpty())
+    if (!rustAnalyzerUsable())
     {
         QTextStream { stdout } << "skip: rust-analyzer or cargo is not installed\n";
         return 77;

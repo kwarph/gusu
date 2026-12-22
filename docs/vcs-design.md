@@ -966,9 +966,9 @@ plugin/source-compiling tests use:
 - parser/discovery/service tests that compile `plugins/vcs/vcsservice/*.cpp` add those sources
   to the target, add the provider include directory, and set `AUTOMOC ON`;
 - tests that load the real plugins (`gusu_vcs_plugin_test`, the editor decoration test) link
-  `gusuplugincontracts`, load through `TestPluginPaths.h` (`GUSU_PLUGIN_DIR` for gusucommon and
-  `GUSU_APP_PLUGIN_DIR` for the C++ IDE profile bucket), and `add_dependencies` on the service,
-  view, editor and perspective plugin targets they load;
+  `gusuplugincontracts`, load through `TestPluginPaths.h` (which searches the `gusucommon`,
+  `gusucpp` and `gusurust` buckets next to `GUSU_PLUGIN_DIR`), and `add_dependencies` on the
+  service, view, editor and perspective plugin targets they load;
 - service/discovery tests isolate Git configuration with
   `GIT_CONFIG_GLOBAL=<temp>/gitconfig`, `GIT_CONFIG_SYSTEM=/dev/null` and local
   `user.name`/`user.email`/`commit.gpgsign=false`, so the machine's gitconfig cannot change a

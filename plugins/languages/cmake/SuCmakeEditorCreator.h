@@ -22,7 +22,7 @@ QT_BEGIN_NAMESPACE
 class SuCmakeEditorCreator : public QcwViewCreator, public SuSyntaxHighlightProvider
 {
     Q_OBJECT
-    Q_PLUGIN_METADATA(IID "org.qcw.QcwViewCreator" FILE "gscmake.json")
+    Q_PLUGIN_METADATA(IID "org.qcw.QcwViewCreator" FILE "gscmakeeditor.json")
     Q_INTERFACES(QcwViewCreator SuSyntaxHighlightProvider)
     QCW_PLUGIN_INTERFACE
 

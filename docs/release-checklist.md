@@ -9,6 +9,9 @@ history.
 - Linux and Windows are built and packaged by CI and the preview release workflow. macOS
   packaging is not part of the preview release yet. The full ctest suite runs on Linux; the
   Windows job currently builds, packages and smoke-tests the applications.
+- CI builds a Qt 6.10 compatibility configuration to guard the source-build API floor and runs
+  the full test and packaging flow with the pinned release Qt (currently 6.12.1). Release
+  packages therefore bundle Qt 6.12.x even though source builds accept Qt 6.10 or newer.
 - The Linux package bundles the Qt runtime, Qt plugins, Qt translations and the non-system
   shared libraries they need. It leaves the C/C++ runtime and the graphics/display-driver stack
   to the target system. It contains `gusu_cpp` and `gusu_rust` in `bin/`, shared libraries in
@@ -30,6 +33,8 @@ history.
   its packaged smoke tests pass.
 - [ ] `scripts/package-windows.ps1 -BuildDir build/release` produces a zip in `dist/` and its
   packaged smoke tests pass.
+- [ ] The Linux and Windows release workflows pin Qt 6.12.1 (or the current 6.12.x) and the
+  packages embed that version.
 - [ ] The Linux archive has `gusu_cpp` and `gusu_rust` in `bin/`, the Qt runtime in `lib/`, the
   gusu plugins under `lib/gusu/plugins/{gusucommon,gusucpp,gusurust}/`, the Qt plugins under
   `lib/qt6/plugins/`, and the themes/translations under `share/gusu/`.

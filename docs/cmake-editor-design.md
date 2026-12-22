@@ -15,7 +15,7 @@ CMake is a language with its own grammar, queries and editor behavior; it is not
 not be smuggled into `gscppeditor`. Following the C++ plugin shape:
 
 ```text
-plugins/languages/cmake/gscmake          one plugin target
+plugins/languages/cmake/gscmakeeditor    one plugin target
   SuCmakeEditorCreator                   file type + view type + snapshot provider
   SuCmakeEditor : SuTextEditor           session, folding, Outline
   SuCmakeTreeSitter                      language data: grammar, queries, cap
@@ -92,7 +92,7 @@ documented limitation.
 only. A language that needs to color a node by its *value* sets
 `SuTreeSitterLanguage::refineCaptureRoles` and overrides
 `SuTreeSitterHighlighter::refineCaptureRole()`: the engine then hands each capture its node type
-and text. `gscmake` uses it for CMake's source-list vocabulary (`PRIVATE`, `PUBLIC`,
+and text. `gscmakeeditor` uses it for CMake's source-list vocabulary (`PRIVATE`, `PUBLIC`,
 `INTERFACE`, `FILE_SET`, `TYPE`, `HEADERS`, `BASE_DIRS`, `FILES`, `SHARED`, `STATIC`, `MODULE`,
 `OBJECT`, `ALIAS`, `IMPORTED`, `GLOBAL`, `UNKNOWN`, `WIN32`, `MACOSX_BUNDLE`,
 `EXCLUDE_FROM_ALL`), which are plain `unquoted_argument` nodes. The hook is opt-in, so C/C++
