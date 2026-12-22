@@ -149,6 +149,14 @@ int main(int argc, char** argv)
     project->setSettingValue(QStringLiteral("build/activeConfiguration"), QStringLiteral("debug"));
     check(SuProjectManager::instance()->add(project).first, QStringLiteral("project is added"));
 
+    const QString asanDirectory = QDir { location }.filePath(QStringLiteral("build/asan"));
+    check(QDir {}.mkpath(asanDirectory), QStringLiteral("the custom build directory is created"));
+    QFile asanMarker { QDir { asanDirectory }.filePath(QStringLiteral("CMakeCache.txt")) };
+    check(asanMarker.open(QIODevice::WriteOnly | QIODevice::Truncate) &&
+              asanMarker.write("CMAKE_BUILD_TYPE:STRING=Debug\n") > 0,
+          QStringLiteral("the custom build directory looks configured"));
+    asanMarker.close();
+
     const QString buildDirectory = QDir { location }.filePath(QStringLiteral("build/debug"));
     check(writeExecutable(QDir { buildDirectory }.filePath(QStringLiteral("bin/app"))),
           QStringLiteral("app is written"));
@@ -161,10 +169,12 @@ int main(int argc, char** argv)
     check(service.initialize(&error), QStringLiteral("service initializes: %1").arg(error));
 
     QStringList configurationIds;
+    QStringList configurationLabels;
     for (const SuBuildConfiguration& configuration :
          service.configurationsForProject(QStringLiteral("project"), &error))
     {
         configurationIds.append(configuration.id);
+        configurationLabels.append(configuration.displayName);
     }
     check(error.isEmpty(), QStringLiteral("configurations resolve: %1").arg(error));
     check(configurationIds.value(0) == QStringLiteral("debug"),
@@ -172,6 +182,14 @@ int main(int argc, char** argv)
     check(configurationIds.contains(QStringLiteral("debug")) &&
               configurationIds.contains(QStringLiteral("release")),
           QStringLiteral("debug and release are enumerated"));
+    check(configurationIds.contains(QStringLiteral("asan")),
+          QStringLiteral("a configured custom build directory is enumerated"));
+    QStringList uniqueLabels = configurationLabels;
+    uniqueLabels.removeDuplicates();
+    check(uniqueLabels.size() == configurationLabels.size(),
+          QStringLiteral("every configuration has a distinct selector label"));
+    check(configurationLabels.contains(QStringLiteral("Asan (Debug)")),
+          QStringLiteral("a custom configuration keeps its id in the label"));
     check(service.artifactsForProject(QStringLiteral("project")).isEmpty(),
           QStringLiteral("the cache starts empty"));
 

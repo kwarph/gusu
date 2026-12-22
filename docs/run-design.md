@@ -196,7 +196,7 @@ configuration. The artifact catalog and Build therefore agree on every configura
 | `release` | Release |
 | `relwithdebinfo` | RelWithDebInfo |
 | `minsizerel` | MinSizeRel |
-| other | the configured build type, otherwise a capitalized id |
+| other | `<Capitalized id> (<build type>)`, or the capitalized id when no build type is configured |
 
 ### 4.3 Discovery: adapter metadata first, filesystem scan as fallback
 

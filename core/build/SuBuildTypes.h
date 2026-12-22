@@ -209,10 +209,6 @@ struct SuBuildArtifact
         {
             return QStringLiteral("MinSizeRel");
         }
-        if (!buildType.trimmed().isEmpty())
-        {
-            return buildType;
-        }
         if (key.isEmpty())
         {
             return {};
@@ -220,7 +216,16 @@ struct SuBuildArtifact
 
         QString label = key;
         label[0] = label[0].toUpper();
-        return label;
+        const QString trimmedBuildType = buildType.trimmed();
+        if (trimmedBuildType.isEmpty() ||
+            label.compare(trimmedBuildType, Qt::CaseInsensitive) == 0)
+        {
+            return label;
+        }
+        // A custom configuration such as `asan` or `ci` usually uses the build engine's default
+        // Debug type. Returning only the type would make every custom configuration show the same
+        // "Debug" label in the toolbar and Build Settings selectors, so keep the id visible.
+        return QStringLiteral("%1 (%2)").arg(label, trimmedBuildType);
     }
 };
 
