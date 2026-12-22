@@ -828,6 +828,19 @@ bool samePath(const QString& left, const QString& right)
     };
     return normalize(left) == normalize(right);
 }
+
+QString pathDirectory(const QString& path)
+{
+    QString normalized = path;
+    normalized.replace(QLatin1Char('\\'), QLatin1Char('/'));
+    if (normalized.contains(QLatin1Char('$')))
+    {
+        return normalized;
+    }
+    normalized = QDir::cleanPath(normalized);
+    const int slash = normalized.lastIndexOf(QLatin1Char('/'));
+    return slash < 0 ? QString() : normalized.left(slash);
+}
 } // namespace
 
 QString SuCmakeFileModel::indentationOfLine(int offset) const
@@ -884,6 +897,67 @@ SuCmakeEditPlan SuCmakeFileModel::planAdd(const SuCmakeSourceList& list, const Q
         return mText.at(position) == QLatin1Char(' ') || mText.at(position) == QLatin1Char('\t');
     };
     const QString commandIndent = indentationOfLine(command.start);
+
+    // Keep a new file in its existing directory block instead of always appending to the end
+    // of the whole run. This matters for files that mix several directories in one
+    // target_sources() list (build/, common/, workbench/, ...). A directory that has no
+    // existing entry keeps the old append-at-end behaviour.
+    const QString valueDirectory = pathDirectory(value);
+    int groupIndex = -1;
+    for (int i = 0; i < list.sources.size(); ++i)
+    {
+        if (pathDirectory(list.sources.at(i).value) == valueDirectory)
+        {
+            groupIndex = i;
+        }
+    }
+    if (groupIndex >= 0 && groupIndex + 1 < list.sources.size())
+    {
+        const SuCmakeArgument& anchorSource = list.sources.at(groupIndex);
+        int lineStart = anchorSource.start;
+        while (lineStart > 0 && mText.at(lineStart - 1) != QLatin1Char('\n'))
+        {
+            --lineStart;
+        }
+        bool ownsLineStart = true;
+        for (int i = lineStart; i < anchorSource.start; ++i)
+        {
+            ownsLineStart = ownsLineStart && isBlank(i);
+        }
+        if (ownsLineStart)
+        {
+            int nextArgumentStart = command.closeParen;
+            for (const SuCmakeArgument& argument : command.arguments)
+            {
+                if (argument.start > anchorSource.end && argument.start < nextArgumentStart)
+                {
+                    nextArgumentStart = argument.start;
+                }
+            }
+            // Insert only when the anchor line ends before the next argument. Inline lists keep
+            // the old append-and-reflow layout.
+            if (textRange(mText, anchorSource.end, nextArgumentStart).contains(QLatin1Char('\n')))
+            {
+                int trailingCommentEnd = -1;
+                for (const SuCmakeArgument& comment : command.comments)
+                {
+                    if (comment.start >= anchorSource.end && comment.start < nextArgumentStart &&
+                        !textRange(mText, anchorSource.end, comment.start).contains(QLatin1Char('\n')))
+                    {
+                        trailingCommentEnd = qMax(trailingCommentEnd, comment.end);
+                    }
+                }
+                const int insertPosition = trailingCommentEnd >= 0 ? trailingCommentEnd : anchorSource.end;
+                SuTextEdit edit;
+                edit.range = rangeFor(insertPosition, 0);
+                edit.expected = QString();
+                edit.replacement = QLatin1Char('\n') + indentationOfLine(anchorSource.start) +
+                                   argumentFor(value);
+                plan.edits.append(edit);
+                return plan;
+            }
+        }
+    }
 
     // One argument per line: the indentation of the last listed source when it already owns its
     // line, otherwise four spaces inside the command's own indentation.

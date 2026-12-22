@@ -46,6 +46,39 @@ QString normalizePath(QString path)
     return QDir::cleanPath(path);
 }
 
+QString pathDirectory(const QString& path)
+{
+    const QString normalized = normalizePath(path);
+    const int slash = normalized.lastIndexOf(QLatin1Char('/'));
+    return slash < 0 ? QString() : normalized.left(slash);
+}
+
+/// How specifically @p list's BASE_DIRS contain @p value. A longer matching base directory wins;
+/// -1 means none of the list's base directories contains the file.
+int headerBaseDirMatch(const SuCmakeSourceList& list, const QString& value)
+{
+    const QString directory = pathDirectory(value);
+    int best = -1;
+    for (const SuCmakeArgument& base : list.baseDirectories)
+    {
+        QString baseDirectory = normalizePath(base.value);
+        if (baseDirectory == QLatin1String("."))
+        {
+            baseDirectory.clear();
+        }
+        if (baseDirectory.isEmpty())
+        {
+            best = qMax(best, 0);
+        }
+        else if (directory == baseDirectory ||
+                 directory.startsWith(baseDirectory + QLatin1Char('/')))
+        {
+            best = qMax(best, static_cast<int>(baseDirectory.size()));
+        }
+    }
+    return best;
+}
+
 bool sameValue(const QString& left, const QString& right)
 {
     return normalizePath(left) == normalizePath(right);
@@ -82,13 +115,17 @@ QStringList normalized(const QStringList& values)
     return result;
 }
 
-/// The list an added file belongs to: a header prefers a `FILE_SET ... TYPE HEADERS` block, a
-/// source prefers the plain `target_sources` run; the `add_*` command is the fallback.
-const SuCmakeSourceList* chooseList(const SuCmakeFileModel& model, const QString& target, bool header)
+/// The list an added file belongs to: a header prefers the `FILE_SET ... TYPE HEADERS` block
+/// whose BASE_DIRS contains the file, a source prefers the plain `target_sources` run; the
+/// `add_*` command is the fallback.
+const SuCmakeSourceList* chooseList(const SuCmakeFileModel& model, const QString& target, bool header,
+                                    const QString& value)
 {
     const SuCmakeSourceList* plain = nullptr;
-    const SuCmakeSourceList* headerSet = nullptr;
+    const SuCmakeSourceList* firstHeaderSet = nullptr;
+    const SuCmakeSourceList* matchingHeaderSet = nullptr;
     const SuCmakeSourceList* addCommand = nullptr;
+    int bestHeaderMatch = -1;
     for (const SuCmakeSourceList& list : model.sourceLists())
     {
         if (list.targetName != target)
@@ -99,9 +136,18 @@ const SuCmakeSourceList* chooseList(const SuCmakeFileModel& model, const QString
         {
             if (!list.fileSetName.isEmpty())
             {
-                if (header && list.fileSetIsHeaders && !headerSet)
+                if (header && list.fileSetIsHeaders)
                 {
-                    headerSet = &list;
+                    if (!firstHeaderSet)
+                    {
+                        firstHeaderSet = &list;
+                    }
+                    const int match = headerBaseDirMatch(list, value);
+                    if (match > bestHeaderMatch)
+                    {
+                        bestHeaderMatch = match;
+                        matchingHeaderSet = &list;
+                    }
                 }
             }
             else if (!plain)
@@ -114,9 +160,13 @@ const SuCmakeSourceList* chooseList(const SuCmakeFileModel& model, const QString
             addCommand = &list;
         }
     }
-    if (header && headerSet)
+    if (header && matchingHeaderSet)
     {
-        return headerSet;
+        return matchingHeaderSet;
+    }
+    if (header && firstHeaderSet)
+    {
+        return firstHeaderSet;
     }
     if (plain)
     {
@@ -461,7 +511,7 @@ void SuCmakeProjectSync::addFile(const QString& file, Batch* batch)
                 }
             }
         }
-        const SuCmakeSourceList* chosen = chooseList(model, target, header);
+        const SuCmakeSourceList* chosen = chooseList(model, target, header, value);
         if (!chosen)
         {
             return tr("Target '%1' has no source list gusu can edit.").arg(target);

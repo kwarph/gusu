@@ -211,7 +211,8 @@ public:
 
     // --- Planning -----------------------------------------------------------------------
 
-    /// Inserts @p value into @p list, keeping the current layout.
+    /// Inserts @p value into @p list after the last source in the same directory (or at the end
+    /// when no directory entry exists), keeping the current layout.
     SuCmakeEditPlan planAdd(const SuCmakeSourceList& list, const QString& value) const;
 
     /// Removes every literal occurrence of @p value from @p list.

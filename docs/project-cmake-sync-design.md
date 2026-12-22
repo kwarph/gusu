@@ -128,9 +128,10 @@ Wiring:
    `target_sources` — whose target name is literal, or is `${VAR}` resolvable through a
    same-file `set(VAR <literal>)` with exactly one value. Exactly one distinct target -> use it.
    Zero or more than one -> refuse; no dialog, no guessing.
-4. **List**: for the chosen target, a header prefers the target's `FILE_SET ... TYPE HEADERS`
-   list; otherwise the first plain `target_sources` run; otherwise the
-   `add_executable`/`add_library`/`qt_add_*` command itself.
+4. **List**: for the chosen target, a header prefers the `FILE_SET ... TYPE HEADERS` list whose
+   `BASE_DIRS` contains the file's directory (the longest matching base directory wins; the
+   first header file set is the fallback); otherwise the first plain `target_sources` run;
+   otherwise the `add_executable`/`add_library`/`qt_add_*` command itself.
 5. **Keyword filter**: only literal arguments are candidates. Visibility and type keywords
    (`PUBLIC`, `PRIVATE`, `INTERFACE`, `FILE_SET`, `TYPE`, `HEADERS`, `FILES`, `BASE_DIRS`,
    `SHARED`, `STATIC`, `MODULE`, `OBJECT`, `WIN32`, `MACOSX_BUNDLE`, `EXCLUDE_FROM_ALL`,
@@ -156,7 +157,11 @@ Wiring:
 The model edits text; it never regenerates a command. Two anchors, both measured from the
 arguments, not from the closing parenthesis (the parentheses are siblings of the argument list):
 
-- **Insert**: one argument per line. When the `)` already sits on its own line, the new
+- **Insert**: one argument per line. An argument whose directory already appears in the list is
+  placed after the last source of that directory block, so adding `common/Foo.cpp` to a list
+  grouped by `build/`, `common/`, `workbench/` does not land after `workbench/`; a directory
+  with no existing entry falls back to appending after the last source. When the `)` already
+  sits on its own line, the new
   argument goes after the last one with that line's indentation; otherwise it gets its own line
   (the indentation of an argument that already owns its line, else four spaces inside the
   command's indentation) and the `)` moves to its own line too. A trailing comment keeps its

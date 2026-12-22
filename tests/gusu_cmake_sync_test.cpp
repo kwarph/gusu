@@ -313,5 +313,56 @@ int main(int argc, char** argv)
           QStringLiteral("a remove inside qt_add_executable drops the argument"));
     check(problemsFor(name) == 0, QStringLiteral("the Qt wrapper edits report no Problems"));
 
+    // --- Adding files keeps the directory block and the matching header file set -----------
+    const QString layoutDir = QDir { root }.filePath(QStringLiteral("layout"));
+    check(QDir { root }.mkpath(QStringLiteral("layout/common")),
+          QStringLiteral("the layout fixture directory is created"));
+    const QByteArray layoutBuild { "cmake_minimum_required(VERSION 3.20)\n"
+                                   "project(layout LANGUAGES CXX)\n"
+                                   "add_library(layout SHARED)\n"
+                                   "target_sources(layout PRIVATE\n"
+                                   "    build/Build.cpp\n"
+                                   "    build/Gate.cpp\n"
+                                   "\n"
+                                   "    common/Model.cpp\n"
+                                   "    common/Utils.cpp\n"
+                                   "\n"
+                                   "    workbench/Window.cpp\n"
+                                   ")\n"
+                                   "target_sources(layout\n"
+                                   "    PUBLIC\n"
+                                   "    FILE_SET headers_build TYPE HEADERS\n"
+                                   "        BASE_DIRS build\n"
+                                   "        FILES\n"
+                                   "            build/Build.h\n"
+                                   "            build/Gate.h\n"
+                                   "    FILE_SET headers_common TYPE HEADERS\n"
+                                   "        BASE_DIRS common\n"
+                                   "        FILES\n"
+                                   "            common/Model.h\n"
+                                   "            common/Utils.h\n"
+                                   ")\n" };
+    const QString layoutFile = QDir { layoutDir }.filePath(QStringLiteral("CMakeLists.txt"));
+    check(writeFile(layoutFile, layoutBuild), QStringLiteral("the layout build file is written"));
+    const QString layoutSource = QDir { layoutDir }.filePath(QStringLiteral("common/SuAppLauncher.cpp"));
+    const QString layoutHeader = QDir { layoutDir }.filePath(QStringLiteral("common/SuAppLauncher.h"));
+    check(writeFile(layoutSource, QByteArray { "void launch() {}\n" }) &&
+              writeFile(layoutHeader, QByteArray { "void launch();\n" }),
+          QStringLiteral("the layout source and header are written"));
+    sync.pathsCreated({ layoutSource, layoutHeader });
+    const QString layoutText = readFile(layoutFile);
+    check(layoutText.contains(QStringLiteral("    common/Model.cpp\n"
+                                             "    common/Utils.cpp\n"
+                                             "    common/SuAppLauncher.cpp\n"
+                                             "\n"
+                                             "    workbench/Window.cpp\n")),
+          QStringLiteral("an added source stays in its directory block"));
+    check(layoutText.contains(QStringLiteral("            common/Model.h\n"
+                                             "            common/Utils.h\n"
+                                             "            common/SuAppLauncher.h\n"
+                                             ")\n")),
+          QStringLiteral("an added header goes to the matching FILE_SET"));
+    check(problemsFor(name) == 0, QStringLiteral("the layout edits report no Problems"));
+
     return failures == 0 ? 0 : 1;
 }

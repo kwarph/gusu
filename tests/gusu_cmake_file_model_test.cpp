@@ -311,6 +311,37 @@ int main(int argc, char** argv)
         }
     }
 
+    // --- Added sources stay in their directory block -------------------------------------
+    {
+        const QString text = QStringLiteral("target_sources(core PRIVATE\n"
+                                            "    build/A.cpp\n"
+                                            "    build/B.cpp\n"
+                                            "\n"
+                                            "    common/A.cpp\n"
+                                            "    common/B.cpp\n"
+                                            "\n"
+                                            "    workbench/A.cpp\n"
+                                            ")\n");
+        SuCmakeFileModel model { text };
+        const SuCmakeSourceList* list = listFor(model, QStringLiteral("core"));
+        check(list != nullptr, QStringLiteral("the grouped source list is found"));
+        if (list)
+        {
+            const QString after = applyEdits(text, model.planAdd(*list, QStringLiteral("common/C.cpp")).edits);
+            check(after == QStringLiteral("target_sources(core PRIVATE\n"
+                                          "    build/A.cpp\n"
+                                          "    build/B.cpp\n"
+                                          "\n"
+                                          "    common/A.cpp\n"
+                                          "    common/B.cpp\n"
+                                          "    common/C.cpp\n"
+                                          "\n"
+                                          "    workbench/A.cpp\n"
+                                          ")\n"),
+                  QStringLiteral("an added source follows the last source in its directory block"));
+        }
+    }
+
     // --- Inline arguments keep their neighbours separated ---------------------------------
     {
         const QString text = QStringLiteral("add_executable(app a.cpp b.cpp c.cpp)\n");
