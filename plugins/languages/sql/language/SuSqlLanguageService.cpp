@@ -519,7 +519,7 @@ void SuSqlLanguageService::didSave(const QString& path)
 void SuSqlLanguageService::didClose(const QString& path)
 {
     const QString normalized = normalizedPath(path);
-    if (mOpenDocs.remove(normalized) > 0)
+    if (mOpenDocs.remove(normalized))
     {
         markIndexDirty();
     }

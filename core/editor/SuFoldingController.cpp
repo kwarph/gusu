@@ -805,7 +805,7 @@ void SuFoldingController::unfoldComments()
     bool unfolded = false;
     for (const SuFoldRange& range : impl->ranges)
     {
-        if (range.isComment && impl->collapsed.remove(range.start) > 0)
+        if (range.isComment && impl->collapsed.remove(range.start))
         {
             unfolded = true;
         }
