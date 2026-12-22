@@ -432,7 +432,10 @@ $windeployArgs = @(
     "--libdir", $binDir,
     "--plugindir", $qtPluginDir,
     "--translationdir", $translationsDir,
-    "--include-plugins", "qoffscreen,qjpeg,qsvg,qgif,qico,qwebp,qtiff,qicns,qtga,qwbmp,qsvgicon"
+    # Deploy whole types instead of individual plugin names. windeployqt aborts when an
+    # --include-plugins name is not present in the installed Qt (for example qtimageformats
+    # plugins when that module is not installed).
+    "--add-plugin-types", "platforms,imageformats,iconengines"
 )
 $windeployArgs += $inputs
 
