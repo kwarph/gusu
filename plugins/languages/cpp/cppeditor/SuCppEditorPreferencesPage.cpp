@@ -15,24 +15,24 @@
 QT_BEGIN_NAMESPACE
 
 SuCppEditorPreferencesPage::SuCppEditorPreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent }
+    SuPreferencesPage { parent }
 {
     mFormatOnSave = new QCheckBox { tr("Format the document after saving (clang-format)"), this };
     mFormatOnSave->setObjectName(QStringLiteral("cppFormatOnSave"));
     mFormatOnSave->setToolTip(tr("Uses the project's .clang-format through clangd."));
 
-    auto* note = new QLabel { tr("Formatting style comes from the project's .clang-format; this switch only "
-                                 "controls whether the C/C++ editor formats after a save."),
-                              this };
-    note->setWordWrap(true);
-    QFont noteFont = note->font();
+    mNote = new QLabel { tr("Formatting style comes from the project's .clang-format; this switch only "
+                            "controls whether the C/C++ editor formats after a save."),
+                         this };
+    mNote->setWordWrap(true);
+    QFont noteFont = mNote->font();
     noteFont.setItalic(true);
-    note->setFont(noteFont);
+    mNote->setFont(noteFont);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->addWidget(mFormatOnSave);
-    layout->addWidget(note);
+    layout->addWidget(mNote);
     layout->addStretch(1);
 
     connect(mFormatOnSave, &QCheckBox::toggled, this, [this](bool checked)
@@ -42,6 +42,14 @@ SuCppEditorPreferencesPage::SuCppEditorPreferencesPage(QWidget* parent) :
     });
 
     loadSettings();
+}
+
+void SuCppEditorPreferencesPage::retranslateUi()
+{
+    mFormatOnSave->setText(tr("Format the document after saving (clang-format)"));
+    mFormatOnSave->setToolTip(tr("Uses the project's .clang-format through clangd."));
+    mNote->setText(tr("Formatting style comes from the project's .clang-format; this switch only "
+                      "controls whether the C/C++ editor formats after a save."));
 }
 
 QString SuCppEditorPreferencesPage::settingsGroup() const

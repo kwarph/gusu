@@ -109,6 +109,21 @@ QList<QcwTabFolder*> visibleFoldersOf(const QcwWindow* window)
     }
     return folders;
 }
+/// Command metadata is re-registered on every language change. Keep an icon that a toolbar or
+/// another caller attached to the existing catalogue entry; otherwise QCW would replace the
+/// action's icon with the null icon carried by the newly built metadata.
+void registerCommandKeepingIcon(QcwCommandRegistry* registry, QcwCommandInfo info)
+{
+    if (info.icon.isNull())
+    {
+        const auto existing = registry->command(info.id);
+        if (existing && !existing->icon.isNull())
+        {
+            info.icon = existing->icon;
+        }
+    }
+    registry->registerCommand(info);
+}
 } // namespace
 
 SuIdeWindow::SuIdeWindow(QWidget* parent) :
@@ -215,7 +230,7 @@ void SuIdeWindow::setupMainToolBar()
         if (auto info = commandRegistry->command(QString(commandId)); info && info->icon.isNull())
         {
             info->icon = action->icon();
-            commandRegistry->registerCommand(*info);
+            registerCommandKeepingIcon(commandRegistry, *info);
         }
         mMainToolBar->addAction(action);
     };
@@ -229,6 +244,7 @@ void SuIdeWindow::setupMainToolBar()
         button->setPopupMode(QToolButton::InstantPopup);
         button->setMenu(menu);
         mMainToolBar->addWidget(button);
+        return button;
     };
 
     const auto addActionMenuButton = [this](QAction* action, QMenu* menu)
@@ -243,9 +259,10 @@ void SuIdeWindow::setupMainToolBar()
     };
 
     // File
-    addMenuButton(menu(QString(SuWindowActionIds::NewMenu)), SuIconNames::NewFile, tr("New"));
+    mNewMenuButton = addMenuButton(menu(QString(SuWindowActionIds::NewMenu)), SuIconNames::NewFile, tr("New"));
     addCommand(SuWindowActionIds::OpenFileCommand, SuIconNames::GoToFile);
-    addMenuButton(menu(QString(SuWindowActionIds::OpenRecentMenu)), SuIconNames::History, tr("Open Recent Files"));
+    mRecentMenuButton = addMenuButton(menu(QString(SuWindowActionIds::OpenRecentMenu)), SuIconNames::History,
+                                      tr("Open Recent Files"));
     addCommand(QcwWindowActionIds::ActionSave, SuIconNames::Save);
     addCommand(QcwWindowActionIds::ActionSaveAs, SuIconNames::SaveAs);
     addCommand(QcwWindowActionIds::ActionSaveAll, SuIconNames::SaveAll);
@@ -382,8 +399,12 @@ void SuIdeWindow::registerRunCommands()
         info.category = QStringLiteral("Run");
         info.label = label;
         info.defaultShortcut = shortcut;
-        commandRegistry->registerCommand(info);
+        registerCommandKeepingIcon(commandRegistry, info);
 
+        if (mRetranslating)
+        {
+            return nullptr;
+        }
         auto* handler = new QcwLambdaCommandHandler { this };
         handler->onEnabled([this, isStop]()
         {
@@ -405,26 +426,35 @@ void SuIdeWindow::registerRunCommands()
         return handler;
     };
 
-    mRunHandler = registerCommand(SuRunActionIds::Run, tr("&Run"), QKeySequence(QStringLiteral("Ctrl+F5")), false);
-    mRunStopHandler =
+    auto* runHandler =
+        registerCommand(SuRunActionIds::Run, tr("&Run"), QKeySequence(QStringLiteral("Ctrl+F5")), false);
+    auto* stopHandler =
         registerCommand(SuRunActionIds::Stop, tr("&Stop Run"), QKeySequence(QStringLiteral("Shift+F5")), true);
+    if (!mRetranslating)
+    {
+        mRunHandler = runHandler;
+        mRunStopHandler = stopHandler;
+    }
 
     QcwCommandInfo refreshInfo;
     refreshInfo.id = QString(SuRunActionIds::RefreshExecutables);
     refreshInfo.category = QStringLiteral("Run");
     refreshInfo.label = tr("Refresh &Executables");
-    commandRegistry->registerCommand(refreshInfo);
+    registerCommandKeepingIcon(commandRegistry, refreshInfo);
 
-    mRefreshExecutablesHandler = new QcwLambdaCommandHandler { this };
-    mRefreshExecutablesHandler->onEnabled([]()
+    if (!mRetranslating)
     {
-        return SuServices::get<SuBuildService>() != nullptr;
-    });
-    mRefreshExecutablesHandler->onExecute([this](const QVariantMap&)
-    {
-        refreshExecutables();
-    });
-    registerHandler(QString(SuRunActionIds::RefreshExecutables), mRefreshExecutablesHandler);
+        mRefreshExecutablesHandler = new QcwLambdaCommandHandler { this };
+        mRefreshExecutablesHandler->onEnabled([]()
+        {
+            return SuServices::get<SuBuildService>() != nullptr;
+        });
+        mRefreshExecutablesHandler->onExecute([this](const QVariantMap&)
+        {
+            refreshExecutables();
+        });
+        registerHandler(QString(SuRunActionIds::RefreshExecutables), mRefreshExecutablesHandler);
+    }
 
     const auto registerContribution = [](QLatin1String commandId, QLatin1String groupId)
     {
@@ -611,8 +641,12 @@ void SuIdeWindow::registerBuildCommands()
         info.category = QStringLiteral("Build");
         info.label = label;
         info.defaultShortcut = shortcut;
-        commandRegistry->registerCommand(info);
+        registerCommandKeepingIcon(commandRegistry, info);
 
+        if (mRetranslating)
+        {
+            return nullptr;
+        }
         auto* handler = new QcwLambdaCommandHandler { this };
         handler->onEnabled([this]
         {
@@ -631,43 +665,57 @@ void SuIdeWindow::registerBuildCommands()
     settingsInfo.category = QStringLiteral("Build");
     settingsInfo.label = tr("Build &Settings...");
     settingsInfo.icon = SuIcons::icon(SuIconNames::Gear);
-    commandRegistry->registerCommand(settingsInfo);
+    registerCommandKeepingIcon(commandRegistry, settingsInfo);
 
-    mBuildSettingsHandler = new QcwLambdaCommandHandler { this };
-    mBuildSettingsHandler->onEnabled([this]
+    if (!mRetranslating)
     {
-        return !activeProjectName().isEmpty();
-    });
-    mBuildSettingsHandler->onExecute([this](const QVariantMap&)
-    {
-        showBuildSettings();
-    });
-    registerHandler(QString(SuBuildActionIds::Settings), mBuildSettingsHandler);
+        mBuildSettingsHandler = new QcwLambdaCommandHandler { this };
+        mBuildSettingsHandler->onEnabled([this]
+        {
+            return !activeProjectName().isEmpty();
+        });
+        mBuildSettingsHandler->onExecute([this](const QVariantMap&)
+        {
+            showBuildSettings();
+        });
+        registerHandler(QString(SuBuildActionIds::Settings), mBuildSettingsHandler);
+    }
 
-    mConfigureHandler = registerCommand(SuBuildActionIds::Configure, tr("&Configure"), {}, SuBuildAction::Configure);
-    mBuildHandler = registerCommand(SuBuildActionIds::Build, tr("&Build"), QKeySequence(QStringLiteral("Ctrl+B")),
-                                    SuBuildAction::Build);
-    mRebuildHandler = registerCommand(SuBuildActionIds::Rebuild, tr("&Rebuild"),
-                                      QKeySequence(QStringLiteral("Ctrl+Shift+B")), SuBuildAction::Rebuild);
-    mCleanHandler = registerCommand(SuBuildActionIds::Clean, tr("&Clean"), {}, SuBuildAction::Clean);
+    auto* configureHandler =
+        registerCommand(SuBuildActionIds::Configure, tr("&Configure"), {}, SuBuildAction::Configure);
+    auto* buildHandler = registerCommand(SuBuildActionIds::Build, tr("&Build"),
+                                         QKeySequence(QStringLiteral("Ctrl+B")), SuBuildAction::Build);
+    auto* rebuildHandler = registerCommand(SuBuildActionIds::Rebuild, tr("&Rebuild"),
+                                           QKeySequence(QStringLiteral("Ctrl+Shift+B")), SuBuildAction::Rebuild);
+    auto* cleanHandler = registerCommand(SuBuildActionIds::Clean, tr("&Clean"), {}, SuBuildAction::Clean);
+    if (!mRetranslating)
+    {
+        mConfigureHandler = configureHandler;
+        mBuildHandler = buildHandler;
+        mRebuildHandler = rebuildHandler;
+        mCleanHandler = cleanHandler;
+    }
 
     QcwCommandInfo stopInfo;
     stopInfo.id = QString(SuBuildActionIds::Stop);
     stopInfo.category = QStringLiteral("Build");
     stopInfo.label = tr("&Stop Build");
     stopInfo.defaultShortcut = QKeySequence(QStringLiteral("Ctrl+F2"));
-    commandRegistry->registerCommand(stopInfo);
+    registerCommandKeepingIcon(commandRegistry, stopInfo);
 
-    mStopHandler = new QcwLambdaCommandHandler { this };
-    mStopHandler->onEnabled([this]
+    if (!mRetranslating)
     {
-        return mBuildService && !activeProjectName().isEmpty() && isBuildRunning();
-    });
-    mStopHandler->onExecute([this](const QVariantMap&)
-    {
-        stopBuild();
-    });
-    registerHandler(QString(SuBuildActionIds::Stop), mStopHandler);
+        mStopHandler = new QcwLambdaCommandHandler { this };
+        mStopHandler->onEnabled([this]
+        {
+            return mBuildService && !activeProjectName().isEmpty() && isBuildRunning();
+        });
+        mStopHandler->onExecute([this](const QVariantMap&)
+        {
+            stopBuild();
+        });
+        registerHandler(QString(SuBuildActionIds::Stop), mStopHandler);
+    }
 
     const auto registerContribution = [](QLatin1String commandId, QLatin1String groupId, QLatin1String before = {})
     {
@@ -717,6 +765,56 @@ void SuIdeWindow::postSetupUi()
         connectCurrentViewTitle();
         updateWindowTitle();
     setWindowIcon(QIcon(":/gusu/icons/gusu.svg"));
+}
+
+void SuIdeWindow::retranslateUi()
+{
+    SuWindow::retranslateUi();
+
+    if (mMainToolBar)
+    {
+        mMainToolBar->setWindowTitle(tr("Main"));
+    }
+    if (mNewMenuButton)
+    {
+        mNewMenuButton->setToolTip(tr("New"));
+    }
+    if (mRecentMenuButton)
+    {
+        mRecentMenuButton->setToolTip(tr("Open Recent Files"));
+    }
+    if (mBuildConfigurationCombo)
+    {
+        mBuildConfigurationCombo->setToolTip(tr("Active build configuration"));
+    }
+    if (mToolBarBackMenu)
+    {
+        mToolBarBackMenu->setTitle(tr("Back History"));
+    }
+    if (mToolBarForwardMenu)
+    {
+        mToolBarForwardMenu->setTitle(tr("Forward History"));
+    }
+    if (mBuildMenu)
+    {
+        mBuildMenu->setTitle(tr("&Build"));
+    }
+    if (mRunMenu)
+    {
+        mRunMenu->setTitle(tr("&Run"));
+    }
+
+    // Re-declare the command metadata with the newly resolved labels. The registration helpers
+    // keep the handlers they already created while this flag is set, so a language switch does
+    // not replace the objects that drive Build and Run.
+    mRetranslating = true;
+    registerBuildCommands();
+    registerRunCommands();
+    mRetranslating = false;
+
+    updateBuildActions();
+    updateRunActions();
+    updateWindowTitle();
 }
 
 void SuIdeWindow::attachBuildService()

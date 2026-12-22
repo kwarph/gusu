@@ -15,7 +15,7 @@
 QT_BEGIN_NAMESPACE
 
 SuCppOutlinePreferencesPage::SuCppOutlinePreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent }, mItems { SuCppOutlineFilters::items() }
+    SuPreferencesPage { parent }, mItems { SuCppOutlineFilters::items() }
 {
     auto* form = new QFormLayout;
     for (int index = 0; index < mItems.size(); ++index)
@@ -38,17 +38,23 @@ SuCppOutlinePreferencesPage::SuCppOutlinePreferencesPage(QWidget* parent) :
         });
     }
 
-    auto* note = new QLabel { tr("Unchecked kinds disappear from every C/C++ Outline. The same values are "
-                                 "available from the Outline view's filter dialog."),
-                              this };
-    note->setWordWrap(true);
+    mNote = new QLabel { tr("Unchecked kinds disappear from every C/C++ Outline. The same values are "
+                            "available from the Outline view's filter dialog."),
+                         this };
+    mNote->setWordWrap(true);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->addLayout(form);
-    layout->addWidget(note);
+    layout->addWidget(mNote);
     layout->addStretch(1);
     loadSettings();
+}
+
+void SuCppOutlinePreferencesPage::retranslateUi()
+{
+    mNote->setText(tr("Unchecked kinds disappear from every C/C++ Outline. The same values are "
+                      "available from the Outline view's filter dialog."));
 }
 
 QString SuCppOutlinePreferencesPage::settingsGroup() const

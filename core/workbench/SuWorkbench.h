@@ -42,6 +42,7 @@ protected:
     bool processCommandLineArguments() override;
     bool setConfigDirectory() override;
     void configureResourcePaths(QcwResourcePaths& paths) override;
+    void retranslateGlobalActions() override;
 
     QcwWindow* createWindow() override;
     bool preStart() override;

@@ -4,6 +4,7 @@
 #include "SuBuildSettingsPage.h"
 
 #include "SuBuildSettings.h"
+#include "SuBuildSystem.h"
 #include "SuCompilerStore.h"
 #include "SuToolDiscovery.h"
 
@@ -12,6 +13,7 @@
 #include <QFileDialog>
 #include <QFormLayout>
 #include <QGroupBox>
+#include <QHash>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -20,6 +22,8 @@
 #include <QSettings>
 #include <QSpinBox>
 #include <QVBoxLayout>
+
+#include <QcwPluginManager.h>
 
 QT_BEGIN_NAMESPACE
 
@@ -53,12 +57,24 @@ QLineEdit* lineEditOf(QWidget* editor)
 class SuBuildSettingsPagePrivate
 {
 public:
+    enum class ToolStatus
+    {
+        Hint,
+        NotFound,
+        Detected
+    };
+
     struct ToolRow
     {
         SuBuildToolSpec spec;
         QWidget* row { nullptr };
         QLineEdit* edit { nullptr };
         QLabel* status { nullptr };
+        QPushButton* browse { nullptr };
+        QPushButton* detect { nullptr };
+        ToolStatus statusKind { ToolStatus::Hint };
+        QString detectedVersion;
+        QString detectedPath;
     };
 
     struct OptionRow
@@ -66,15 +82,17 @@ public:
         SuBuildSettingField field;
         QWidget* editor { nullptr };
         QLabel* preview { nullptr };
+        QPushButton* browse { nullptr };
     };
 
     explicit SuBuildSettingsPagePrivate(SuBuildSettingsPage* interface);
 
     void addToolRow(QFormLayout* form, const SuBuildToolSpec& spec);
     void addOptionRow(QFormLayout* form, const SuBuildSettingField& field);
+    void refreshDescriptor();
     void applyOptionValue(OptionRow& row, const QVariant& value);
     QVariant optionEditorValue(const OptionRow& row) const;
-    void updateToolStatus(const ToolRow& row, const QString& text = {});
+    void updateToolStatus(const ToolRow& row);
     void updateToolchainPreview(OptionRow& row);
     /// Rebuilds a tool chain combo from SuCompilerStore, keeping the current selection when it
     /// still exists. The list is machine-level data another page writes while this one is alive.
@@ -95,6 +113,8 @@ public:
     SuBuildSettingsPage::Descriptor descriptor;
     bool projectScope { false };
     QCheckBox* override { nullptr };
+    QGroupBox* optionsGroup { nullptr };
+    QFormLayout* optionsForm { nullptr };
     QList<ToolRow> tools;
     QList<OptionRow> options;
 };
@@ -102,7 +122,7 @@ public:
 // -----------------------------------------------------------------------------
 
 SuBuildSettingsPage::SuBuildSettingsPage(const Descriptor& descriptor, SuProject* project, QWidget* parent) :
-    QcwPreferencesPage { parent }, impl { new SuBuildSettingsPagePrivate { this } }
+    SuPreferencesPage { parent }, impl { new SuBuildSettingsPagePrivate { this } }
 {
     impl->descriptor = descriptor;
     impl->projectScope = project != nullptr;
@@ -136,7 +156,9 @@ SuBuildSettingsPage::SuBuildSettingsPage(const Descriptor& descriptor, SuProject
     {
         auto* optionsGroup = new QGroupBox { tr("%1 Settings").arg(impl->descriptor.title), this };
         optionsGroup->setObjectName(QStringLiteral("buildOptionsGroup"));
+        impl->optionsGroup = optionsGroup;
         auto* optionsForm = new QFormLayout { optionsGroup };
+        impl->optionsForm = optionsForm;
         // Export compile_commands.json is a build-output option, not a build behavior; keep it
         // at the bottom instead of between generator and the configure arguments.
         for (const SuBuildSettingField& field : impl->descriptor.options)
@@ -173,6 +195,62 @@ SuBuildSettingsPage::SuBuildSettingsPage(const Descriptor& descriptor, SuProject
 SuBuildSettingsPage::~SuBuildSettingsPage()
 {
     delete impl;
+}
+
+void SuBuildSettingsPage::retranslateUi()
+{
+    impl->refreshDescriptor();
+
+    if (impl->override)
+    {
+        impl->override->setText(tr("Override the workspace defaults for this section"));
+    }
+    if (impl->optionsGroup)
+    {
+        impl->optionsGroup->setTitle(tr("%1 Settings").arg(impl->descriptor.title));
+    }
+
+    for (auto& row : impl->tools)
+    {
+        if (row.edit)
+        {
+            row.edit->setPlaceholderText(tr("Use PATH"));
+        }
+        if (row.browse)
+        {
+            row.browse->setText(tr("Browse..."));
+        }
+        if (row.detect)
+        {
+            row.detect->setText(tr("Detect"));
+        }
+        // Re-render the tool status (hint, detected version or not-found) in the new
+        // language from the state it already holds; the path and settings are untouched.
+        impl->updateToolStatus(row);
+    }
+
+    for (auto& row : impl->options)
+    {
+        if (row.browse)
+        {
+            row.browse->setText(tr("Browse..."));
+        }
+        if (row.field.kind == SuBuildSettingKind::ToolchainChoice)
+        {
+            if (auto* combo = qobject_cast<QComboBox*>(row.editor))
+            {
+                const int index = combo->findData(QString());
+                if (index >= 0)
+                {
+                    // setItemText() would emit currentTextChanged() and write the setting.
+                    const QSignalBlocker blocker { combo };
+                    combo->setItemText(index, tr("System default (let the build system decide)"));
+                }
+            }
+        }
+        // Recomputes the page-owned compiler preview lines from the current selection.
+        impl->updateToolchainPreview(row);
+    }
 }
 
 QString SuBuildSettingsPage::settingsGroup() const
@@ -233,6 +311,7 @@ void SuBuildSettingsPage::restoreDefaults()
         {
             const QSignalBlocker blocker { row.edit };
             row.edit->clear();
+            row.statusKind = SuBuildSettingsPagePrivate::ToolStatus::Hint;
             impl->updateToolStatus(row);
             store.setValue(impl->workspaceToolKey(row.spec.id), QString());
         }
@@ -287,6 +366,7 @@ void SuBuildSettingsPage::loadSettings()
                                  workspacePath;
         const QSignalBlocker blocker { row.edit };
         row.edit->setText(path);
+        row.statusKind = SuBuildSettingsPagePrivate::ToolStatus::Hint;
         impl->updateToolStatus(row);
     }
 
@@ -298,6 +378,87 @@ void SuBuildSettingsPage::loadSettings()
 SuBuildSettingsPagePrivate::SuBuildSettingsPagePrivate(SuBuildSettingsPage* interface) :
     owner { interface }
 {
+}
+
+void SuBuildSettingsPagePrivate::refreshDescriptor()
+{
+    // The build-system adapter owns the translatable tool and option labels. Ask it again for
+    // a live language switch instead of keeping the labels captured at page registration.
+    for (QcwPlugin* plugin :
+         QcwPluginManager::instance()->getPluginsByCategory(QString(SuBuildSystem::Category)))
+    {
+        auto* system = qobject_cast<SuBuildSystem*>(plugin);
+        if (!system || system->buildSystemId() != descriptor.namespaceId)
+        {
+            continue;
+        }
+
+        const SuBuildSystemDescriptor fresh = system->descriptor();
+        descriptor.title = fresh.displayName;
+
+        QHash<QString, SuBuildToolSpec> freshTools;
+        for (const SuBuildToolSpec& spec : fresh.tools)
+        {
+            freshTools.insert(spec.id, spec);
+        }
+        for (ToolRow& row : tools)
+        {
+            if (!freshTools.contains(row.spec.id))
+            {
+                continue;
+            }
+            row.spec = freshTools.value(row.spec.id);
+            auto* group = qobject_cast<QGroupBox*>(row.row);
+            if (group)
+            {
+                QString title = row.spec.label.trimmed();
+                if (title.endsWith(QLatin1Char(':')))
+                {
+                    title.chop(1);
+                }
+                group->setTitle(title);
+                group->setToolTip(row.spec.description);
+            }
+            if (row.edit)
+            {
+                row.edit->setToolTip(row.spec.description);
+            }
+        }
+
+        QHash<QString, SuBuildSettingField> freshOptions;
+        for (const SuBuildSettingField& field : fresh.options)
+        {
+            freshOptions.insert(field.key, field);
+        }
+        for (OptionRow& row : options)
+        {
+            if (!freshOptions.contains(row.field.key))
+            {
+                continue;
+            }
+            row.field = freshOptions.value(row.field.key);
+            if (auto* check = qobject_cast<QCheckBox*>(row.editor))
+            {
+                check->setText(row.field.label);
+            }
+            else if (optionsForm)
+            {
+                if (auto* label = qobject_cast<QLabel*>(optionsForm->labelForField(row.editor)))
+                {
+                    label->setText(row.field.label);
+                }
+            }
+            if (row.editor)
+            {
+                row.editor->setToolTip(row.field.toolTip);
+            }
+            if (auto* edit = lineEditOf(row.editor))
+            {
+                edit->setToolTip(row.field.toolTip);
+            }
+        }
+        return;
+    }
 }
 
 void SuBuildSettingsPagePrivate::addToolRow(QFormLayout* form, const SuBuildToolSpec& spec)
@@ -344,15 +505,16 @@ void SuBuildSettingsPagePrivate::addToolRow(QFormLayout* form, const SuBuildTool
     groupLayout->addWidget(status);
 
     form->addRow(group);
-    tools.append({ spec, group, edit, status });
+    tools.append({ spec, group, edit, status, browse, detect });
 
     QObject::connect(edit, &QLineEdit::textChanged, owner, [this, spec](const QString&)
     {
         writeSettings();
-        for (const ToolRow& tool : tools)
+        for (ToolRow& tool : tools)
         {
             if (tool.spec.id == spec.id)
             {
+                tool.statusKind = ToolStatus::Hint;
                 updateToolStatus(tool);
                 break;
             }
@@ -369,20 +531,36 @@ void SuBuildSettingsPagePrivate::addToolRow(QFormLayout* form, const SuBuildTool
         }
     });
 
-    QObject::connect(detect, &QPushButton::clicked, owner, [this, spec, edit, status]()
+    QObject::connect(detect, &QPushButton::clicked, owner, [this, spec, edit]()
     {
+        ToolRow* row = nullptr;
+        for (ToolRow& tool : tools)
+        {
+            if (tool.spec.id == spec.id)
+            {
+                row = &tool;
+                break;
+            }
+        }
+        if (!row)
+        {
+            return;
+        }
+
         const QList<SuToolCandidate> candidates = SuToolDiscovery::discover(spec);
         if (candidates.isEmpty())
         {
-            status->setText(SuBuildSettingsPage::tr("Not found on PATH"));
+            row->statusKind = ToolStatus::NotFound;
+            updateToolStatus(*row);
             return;
         }
 
         const SuToolCandidate candidate = SuToolDiscovery::probe(candidates.first().path, spec);
         edit->setText(candidate.path);
-        status->setText(candidate.version.isEmpty() ?
-                            SuBuildSettingsPage::tr("Detected: %1").arg(candidate.path) :
-                            SuBuildSettingsPage::tr("Detected: %1 — %2").arg(candidate.version, candidate.path));
+        row->statusKind = ToolStatus::Detected;
+        row->detectedVersion = candidate.version;
+        row->detectedPath = candidate.path;
+        updateToolStatus(*row);
     });
 }
 
@@ -390,6 +568,7 @@ void SuBuildSettingsPagePrivate::addOptionRow(QFormLayout* form, const SuBuildSe
 {
     QWidget* editor = nullptr;
     QLabel* preview = nullptr;
+    QPushButton* browseButton = nullptr;
 
     switch (field.kind)
     {
@@ -486,6 +665,7 @@ void SuBuildSettingsPagePrivate::addOptionRow(QFormLayout* form, const SuBuildSe
             rowLayout->addWidget(edit, 1);
             auto* browse = new QPushButton { SuBuildSettingsPage::tr("Browse..."), row };
             rowLayout->addWidget(browse);
+            browseButton = browse;
 
             QObject::connect(browse, &QPushButton::clicked, owner, [this, edit, label = field.label]()
             {
@@ -514,7 +694,7 @@ void SuBuildSettingsPagePrivate::addOptionRow(QFormLayout* form, const SuBuildSe
     // A boolean reads as a checkbox with its label to the right, not as a separate left
     // label with a bare checkbox in the field column.
     form->addRow(field.kind == SuBuildSettingKind::Boolean ? QString {} : field.label, editor);
-    options.append({ field, editor, preview });
+    options.append({ field, editor, preview, browseButton });
     if (preview)
     {
         form->addRow(QString {}, preview);
@@ -635,19 +815,29 @@ QVariant SuBuildSettingsPagePrivate::optionEditorValue(const OptionRow& row) con
     return {};
 }
 
-void SuBuildSettingsPagePrivate::updateToolStatus(const ToolRow& row, const QString& text)
+void SuBuildSettingsPagePrivate::updateToolStatus(const ToolRow& row)
 {
     if (!row.status || !row.edit)
     {
         return;
     }
-    if (!text.isEmpty())
+
+    switch (row.statusKind)
     {
-        row.status->setText(text);
-        return;
+    case ToolStatus::NotFound:
+        row.status->setText(SuBuildSettingsPage::tr("Not found on PATH"));
+        break;
+    case ToolStatus::Detected:
+        row.status->setText(row.detectedVersion.isEmpty() ?
+                                SuBuildSettingsPage::tr("Detected: %1").arg(row.detectedPath) :
+                                SuBuildSettingsPage::tr("Detected: %1 — %2")
+                                    .arg(row.detectedVersion, row.detectedPath));
+        break;
+    case ToolStatus::Hint:
+        row.status->setText(row.edit->text().isEmpty() ? SuBuildSettingsPage::tr("Use PATH") :
+                                                         SuBuildSettingsPage::tr("Configured"));
+        break;
     }
-    row.status->setText(row.edit->text().isEmpty() ? SuBuildSettingsPage::tr("Use PATH") :
-                                                     SuBuildSettingsPage::tr("Configured"));
 }
 
 void SuBuildSettingsPagePrivate::updateToolchainPreview(OptionRow& row)

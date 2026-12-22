@@ -99,6 +99,7 @@ QString displayNameOf(const QString& path)
 
 class SuTextEditorPrivate : public SuVimHost
 {
+    Q_DECLARE_TR_FUNCTIONS(SuTextEditor)
 public:
     explicit SuTextEditorPrivate(SuTextEditor* owner);
     ~SuTextEditorPrivate();
@@ -646,13 +647,13 @@ void SuTextEditorPrivate::handleExternalChange()
 
     externalPromptActive = true;
     auto* box = new QMessageBox {
-        QMessageBox::Warning, owner->tr("File Changed"),
-        missing ? owner->tr("%1 was removed from disk while it has unsaved changes.").arg(displayNameOf(path)) :
-                  owner->tr("%1 changed on disk while it has unsaved changes.").arg(displayNameOf(path)),
+        QMessageBox::Warning, tr("File Changed"),
+        missing ? tr("%1 was removed from disk while it has unsaved changes.").arg(displayNameOf(path)) :
+                  tr("%1 changed on disk while it has unsaved changes.").arg(displayNameOf(path)),
         QMessageBox::NoButton, owner
     };
-    QAbstractButton* reloadButton = box->addButton(owner->tr("&Reload"), QMessageBox::DestructiveRole);
-    auto* keepButton = box->addButton(owner->tr("&Keep My Changes"), QMessageBox::RejectRole);
+    QAbstractButton* reloadButton = box->addButton(tr("&Reload"), QMessageBox::DestructiveRole);
+    auto* keepButton = box->addButton(tr("&Keep My Changes"), QMessageBox::RejectRole);
     box->setDefaultButton(keepButton);
     box->setAttribute(Qt::WA_DeleteOnClose);
 
@@ -667,7 +668,7 @@ void SuTextEditorPrivate::handleExternalChange()
         QString error;
         if (!document->reload(&error))
         {
-            QMessageBox::warning(owner, owner->tr("Reload File"), error);
+            QMessageBox::warning(owner, tr("Reload File"), error);
         }
 
         viewer->setReadOnly(document->isReadOnly());
@@ -687,7 +688,7 @@ bool SuTextEditorPrivate::saveToCurrentPath()
     QString error;
     if (!owner->saveDocument(&error))
     {
-        QMessageBox::warning(owner, owner->tr("Save File"), error);
+        QMessageBox::warning(owner, tr("Save File"), error);
         return false;
     }
 
@@ -696,7 +697,7 @@ bool SuTextEditorPrivate::saveToCurrentPath()
 
 bool SuTextEditorPrivate::saveToNewPath()
 {
-    const QString path = QFileDialog::getSaveFileName(owner, owner->tr("Save As"), document->path());
+    const QString path = QFileDialog::getSaveFileName(owner, tr("Save As"), document->path());
     if (path.isEmpty())
     {
         return false;
@@ -706,7 +707,7 @@ bool SuTextEditorPrivate::saveToNewPath()
     QString error;
     if (!document->saveAs(path, &error))
     {
-        QMessageBox::warning(owner, owner->tr("Save File"), error);
+        QMessageBox::warning(owner, tr("Save File"), error);
         return false;
     }
 
@@ -1612,6 +1613,57 @@ void SuTextEditor::changeEvent(QEvent* event)
             impl->scheduleOccurrenceUpdate();
         }
     }
+}
+
+void SuTextEditor::retranslateUi()
+{
+    SuEditor::retranslateUi();
+
+    if (!impl)
+    {
+        return;
+    }
+
+    const auto setActionText = [](QAction* action, const QString& text)
+    {
+        if (action)
+        {
+            action->setText(text);
+        }
+    };
+    setActionText(impl->saveAction, tr("&Save"));
+    setActionText(impl->saveAsAction, tr("Save &As..."));
+    setActionText(impl->undoAction, tr("&Undo"));
+    setActionText(impl->redoAction, tr("&Redo"));
+    setActionText(impl->cutAction, tr("Cu&t"));
+    setActionText(impl->copyAction, tr("&Copy"));
+    setActionText(impl->pasteAction, tr("&Paste"));
+    setActionText(impl->deleteAction, tr("&Delete"));
+    setActionText(impl->toggleCommentAction, tr("Toggle Co&mment"));
+    setActionText(impl->toggleEndOfLineCommentAction, tr("Toggle End-of-Line Comment"));
+    setActionText(impl->addBlockCommentAction, tr("Add Block Co&mment"));
+    setActionText(impl->removeBlockCommentAction, tr("Remove Block Co&mment"));
+    setActionText(impl->foldAllAction, tr("Fold &All"));
+    setActionText(impl->unfoldAllAction, tr("&Unfold All"));
+    setActionText(impl->foldCommentsAction, tr("Fold All &Comments"));
+    setActionText(impl->unfoldCommentsAction, tr("Unfold All C&omments"));
+    setActionText(impl->selectAllAction, tr("Select &All"));
+    setActionText(impl->expandSelectionAction, tr("E&xpand Selection"));
+    setActionText(impl->shrinkSelectionAction, tr("S&hrink Selection"));
+    setActionText(impl->findAction, tr("&Find..."));
+    setActionText(impl->replaceAction, tr("&Replace..."));
+    setActionText(impl->findNextAction, tr("Find &Next"));
+    setActionText(impl->findPreviousAction, tr("Find &Previous"));
+    setActionText(impl->nextProblemAction, tr("&Next Problem"));
+    setActionText(impl->previousProblemAction, tr("Previous &Problem"));
+
+    impl->updateTitle();
+    impl->updateStatus();
+    impl->updateProblemsStatus();
+    impl->updateFileDecorationLabel();
+    impl->updateVimLabel();
+    impl->updateBreakpointMarks();
+    impl->applyDebugExecutionLine();
 }
 
 bool SuTextEditor::eventFilter(QObject* watched, QEvent* event)
@@ -2792,14 +2844,14 @@ QcwTabFolder* SuTextEditorPrivate::folderContaining() const
 
 void SuTextEditorPrivate::createActions()
 {
-    saveAction = new QAction { owner->tr("&Save"), owner };
+    saveAction = new QAction { tr("&Save"), owner };
     saveAction->setShortcut(QKeySequence { QKeySequence::Save });
     QObject::connect(saveAction, &QAction::triggered, owner, [this]()
     {
         saveToCurrentPath();
     });
 
-    saveAsAction = new QAction { owner->tr("Save &As..."), owner };
+    saveAsAction = new QAction { tr("Save &As..."), owner };
     if (shortcutRegistry->hasOverride(QcwWindowActionIds::ActionSaveAs, QStringLiteral("window")))
     {
         auto bindings = shortcutRegistry->bindings(QcwWindowActionIds::ActionSaveAs, QStringLiteral("window"));
@@ -2817,42 +2869,42 @@ void SuTextEditorPrivate::createActions()
         saveToNewPath();
     });
 
-    undoAction = new QAction { owner->tr("&Undo"), owner };
+    undoAction = new QAction { tr("&Undo"), owner };
     undoAction->setShortcut(QKeySequence { QKeySequence::Undo });
     QObject::connect(undoAction, &QAction::triggered, viewer, &SuTextViewer::undo);
 
-    redoAction = new QAction { owner->tr("&Redo"), owner };
+    redoAction = new QAction { tr("&Redo"), owner };
     redoAction->setShortcut(QKeySequence { QKeySequence::Redo });
     QObject::connect(redoAction, &QAction::triggered, viewer, &SuTextViewer::redo);
 
-    cutAction = new QAction { owner->tr("Cu&t"), owner };
+    cutAction = new QAction { tr("Cu&t"), owner };
     cutAction->setShortcut(QKeySequence { QKeySequence::Cut });
     QObject::connect(cutAction, &QAction::triggered, viewer, &SuTextViewer::cut);
 
-    copyAction = new QAction { owner->tr("&Copy"), owner };
+    copyAction = new QAction { tr("&Copy"), owner };
     copyAction->setShortcut(QKeySequence { QKeySequence::Copy });
     QObject::connect(copyAction, &QAction::triggered, viewer, &SuTextViewer::copy);
 
-    pasteAction = new QAction { owner->tr("&Paste"), owner };
+    pasteAction = new QAction { tr("&Paste"), owner };
     pasteAction->setShortcut(QKeySequence { QKeySequence::Paste });
     QObject::connect(pasteAction, &QAction::triggered, viewer, &SuTextViewer::paste);
 
-    deleteAction = new QAction { owner->tr("&Delete"), owner };
+    deleteAction = new QAction { tr("&Delete"), owner };
     deleteAction->setShortcut(QKeySequence { QKeySequence::Delete });
     QObject::connect(deleteAction, &QAction::triggered, viewer, &SuTextViewer::deleteSelection);
 
-    toggleCommentAction = new QAction { owner->tr("Toggle Co&mment"), owner };
+    toggleCommentAction = new QAction { tr("Toggle Co&mment"), owner };
     QObject::connect(toggleCommentAction, &QAction::triggered, owner, &SuTextEditor::toggleLineComment);
-    toggleEndOfLineCommentAction = new QAction { owner->tr("Toggle End-of-Line Comment"), owner };
+    toggleEndOfLineCommentAction = new QAction { tr("Toggle End-of-Line Comment"), owner };
     QObject::connect(toggleEndOfLineCommentAction, &QAction::triggered, owner, &SuTextEditor::toggleEndOfLineComment);
-    addBlockCommentAction = new QAction { owner->tr("Add Block Co&mment"), owner };
+    addBlockCommentAction = new QAction { tr("Add Block Co&mment"), owner };
     QObject::connect(addBlockCommentAction, &QAction::triggered, owner, &SuTextEditor::addBlockComment);
-    removeBlockCommentAction = new QAction { owner->tr("Remove Block Co&mment"), owner };
+    removeBlockCommentAction = new QAction { tr("Remove Block Co&mment"), owner };
     QObject::connect(removeBlockCommentAction, &QAction::triggered, owner, &SuTextEditor::removeBlockComment);
 
     // Folding actions are editor-local (each editor has its own fold state); the Edit menu
     // commands in SuWindow route to these through command handlers.
-    foldAllAction = new QAction { owner->tr("Fold &All"), owner };
+    foldAllAction = new QAction { tr("Fold &All"), owner };
     foldAllAction->setObjectName(QStringLiteral("foldAllAction"));
     foldAllAction->setEnabled(false);
     QObject::connect(foldAllAction, &QAction::triggered, owner, [this]()
@@ -2865,7 +2917,7 @@ void SuTextEditorPrivate::createActions()
     });
     owner->addAction(foldAllAction);
 
-    unfoldAllAction = new QAction { owner->tr("&Unfold All"), owner };
+    unfoldAllAction = new QAction { tr("&Unfold All"), owner };
     unfoldAllAction->setObjectName(QStringLiteral("unfoldAllAction"));
     unfoldAllAction->setEnabled(false);
     QObject::connect(unfoldAllAction, &QAction::triggered, owner, [this]()
@@ -2877,7 +2929,7 @@ void SuTextEditorPrivate::createActions()
     });
     owner->addAction(unfoldAllAction);
 
-    foldCommentsAction = new QAction { owner->tr("Fold All &Comments"), owner };
+    foldCommentsAction = new QAction { tr("Fold All &Comments"), owner };
     foldCommentsAction->setObjectName(QStringLiteral("foldCommentsAction"));
     foldCommentsAction->setEnabled(false);
     QObject::connect(foldCommentsAction, &QAction::triggered, owner, [this]()
@@ -2890,7 +2942,7 @@ void SuTextEditorPrivate::createActions()
     });
     owner->addAction(foldCommentsAction);
 
-    unfoldCommentsAction = new QAction { owner->tr("Unfold All C&omments"), owner };
+    unfoldCommentsAction = new QAction { tr("Unfold All C&omments"), owner };
     unfoldCommentsAction->setObjectName(QStringLiteral("unfoldCommentsAction"));
     unfoldCommentsAction->setEnabled(false);
     QObject::connect(unfoldCommentsAction, &QAction::triggered, owner, [this]()
@@ -2902,16 +2954,16 @@ void SuTextEditorPrivate::createActions()
     });
     owner->addAction(unfoldCommentsAction);
 
-    selectAllAction = new QAction { owner->tr("Select &All"), owner };
+    selectAllAction = new QAction { tr("Select &All"), owner };
     selectAllAction->setShortcut(QKeySequence { QKeySequence::SelectAll });
     QObject::connect(selectAllAction, &QAction::triggered, viewer, &SuTextViewer::selectAll);
 
-    expandSelectionAction = new QAction { owner->tr("E&xpand Selection"), owner };
+    expandSelectionAction = new QAction { tr("E&xpand Selection"), owner };
     QObject::connect(expandSelectionAction, &QAction::triggered, owner, &SuTextEditor::expandSelection);
-    shrinkSelectionAction = new QAction { owner->tr("S&hrink Selection"), owner };
+    shrinkSelectionAction = new QAction { tr("S&hrink Selection"), owner };
     QObject::connect(shrinkSelectionAction, &QAction::triggered, owner, &SuTextEditor::shrinkSelection);
 
-    findAction = new QAction { owner->tr("&Find..."), owner };
+    findAction = new QAction { tr("&Find..."), owner };
     findAction->setShortcut(QKeySequence::Find);
     findAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
     QObject::connect(findAction, &QAction::triggered, owner, [this]()
@@ -2920,7 +2972,7 @@ void SuTextEditorPrivate::createActions()
     });
     owner->addAction(findAction);
 
-    replaceAction = new QAction { owner->tr("&Replace..."), owner };
+    replaceAction = new QAction { tr("&Replace..."), owner };
     replaceAction->setShortcut(QKeySequence::Replace);
     replaceAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
     QObject::connect(replaceAction, &QAction::triggered, owner, [this]()
@@ -2929,7 +2981,7 @@ void SuTextEditorPrivate::createActions()
     });
     owner->addAction(replaceAction);
 
-    findNextAction = new QAction { owner->tr("Find &Next"), owner };
+    findNextAction = new QAction { tr("Find &Next"), owner };
     findNextAction->setShortcut(QKeySequence::FindNext);
     findNextAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
     QObject::connect(findNextAction, &QAction::triggered, owner, [this]()
@@ -2938,7 +2990,7 @@ void SuTextEditorPrivate::createActions()
     });
     owner->addAction(findNextAction);
 
-    findPreviousAction = new QAction { owner->tr("Find &Previous"), owner };
+    findPreviousAction = new QAction { tr("Find &Previous"), owner };
     findPreviousAction->setShortcut(QKeySequence::FindPrevious);
     findPreviousAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
     QObject::connect(findPreviousAction, &QAction::triggered, owner, [this]()
@@ -2949,7 +3001,7 @@ void SuTextEditorPrivate::createActions()
 
     // The window commands carry F8/Shift+F8; these actions are the context-menu entries and the
     // handlers' enabled source. They deliberately have no shortcut of their own.
-    nextProblemAction = new QAction { owner->tr("&Next Problem"), owner };
+    nextProblemAction = new QAction { tr("&Next Problem"), owner };
     QObject::connect(nextProblemAction, &QAction::triggered, owner, [this]()
     {
         navigateProblem(true);
@@ -2957,7 +3009,7 @@ void SuTextEditorPrivate::createActions()
     nextProblemAction->setEnabled(false);
     owner->addAction(nextProblemAction);
 
-    previousProblemAction = new QAction { owner->tr("Previous &Problem"), owner };
+    previousProblemAction = new QAction { tr("Previous &Problem"), owner };
     QObject::connect(previousProblemAction, &QAction::triggered, owner, [this]()
     {
         navigateProblem(false);
@@ -3033,7 +3085,7 @@ void SuTextEditorPrivate::setupCommandHandlers()
 void SuTextEditorPrivate::updateTitle()
 {
     const QString path = document->path();
-    const QString fileName = path.isEmpty() ? owner->tr("Untitled") : displayNameOf(path);
+    const QString fileName = path.isEmpty() ? tr("Untitled") : displayNameOf(path);
     QString title = fileName;
 
     // Two editors with the same basename become indistinguishable in the tab bar, so both add
@@ -3154,14 +3206,14 @@ void SuTextEditorPrivate::updateStatus()
 {
     const QTextCursor cursor = viewer->textCursor();
     const QTextBlock block = cursor.block();
-    positionLabel->setText(owner->tr("Ln %1, Col %2").arg(block.blockNumber() + 1).arg(cursor.positionInBlock() + 1));
+    positionLabel->setText(tr("Ln %1, Col %2").arg(block.blockNumber() + 1).arg(cursor.positionInBlock() + 1));
 
     formatLabel->setText(
-        owner->tr("UTF-8 %1")
-            .arg(document->newline() == SuDocument::Newline::CrLf ? owner->tr("CRLF") : owner->tr("LF")));
+        tr("UTF-8 %1")
+            .arg(document->newline() == SuDocument::Newline::CrLf ? tr("CRLF") : tr("LF")));
 
-    stateLabel->setText(document->isReadOnly() ? owner->tr("Read-Only") :
-                                                 (document->isModified() ? owner->tr("Modified") : QString {}));
+    stateLabel->setText(document->isReadOnly() ? tr("Read-Only") :
+                                                 (document->isModified() ? tr("Modified") : QString {}));
     stateLabel->setToolTip(document->isReadOnly() ? document->readOnlyReason() : QString {});
 }
 
@@ -3191,18 +3243,18 @@ void SuTextEditorPrivate::updateProblemsStatus()
     QStringList parts;
     if (errors > 0)
     {
-        parts << (errors == 1 ? owner->tr("1 error") : owner->tr("%1 errors").arg(errors));
+        parts << (errors == 1 ? tr("1 error") : tr("%1 errors").arg(errors));
     }
     if (warnings > 0)
     {
-        parts << (warnings == 1 ? owner->tr("1 warning") : owner->tr("%1 warnings").arg(warnings));
+        parts << (warnings == 1 ? tr("1 warning") : tr("%1 warnings").arg(warnings));
     }
 
     QString text = parts.join(QStringLiteral(", "));
     const int stale = problems->staleCount();
     if (stale > 0)
     {
-        text += owner->tr(" (%1 out of date)").arg(stale);
+        text += tr(" (%1 out of date)").arg(stale);
     }
     problemsLabel->setText(text);
 
@@ -3211,7 +3263,7 @@ void SuTextEditorPrivate::updateProblemsStatus()
     const QHash<QString, int> sources = problems->sourceCounts();
 
     QStringList toolTip;
-    toolTip << owner->tr("This file: %1 error(s), %2 warning(s), %3 info, %4 note")
+    toolTip << tr("This file: %1 error(s), %2 warning(s), %3 info, %4 note")
                    .arg(errors)
                    .arg(warnings)
                    .arg(infos)
@@ -3223,22 +3275,22 @@ void SuTextEditorPrivate::updateProblemsStatus()
         {
             bySource << QStringLiteral("%1 %2").arg(it.key(), QString::number(it.value()));
         }
-        toolTip << owner->tr("Sources: %1").arg(bySource.join(QStringLiteral(", ")));
+        toolTip << tr("Sources: %1").arg(bySource.join(QStringLiteral(", ")));
     }
     if (stale > 0)
     {
-        toolTip << owner->tr("%1 diagnostic(s) are out of date because the buffer changed.").arg(stale);
+        toolTip << tr("%1 diagnostic(s) are out of date because the buffer changed.").arg(stale);
     }
     if (problems->unmappedCount() > 0)
     {
-        toolTip << owner->tr("%1 diagnostic(s) point outside the current text.").arg(problems->unmappedCount());
+        toolTip << tr("%1 diagnostic(s) point outside the current text.").arg(problems->unmappedCount());
     }
     if (problems->hiddenCount() > 0)
     {
         toolTip
-            << owner->tr("%1 diagnostic(s) are not drawn because the file has too many.").arg(problems->hiddenCount());
+            << tr("%1 diagnostic(s) are not drawn because the file has too many.").arg(problems->hiddenCount());
     }
-    toolTip << owner->tr("F8 / Shift+F8: next / previous problem");
+    toolTip << tr("F8 / Shift+F8: next / previous problem");
     problemsLabel->setToolTip(toolTip.join(QLatin1Char('\n')));
     problemsLabel->show();
 }
@@ -3766,7 +3818,7 @@ void SuTextEditorPrivate::updateVimLabel()
     }
 
     vimLabel->setText(vim->modeLabel());
-    vimLabel->setToolTip(owner->tr("Vim mode: %1").arg(vim->modeLabel()));
+    vimLabel->setToolTip(tr("Vim mode: %1").arg(vim->modeLabel()));
     vimLabel->show();
 }
 
@@ -3797,7 +3849,7 @@ bool SuTextEditorPrivate::vimReload(bool force, QString* error)
     {
         if (error)
         {
-            *error = owner->tr("E37: No write since last change (add ! to override)");
+            *error = tr("E37: No write since last change (add ! to override)");
         }
         return false;
     }
@@ -3809,7 +3861,7 @@ void SuTextEditorPrivate::vimRequestClose()
     QcwTabFolder* folder = folderContaining();
     if (!folder)
     {
-        vimMessage(owner->tr("E37: This editor is not in a tab"));
+        vimMessage(tr("E37: This editor is not in a tab"));
         return;
     }
     const int index = folder->indexOf(owner);
@@ -4149,16 +4201,16 @@ void SuTextEditorPrivate::approveClose()
 void SuTextEditorPrivate::promptSaveAsOnClose(const std::function<void(bool)>& callback)
 {
     const QString path = document->path();
-    QMessageBox box { QMessageBox::Warning, owner->tr("File Deleted"),
-                      owner->tr("%1 no longer exists on disk. Save its contents to another file before closing?")
+    QMessageBox box { QMessageBox::Warning, tr("File Deleted"),
+                      tr("%1 no longer exists on disk. Save its contents to another file before closing?")
                           .arg(displayNameOf(path)),
                       QMessageBox::NoButton, owner };
     QAbstractButton* saveAsButton = nullptr;
     if (!document->isReadOnly())
     {
-        saveAsButton = box.addButton(owner->tr("Save As..."), QMessageBox::AcceptRole);
+        saveAsButton = box.addButton(tr("Save As..."), QMessageBox::AcceptRole);
     }
-    QAbstractButton* discardButton = box.addButton(owner->tr("Close Without Saving"), QMessageBox::DestructiveRole);
+    QAbstractButton* discardButton = box.addButton(tr("Close Without Saving"), QMessageBox::DestructiveRole);
     box.addButton(QMessageBox::Cancel);
     if (auto* saveAsPush = qobject_cast<QPushButton*>(saveAsButton))
     {
@@ -4177,7 +4229,7 @@ void SuTextEditorPrivate::promptSaveAsOnClose(const std::function<void(bool)>& c
         return;
     }
 
-    const QString target = QFileDialog::getSaveFileName(owner, owner->tr("Save As"), document->path());
+    const QString target = QFileDialog::getSaveFileName(owner, tr("Save As"), document->path());
     if (target.isEmpty())
     {
         callback(false);
@@ -4187,7 +4239,7 @@ void SuTextEditorPrivate::promptSaveAsOnClose(const std::function<void(bool)>& c
     QString error;
     if (!document->saveAs(target, &error))
     {
-        QMessageBox::critical(owner, owner->tr("Save File"), error);
+        QMessageBox::critical(owner, tr("Save File"), error);
         callback(false);
         return;
     }
@@ -5102,7 +5154,7 @@ void SuTextEditorPrivate::goToLine()
 {
     bool ok = false;
     const int current = viewer->textCursor().blockNumber() + 1;
-    const int line = QInputDialog::getInt(owner, owner->tr("Go to Line"), owner->tr("Line:"), current, 1,
+    const int line = QInputDialog::getInt(owner, tr("Go to Line"), tr("Line:"), current, 1,
                                           document->document()->blockCount(), 1, &ok);
     if (!ok)
     {

@@ -39,7 +39,7 @@ constexpr QLatin1String Scope { "rust" };
 } // namespace
 
 SuRustToolchainPreferencesPage::SuRustToolchainPreferencesPage(QString group, QWidget* parent) :
-    QcwPreferencesPage { parent }, mGroup { std::move(group) }
+    SuPreferencesPage { parent }, mGroup { std::move(group) }
 {
     buildUi();
     // Cheap read for the filter; the first rustup scan happens when the page is shown.
@@ -81,6 +81,7 @@ void SuRustToolchainPreferencesPage::buildUi()
     treeRow->addLayout(buttons);
 
     auto* details = new QGroupBox { tr("Tool chain details"), this };
+    mDetailsGroup = details;
     auto* form = new QFormLayout { details };
     mName = new QLineEdit { details };
     mName->setObjectName(QStringLiteral("rustToolchainName"));
@@ -112,12 +113,18 @@ void SuRustToolchainPreferencesPage::buildUi()
         }
     });
 
-    form->addRow(tr("Name:"), mName);
-    form->addRow(tr("rustup toolchain:"), mToolchain);
-    form->addRow(tr("rustc:"), rustcRow);
-    form->addRow(tr("Host triple:"), mHost);
-    form->addRow(tr("Version:"), mVersion);
-    form->addRow(tr("ABI:"), mAbi);
+    mNameLabel = new QLabel { tr("Name:"), details };
+    form->addRow(mNameLabel, mName);
+    mToolchainLabel = new QLabel { tr("rustup toolchain:"), details };
+    form->addRow(mToolchainLabel, mToolchain);
+    mRustcLabel = new QLabel { tr("rustc:"), details };
+    form->addRow(mRustcLabel, rustcRow);
+    mHostLabel = new QLabel { tr("Host triple:"), details };
+    form->addRow(mHostLabel, mHost);
+    mVersionLabel = new QLabel { tr("Version:"), details };
+    form->addRow(mVersionLabel, mVersion);
+    mAbiLabel = new QLabel { tr("ABI:"), details };
+    form->addRow(mAbiLabel, mAbi);
 
     mDetailsHint =
         new QLabel { tr("Automatically detected tool chains are read-only. Use Add rustc... to create a custom "
@@ -128,19 +135,19 @@ void SuRustToolchainPreferencesPage::buildUi()
     mDetailsHint->hide();
     form->addRow(mDetailsHint);
 
-    auto* note = new QLabel { tr("The list is machine-wide. The Cargo page selects which tool chain a project uses "
-                                 "through RUSTUP_TOOLCHAIN; a manual entry without a rustup name only supplies rustc."),
-                              this };
-    note->setWordWrap(true);
-    QFont noteFont = note->font();
+    mNote = new QLabel { tr("The list is machine-wide. The Cargo page selects which tool chain a project uses "
+                            "through RUSTUP_TOOLCHAIN; a manual entry without a rustup name only supplies rustc."),
+                         this };
+    mNote->setWordWrap(true);
+    QFont noteFont = mNote->font();
     noteFont.setItalic(true);
-    note->setFont(noteFont);
+    mNote->setFont(noteFont);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->addLayout(treeRow, 1);
     layout->addWidget(details);
-    layout->addWidget(note);
+    layout->addWidget(mNote);
 
     connect(mTree, &QTreeWidget::currentItemChanged, this, [this](QTreeWidgetItem* current, QTreeWidgetItem*)
     {
@@ -168,6 +175,37 @@ void SuRustToolchainPreferencesPage::buildUi()
         {
             updateEntryFromUi();
         });
+    }
+}
+
+void SuRustToolchainPreferencesPage::retranslateUi()
+{
+    mTree->headerItem()->setText(0, tr("Name"));
+    mTree->headerItem()->setText(1, tr("rustc"));
+    mTree->headerItem()->setText(2, tr("Version"));
+    mAddButton->setText(tr("Add rustc..."));
+    mRemoveButton->setText(tr("Remove"));
+    mRemoveAllButton->setText(tr("Remove All"));
+    mRedetectButton->setText(tr("Re-detect"));
+    mBrowse->setText(tr("Browse..."));
+    mDetailsGroup->setTitle(tr("Tool chain details"));
+    mNameLabel->setText(tr("Name:"));
+    mToolchainLabel->setText(tr("rustup toolchain:"));
+    mRustcLabel->setText(tr("rustc:"));
+    mHostLabel->setText(tr("Host triple:"));
+    mVersionLabel->setText(tr("Version:"));
+    mAbiLabel->setText(tr("ABI:"));
+    mDetailsHint->setText(tr("Automatically detected tool chains are read-only. Use Add rustc... to create a "
+                             "custom entry that you can edit."));
+    mNote->setText(tr("The list is machine-wide. The Cargo page selects which tool chain a project uses "
+                      "through RUSTUP_TOOLCHAIN; a manual entry without a rustup name only supplies rustc."));
+    if (mAutoGroupItem)
+    {
+        mAutoGroupItem->setText(0, tr(AutoGroupLabel));
+    }
+    if (mManualGroupItem)
+    {
+        mManualGroupItem->setText(0, tr(ManualGroupLabel));
     }
 }
 
@@ -212,6 +250,7 @@ void SuRustToolchainPreferencesPage::rebuildTree()
     mTree->clear();
 
     auto* autoGroup = new QTreeWidgetItem { mTree };
+    mAutoGroupItem = autoGroup;
     autoGroup->setText(0, tr(AutoGroupLabel));
     autoGroup->setData(0, EntryIndexRole, -1);
     autoGroup->setFirstColumnSpanned(true);
@@ -220,6 +259,7 @@ void SuRustToolchainPreferencesPage::rebuildTree()
     autoGroup->setFont(0, groupFont);
 
     auto* manualGroup = new QTreeWidgetItem { mTree };
+    mManualGroupItem = manualGroup;
     manualGroup->setText(0, tr(ManualGroupLabel));
     manualGroup->setData(0, EntryIndexRole, -1);
     manualGroup->setFirstColumnSpanned(true);

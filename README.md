@@ -48,6 +48,9 @@ Screenshots from the current Linux build; click an image to open it at full reso
 - **Markdown:** live litehtml preview with tables, code-block copy, local image lightbox,
   links and a heading Outline.
 - **Extensible plugins:** language, editor, IDE profile and shared plugins under `plugins/`.
+- **Localization:** the interface is available in English, Simplified Chinese and Traditional
+  Chinese, with live relabeling of open windows and pages; choose a language in Appearance
+  preferences. See [translations](docs/translations.md).
 
 ## Requirements
 
@@ -153,6 +156,7 @@ See [Getting started](docs/manual/getting-started.md) for first-project instruct
 | `plugins/` | Language editors, build systems, debug, VCS, search and view plugins |
 | `htmlview/` | Litehtml-backed HTML view used by Markdown preview |
 | `thirdparty/` | QCW, tree-sitter grammars and runtime, md4c and litehtml |
+| `translations/` | gusu's Simplified and Traditional Chinese translation sources and compiled catalogs |
 | `tests/` | Offscreen CTest executables |
 | `docs/` | User manual, screenshots and design notes |
 

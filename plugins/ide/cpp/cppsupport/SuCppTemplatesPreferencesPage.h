@@ -3,10 +3,11 @@
 
 #pragma once
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
+class QGroupBox;
 class QLabel;
 class QPlainTextEdit;
 class QPushButton;
@@ -27,7 +28,7 @@ class QPushButton;
  *
  * @see SuCppTemplates, SuTextTemplate, SuCppNewFile
  */
-class SuCppTemplatesPreferencesPage : public QcwPreferencesPage
+class SuCppTemplatesPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 
@@ -39,6 +40,9 @@ public:
     bool matchesFilter(const QString& filterText) const override;
     void restoreDefaults() override;
     void loadSettings() override;
+
+protected:
+    void retranslateUi() override;
 
 private:
     void writeTemplate(const QString& key, const QPlainTextEdit* editor);
@@ -53,6 +57,10 @@ private:
     QPushButton* mRestoreHeaderFile { nullptr };
     QPushButton* mRestoreSourceFile { nullptr };
     QLabel* mHint { nullptr };
+    QGroupBox* mClassHeaderGroup { nullptr };
+    QGroupBox* mClassSourceGroup { nullptr };
+    QGroupBox* mHeaderFileGroup { nullptr };
+    QGroupBox* mSourceFileGroup { nullptr };
 };
 
 QT_END_NAMESPACE

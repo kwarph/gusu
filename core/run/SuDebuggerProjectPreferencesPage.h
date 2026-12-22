@@ -5,7 +5,7 @@
 
 #include "SuGlobal.h"
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
@@ -22,7 +22,7 @@ class QLabel;
  * inherits the workspace default. The page is registered per project type (scope `cpp`/`rust`);
  * the project's QcwSettings provider supplies the INI.
  */
-class GUSU_EXPORT SuDebuggerProjectPreferencesPage : public QcwPreferencesPage
+class GUSU_EXPORT SuDebuggerProjectPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -34,6 +34,9 @@ public:
     void restoreDefaults() override;
     void loadSettings() override;
 
+protected:
+    void retranslateUi() override;
+
 private:
     void rebuildCombo(const QString& selectedId);
     void updateControls();
@@ -44,7 +47,9 @@ private:
     QString mGroup;
     QCheckBox* mOverride { nullptr };
     QComboBox* mDebugger { nullptr };
+    QLabel* mDebuggerLabel { nullptr };
     QLabel* mInfo { nullptr };
+    QLabel* mNote { nullptr };
 };
 
 QT_END_NAMESPACE

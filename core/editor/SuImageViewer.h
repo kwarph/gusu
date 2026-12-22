@@ -12,6 +12,7 @@
 
 QT_BEGIN_NAMESPACE
 
+class QEvent;
 class QMenu;
 
 /**
@@ -51,13 +52,16 @@ signals:
 protected:
     void paintEvent(QPaintEvent* event) override;
     void contextMenuEvent(QContextMenuEvent* event) override;
+    void changeEvent(QEvent* event) override;
 
 private:
     void openExternally();
+    void retranslateUi();
 
     QString mPath;
     QImage mImage;
     QString mError;
+    bool mLoadFailed { false };
 };
 
 QT_END_NAMESPACE

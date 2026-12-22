@@ -42,7 +42,7 @@ QString styleLabel(const QString& id)
 } // namespace
 
 SuCppFileNamingPreferencesPage::SuCppFileNamingPreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent },
+    SuPreferencesPage { parent },
     mHeaderSuffix { new QComboBox { this } },
     mSourceSuffix { new QComboBox { this } },
     mStyle { new QComboBox { this } },
@@ -67,24 +67,29 @@ SuCppFileNamingPreferencesPage::SuCppFileNamingPreferencesPage(QWidget* parent) 
     mPreview->setObjectName(QStringLiteral("fileNamingPreview"));
     mPreview->setWordWrap(true);
 
-    auto* note = new QLabel { tr("Applies to File > New (C/C++ Class, Header File and Source File). A suffix "
-                                 "typed into the dialog is kept; the class name itself is never renamed."),
-                              this };
-    note->setWordWrap(true);
-    QFont noteFont = note->font();
+    mNote = new QLabel { tr("Applies to File > New (C/C++ Class, Header File and Source File). A suffix "
+                            "typed into the dialog is kept; the class name itself is never renamed."),
+                         this };
+    mNote->setWordWrap(true);
+    QFont noteFont = mNote->font();
     noteFont.setItalic(true);
-    note->setFont(noteFont);
+    mNote->setFont(noteFont);
+
+    mHeaderSuffixLabel = new QLabel { tr("Header suffix:"), this };
+    mSourceSuffixLabel = new QLabel { tr("Source suffix:"), this };
+    mStyleLabel = new QLabel { tr("File name style:"), this };
+    mPreviewLabel = new QLabel { tr("Preview:"), this };
 
     auto* form = new QFormLayout;
-    form->addRow(tr("Header suffix:"), mHeaderSuffix);
-    form->addRow(tr("Source suffix:"), mSourceSuffix);
-    form->addRow(tr("File name style:"), mStyle);
-    form->addRow(tr("Preview:"), mPreview);
+    form->addRow(mHeaderSuffixLabel, mHeaderSuffix);
+    form->addRow(mSourceSuffixLabel, mSourceSuffix);
+    form->addRow(mStyleLabel, mStyle);
+    form->addRow(mPreviewLabel, mPreview);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->addLayout(form);
-    layout->addWidget(note);
+    layout->addWidget(mNote);
     layout->addStretch(1);
 
     connect(mHeaderSuffix, &QComboBox::currentTextChanged, this, [this](const QString&)
@@ -104,6 +109,23 @@ SuCppFileNamingPreferencesPage::SuCppFileNamingPreferencesPage(QWidget* parent) 
     });
 
     loadSettings();
+}
+
+void SuCppFileNamingPreferencesPage::retranslateUi()
+{
+    mHeaderSuffixLabel->setText(tr("Header suffix:"));
+    mSourceSuffixLabel->setText(tr("Source suffix:"));
+    mStyleLabel->setText(tr("File name style:"));
+    mPreviewLabel->setText(tr("Preview:"));
+    mNote->setText(tr("Applies to File > New (C/C++ Class, Header File and Source File). A suffix "
+                      "typed into the dialog is kept; the class name itself is never renamed."));
+
+    const QSignalBlocker blocker { mStyle };
+    for (int index = 0; index < mStyle->count(); ++index)
+    {
+        mStyle->setItemText(index, styleLabel(mStyle->itemData(index).toString()));
+    }
+    updatePreview();
 }
 
 QString SuCppFileNamingPreferencesPage::settingsGroup() const

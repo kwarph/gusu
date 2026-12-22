@@ -23,6 +23,7 @@
 #include <QcwTopicService.h>
 #include <QcwWindow.h>
 
+#include <QAction>
 #include <QApplication>
 #include <QEvent>
 #include <QMenu>
@@ -91,6 +92,22 @@ SuSqlEditor::SuSqlEditor(QWidget* parent) :
         return service != nullptr && service->isAvailable() && mSupport->isSynchronizing();
     });
     mCompletionHandler = completionHandler;
+
+    const auto makeAction = [this](QcwCommandHandler* handler, const QString& text)
+    {
+        auto* action = new QAction { text, this };
+        if (handler)
+        {
+            QObject::connect(action, &QAction::triggered, handler, [handler]()
+            {
+                handler->execute({});
+            });
+        }
+        return action;
+    };
+
+    mDefinitionAction = makeAction(mDefinitionHandler, tr("Go to Definition"));
+    mCompletionAction = makeAction(mCompletionHandler, tr("Complete Symbol"));
 }
 
 SuSqlEditor::~SuSqlEditor()
@@ -277,28 +294,38 @@ void SuSqlEditor::populateContextMenu(QMenu* menu)
         QAction* commandAction = window ? window->commandAction(commandId) : nullptr;
         return commandAction ? commandAction->shortcut() : fallback;
     };
-    const auto addCommand = [menu, &effectiveShortcut](QcwCommandHandler* handler, const QString& commandId,
-                                                       const QString& text, const QKeySequence& fallback)
+    const auto addCommand = [menu, &effectiveShortcut](QAction* action, QcwCommandHandler* handler,
+                                                       const QString& commandId, const QKeySequence& fallback)
     {
-        if (!handler)
+        if (!action || !handler)
         {
             return;
         }
-        QAction* action = menu->addAction(text);
         action->setShortcut(effectiveShortcut(commandId, fallback));
         action->setShortcutContext(Qt::WidgetShortcut);
         action->setEnabled(handler->isEnabled());
-        QObject::connect(action, &QAction::triggered, handler, [handler]()
-        {
-            handler->execute({});
-        });
+        menu->addAction(action);
     };
 
     menu->addSeparator();
-    addCommand(mDefinitionHandler, QString(SuEditorActionIds::GoToDefinition), tr("Go to Definition"),
+    addCommand(mDefinitionAction, mDefinitionHandler, QString(SuEditorActionIds::GoToDefinition),
                QKeySequence { QStringLiteral("F12") });
-    addCommand(mCompletionHandler, QString(SuEditorActionIds::Completion), tr("Complete Symbol"),
+    addCommand(mCompletionAction, mCompletionHandler, QString(SuEditorActionIds::Completion),
                QKeySequence { QStringLiteral("Ctrl+Space") });
+}
+
+void SuSqlEditor::retranslateUi()
+{
+    SuTextEditor::retranslateUi();
+
+    if (mDefinitionAction)
+    {
+        mDefinitionAction->setText(tr("Go to Definition"));
+    }
+    if (mCompletionAction)
+    {
+        mCompletionAction->setText(tr("Complete Symbol"));
+    }
 }
 
 QT_END_NAMESPACE

@@ -8,6 +8,7 @@
 #include "SuProject.h"
 #include "SuServices.h"
 
+#include <QAction>
 #include <QComboBox>
 #include <QFileDialog>
 #include <QFormLayout>
@@ -102,6 +103,7 @@ public:
     void refreshAllLists();
     void updateRow(int tab, int row);
     void populateDetails();
+    void retranslateUi();
     void updateButtons();
     void applyDetails();
     void configurationChanged();
@@ -131,13 +133,23 @@ public:
     QList<QStringList> previews;
 
     QComboBox* configuration { nullptr };
+    QLabel* configurationLabel { nullptr };
     QTabWidget* tabs { nullptr };
     QList<QListWidget*> lists;
     QPushButton* addButton { nullptr };
+    QAction* addCustomAction { nullptr };
     QPushButton* removeButton { nullptr };
     QPushButton* upButton { nullptr };
     QPushButton* downButton { nullptr };
+    QGroupBox* detailsGroup { nullptr };
     QWidget* detailsForm { nullptr };
+    QLabel* nameLabel { nullptr };
+    QLabel* commandLabel { nullptr };
+    QLabel* argumentsLabel { nullptr };
+    QLabel* workingDirectoryLabel { nullptr };
+    QLabel* environmentLabel { nullptr };
+    QPushButton* browseCommandButton { nullptr };
+    QPushButton* browseWorkingButton { nullptr };
     QLabel* systemNote { nullptr };
     QLineEdit* nameEdit { nullptr };
     QLineEdit* commandEdit { nullptr };
@@ -226,7 +238,8 @@ void SuBuildStepsPagePrivate::buildUi()
     auto* layout = new QVBoxLayout { owner };
 
     auto* configurationRow = new QHBoxLayout;
-    configurationRow->addWidget(new QLabel { SuBuildStepsPage::tr("Active build configuration:"), owner });
+    configurationLabel = new QLabel { SuBuildStepsPage::tr("Active build configuration:"), owner };
+    configurationRow->addWidget(configurationLabel);
     configuration = new QComboBox { owner };
     configuration->setObjectName(QStringLiteral("buildStepsConfiguration"));
     configuration->setToolTip(
@@ -255,8 +268,8 @@ void SuBuildStepsPagePrivate::buildUi()
     addButton = new QPushButton { SuBuildStepsPage::tr("Add Step"), owner };
     addButton->setObjectName(QStringLiteral("buildStepsAdd"));
     auto* addMenu = new QMenu { addButton };
-    QAction* addCustom = addMenu->addAction(SuBuildStepsPage::tr("Custom Process Step"));
-    addCustom->setObjectName(QStringLiteral("buildStepsAddCustom"));
+    addCustomAction = addMenu->addAction(SuBuildStepsPage::tr("Custom Process Step"));
+    addCustomAction->setObjectName(QStringLiteral("buildStepsAddCustom"));
     addButton->setMenu(addMenu);
     buttons->addWidget(addButton);
 
@@ -275,7 +288,7 @@ void SuBuildStepsPagePrivate::buildUi()
     buttons->addStretch(1);
     layout->addLayout(buttons);
 
-    auto* detailsGroup = new QGroupBox { SuBuildStepsPage::tr("Step Details"), owner };
+    detailsGroup = new QGroupBox { SuBuildStepsPage::tr("Step Details"), owner };
     detailsGroup->setObjectName(QStringLiteral("buildStepDetails"));
     auto* detailsLayout = new QVBoxLayout { detailsGroup };
 
@@ -291,7 +304,8 @@ void SuBuildStepsPagePrivate::buildUi()
     nameEdit = new QLineEdit { detailsForm };
     nameEdit->setObjectName(QStringLiteral("buildStepName"));
     nameEdit->setPlaceholderText(SuBuildStepsPage::tr("Shown in the step list; empty uses the command"));
-    form->addRow(SuBuildStepsPage::tr("Name:"), nameEdit);
+    nameLabel = new QLabel { detailsForm };
+    form->addRow(nameLabel, nameEdit);
 
     auto* commandRow = new QWidget { detailsForm };
     auto* commandLayout = new QHBoxLayout { commandRow };
@@ -300,14 +314,16 @@ void SuBuildStepsPagePrivate::buildUi()
     commandEdit->setObjectName(QStringLiteral("buildStepCommand"));
     commandEdit->setPlaceholderText(SuBuildStepsPage::tr("Executable to run"));
     commandLayout->addWidget(commandEdit, 1);
-    auto* browseCommand = new QPushButton { SuBuildStepsPage::tr("Browse..."), commandRow };
-    commandLayout->addWidget(browseCommand);
-    form->addRow(SuBuildStepsPage::tr("Command:"), commandRow);
+    browseCommandButton = new QPushButton { SuBuildStepsPage::tr("Browse..."), commandRow };
+    commandLayout->addWidget(browseCommandButton);
+    commandLabel = new QLabel { detailsForm };
+    form->addRow(commandLabel, commandRow);
 
     argumentsEdit = new QLineEdit { detailsForm };
     argumentsEdit->setObjectName(QStringLiteral("buildStepArguments"));
     argumentsEdit->setPlaceholderText(SuBuildStepsPage::tr("Passed verbatim; quote arguments that contain spaces"));
-    form->addRow(SuBuildStepsPage::tr("Arguments:"), argumentsEdit);
+    argumentsLabel = new QLabel { detailsForm };
+    form->addRow(argumentsLabel, argumentsEdit);
 
     auto* workingRow = new QWidget { detailsForm };
     auto* workingLayout = new QHBoxLayout { workingRow };
@@ -316,16 +332,18 @@ void SuBuildStepsPagePrivate::buildUi()
     workingDirectoryEdit->setObjectName(QStringLiteral("buildStepWorkingDirectory"));
     workingDirectoryEdit->setPlaceholderText(SuBuildStepsPage::tr("Empty means the project directory"));
     workingLayout->addWidget(workingDirectoryEdit, 1);
-    auto* browseWorking = new QPushButton { SuBuildStepsPage::tr("Browse..."), workingRow };
-    workingLayout->addWidget(browseWorking);
-    form->addRow(SuBuildStepsPage::tr("Working directory:"), workingRow);
+    browseWorkingButton = new QPushButton { SuBuildStepsPage::tr("Browse..."), workingRow };
+    workingLayout->addWidget(browseWorkingButton);
+    workingDirectoryLabel = new QLabel { detailsForm };
+    form->addRow(workingDirectoryLabel, workingRow);
 
     environmentEdit = new QPlainTextEdit { detailsForm };
     environmentEdit->setObjectName(QStringLiteral("buildStepEnvironment"));
     environmentEdit->setPlaceholderText(
         SuBuildStepsPage::tr("One KEY=VALUE per line; empty uses the build environment"));
     environmentEdit->setMaximumHeight(90);
-    form->addRow(SuBuildStepsPage::tr("Environment:"), environmentEdit);
+    environmentLabel = new QLabel { detailsForm };
+    form->addRow(environmentLabel, environmentEdit);
 
     environmentError = new QLabel { detailsForm };
     environmentError->setObjectName(QStringLiteral("buildStepEnvironmentError"));
@@ -360,7 +378,7 @@ void SuBuildStepsPagePrivate::buildUi()
             enabledToggled(item);
         });
     }
-    QObject::connect(addCustom, &QAction::triggered, owner, [this]()
+    QObject::connect(addCustomAction, &QAction::triggered, owner, [this]()
     {
         addCustomStep();
     });
@@ -376,7 +394,7 @@ void SuBuildStepsPagePrivate::buildUi()
     {
         moveSelected(1);
     });
-    QObject::connect(browseCommand, &QPushButton::clicked, owner, [this]()
+    QObject::connect(browseCommandButton, &QPushButton::clicked, owner, [this]()
     {
         const QString chosen = QFileDialog::getOpenFileName(owner, SuBuildStepsPage::tr("Select Command"),
                                                             commandEdit->text());
@@ -385,7 +403,7 @@ void SuBuildStepsPagePrivate::buildUi()
             commandEdit->setText(chosen);
         }
     });
-    QObject::connect(browseWorking, &QPushButton::clicked, owner, [this]()
+    QObject::connect(browseWorkingButton, &QPushButton::clicked, owner, [this]()
     {
         const QString chosen = QFileDialog::getExistingDirectory(owner, SuBuildStepsPage::tr("Select Working Directory"),
                                                                  workingDirectoryEdit->text());
@@ -601,6 +619,74 @@ void SuBuildStepsPagePrivate::populateDetails()
     updateButtons();
 }
 
+void SuBuildStepsPagePrivate::retranslateUi()
+{
+    configurationLabel->setText(SuBuildStepsPage::tr("Active build configuration:"));
+    configuration->setToolTip(
+        SuBuildStepsPage::tr("Steps are stored per configuration; the selected one becomes the project's active "
+                             "configuration."));
+    for (int tab = 0; tab < tabs->count(); ++tab)
+    {
+        tabs->setTabText(tab, actionLabel(tab));
+    }
+    for (int tab = 0; tab < lists.size(); ++tab)
+    {
+        QListWidget* list = lists.at(tab);
+        list->setToolTip(SuBuildStepsPage::tr("Steps run in this order. The first entry is the build system's own "
+                                              "command for this action."));
+        QList<SuBuildStep>* stepsForList = stepsForTab(tab);
+        if (!stepsForList)
+        {
+            continue;
+        }
+        const QSignalBlocker blocker { list };
+        const int count = qMin(static_cast<int>(stepsForList->size()), list->count());
+        for (int row = 0; row < count; ++row)
+        {
+            QListWidgetItem* item = list->item(row);
+            if (!item)
+            {
+                continue;
+            }
+            const SuBuildStep& step = stepsForList->at(row);
+            item->setText(rowText(tab, step));
+            if (step.kind == SuBuildStepKind::System)
+            {
+                item->setToolTip(SuBuildStepsPage::tr("The build system's own %1 command; disable it to run only "
+                                                      "custom steps.")
+                                     .arg(actionLabel(tab).toLower()));
+            }
+        }
+    }
+    addButton->setText(SuBuildStepsPage::tr("Add Step"));
+    addCustomAction->setText(SuBuildStepsPage::tr("Custom Process Step"));
+    removeButton->setText(SuBuildStepsPage::tr("Remove"));
+    upButton->setText(SuBuildStepsPage::tr("Move Up"));
+    downButton->setText(SuBuildStepsPage::tr("Move Down"));
+    detailsGroup->setTitle(SuBuildStepsPage::tr("Step Details"));
+    if (currentTab() >= 0)
+    {
+        systemNote->setText(systemNoteText(currentTab()));
+    }
+    nameLabel->setText(SuBuildStepsPage::tr("Name:"));
+    nameEdit->setPlaceholderText(SuBuildStepsPage::tr("Shown in the step list; empty uses the command"));
+    commandLabel->setText(SuBuildStepsPage::tr("Command:"));
+    commandEdit->setPlaceholderText(SuBuildStepsPage::tr("Executable to run"));
+    browseCommandButton->setText(SuBuildStepsPage::tr("Browse..."));
+    argumentsLabel->setText(SuBuildStepsPage::tr("Arguments:"));
+    argumentsEdit->setPlaceholderText(SuBuildStepsPage::tr("Passed verbatim; quote arguments that contain spaces"));
+    workingDirectoryLabel->setText(SuBuildStepsPage::tr("Working directory:"));
+    workingDirectoryEdit->setPlaceholderText(SuBuildStepsPage::tr("Empty means the project directory"));
+    browseWorkingButton->setText(SuBuildStepsPage::tr("Browse..."));
+    environmentLabel->setText(SuBuildStepsPage::tr("Environment:"));
+    environmentEdit->setPlaceholderText(
+        SuBuildStepsPage::tr("One KEY=VALUE per line; empty uses the build environment"));
+    if (!environmentError->text().isEmpty())
+    {
+        environmentError->setText(SuBuildStepsPage::tr("Environment lines must be KEY=VALUE."));
+    }
+}
+
 void SuBuildStepsPagePrivate::updateButtons()
 {
     const int tab = currentTab();
@@ -744,7 +830,7 @@ void SuBuildStepsPagePrivate::moveSelected(int delta)
 // -----------------------------------------------------------------------------
 
 SuBuildStepsPage::SuBuildStepsPage(const QString& group, SuProject* project, QWidget* parent) :
-    QcwPreferencesPage { parent }, impl { new SuBuildStepsPagePrivate { this, group } }
+    SuPreferencesPage { parent }, impl { new SuBuildStepsPagePrivate { this, group } }
 {
     if (project)
     {
@@ -806,6 +892,11 @@ void SuBuildStepsPage::restoreDefaults()
     impl->writeSteps();
     impl->refreshAllLists();
     impl->populateDetails();
+}
+
+void SuBuildStepsPage::retranslateUi()
+{
+    impl->retranslateUi();
 }
 
 void SuBuildStepsPage::loadSettings()

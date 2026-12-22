@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
@@ -17,7 +17,7 @@ class QLabel;
  * @details The page edits `gusu/cpp/fileNaming/*`; SuCppNewFile and its dialog preview use the
  * same SuCppFileNaming helper, so a change is visible in the next preview.
  */
-class SuCppFileNamingPreferencesPage : public QcwPreferencesPage
+class SuCppFileNamingPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -29,6 +29,9 @@ public:
     void restoreDefaults() override;
     void loadSettings() override;
 
+protected:
+    void retranslateUi() override;
+
 private:
     void writeSettings();
     void updatePreview();
@@ -36,7 +39,12 @@ private:
     QComboBox* mHeaderSuffix { nullptr };
     QComboBox* mSourceSuffix { nullptr };
     QComboBox* mStyle { nullptr };
+    QLabel* mHeaderSuffixLabel { nullptr };
+    QLabel* mSourceSuffixLabel { nullptr };
+    QLabel* mStyleLabel { nullptr };
     QLabel* mPreview { nullptr };
+    QLabel* mPreviewLabel { nullptr };
+    QLabel* mNote { nullptr };
 };
 
 QT_END_NAMESPACE

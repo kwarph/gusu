@@ -11,7 +11,7 @@
 
 #include <functional>
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
@@ -31,8 +31,9 @@ class SuBuildSettingsPagePrivate;
  * Project page keys: `<prefix>/<key>`, `tools/<toolId>`, with one "Override the workspace
  * defaults" switch for the whole page.
  */
-class GUSU_EXPORT SuBuildSettingsPage : public QcwPreferencesPage
+class GUSU_EXPORT SuBuildSettingsPage : public SuPreferencesPage
 {
+    Q_OBJECT
 public:
     struct Descriptor
     {
@@ -54,6 +55,9 @@ public:
     bool matchesFilter(const QString& filter) const override;
     void restoreDefaults() override;
     void loadSettings() override;
+
+protected:
+    void retranslateUi() override;
 
 private:
     SuBuildSettingsPagePrivate* impl;

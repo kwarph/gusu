@@ -19,6 +19,7 @@ class SuDebugSession;
 /// Starts the configured DAP adapter, applies the workspace breakpoints and forwards events.
 class SuDebugServiceImpl : public SuDebugService, public SuService
 {
+    Q_OBJECT
 public:
     explicit SuDebugServiceImpl(QObject* parent = nullptr);
     ~SuDebugServiceImpl() override;

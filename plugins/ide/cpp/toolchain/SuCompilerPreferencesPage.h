@@ -8,11 +8,12 @@
 
 #include <QList>
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
 class QCheckBox;
+class QGroupBox;
 class QLabel;
 class QLineEdit;
 class QPushButton;
@@ -29,7 +30,7 @@ class QTreeWidgetItem;
  * per provider and edits the selected entry's paths, flags and ABI. The list is machine-wide,
  * so the page is workspace-scoped.
  */
-class SuCompilerPreferencesPage : public QcwPreferencesPage
+class SuCompilerPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -40,6 +41,9 @@ public:
     bool matchesFilter(const QString& filterText) const override;
     void restoreDefaults() override;
     void loadSettings() override;
+
+protected:
+    void retranslateUi() override;
 
 private:
     void buildUi();
@@ -77,10 +81,25 @@ private:
     QLineEdit* mSysroot { nullptr };
     QCheckBox* mProvideCxx { nullptr };
     QList<QPushButton*> mBrowseButtons;
+    QGroupBox* mDetailsGroup { nullptr };
+    QLabel* mNameLabel { nullptr };
+    QLabel* mTypeLabel { nullptr };
+    QLabel* mCCompilerLabel { nullptr };
+    QLabel* mCxxCompilerLabel { nullptr };
+    QLabel* mCodegenFlagsLabel { nullptr };
+    QLabel* mLinkerFlagsLabel { nullptr };
+    QLabel* mAbiLabel { nullptr };
+    QLabel* mTargetTripleLabel { nullptr };
+    QLabel* mToolchainFileLabel { nullptr };
+    QLabel* mSysrootLabel { nullptr };
+    QLabel* mVersionLabel { nullptr };
+    QLabel* mNote { nullptr };
     QLabel* mDetailsHint { nullptr };
     QLabel* mType { nullptr };
     QLabel* mAbi { nullptr };
     QLabel* mVersion { nullptr };
+    QTreeWidgetItem* mAutoGroupItem { nullptr };
+    QTreeWidgetItem* mManualGroupItem { nullptr };
 };
 
 QT_END_NAMESPACE

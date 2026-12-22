@@ -8,6 +8,7 @@
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFont>
@@ -44,6 +45,7 @@ const char* const ManualGroupLabel = QT_TRANSLATE_NOOP("SuDebuggerPreferencesPag
 
 class SuDebuggerPreferencesPagePrivate
 {
+    Q_DECLARE_TR_FUNCTIONS(SuDebuggerPreferencesPage)
 public:
     explicit SuDebuggerPreferencesPagePrivate(SuDebuggerPreferencesPage* interface);
 
@@ -56,6 +58,7 @@ public:
     void removeSelected();
     void removeAll();
     void redetect();
+    void retranslateUi();
     void writeSettings();
     QString newManualId() const;
     int selectedEntryIndex() const;
@@ -71,21 +74,33 @@ public:
 
     QCheckBox* debuginfod { nullptr };
     QComboBox* defaultCombo { nullptr };
+    QLabel* defaultLabel { nullptr };
     QTreeWidget* tree { nullptr };
+    QTreeWidgetItem* autoGroup { nullptr };
+    QTreeWidgetItem* manualGroup { nullptr };
     QPushButton* addButton { nullptr };
     QPushButton* removeButton { nullptr };
     QPushButton* removeAllButton { nullptr };
     QPushButton* redetectButton { nullptr };
 
+    QGroupBox* detailsBox { nullptr };
     QLineEdit* name { nullptr };
     QLineEdit* path { nullptr };
     QLineEdit* workingDirectory { nullptr };
     QPushButton* browse { nullptr };
     QLabel* detailsHint { nullptr };
+    QLabel* nameLabel { nullptr };
+    QLabel* pathLabel { nullptr };
+    QLabel* typeLabel { nullptr };
+    QLabel* abiLabel { nullptr };
+    QLabel* versionLabel { nullptr };
+    QLabel* dapLabel { nullptr };
+    QLabel* workingDirectoryLabel { nullptr };
     QLabel* type { nullptr };
     QLabel* abi { nullptr };
     QLabel* version { nullptr };
     QLabel* dap { nullptr };
+    QLabel* note { nullptr };
 };
 
 // -----------------------------------------------------------------------------
@@ -94,7 +109,7 @@ SuDebuggerPreferencesPage::SuDebuggerPreferencesPage(QString scope,
                                                      QList<SuDebuggerKind> kinds,
                                                      QString group,
                                                      QWidget* parent) :
-    QcwPreferencesPage { parent }, impl { new SuDebuggerPreferencesPagePrivate { this } }
+    SuPreferencesPage { parent }, impl { new SuDebuggerPreferencesPagePrivate { this } }
 {
     impl->scope = std::move(scope);
     impl->group = std::move(group);
@@ -170,6 +185,11 @@ void SuDebuggerPreferencesPage::loadSettings()
     impl->writeSettings();
 }
 
+void SuDebuggerPreferencesPage::retranslateUi()
+{
+    impl->retranslateUi();
+}
+
 // -----------------------------------------------------------------------------
 
 SuDebuggerPreferencesPagePrivate::SuDebuggerPreferencesPagePrivate(SuDebuggerPreferencesPage* interface) :
@@ -179,9 +199,9 @@ SuDebuggerPreferencesPagePrivate::SuDebuggerPreferencesPagePrivate(SuDebuggerPre
 
 void SuDebuggerPreferencesPagePrivate::buildUi()
 {
-    debuginfod = new QCheckBox { owner->tr("Query debuginfod for system symbols (may slow startup)"), owner };
+    debuginfod = new QCheckBox { tr("Query debuginfod for system symbols (may slow startup)"), owner };
     debuginfod->setObjectName(QStringLiteral("debuggerDebuginfod"));
-    debuginfod->setToolTip(owner->tr("Distributions export DEBUGINFOD_URLS. When the symbol server is slow or "
+    debuginfod->setToolTip(tr("Distributions export DEBUGINFOD_URLS. When the symbol server is slow or "
                                      "unreachable, LLDB/GDB can wait a long time before the first stop. Leave this "
                                      "off for fast startup; enable it when you need symbols for system libraries."));
 
@@ -191,7 +211,7 @@ void SuDebuggerPreferencesPagePrivate::buildUi()
     tree = new QTreeWidget { owner };
     tree->setObjectName(QStringLiteral("debuggerTree"));
     tree->setColumnCount(3);
-    tree->setHeaderLabels({ owner->tr("Name"), owner->tr("Path"), owner->tr("Type") });
+    tree->setHeaderLabels({ tr("Name"), tr("Path"), tr("Type") });
     tree->setRootIsDecorated(true);
     tree->setUniformRowHeights(true);
     tree->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -200,7 +220,7 @@ void SuDebuggerPreferencesPagePrivate::buildUi()
 
     // A normal QPushButton opens its menu on click and matches the Remove/Re-detect buttons
     // beside it; QToolButton's InstantPopup looked out of place in this page.
-    addButton = new QPushButton { owner->tr("Add"), owner };
+    addButton = new QPushButton { tr("Add"), owner };
     addButton->setObjectName(QStringLiteral("debuggerAdd"));
     auto* addMenu = new QMenu { addButton };
     for (const SuDebuggerKind& kind : kinds)
@@ -213,11 +233,11 @@ void SuDebuggerPreferencesPagePrivate::buildUi()
     }
     addButton->setMenu(addMenu);
 
-    removeButton = new QPushButton { owner->tr("Remove"), owner };
+    removeButton = new QPushButton { tr("Remove"), owner };
     removeButton->setObjectName(QStringLiteral("debuggerRemove"));
-    removeAllButton = new QPushButton { owner->tr("Remove All"), owner };
+    removeAllButton = new QPushButton { tr("Remove All"), owner };
     removeAllButton->setObjectName(QStringLiteral("debuggerRemoveAll"));
-    redetectButton = new QPushButton { owner->tr("Re-detect"), owner };
+    redetectButton = new QPushButton { tr("Re-detect"), owner };
     redetectButton->setObjectName(QStringLiteral("debuggerRedetect"));
 
     auto* buttons = new QVBoxLayout;
@@ -228,67 +248,74 @@ void SuDebuggerPreferencesPagePrivate::buildUi()
     buttons->addWidget(redetectButton);
 
     auto* defaultRow = new QHBoxLayout;
-    defaultRow->addWidget(new QLabel { owner->tr("Default debugger:"), owner });
+    defaultLabel = new QLabel { tr("Default debugger:"), owner };
+    defaultRow->addWidget(defaultLabel);
     defaultRow->addWidget(defaultCombo, 1);
 
     auto* treeRow = new QHBoxLayout;
     treeRow->addWidget(tree, 1);
     treeRow->addLayout(buttons);
 
-    auto* details = new QGroupBox { owner->tr("Debugger details"), owner };
-    auto* form = new QFormLayout { details };
-    name = new QLineEdit { details };
+    detailsBox = new QGroupBox { tr("Debugger details"), owner };
+    auto* form = new QFormLayout { detailsBox };
+    name = new QLineEdit { detailsBox };
     name->setObjectName(QStringLiteral("debuggerName"));
-    path = new QLineEdit { details };
+    path = new QLineEdit { detailsBox };
     path->setObjectName(QStringLiteral("debuggerPath"));
-    workingDirectory = new QLineEdit { details };
+    workingDirectory = new QLineEdit { detailsBox };
     workingDirectory->setObjectName(QStringLiteral("debuggerWorkingDirectory"));
-    type = new QLabel { details };
+    type = new QLabel { detailsBox };
     type->setObjectName(QStringLiteral("debuggerType"));
-    abi = new QLabel { details };
+    abi = new QLabel { detailsBox };
     abi->setObjectName(QStringLiteral("debuggerAbi"));
-    version = new QLabel { details };
+    version = new QLabel { detailsBox };
     version->setObjectName(QStringLiteral("debuggerVersion"));
-    dap = new QLabel { details };
+    dap = new QLabel { detailsBox };
     dap->setObjectName(QStringLiteral("debuggerDap"));
 
-    auto* pathRow = new QWidget { details };
+    auto* pathRow = new QWidget { detailsBox };
     auto* pathLayout = new QHBoxLayout { pathRow };
     pathLayout->setContentsMargins(0, 0, 0, 0);
     pathLayout->setSpacing(4);
     pathLayout->addWidget(path, 1);
-    browse = new QPushButton { owner->tr("Browse..."), pathRow };
+    browse = new QPushButton { tr("Browse..."), pathRow };
     browse->setObjectName(QStringLiteral("debuggerBrowse"));
     pathLayout->addWidget(browse);
     QObject::connect(browse, &QPushButton::clicked, owner, [this]()
     {
-        const QString p = QFileDialog::getOpenFileName(owner, owner->tr("Select a debugger"), path->text());
+        const QString p = QFileDialog::getOpenFileName(owner, tr("Select a debugger"), path->text());
         if (!p.isEmpty())
         {
             path->setText(p);
         }
     });
 
-    form->addRow(owner->tr("Name:"), name);
-    form->addRow(owner->tr("Path:"), pathRow);
-    form->addRow(owner->tr("Type:"), type);
-    form->addRow(owner->tr("ABIs:"), abi);
-    form->addRow(owner->tr("Version:"), version);
-    form->addRow(owner->tr("DAP adapter:"), dap);
-    form->addRow(owner->tr("Working directory:"), workingDirectory);
+    nameLabel = new QLabel { tr("Name:"), detailsBox };
+    pathLabel = new QLabel { tr("Path:"), detailsBox };
+    typeLabel = new QLabel { tr("Type:"), detailsBox };
+    abiLabel = new QLabel { tr("ABIs:"), detailsBox };
+    versionLabel = new QLabel { tr("Version:"), detailsBox };
+    dapLabel = new QLabel { tr("DAP adapter:"), detailsBox };
+    workingDirectoryLabel = new QLabel { tr("Working directory:"), detailsBox };
+    form->addRow(nameLabel, name);
+    form->addRow(pathLabel, pathRow);
+    form->addRow(typeLabel, type);
+    form->addRow(abiLabel, abi);
+    form->addRow(versionLabel, version);
+    form->addRow(dapLabel, dap);
+    form->addRow(workingDirectoryLabel, workingDirectory);
 
-    detailsHint =
-        new QLabel { owner->tr("Automatically detected entries are read-only. Use Add to create a custom debugger "
-                               "entry that you can edit."),
-                     details };
+    detailsHint = new QLabel { tr("Automatically detected entries are read-only. Use Add to create a custom "
+                                  "debugger entry that you can edit."),
+                               detailsBox };
     detailsHint->setObjectName(QStringLiteral("debuggerDetailsHint"));
     detailsHint->setWordWrap(true);
     detailsHint->hide();
     form->addRow(detailsHint);
 
-    auto* note = new QLabel { owner->tr("The list is machine-wide. The default debugger starts the DAP session unless "
-                                        "gusu/debug/adapter is set explicitly."),
-                              owner };
+    note = new QLabel { tr("The list is machine-wide. The default debugger starts the DAP session unless "
+                           "gusu/debug/adapter is set explicitly."),
+                        owner };
     note->setWordWrap(true);
     QFont noteFont = note->font();
     noteFont.setItalic(true);
@@ -299,7 +326,7 @@ void SuDebuggerPreferencesPagePrivate::buildUi()
     layout->addWidget(debuginfod);
     layout->addLayout(defaultRow);
     layout->addLayout(treeRow, 1);
-    layout->addWidget(details);
+    layout->addWidget(detailsBox);
     layout->addWidget(note);
 
     QObject::connect(debuginfod, &QCheckBox::toggled, owner, [this](bool checked)
@@ -362,7 +389,7 @@ void SuDebuggerPreferencesPagePrivate::rebuildDefaultCombo()
                                                                                 defaultCombo->currentData().toString();
     const QSignalBlocker blocker { defaultCombo };
     defaultCombo->clear();
-    defaultCombo->addItem(owner->tr("No debugger (use gdb -i=dap)"), QString());
+    defaultCombo->addItem(tr("No debugger (use gdb -i=dap)"), QString());
     for (const SuDebuggerEntry& entry : entries)
     {
         defaultCombo->addItem(entry.name, entry.id);
@@ -383,16 +410,16 @@ void SuDebuggerPreferencesPagePrivate::rebuildTree()
     const int selected = selectedEntryIndex();
     tree->clear();
 
-    auto* autoGroup = new QTreeWidgetItem { tree };
-    autoGroup->setText(0, owner->tr(AutoGroupLabel));
+    autoGroup = new QTreeWidgetItem { tree };
+    autoGroup->setText(0, tr(AutoGroupLabel));
     autoGroup->setData(0, EntryIndexRole, -1);
     autoGroup->setFirstColumnSpanned(true);
     QFont groupFont = autoGroup->font(0);
     groupFont.setBold(true);
     autoGroup->setFont(0, groupFont);
 
-    auto* manualGroup = new QTreeWidgetItem { tree };
-    manualGroup->setText(0, owner->tr(ManualGroupLabel));
+    manualGroup = new QTreeWidgetItem { tree };
+    manualGroup->setText(0, tr(ManualGroupLabel));
     manualGroup->setData(0, EntryIndexRole, -1);
     manualGroup->setFirstColumnSpanned(true);
     manualGroup->setFont(0, groupFont);
@@ -429,6 +456,46 @@ void SuDebuggerPreferencesPagePrivate::rebuildTree()
     }
     tree->setCurrentItem(firstEntry);
     showEntry(firstEntry ? firstEntry->data(0, EntryIndexRole).toInt() : -1);
+}
+
+void SuDebuggerPreferencesPagePrivate::retranslateUi()
+{
+    debuginfod->setText(tr("Query debuginfod for system symbols (may slow startup)"));
+    debuginfod->setToolTip(tr("Distributions export DEBUGINFOD_URLS. When the symbol server is slow or "
+                              "unreachable, LLDB/GDB can wait a long time before the first stop. Leave this "
+                              "off for fast startup; enable it when you need symbols for system libraries."));
+    defaultLabel->setText(tr("Default debugger:"));
+    tree->setHeaderLabels({ tr("Name"), tr("Path"), tr("Type") });
+    addButton->setText(tr("Add"));
+    removeButton->setText(tr("Remove"));
+    removeAllButton->setText(tr("Remove All"));
+    redetectButton->setText(tr("Re-detect"));
+    detailsBox->setTitle(tr("Debugger details"));
+    nameLabel->setText(tr("Name:"));
+    pathLabel->setText(tr("Path:"));
+    typeLabel->setText(tr("Type:"));
+    abiLabel->setText(tr("ABIs:"));
+    versionLabel->setText(tr("Version:"));
+    dapLabel->setText(tr("DAP adapter:"));
+    workingDirectoryLabel->setText(tr("Working directory:"));
+    browse->setText(tr("Browse..."));
+    detailsHint->setText(tr("Automatically detected entries are read-only. Use Add to create a custom "
+                            "debugger entry that you can edit."));
+    note->setText(tr("The list is machine-wide. The default debugger starts the DAP session unless "
+                     "gusu/debug/adapter is set explicitly."));
+    if (autoGroup)
+    {
+        autoGroup->setText(0, tr(AutoGroupLabel));
+    }
+    if (manualGroup)
+    {
+        manualGroup->setText(0, tr(ManualGroupLabel));
+    }
+    if (defaultCombo->count() > 0)
+    {
+        defaultCombo->setItemText(0, tr("No debugger (use gdb -i=dap)"));
+    }
+    showEntry(selectedEntryIndex());
 }
 
 void SuDebuggerPreferencesPagePrivate::showEntry(int index)
@@ -489,8 +556,8 @@ void SuDebuggerPreferencesPagePrivate::showEntry(int index)
     version->setText(entry.version);
     dap->setText(
         entry.dapSupported ?
-            owner->tr("%1 %2").arg(entry.adapterProgram, entry.adapterArguments.join(QLatin1Char(' '))).trimmed() :
-            owner->tr("Not available (no lldb-dap)"));
+            tr("%1 %2").arg(entry.adapterProgram, entry.adapterArguments.join(QLatin1Char(' '))).trimmed() :
+            tr("Not available (no lldb-dap)"));
     updatingUi = false;
 }
 
@@ -523,7 +590,7 @@ void SuDebuggerPreferencesPagePrivate::updateEntryFromUi()
 void SuDebuggerPreferencesPagePrivate::addManual(const SuDebuggerKind& kind)
 {
     const QString p =
-        QFileDialog::getOpenFileName(owner, owner->tr("Select the %1 debugger").arg(kind.displayName), path->text());
+        QFileDialog::getOpenFileName(owner, tr("Select the %1 debugger").arg(kind.displayName), path->text());
     if (p.isEmpty())
     {
         return;
@@ -532,8 +599,8 @@ void SuDebuggerPreferencesPagePrivate::addManual(const SuDebuggerKind& kind)
     SuDebuggerEntry entry = SuDebuggerScanner::probe(p, kind);
     if (!entry.isValid())
     {
-        QMessageBox::warning(owner, owner->tr("Add debugger"),
-                             owner->tr("The selected file is not an executable debugger."));
+        QMessageBox::warning(owner, tr("Add debugger"),
+                             tr("The selected file is not an executable debugger."));
         return;
     }
 
@@ -563,8 +630,8 @@ void SuDebuggerPreferencesPagePrivate::removeAll()
         return;
     }
     if (QMessageBox::question(
-            owner, owner->tr("Remove All"),
-            owner->tr("Remove every debugger from the list? Debug sessions fall back to gdb -i=dap.")) !=
+            owner, tr("Remove All"),
+            tr("Remove every debugger from the list? Debug sessions fall back to gdb -i=dap.")) !=
         QMessageBox::Yes)
     {
         return;

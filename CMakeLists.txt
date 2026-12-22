@@ -126,6 +126,8 @@ else()
         "${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/qcw/third_party/qcw-docking/translations")
 endif()
 
+set(GUSU_TRANSLATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/translations")
+
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/lib")
@@ -141,7 +143,9 @@ add_custom_target(gusu_deploy_qcw_data ALL
     "${CMAKE_CURRENT_SOURCE_DIR}/themes/editor" "${CMAKE_BINARY_DIR}/share/gusu/themes/editor"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     "${GUSU_QCW_TRANSLATIONS_DIR}" "${CMAKE_BINARY_DIR}/share/gusu/translations"
-    COMMENT "Deploying QCW and editor themes and translations to share/gusu"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    "${GUSU_TRANSLATIONS_DIR}" "${CMAKE_BINARY_DIR}/share/gusu/translations"
+    COMMENT "Deploying QCW, gusu and editor themes and translations to share/gusu"
 )
 
 if(DEFINED GUSU_QCWDOCKING_TRANSLATIONS_DIR AND EXISTS "${GUSU_QCWDOCKING_TRANSLATIONS_DIR}")

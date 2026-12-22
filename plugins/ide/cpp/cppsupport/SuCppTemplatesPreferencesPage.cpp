@@ -45,7 +45,7 @@ QGroupBox* makeGroup(const QString& title, QPlainTextEdit* editor, QPushButton* 
 } // namespace
 
 SuCppTemplatesPreferencesPage::SuCppTemplatesPreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent },
+    SuPreferencesPage { parent },
     mClassHeader { makeTemplateEditor(this, QStringLiteral("cppTemplateClassHeader")) },
     mClassSource { makeTemplateEditor(this, QStringLiteral("cppTemplateClassSource")) },
     mHeaderFile { makeTemplateEditor(this, QStringLiteral("cppTemplateHeaderFile")) },
@@ -65,10 +65,14 @@ SuCppTemplatesPreferencesPage::SuCppTemplatesPreferencesPage(QWidget* parent) :
                        .arg(SuCppTemplates::placeholderNames().join(QStringLiteral(", "))));
 
     layout->addWidget(mHint);
-    layout->addWidget(makeGroup(tr("C++ Class &header"), mClassHeader, mRestoreClassHeader, this));
-    layout->addWidget(makeGroup(tr("C++ Class &source"), mClassSource, mRestoreClassSource, this));
-    layout->addWidget(makeGroup(tr("C/C++ &Header File"), mHeaderFile, mRestoreHeaderFile, this));
-    layout->addWidget(makeGroup(tr("C/C++ &Source File"), mSourceFile, mRestoreSourceFile, this));
+    mClassHeaderGroup = makeGroup(tr("C++ Class &header"), mClassHeader, mRestoreClassHeader, this);
+    mClassSourceGroup = makeGroup(tr("C++ Class &source"), mClassSource, mRestoreClassSource, this);
+    mHeaderFileGroup = makeGroup(tr("C/C++ &Header File"), mHeaderFile, mRestoreHeaderFile, this);
+    mSourceFileGroup = makeGroup(tr("C/C++ &Source File"), mSourceFile, mRestoreSourceFile, this);
+    layout->addWidget(mClassHeaderGroup);
+    layout->addWidget(mClassSourceGroup);
+    layout->addWidget(mHeaderFileGroup);
+    layout->addWidget(mSourceFileGroup);
     layout->addStretch(1);
 
     const auto connectTemplate = [this](QPlainTextEdit* editor, const QString& key, QPushButton* restore)
@@ -89,6 +93,20 @@ SuCppTemplatesPreferencesPage::SuCppTemplatesPreferencesPage(QWidget* parent) :
     connectTemplate(mSourceFile, QString(SuCppTemplates::SourceFileKey), mRestoreSourceFile);
 
     loadSettings();
+}
+
+void SuCppTemplatesPreferencesPage::retranslateUi()
+{
+    mHint->setText(tr("Placeholders: %1. An empty template falls back to the built-in one.")
+                       .arg(SuCppTemplates::placeholderNames().join(QStringLiteral(", "))));
+    mClassHeaderGroup->setTitle(tr("C++ Class &header"));
+    mClassSourceGroup->setTitle(tr("C++ Class &source"));
+    mHeaderFileGroup->setTitle(tr("C/C++ &Header File"));
+    mSourceFileGroup->setTitle(tr("C/C++ &Source File"));
+    mRestoreClassHeader->setText(tr("Restore Default"));
+    mRestoreClassSource->setText(tr("Restore Default"));
+    mRestoreHeaderFile->setText(tr("Restore Default"));
+    mRestoreSourceFile->setText(tr("Restore Default"));
 }
 
 QString SuCppTemplatesPreferencesPage::settingsGroup() const

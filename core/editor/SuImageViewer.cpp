@@ -6,6 +6,7 @@
 #include <QAction>
 #include <QContextMenuEvent>
 #include <QDesktopServices>
+#include <QEvent>
 #include <QImageReader>
 #include <QMenu>
 #include <QPainter>
@@ -33,10 +34,7 @@ bool SuImageViewer::load(const QString& path)
     {
         mImage = {};
         mError = reader.errorString().trimmed();
-        if (mError.isEmpty())
-        {
-            mError = tr("Unable to open image");
-        }
+        mLoadFailed = true;
         updateGeometry();
         update();
         emit imageLoaded(false);
@@ -45,6 +43,7 @@ bool SuImageViewer::load(const QString& path)
 
     mImage = image;
     mError.clear();
+    mLoadFailed = false;
     updateGeometry();
     update();
     emit imageLoaded(true);
@@ -56,6 +55,7 @@ void SuImageViewer::clear()
     mPath.clear();
     mImage = {};
     mError.clear();
+    mLoadFailed = false;
     updateGeometry();
     update();
 }
@@ -82,6 +82,10 @@ QSize SuImageViewer::imageSize() const
 
 QString SuImageViewer::errorString() const
 {
+    if (mLoadFailed && mError.isEmpty())
+    {
+        return tr("Unable to open image");
+    }
     return mError;
 }
 
@@ -97,7 +101,7 @@ void SuImageViewer::paintEvent(QPaintEvent* event)
 
     if (mImage.isNull())
     {
-        const QString message = mError.isEmpty() ? QString() : mError;
+        const QString message = errorString();
         if (!message.isEmpty())
         {
             painter.setPen(palette().color(QPalette::Text));
@@ -132,6 +136,24 @@ void SuImageViewer::contextMenuEvent(QContextMenuEvent* event)
         menu.exec(event->globalPos());
     }
     event->accept();
+}
+
+void SuImageViewer::changeEvent(QEvent* event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange)
+    {
+        retranslateUi();
+    }
+}
+
+void SuImageViewer::retranslateUi()
+{
+    // The only stored text is the fallback error, resolved by errorString() at paint time.
+    if (mLoadFailed)
+    {
+        update();
+    }
 }
 
 void SuImageViewer::openExternally()

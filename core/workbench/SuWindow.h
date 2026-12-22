@@ -30,6 +30,7 @@ protected:
     QcwTabFolder* createSharedFolder() override;
     void postSetupUi() override;
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void retranslateUi() override;
 
     /// The Vcs menu's insertion point for derived windows that add menus of their own.
     QMenu* navigateMenu() const;

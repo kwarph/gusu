@@ -26,7 +26,7 @@ constexpr int DefaultAutosaveIntervalSeconds = 60;
 } // namespace
 
 SuGlobalPreferencesPage::SuGlobalPreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent },
+    SuPreferencesPage { parent },
     mAskAtStartup { new QCheckBox { tr("Ask me to choose a workspace at startup"), this } },
     mSaveBeforeBuild { new QCheckBox { tr("Save unsaved files before building"), this } },
     mBuildBeforeRun { new QCheckBox { tr("Build before running or debugging"), this } },
@@ -46,20 +46,21 @@ SuGlobalPreferencesPage::SuGlobalPreferencesPage(QWidget* parent) :
     form->addRow(QString {}, mSaveBeforeBuild);
     form->addRow(QString {}, mBuildBeforeRun);
     form->addRow(QString {}, mAutosaveEnabled);
-    form->addRow(tr("Autosave interval:"), mAutosaveInterval);
+    mAutosaveIntervalLabel = new QLabel { tr("Autosave interval:"), this };
+    form->addRow(mAutosaveIntervalLabel, mAutosaveInterval);
 
-    auto* note = new QLabel { tr("Autosave settings are stored, but automatic saving is not active; "
-                                 "files are not saved automatically."),
-                              this };
-    note->setWordWrap(true);
-    QFont noteFont = note->font();
+    mNote = new QLabel { tr("Autosave settings are stored, but automatic saving is not active; "
+                            "files are not saved automatically."),
+                         this };
+    mNote->setWordWrap(true);
+    QFont noteFont = mNote->font();
     noteFont.setItalic(true);
-    note->setFont(noteFont);
+    mNote->setFont(noteFont);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->addLayout(form);
-    layout->addWidget(note);
+    layout->addWidget(mNote);
     layout->addStretch(1);
 
     connect(mAskAtStartup, &QCheckBox::toggled, this, [this](bool checked)
@@ -85,6 +86,18 @@ SuGlobalPreferencesPage::SuGlobalPreferencesPage(QWidget* parent) :
     });
 
     loadSettings();
+}
+
+void SuGlobalPreferencesPage::retranslateUi()
+{
+    mAskAtStartup->setText(tr("Ask me to choose a workspace at startup"));
+    mSaveBeforeBuild->setText(tr("Save unsaved files before building"));
+    mBuildBeforeRun->setText(tr("Build before running or debugging"));
+    mAutosaveEnabled->setText(tr("Enable autosave"));
+    mAutosaveInterval->setSuffix(tr(" s"));
+    mAutosaveIntervalLabel->setText(tr("Autosave interval:"));
+    mNote->setText(tr("Autosave settings are stored, but automatic saving is not active; "
+                      "files are not saved automatically."));
 }
 
 QString SuGlobalPreferencesPage::settingsGroup() const

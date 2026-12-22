@@ -66,6 +66,17 @@ private:
         bool supertypes { false };
     };
 
+    enum class StatusKind
+    {
+        Hint,
+        Resolving,
+        NoService,
+        NotAType,
+        Loading,
+        RequestFailed,
+        Root
+    };
+
     void ensureServiceConnections();
     void requestDirection(const SuTypeHierarchyItem& item, bool supertypes);
     void handleTypeHierarchyReady(SuLanguageService* service,
@@ -81,7 +92,8 @@ private:
                         QSet<QString>& visited,
                         int& nodeCount);
     void navigateTo(const QModelIndex& index);
-    void updateStatus(const QString& text);
+    void setStatus(StatusKind kind, const QString& detail = {});
+    QString statusTextFor(StatusKind kind, const QString& detail) const;
     void updateActionsState();
     static QString keyOf(const SuTypeHierarchyItem& item);
 
@@ -105,6 +117,8 @@ private:
     int mPendingCount { 0 };
     bool mTruncated { false };
     QString mStatus;
+    StatusKind mStatusKind { StatusKind::Hint };
+    QString mStatusDetail;
 };
 
 QT_END_NAMESPACE

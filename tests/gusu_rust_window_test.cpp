@@ -6,6 +6,7 @@
 
 #include "SuEditorService.h"
 #include "SuBuildActionIds.h"
+#include "SuEditorActionIds.h"
 #include "SuBuildService.h"
 #include "SuBuildTypes.h"
 #include "SuProject.h"
@@ -18,6 +19,8 @@
 #include "SuTextEditor.h"
 #include "SuTypeHierarchyTypes.h"
 #include "SuWindow.h"
+#include "SuWindowActionIds.h"
+#include "SuIdeWindowActionIds.h"
 #include "SuWindowCreator.h"
 #include "SuWorkspacePaths.h"
 #include "FakeBuildSystem.h"
@@ -33,6 +36,9 @@
 #include <QFileInfo>
 #include <QDir>
 #include <QFile>
+#include <QIcon>
+#include <QMenu>
+#include <QTranslator>
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QThread>
@@ -293,6 +299,63 @@ int main(int argc, char** argv)
         check(service && service->editorForFile(dropA) != nullptr && service->editorForFile(dropB) != nullptr,
               QStringLiteral("dropping several files opens all of them"));
     }
+
+    // Installing the Simplified Chinese catalog in place must relabel the open window through
+    // QcwWindow's LanguageChange path, not only newly created windows. The translator is
+    // installed directly here so this test also runs without a full SuWorkbench startup.
+    QAction* openFileAction = window->commandAction(QString(SuWindowActionIds::OpenFileCommand));
+    QMenu* buildMenu = window->menu(QString(SuIdeWindowActionIds::BuildMenu));
+    check(openFileAction != nullptr, QStringLiteral("the Open File command action exists"));
+    check(buildMenu != nullptr, QStringLiteral("the Build menu exists"));
+    const QString englishOpen = openFileAction ? openFileAction->text() : QString {};
+    const QString englishBuild = buildAction ? buildAction->text() : QString {};
+
+    const QList<QAction*> toolbarActions {
+        window->commandAction(QString(SuWindowActionIds::OpenFileCommand)),
+        window->commandAction(QString(SuBuildActionIds::Build)),
+        window->commandAction(QString(SuEditorActionIds::FindReferences)),
+        window->commandAction(QString(SuWindowActionIds::FindInFiles)),
+        window->commandAction(QString(SuEditorActionIds::Format)),
+    };
+    const auto checkToolbarIcons = [&](const QString& when)
+    {
+        bool allHaveIcons = true;
+        for (QAction* action : toolbarActions)
+        {
+            allHaveIcons = allHaveIcons && action && !action->icon().isNull();
+        }
+        check(allHaveIcons, QStringLiteral("the main tool bar command icons remain after %1").arg(when));
+    };
+    checkToolbarIcons(QStringLiteral("startup"));
+
+    QTranslator translator;
+    check(translator.load(QStringLiteral("gusu_zh_CN"), QStringLiteral(GUSU_TRANSLATIONS_DIR)),
+          QStringLiteral("the Simplified Chinese catalog loads"));
+    QCoreApplication::installTranslator(&translator);
+    QCoreApplication::processEvents();
+    checkToolbarIcons(QStringLiteral("a language switch"));
+
+    if (openFileAction)
+    {
+        check(openFileAction->text() != englishOpen &&
+                  openFileAction->text() == QCoreApplication::translate("SuWindow", "&Open File..."),
+              QStringLiteral("the main window relabels its command actions"));
+    }
+    if (buildMenu)
+    {
+        check(buildMenu->title() == QCoreApplication::translate("SuIdeWindow", "&Build"),
+              QStringLiteral("the Build menu title follows the language change"));
+    }
+    if (buildAction)
+    {
+        check(buildAction->text() != englishBuild &&
+                  buildAction->text().startsWith(QCoreApplication::translate("SuIdeWindow", "&Build")),
+              QStringLiteral("the Build command follows the language change and keeps its configuration suffix"));
+    }
+
+    QCoreApplication::removeTranslator(&translator);
+    QCoreApplication::processEvents();
+    checkToolbarIcons(QStringLiteral("switching back"));
 
     SuProjectManager::instance()->remove(QStringLiteral("projectB"), false);
     SuProjectManager::instance()->remove(QStringLiteral("gusu"), false);

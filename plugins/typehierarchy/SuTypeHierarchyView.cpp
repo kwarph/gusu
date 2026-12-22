@@ -98,7 +98,7 @@ bool SuTypeHierarchyView::postSetupUi()
     mStatusLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
     mainLayout()->insertWidget(0, mStatusLabel);
 
-    updateStatus(tr("Place the cursor on a type and press F4 to open its type hierarchy."));
+    setStatus(StatusKind::Hint);
     updateActionsState();
     return true;
 }
@@ -108,6 +108,7 @@ void SuTypeHierarchyView::retranslateUi()
     SuTreeView::retranslateUi();
     mRefreshAction->setText(tr("Refresh"));
     mRefreshAction->setToolTip(tr("Refresh the type hierarchy"));
+    setStatus(mStatusKind, mStatusDetail);
     updateActionsState();
 }
 
@@ -160,7 +161,7 @@ void SuTypeHierarchyView::showHierarchyAt(const QString& path, const SuTextPosit
     {
         return;
     }
-    updateStatus(tr("Resolving type hierarchy..."));
+    setStatus(StatusKind::Resolving);
     mRefreshAction->setEnabled(false);
 
     ensureServiceConnections();
@@ -180,7 +181,7 @@ void SuTypeHierarchyView::showHierarchyAt(const QString& path, const SuTextPosit
     }
     if (requested == 0)
     {
-        updateStatus(tr("No language service is available for type hierarchy."));
+        setStatus(StatusKind::NoService);
         updateActionsState();
     }
 }
@@ -241,7 +242,7 @@ void SuTypeHierarchyView::handleTypeHierarchyReady(SuLanguageService* service,
         {
             mModel->clearTree();
         }
-        updateStatus(tr("The symbol under the cursor is not a type."));
+        setStatus(StatusKind::NotAType);
         updateActionsState();
         return;
     }
@@ -262,7 +263,7 @@ void SuTypeHierarchyView::handleTypeHierarchyReady(SuLanguageService* service,
     {
         mModel->clearTree();
     }
-    updateStatus(tr("Loading type hierarchy..."));
+    setStatus(StatusKind::Loading);
     updateActionsState();
 
     requestDirection(item, true);
@@ -381,7 +382,7 @@ void SuTypeHierarchyView::handleRequestFailed(quint64 token, const QString& reas
     {
         if (mPrepareTokens.isEmpty())
         {
-            updateStatus(reason.isEmpty() ? tr("The type hierarchy request failed.") : reason);
+            setStatus(StatusKind::RequestFailed, reason);
             updateActionsState();
         }
         return;
@@ -538,7 +539,7 @@ void SuTypeHierarchyView::finalizeHierarchy()
             }
         }
     }
-    updateStatus(mTruncated ? tr("%1 (hierarchy truncated)").arg(mRootItem.name) : mRootItem.name);
+    setStatus(StatusKind::Root);
     updateActionsState();
 }
 
@@ -569,13 +570,37 @@ void SuTypeHierarchyView::navigateTo(const QModelIndex& proxyIndex)
                            item.name);
 }
 
-void SuTypeHierarchyView::updateStatus(const QString& text)
+QString SuTypeHierarchyView::statusTextFor(StatusKind kind, const QString& detail) const
 {
-    mStatus = text;
+    switch (kind)
+    {
+    case StatusKind::Hint:
+        return tr("Place the cursor on a type and press F4 to open its type hierarchy.");
+    case StatusKind::Resolving:
+        return tr("Resolving type hierarchy...");
+    case StatusKind::NoService:
+        return tr("No language service is available for type hierarchy.");
+    case StatusKind::NotAType:
+        return tr("The symbol under the cursor is not a type.");
+    case StatusKind::Loading:
+        return tr("Loading type hierarchy...");
+    case StatusKind::RequestFailed:
+        return detail.isEmpty() ? tr("The type hierarchy request failed.") : detail;
+    case StatusKind::Root:
+        return mTruncated ? tr("%1 (hierarchy truncated)").arg(mRootItem.name) : mRootItem.name;
+    }
+    return {};
+}
+
+void SuTypeHierarchyView::setStatus(StatusKind kind, const QString& detail)
+{
+    mStatusKind = kind;
+    mStatusDetail = detail;
+    mStatus = statusTextFor(kind, detail);
     if (mStatusLabel)
     {
-        mStatusLabel->setText(text);
-        mStatusLabel->setVisible(!text.isEmpty());
+        mStatusLabel->setText(mStatus);
+        mStatusLabel->setVisible(!mStatus.isEmpty());
     }
 }
 

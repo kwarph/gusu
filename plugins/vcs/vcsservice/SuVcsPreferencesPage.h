@@ -3,11 +3,12 @@
 
 #pragma once
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
 class QComboBox;
+class QLabel;
 class QLineEdit;
 
 /**
@@ -19,7 +20,7 @@ class QLineEdit;
  * pull request, so changing it does not need a restart. There is deliberately no credential UI:
  * authentication stays with the system credential helper/SSH agent.
  */
-class SuVcsPreferencesPage : public QcwPreferencesPage
+class SuVcsPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -34,11 +35,18 @@ public:
     QComboBox* pullModeCombo() const;
     QLineEdit* gitExecutableEdit() const;
 
+protected:
+    void retranslateUi() override;
+
 private:
     void writeSettings();
 
     QComboBox* mPullMode { nullptr };
+    QLabel* mPullLabel { nullptr };
+    QLabel* mGitExecutableLabel { nullptr };
     QLineEdit* mGitExecutable { nullptr };
+    QLabel* mScopeHint { nullptr };
+    QLabel* mHint { nullptr };
 };
 
 QT_END_NAMESPACE

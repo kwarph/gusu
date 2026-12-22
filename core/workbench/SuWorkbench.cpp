@@ -16,6 +16,7 @@
 #include <QcwPluginManager.h>
 #include <QcwPreferencesManager.h>
 #include <QcwServiceRegistry.h>
+#include <QcwTranslations.h>
 #include <QcwPathUtils.h>
 #include <QcwPluginManager.h>
 #include <QcwResourcePaths.h>
@@ -217,6 +218,17 @@ void SuWorkbench::configureResourcePaths(QcwResourcePaths& paths)
 {
     paths.setComponent(QStringLiteral("gusu"));
     paths.setPluginBuckets(impl->pluginBuckets);
+    QcwTranslations::registerCatalogBase(QStringLiteral("gusu"));
+}
+
+void SuWorkbench::retranslateGlobalActions()
+{
+    QcwWorkbench::retranslateGlobalActions();
+
+    // Category labels and overview pages are registered strings, like commands: re-declare
+    // them before Qt delivers the language change to the preferences widgets that display them.
+    registerGusuPreferenceCategories();
+    registerGusuPreferenceOverviews();
 }
 
 QcwWindow* SuWorkbench::createWindow()

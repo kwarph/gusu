@@ -345,6 +345,27 @@ void SuMarkdownEditor::changeEvent(QEvent* event)
     }
 }
 
+void SuMarkdownEditor::retranslateUi()
+{
+    SuTextEditor::retranslateUi();
+
+    if (mEditorOnlyAction)
+    {
+        mEditorOnlyAction->setText(tr("Editor Only"));
+        mEditorOnlyAction->setToolTip(tr("Show only the Markdown source"));
+    }
+    if (mSplitAction)
+    {
+        mSplitAction->setText(tr("Editor and Preview"));
+        mSplitAction->setToolTip(tr("Show the source and the preview side by side"));
+    }
+    if (mPreviewOnlyAction)
+    {
+        mPreviewOnlyAction->setText(tr("Preview Only"));
+        mPreviewOnlyAction->setToolTip(tr("Show only the rendered preview"));
+    }
+}
+
 void SuMarkdownEditor::reloadTheme()
 {
     mTheme = SuEditorTheme::fromPalette(QApplication::palette());

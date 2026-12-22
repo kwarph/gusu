@@ -16,7 +16,7 @@
 QT_BEGIN_NAMESPACE
 
 SuCppFileHeaderPreferencesPage::SuCppFileHeaderPreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent }
+    SuPreferencesPage { parent }
 {
     mEnabled = new QCheckBox { tr("Insert a header into newly created C/C++ files"), this };
     mEnabled->setObjectName(QStringLiteral("insertHeaderEnabled"));
@@ -26,7 +26,7 @@ SuCppFileHeaderPreferencesPage::SuCppFileHeaderPreferencesPage(QWidget* parent) 
     mTemplate->setTabChangesFocus(true);
     mTemplate->setMinimumHeight(120);
 
-    auto* templateLabel = new QLabel { tr("Header template:"), this };
+    mTemplateLabel = new QLabel { tr("Header template:"), this };
     mPlaceholders = new QLabel { this };
     mPlaceholders->setWordWrap(true);
     mPlaceholders->setText(
@@ -37,18 +37,18 @@ SuCppFileHeaderPreferencesPage::SuCppFileHeaderPreferencesPage(QWidget* parent) 
     placeholderFont.setPointSizeF(qMax(6.0, placeholderFont.pointSizeF() - 1.0));
     mPlaceholders->setFont(placeholderFont);
 
-    auto* note = new QLabel { tr("Applied by File > New (C/C++ files). An empty template uses the built-in "
-                                 "copyright line."),
-                              this };
-    note->setWordWrap(true);
+    mNote = new QLabel { tr("Applied by File > New (C/C++ files). An empty template uses the built-in "
+                            "copyright line."),
+                         this };
+    mNote->setWordWrap(true);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->addWidget(mEnabled);
-    layout->addWidget(templateLabel);
+    layout->addWidget(mTemplateLabel);
     layout->addWidget(mTemplate, 1);
     layout->addWidget(mPlaceholders);
-    layout->addWidget(note);
+    layout->addWidget(mNote);
 
     connect(mEnabled, &QCheckBox::toggled, this, [this](bool checked)
     {
@@ -61,6 +61,17 @@ SuCppFileHeaderPreferencesPage::SuCppFileHeaderPreferencesPage(QWidget* parent) 
     });
 
     loadSettings();
+}
+
+void SuCppFileHeaderPreferencesPage::retranslateUi()
+{
+    mEnabled->setText(tr("Insert a header into newly created C/C++ files"));
+    mTemplateLabel->setText(tr("Header template:"));
+    mPlaceholders->setText(
+        tr("Placeholders: %1")
+            .arg(QStringList { "${year}", "${user}", "${project}", "${name}", "${filename}" }.join(QLatin1Char(' '))));
+    mNote->setText(tr("Applied by File > New (C/C++ files). An empty template uses the built-in "
+                      "copyright line."));
 }
 
 QString SuCppFileHeaderPreferencesPage::settingsGroup() const

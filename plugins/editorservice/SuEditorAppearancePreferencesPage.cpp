@@ -29,43 +29,46 @@ const QList<SuColorRole> kRoles {
 } // namespace
 
 SuEditorAppearancePreferencesPage::SuEditorAppearancePreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent }
+    SuPreferencesPage { parent }
 {
-    auto* themeGroup = new QGroupBox { tr("Syntax theme"), this };
-    auto* themeForm = new QFormLayout { themeGroup };
-    mFollowUi = new QCheckBox { tr("Follow the UI theme"), themeGroup };
+    mThemeGroup = new QGroupBox { tr("Syntax theme"), this };
+    auto* themeForm = new QFormLayout { mThemeGroup };
+    mFollowUi = new QCheckBox { tr("Follow the UI theme"), mThemeGroup };
     mFollowUi->setObjectName(QStringLiteral("followUiTheme"));
     mFollowUi->setToolTip(tr("Use the Light/Dark syntax theme that matches the current UI palette."));
     themeForm->addRow(mFollowUi);
 
-    mLightTheme = new QComboBox { themeGroup };
+    mLightTheme = new QComboBox { mThemeGroup };
     mLightTheme->setObjectName(QStringLiteral("editorLightTheme"));
-    mDarkTheme = new QComboBox { themeGroup };
+    mDarkTheme = new QComboBox { mThemeGroup };
     mDarkTheme->setObjectName(QStringLiteral("editorDarkTheme"));
-    mCurrentTheme = new QComboBox { themeGroup };
+    mCurrentTheme = new QComboBox { mThemeGroup };
     mCurrentTheme->setObjectName(QStringLiteral("editorCurrentTheme"));
-    themeForm->addRow(tr("Light theme:"), mLightTheme);
-    themeForm->addRow(tr("Dark theme:"), mDarkTheme);
-    themeForm->addRow(tr("Theme (when not following):"), mCurrentTheme);
+    mLightThemeLabel = new QLabel { tr("Light theme:"), mThemeGroup };
+    mDarkThemeLabel = new QLabel { tr("Dark theme:"), mThemeGroup };
+    mCurrentThemeLabel = new QLabel { tr("Theme (when not following):"), mThemeGroup };
+    themeForm->addRow(mLightThemeLabel, mLightTheme);
+    themeForm->addRow(mDarkThemeLabel, mDarkTheme);
+    themeForm->addRow(mCurrentThemeLabel, mCurrentTheme);
 
     // The swatches are buttons, but a bare hex value does not tell a first-time user that.
     // Keep them in a titled group with an explanation and make every swatch look clickable.
-    auto* colorsGroup = new QGroupBox { tr("Problem and search colors"), this };
-    colorsGroup->setObjectName(QStringLiteral("semanticColorsGroup"));
-    auto* colorsLayout = new QVBoxLayout { colorsGroup };
+    mColorsGroup = new QGroupBox { tr("Problem and search colors"), this };
+    mColorsGroup->setObjectName(QStringLiteral("semanticColorsGroup"));
+    auto* colorsLayout = new QVBoxLayout { mColorsGroup };
     colorsLayout->setSpacing(9);
 
-    auto* colorsHint =
+    mColorsHint =
         new QLabel { tr("These colors mark errors, warnings, search matches and occurrences in the editor "
                         "and Problems view. Click a color swatch to choose a new color."),
-                     colorsGroup };
-    colorsHint->setObjectName(QStringLiteral("semanticColorsHint"));
-    colorsHint->setWordWrap(true);
+                     mColorsGroup };
+    mColorsHint->setObjectName(QStringLiteral("semanticColorsHint"));
+    mColorsHint->setWordWrap(true);
     auto* form = new QFormLayout;
     for (const SuColorRole role : kRoles)
     {
         const QString id = SuColorScheme::id(role);
-        auto* button = new QPushButton { colorsGroup };
+        auto* button = new QPushButton { mColorsGroup };
         button->setObjectName(QStringLiteral("colorButton_%1").arg(id));
         button->setMinimumWidth(140);
         button->setCursor(Qt::PointingHandCursor);
@@ -84,14 +87,14 @@ SuEditorAppearancePreferencesPage::SuEditorAppearancePreferencesPage(QWidget* pa
         form->addRow(SuColorScheme::label(role), button);
         mRows.append({ static_cast<int>(role), button });
     }
-    colorsLayout->addWidget(colorsHint);
+    colorsLayout->addWidget(mColorsHint);
     colorsLayout->addLayout(form);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->setSpacing(9);
-    layout->addWidget(themeGroup);
-    layout->addWidget(colorsGroup);
+    layout->addWidget(mThemeGroup);
+    layout->addWidget(mColorsGroup);
     layout->addStretch(1);
 
     const QStringList themes = SuEditorThemeManager::instance().themeNames();
@@ -118,6 +121,27 @@ SuEditorAppearancePreferencesPage::SuEditorAppearancePreferencesPage(QWidget* pa
     });
 
     loadSettings();
+}
+
+void SuEditorAppearancePreferencesPage::retranslateUi()
+{
+    mThemeGroup->setTitle(tr("Syntax theme"));
+    mFollowUi->setText(tr("Follow the UI theme"));
+    mFollowUi->setToolTip(tr("Use the Light/Dark syntax theme that matches the current UI palette."));
+    mLightThemeLabel->setText(tr("Light theme:"));
+    mDarkThemeLabel->setText(tr("Dark theme:"));
+    mCurrentThemeLabel->setText(tr("Theme (when not following):"));
+
+    mColorsGroup->setTitle(tr("Problem and search colors"));
+    mColorsHint->setText(tr("These colors mark errors, warnings, search matches and occurrences in the editor "
+                            "and Problems view. Click a color swatch to choose a new color."));
+    for (const ColorRow& row : mRows)
+    {
+        if (row.button)
+        {
+            row.button->setToolTip(tr("Click to choose a color."));
+        }
+    }
 }
 
 QString SuEditorAppearancePreferencesPage::settingsGroup() const

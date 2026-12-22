@@ -31,51 +31,51 @@ QSizePolicy expandingFieldPolicy()
 } // namespace
 
 SuEditorPreferencesPage::SuEditorPreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent }
+    SuPreferencesPage { parent }
 {
     auto* mainLayout = new QVBoxLayout { this };
     mainLayout->setContentsMargins(9, 9, 9, 9);
     mainLayout->setSpacing(9);
 
-    auto* fontGroupBox = new QGroupBox { tr("Font"), this };
-    fontGroupBox->setObjectName(QStringLiteral("fontGroupBox"));
-    auto* fontLayout = new QVBoxLayout { fontGroupBox };
+    mFontGroupBox = new QGroupBox { tr("Font"), this };
+    mFontGroupBox->setObjectName(QStringLiteral("fontGroupBox"));
+    auto* fontLayout = new QVBoxLayout { mFontGroupBox };
 
     auto* fontRow = new QHBoxLayout;
-    mFontEdit = new QLineEdit { fontGroupBox };
+    mFontEdit = new QLineEdit { mFontGroupBox };
     mFontEdit->setObjectName(QStringLiteral("mFontEdit"));
     mFontEdit->setReadOnly(true);
     fontRow->addWidget(mFontEdit, 1);
 
-    mFontButton = new QPushButton { tr("Select &Font..."), fontGroupBox };
+    mFontButton = new QPushButton { tr("Select &Font..."), mFontGroupBox };
     mFontButton->setObjectName(QStringLiteral("fontButton"));
     fontRow->addWidget(mFontButton);
 
-    mSystemFontButton = new QPushButton { tr("System Default"), fontGroupBox };
+    mSystemFontButton = new QPushButton { tr("System Default"), mFontGroupBox };
     mSystemFontButton->setObjectName(QStringLiteral("defaultFontButton"));
     mSystemFontButton->setToolTip(tr("Reset to the system fixed-pitch font."));
     fontRow->addWidget(mSystemFontButton);
 
     fontLayout->addLayout(fontRow);
 
-    mOnlyMonospacedFonts = new QCheckBox { tr("Only use monospaced fonts"), fontGroupBox };
+    mOnlyMonospacedFonts = new QCheckBox { tr("Only use monospaced fonts"), mFontGroupBox };
     mOnlyMonospacedFonts->setObjectName(QStringLiteral("onlyMonospacedFonts"));
     mOnlyMonospacedFonts->setToolTip(tr("Show only fixed-pitch families in the font dialog."));
     mOnlyMonospacedFonts->setChecked(true);
     fontLayout->addWidget(mOnlyMonospacedFonts);
 
-    mainLayout->addWidget(fontGroupBox);
+    mainLayout->addWidget(mFontGroupBox);
 
-    auto* insertGroupBox = new QGroupBox { tr("Insertion"), this };
-    insertGroupBox->setObjectName(QStringLiteral("insertGroupBox"));
-    auto* insertionLayout = new QVBoxLayout { insertGroupBox };
+    mInsertionGroupBox = new QGroupBox { tr("Insertion"), this };
+    mInsertionGroupBox->setObjectName(QStringLiteral("insertGroupBox"));
+    auto* insertionLayout = new QVBoxLayout { mInsertionGroupBox };
 
-    mInsertSpaces = new QCheckBox { tr("Insert spaces instead of tabs"), insertGroupBox };
+    mInsertSpaces = new QCheckBox { tr("Insert spaces instead of tabs"), mInsertionGroupBox };
     mInsertSpaces->setObjectName(QStringLiteral("mInsertSpaces"));
     mInsertSpaces->setChecked(true);
     insertionLayout->addWidget(mInsertSpaces);
 
-    mTabWidth = new QSpinBox { insertGroupBox };
+    mTabWidth = new QSpinBox { mInsertionGroupBox };
     mTabWidth->setObjectName(QStringLiteral("mTabWidth"));
     mTabWidth->setSizePolicy(expandingFieldPolicy());
     mTabWidth->setMinimum(1);
@@ -83,89 +83,91 @@ SuEditorPreferencesPage::SuEditorPreferencesPage(QWidget* parent) :
     mTabWidth->setSingleStep(1);
     mTabWidth->setValue(4);
 
+    mTabWidthLabel = new QLabel { tr("Tab width:"), mInsertionGroupBox };
     auto* tabWidthForm = new QFormLayout;
-    tabWidthForm->addRow(tr("Tab width:"), mTabWidth);
+    tabWidthForm->addRow(mTabWidthLabel, mTabWidth);
     insertionLayout->addLayout(tabWidthForm);
 
-    mainLayout->addWidget(insertGroupBox);
+    mainLayout->addWidget(mInsertionGroupBox);
 
-    auto* completionGroupBox = new QGroupBox { tr("Completion"), this };
-    completionGroupBox->setObjectName(QStringLiteral("completionGroupBox"));
-    auto* completionLayout = new QVBoxLayout { completionGroupBox };
+    mCompletionGroupBox = new QGroupBox { tr("Completion"), this };
+    mCompletionGroupBox->setObjectName(QStringLiteral("completionGroupBox"));
+    auto* completionLayout = new QVBoxLayout { mCompletionGroupBox };
 
-    mAutoCompletion = new QCheckBox { tr("Show completion suggestions while typing"), completionGroupBox };
+    mAutoCompletion = new QCheckBox { tr("Show completion suggestions while typing"), mCompletionGroupBox };
     mAutoCompletion->setObjectName(QStringLiteral("mAutoCompletion"));
     mAutoCompletion->setChecked(true);
     completionLayout->addWidget(mAutoCompletion);
 
-    mCompletionMinChars = new QSpinBox { completionGroupBox };
+    mCompletionMinChars = new QSpinBox { mCompletionGroupBox };
     mCompletionMinChars->setObjectName(QStringLiteral("mCompletionMinChars"));
     mCompletionMinChars->setSizePolicy(expandingFieldPolicy());
     mCompletionMinChars->setMinimum(1);
     mCompletionMinChars->setMaximum(8);
     mCompletionMinChars->setValue(3);
 
+    mCompletionMinCharsLabel = new QLabel { tr("Characters before suggesting a word:"), mCompletionGroupBox };
     auto* completionForm = new QFormLayout;
-    completionForm->addRow(tr("Characters before suggesting a word:"), mCompletionMinChars);
+    completionForm->addRow(mCompletionMinCharsLabel, mCompletionMinChars);
     completionLayout->addLayout(completionForm);
 
-    mainLayout->addWidget(completionGroupBox);
+    mainLayout->addWidget(mCompletionGroupBox);
 
-    auto* vimGroupBox = new QGroupBox { tr("Vim"), this };
-    vimGroupBox->setObjectName(QStringLiteral("vimGroupBox"));
-    auto* vimLayout = new QVBoxLayout { vimGroupBox };
+    mVimGroupBox = new QGroupBox { tr("Vim"), this };
+    mVimGroupBox->setObjectName(QStringLiteral("vimGroupBox"));
+    auto* vimLayout = new QVBoxLayout { mVimGroupBox };
 
-    mEnableVim = new QCheckBox { tr("Enable Vim mode"), vimGroupBox };
+    mEnableVim = new QCheckBox { tr("Enable Vim mode"), mVimGroupBox };
     mEnableVim->setObjectName(QStringLiteral("enableVimMode"));
     mEnableVim->setToolTip(tr("Modal editing: the editor starts in NORMAL mode; Esc returns from INSERT."));
     vimLayout->addWidget(mEnableVim);
 
-    auto* vimHint = new QLabel { tr("Off by default. Switching it on applies to every open editor from the "
-                                    "next key press; switching it off returns the editor to the normal typing mode."),
-                                 vimGroupBox };
-    vimHint->setObjectName(QStringLiteral("vimHint"));
-    vimHint->setWordWrap(true);
-    vimLayout->addWidget(vimHint);
+    mVimHint = new QLabel { tr("Off by default. Switching it on applies to every open editor from the "
+                               "next key press; switching it off returns the editor to the normal typing mode."),
+                            mVimGroupBox };
+    mVimHint->setObjectName(QStringLiteral("vimHint"));
+    mVimHint->setWordWrap(true);
+    vimLayout->addWidget(mVimHint);
 
-    mainLayout->addWidget(vimGroupBox);
+    mainLayout->addWidget(mVimGroupBox);
 
-    auto* displayGroupBox = new QGroupBox { tr("Display"), this };
-    displayGroupBox->setObjectName(QStringLiteral("displayGroupBox"));
-    auto* displayLayout = new QVBoxLayout { displayGroupBox };
+    mDisplayGroupBox = new QGroupBox { tr("Display"), this };
+    mDisplayGroupBox->setObjectName(QStringLiteral("displayGroupBox"));
+    auto* displayLayout = new QVBoxLayout { mDisplayGroupBox };
 
-    mWordWrap = new QCheckBox { tr("Wrap long lines"), displayGroupBox };
+    mWordWrap = new QCheckBox { tr("Wrap long lines"), mDisplayGroupBox };
     mWordWrap->setObjectName(QStringLiteral("mWordWrap"));
     displayLayout->addWidget(mWordWrap);
 
-    mLineNumbers = new QCheckBox { tr("Show line numbers"), displayGroupBox };
+    mLineNumbers = new QCheckBox { tr("Show line numbers"), mDisplayGroupBox };
     mLineNumbers->setObjectName(QStringLiteral("mLineNumbers"));
     mLineNumbers->setChecked(true);
     displayLayout->addWidget(mLineNumbers);
 
-    mOverviewRuler = new QCheckBox { tr("Show the overview ruler"), displayGroupBox };
+    mOverviewRuler = new QCheckBox { tr("Show the overview ruler"), mDisplayGroupBox };
     mOverviewRuler->setObjectName(QStringLiteral("mOverviewRuler"));
     mOverviewRuler->setChecked(true);
     displayLayout->addWidget(mOverviewRuler);
 
-    mProblemsInline = new QCheckBox { tr("Show problems in the editor"), displayGroupBox };
+    mProblemsInline = new QCheckBox { tr("Show problems in the editor"), mDisplayGroupBox };
     mProblemsInline->setObjectName(QStringLiteral("mProblemsInline"));
     mProblemsInline->setChecked(true);
     displayLayout->addWidget(mProblemsInline);
 
-    mProblemsGutter = new QCheckBox { tr("Show problem markers in the gutter"), displayGroupBox };
+    mProblemsGutter = new QCheckBox { tr("Show problem markers in the gutter"), mDisplayGroupBox };
     mProblemsGutter->setObjectName(QStringLiteral("mProblemsGutter"));
     mProblemsGutter->setChecked(true);
     displayLayout->addWidget(mProblemsGutter);
 
-    mProblemLines = new QCheckBox { tr("Highlight error lines"), displayGroupBox };
+    mProblemLines = new QCheckBox { tr("Highlight error lines"), mDisplayGroupBox };
     mProblemLines->setObjectName(QStringLiteral("mProblemLines"));
     displayLayout->addWidget(mProblemLines);
 
-    mInformationProblems = new QCheckBox { tr("Underline information and notes"), displayGroupBox };
+    mInformationProblems = new QCheckBox { tr("Underline information and notes"), mDisplayGroupBox };
     mInformationProblems->setObjectName(QStringLiteral("mInformationProblems"));
     displayLayout->addWidget(mInformationProblems);
 
-    mainLayout->addWidget(displayGroupBox);
+    mainLayout->addWidget(mDisplayGroupBox);
 
     mainLayout->addStretch(1);
 
@@ -206,6 +208,43 @@ SuEditorPreferencesPage::SuEditorPreferencesPage(QWidget* parent) :
     }
 
     loadSettings();
+}
+
+void SuEditorPreferencesPage::retranslateUi()
+{
+    mFontGroupBox->setTitle(tr("Font"));
+    mFontButton->setText(tr("Select &Font..."));
+    mSystemFontButton->setText(tr("System Default"));
+    mSystemFontButton->setToolTip(tr("Reset to the system fixed-pitch font."));
+    mOnlyMonospacedFonts->setText(tr("Only use monospaced fonts"));
+    mOnlyMonospacedFonts->setToolTip(tr("Show only fixed-pitch families in the font dialog."));
+
+    mInsertionGroupBox->setTitle(tr("Insertion"));
+    mInsertSpaces->setText(tr("Insert spaces instead of tabs"));
+    mTabWidthLabel->setText(tr("Tab width:"));
+
+    mCompletionGroupBox->setTitle(tr("Completion"));
+    mAutoCompletion->setText(tr("Show completion suggestions while typing"));
+    mCompletionMinCharsLabel->setText(tr("Characters before suggesting a word:"));
+
+    mVimGroupBox->setTitle(tr("Vim"));
+    mEnableVim->setText(tr("Enable Vim mode"));
+    mEnableVim->setToolTip(tr("Modal editing: the editor starts in NORMAL mode; Esc returns from INSERT."));
+    mVimHint->setText(tr("Off by default. Switching it on applies to every open editor from the "
+                         "next key press; switching it off returns the editor to the normal typing mode."));
+
+    mDisplayGroupBox->setTitle(tr("Display"));
+    mWordWrap->setText(tr("Wrap long lines"));
+    mLineNumbers->setText(tr("Show line numbers"));
+    mOverviewRuler->setText(tr("Show the overview ruler"));
+    mProblemsInline->setText(tr("Show problems in the editor"));
+    mProblemsGutter->setText(tr("Show problem markers in the gutter"));
+    mProblemLines->setText(tr("Highlight error lines"));
+    mInformationProblems->setText(tr("Underline information and notes"));
+
+    // Recompute the font field's tooltip through its helper; it only reads the stored font
+    // and leaves the control values untouched.
+    updateFontDisplay();
 }
 
 QString SuEditorPreferencesPage::settingsGroup() const

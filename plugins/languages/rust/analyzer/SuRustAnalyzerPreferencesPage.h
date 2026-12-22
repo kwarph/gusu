@@ -3,14 +3,18 @@
 
 #pragma once
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
+
+#include <QString>
 
 QT_BEGIN_NAMESPACE
 
 class QCheckBox;
 class QComboBox;
+class QGroupBox;
 class QLabel;
 class QLineEdit;
+class QPushButton;
 
 /**
  * @class SuRustAnalyzerPreferencesPage
@@ -20,7 +24,7 @@ class QLineEdit;
  * extra arguments, and the optional cargo check on save. Changes apply to new sessions; an
  * already-running server keeps its arguments until it is restarted.
  */
-class SuRustAnalyzerPreferencesPage : public QcwPreferencesPage
+class SuRustAnalyzerPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -32,14 +36,36 @@ public:
     void restoreDefaults() override;
     void loadSettings() override;
 
-private:
-    void writeSettings();
+protected:
+    void retranslateUi() override;
 
+private:
+    enum class ExecutableStatus
+    {
+        Auto,
+        NotFound,
+        Detected
+    };
+
+    void writeSettings();
+    void updateExecutableStatus();
+
+    QGroupBox* mExecutableGroup { nullptr };
     QLineEdit* mExecutable { nullptr };
     QLabel* mExecutableStatus { nullptr };
+    QPushButton* mBrowseButton { nullptr };
+    QPushButton* mDetectButton { nullptr };
     QLineEdit* mExtraArguments { nullptr };
+    QLabel* mExtraArgumentsLabel { nullptr };
     QCheckBox* mCheckOnSave { nullptr };
     QComboBox* mCheckCommand { nullptr };
+    QLabel* mCommandLabel { nullptr };
+    QLabel* mNote { nullptr };
+
+    ExecutableStatus mExecutableStatusKind { ExecutableStatus::Auto };
+    QString mStatusExecutableText;
+    QString mDetectedVersion;
+    QString mDetectedPath;
 };
 
 QT_END_NAMESPACE

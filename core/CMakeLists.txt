@@ -39,6 +39,7 @@ target_sources(${TARGET}
         common/SuProblemManager.cpp
         common/SuProcessRegistry.cpp
         common/SuProcessRunner.cpp
+        common/SuPreferencesPage.cpp
         common/SuProcessStatusWidget.cpp
         common/SuSearchResultsService.cpp
         common/SuServices.cpp
@@ -191,6 +192,7 @@ target_sources(${TARGET}
             common/SuOutlineProxyModel.h
             common/SuProblemManager.h
             common/SuProblemVisuals.h
+            common/SuPreferencesPage.h
             common/SuProcessRegistry.h
             common/SuProcessRunner.h
             common/SuProcessStatusWidget.h

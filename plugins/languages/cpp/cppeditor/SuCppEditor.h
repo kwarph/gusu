@@ -13,6 +13,7 @@ QT_BEGIN_NAMESPACE
 
 class SuViewportHighlighter;
 
+class QAction;
 class QMenu;
 class QcwCommandHandler;
 class SuHighlighter;
@@ -56,6 +57,7 @@ protected:
     void populateContextMenu(QMenu* menu) override;
     void changeEvent(QEvent* event) override;
     void showEvent(QShowEvent* event) override;
+    void retranslateUi() override;
 
 private:
     void installHighlighter();
@@ -79,6 +81,13 @@ private:
     QcwCommandHandler* mRenameHandler { nullptr };
     QcwCommandHandler* mCodeActionsHandler { nullptr };
     QcwCommandHandler* mFormatHandler { nullptr };
+    QAction* mDefinitionAction { nullptr };
+    QAction* mReferencesAction { nullptr };
+    QAction* mTypeHierarchyAction { nullptr };
+    QAction* mCompletionAction { nullptr };
+    QAction* mRenameAction { nullptr };
+    QAction* mCodeActionsAction { nullptr };
+    QAction* mFormatAction { nullptr };
 };
 
 QT_END_NAMESPACE

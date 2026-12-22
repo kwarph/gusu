@@ -21,25 +21,25 @@ const QList<SuColorRole> kRoles { SuColorRole::VcsNew, SuColorRole::VcsModified,
 } // namespace
 
 SuVcsColorsPreferencesPage::SuVcsColorsPreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent }
+    SuPreferencesPage { parent }
 {
     // The swatches are buttons, but a bare hex value does not tell a first-time user that.
     // Keep them in a titled group with an explanation and make every swatch look clickable.
-    auto* colorsGroup = new QGroupBox { tr("Version control colors"), this };
-    colorsGroup->setObjectName(QStringLiteral("vcsColorsGroup"));
-    auto* colorsLayout = new QVBoxLayout { colorsGroup };
+    mColorsGroup = new QGroupBox { tr("Version control colors"), this };
+    mColorsGroup->setObjectName(QStringLiteral("vcsColorsGroup"));
+    auto* colorsLayout = new QVBoxLayout { mColorsGroup };
     colorsLayout->setSpacing(9);
 
-    auto* colorsHint =
+    mColorsHint =
         new QLabel { tr("These colors mark new, modified, renamed, deleted and conflicted files in the project "
                         "tree, editor tabs and Changes view. Click a color swatch to choose a new color."),
-                     colorsGroup };
-    colorsHint->setObjectName(QStringLiteral("vcsColorsHint"));
-    colorsHint->setWordWrap(true);
+                     mColorsGroup };
+    mColorsHint->setObjectName(QStringLiteral("vcsColorsHint"));
+    mColorsHint->setWordWrap(true);
     auto* form = new QFormLayout;
     for (const SuColorRole role : kRoles)
     {
-        auto* button = new QPushButton { colorsGroup };
+        auto* button = new QPushButton { mColorsGroup };
         button->setObjectName(QStringLiteral("vcsColorButton_%1").arg(SuColorScheme::id(role)));
         button->setMinimumWidth(140);
         button->setCursor(Qt::PointingHandCursor);
@@ -55,17 +55,37 @@ SuVcsColorsPreferencesPage::SuVcsColorsPreferencesPage(QWidget* parent) :
                 }
             }
         });
-        form->addRow(SuColorScheme::label(role), button);
-        mRows.append({ static_cast<int>(role), button });
+        auto* label = new QLabel { SuColorScheme::label(role), mColorsGroup };
+        form->addRow(label, button);
+        mRows.append({ static_cast<int>(role), button, label });
     }
-    colorsLayout->addWidget(colorsHint);
+    colorsLayout->addWidget(mColorsHint);
     colorsLayout->addLayout(form);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
-    layout->addWidget(colorsGroup);
+    layout->addWidget(mColorsGroup);
     layout->addStretch(1);
     loadSettings();
+}
+
+void SuVcsColorsPreferencesPage::retranslateUi()
+{
+    mColorsGroup->setTitle(tr("Version control colors"));
+    mColorsHint->setText(tr("These colors mark new, modified, renamed, deleted and conflicted files in the "
+                            "project tree, editor tabs and Changes view. Click a color swatch to choose a "
+                            "new color."));
+    for (ColorRow& row : mRows)
+    {
+        if (row.label)
+        {
+            row.label->setText(SuColorScheme::label(static_cast<SuColorRole>(row.role)));
+        }
+        if (row.button)
+        {
+            row.button->setToolTip(tr("Click to choose a color."));
+        }
+    }
 }
 
 QString SuVcsColorsPreferencesPage::settingsGroup() const

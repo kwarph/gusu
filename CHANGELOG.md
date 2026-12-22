@@ -16,6 +16,7 @@ release is the `0.1.x` public preview.
 - Read-only image viewer for local image files.
 - XML, HTML, CSS and Shell syntax editors with file-type detection and Open With support.
 - Filterable **Open With > Other...** dialog over all text editors.
+- English, Simplified Chinese and Traditional Chinese interface translations with live UI relabeling.
 - Linux CI workflow and MkDocs-based user manual.
 
 ### Known limitations

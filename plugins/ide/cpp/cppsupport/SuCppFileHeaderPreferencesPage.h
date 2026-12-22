@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
@@ -19,7 +19,7 @@ class QPlainTextEdit;
  * An empty template means the built-in copyright line; the placeholders are expanded by
  * SuFileHeader when File > New creates a file.
  */
-class SuCppFileHeaderPreferencesPage : public QcwPreferencesPage
+class SuCppFileHeaderPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -31,12 +31,17 @@ public:
     void restoreDefaults() override;
     void loadSettings() override;
 
+protected:
+    void retranslateUi() override;
+
 private:
     void writeSettings();
 
     QCheckBox* mEnabled { nullptr };
     QPlainTextEdit* mTemplate { nullptr };
+    QLabel* mTemplateLabel { nullptr };
     QLabel* mPlaceholders { nullptr };
+    QLabel* mNote { nullptr };
 };
 
 QT_END_NAMESPACE

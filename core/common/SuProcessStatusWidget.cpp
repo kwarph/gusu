@@ -7,6 +7,7 @@
 #include "SuIcons.h"
 #include "SuProcessRegistry.h"
 
+#include <QEvent>
 #include <QHBoxLayout>
 #include <QMouseEvent>
 #include <QProgressBar>
@@ -119,6 +120,30 @@ void SuProcessStatusWidget::mousePressEvent(QMouseEvent* event)
         return;
     }
     QWidget::mousePressEvent(event);
+}
+
+void SuProcessStatusWidget::changeEvent(QEvent* event)
+{
+    QWidget::changeEvent(event);
+
+    if (event->type() == QEvent::LanguageChange)
+    {
+        retranslateUi();
+    }
+}
+
+void SuProcessStatusWidget::retranslateUi()
+{
+    const bool languageServers = mMode == Mode::LanguageServers;
+    const QString accessibleName = languageServers ? tr("Language servers") : tr("Running processes");
+
+    setAccessibleName(accessibleName);
+    setAccessibleDescription(tr("Click to show the Processes view."));
+    if (mButton)
+    {
+        mButton->setAccessibleName(accessibleName);
+    }
+    refresh();
 }
 
 QT_END_NAMESPACE

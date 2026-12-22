@@ -15,45 +15,58 @@ QT_BEGIN_NAMESPACE
 
 SuPreferencesOverviewPage::SuPreferencesOverviewPage(
     QString group, QString title, QString description, QList<QPair<QString, QString>> children, QWidget* parent) :
-    QcwPreferencesPage { parent },
+    SuPreferencesPage { parent },
     mGroup { std::move(group) },
     mTitle { std::move(title) },
     mDescription { std::move(description) }
 {
-    auto* descriptionLabel = new QLabel { mDescription, this };
-    descriptionLabel->setObjectName(QStringLiteral("preferencesOverviewDescription"));
-    descriptionLabel->setTextFormat(Qt::PlainText);
-    descriptionLabel->setWordWrap(true);
+    mDescriptionLabel = new QLabel { this };
+    mDescriptionLabel->setObjectName(QStringLiteral("preferencesOverviewDescription"));
+    mDescriptionLabel->setTextFormat(Qt::PlainText);
+    mDescriptionLabel->setWordWrap(true);
 
+    mLinkLabel = new QLabel { this };
+    mLinkLabel->setObjectName(QStringLiteral("preferencesOverviewLinks"));
+    mLinkLabel->setTextFormat(Qt::RichText);
+    mLinkLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    mLinkLabel->setOpenExternalLinks(false);
+    mLinkLabel->setFocusPolicy(Qt::StrongFocus);
+    // The tree path above already names the page; indent the children so they read as its
+    // contents instead of as another top-level block.
+    mLinkLabel->setContentsMargins(16, 0, 0, 0);
+    connect(mLinkLabel, &QLabel::linkActivated, this, &SuPreferencesOverviewPage::activateGroup);
+
+    auto* layout = new QVBoxLayout { this };
+    layout->setContentsMargins(9, 9, 9, 9);
+    layout->addWidget(mDescriptionLabel);
+    layout->addWidget(mLinkLabel);
+    layout->addStretch(1);
+
+    setOverview(mTitle, mDescription, children);
+}
+
+void SuPreferencesOverviewPage::setOverview(const QString& title,
+                                            const QString& description,
+                                            const QList<QPair<QString, QString>>& children)
+{
+    mTitle = title;
+    mDescription = description;
+    mDescriptionLabel->setText(description);
+
+    QStringList childLabels;
     QString links;
     for (const auto& [groupPath, label] : children)
     {
+        childLabels.append(label);
         links += QStringLiteral("<p style=\"margin:3px 0\"><a href=\"%1\">%2</a></p>")
                      .arg(groupPath.toHtmlEscaped(), label.toHtmlEscaped());
-        mChildLabels.append(label);
     }
     if (links.isEmpty())
     {
         links = QStringLiteral("<p>%1</p>").arg(tr("No pages."));
     }
-
-    auto* linkLabel = new QLabel { this };
-    linkLabel->setObjectName(QStringLiteral("preferencesOverviewLinks"));
-    linkLabel->setTextFormat(Qt::RichText);
-    linkLabel->setTextInteractionFlags(Qt::TextBrowserInteraction);
-    linkLabel->setOpenExternalLinks(false);
-    linkLabel->setFocusPolicy(Qt::StrongFocus);
-    // The tree path above already names the page; indent the children so they read as its
-    // contents instead of as another top-level block.
-    linkLabel->setContentsMargins(16, 0, 0, 0);
-    linkLabel->setText(links);
-    connect(linkLabel, &QLabel::linkActivated, this, &SuPreferencesOverviewPage::activateGroup);
-
-    auto* layout = new QVBoxLayout { this };
-    layout->setContentsMargins(9, 9, 9, 9);
-    layout->addWidget(descriptionLabel);
-    layout->addWidget(linkLabel);
-    layout->addStretch(1);
+    mChildLabels = childLabels;
+    mLinkLabel->setText(links);
 }
 
 QString SuPreferencesOverviewPage::settingsGroup() const

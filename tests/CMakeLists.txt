@@ -18,6 +18,10 @@ function(gusu_add_test target)
 endfunction()
 
 gusu_add_test(gusu_services_test gusu_services_test.cpp)
+gusu_add_test(gusu_translations_test gusu_translations_test.cpp)
+target_compile_definitions(gusu_translations_test PRIVATE
+    GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations"
+)
 gusu_add_test(gusu_close_prompt_test gusu_close_prompt_test.cpp)
 gusu_add_test(gusu_problems_test gusu_problems_test.cpp)
 gusu_add_test(gusu_problems_projection_test gusu_problems_projection_test.cpp)
@@ -409,6 +413,8 @@ set_target_properties(gusu_search_results_view_test PROPERTIES AUTOMOC ON)
 gusu_add_test(gusu_type_hierarchy_view_test gusu_type_hierarchy_view_test.cpp
     ${CMAKE_SOURCE_DIR}/plugins/typehierarchy/SuTypeHierarchyModel.cpp
     ${CMAKE_SOURCE_DIR}/plugins/typehierarchy/SuTypeHierarchyView.cpp)
+target_compile_definitions(gusu_type_hierarchy_view_test PRIVATE
+    GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations")
 target_include_directories(gusu_type_hierarchy_view_test PRIVATE
     ${CMAKE_SOURCE_DIR}/plugins/typehierarchy
     ${CMAKE_SOURCE_DIR}/plugins/contracts)
@@ -662,7 +668,8 @@ gusu_add_test(gusu_rust_std_outline_test gusu_rust_std_outline_test.cpp)
     set_tests_properties(gusu_rust_std_outline_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
     gusu_add_test(gusu_rust_window_test gusu_rust_window_test.cpp TestProjectCreator.h FakeBuildSystem.h)
     target_compile_definitions(gusu_rust_window_test PRIVATE
-        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
+        GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations")
     target_link_libraries(gusu_rust_window_test PRIVATE QCW::qcw gusuplugincontracts)
     add_dependencies(gusu_rust_window_test
         gsgenericeditor gseditorservice gsrusteditor gsoutline gsproblemsview gssearchresultsview

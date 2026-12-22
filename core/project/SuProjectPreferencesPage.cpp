@@ -6,7 +6,7 @@
 QT_BEGIN_NAMESPACE
 
 SuProjectPreferencesPage::SuProjectPreferencesPage(SuProject* project, QWidget* parent) :
-    QcwPreferencesPage { parent }, mProject { project }
+    SuPreferencesPage { parent }, mProject { project }
 {
 }
 

@@ -7,11 +7,12 @@
 
 #include <QList>
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
 class QLabel;
+class QGroupBox;
 class QLineEdit;
 class QPushButton;
 class QTreeWidget;
@@ -27,7 +28,7 @@ class QTreeWidgetItem;
  * selects one via `defaultToolchain`. A manual entry has no rustup name and only supplies a
  * rustc path.
  */
-class SuRustToolchainPreferencesPage : public QcwPreferencesPage
+class SuRustToolchainPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -38,6 +39,9 @@ public:
     bool matchesFilter(const QString& filterText) const override;
     void restoreDefaults() override;
     void loadSettings() override;
+
+protected:
+    void retranslateUi() override;
 
 private:
     void buildUi();
@@ -66,10 +70,20 @@ private:
     QLineEdit* mToolchain { nullptr };
     QLineEdit* mRustc { nullptr };
     QPushButton* mBrowse { nullptr };
+    QGroupBox* mDetailsGroup { nullptr };
+    QLabel* mNameLabel { nullptr };
+    QLabel* mToolchainLabel { nullptr };
+    QLabel* mRustcLabel { nullptr };
+    QLabel* mHostLabel { nullptr };
+    QLabel* mVersionLabel { nullptr };
+    QLabel* mAbiLabel { nullptr };
+    QLabel* mNote { nullptr };
     QLabel* mDetailsHint { nullptr };
     QLabel* mHost { nullptr };
     QLabel* mVersion { nullptr };
     QLabel* mAbi { nullptr };
+    QTreeWidgetItem* mAutoGroupItem { nullptr };
+    QTreeWidgetItem* mManualGroupItem { nullptr };
 };
 
 QT_END_NAMESPACE

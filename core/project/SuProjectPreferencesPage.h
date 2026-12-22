@@ -4,13 +4,13 @@
 #pragma once
 
 #include "SuGlobal.h"
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
 class SuProject;
 
-class GUSU_EXPORT SuProjectPreferencesPage : public QcwPreferencesPage
+class GUSU_EXPORT SuProjectPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:

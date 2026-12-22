@@ -12,7 +12,9 @@
 #include "SuTypeHierarchyView.h"
 
 #include <QApplication>
+#include <QEvent>
 #include <QTextStream>
+#include <QTranslator>
 #include <QTreeView>
 
 #include <QcwTreeProxyModel.h>
@@ -261,6 +263,38 @@ int main(int argc, char** argv)
     QCoreApplication::processEvents();
     check(view.statusText().contains(QStringLiteral("not a type")),
           QStringLiteral("a non-type symbol explains why the view is empty"));
+
+    // The initial hint and the state-derived status both follow a live language switch.
+    SuTypeHierarchyView idleView;
+    auto* idleModel = new SuTypeHierarchyModel { &idleView };
+    auto* idleProxy = new QcwTreeProxyModel { &idleView };
+    idleProxy->setSourceModel(idleModel);
+    check(idleView.setupUi(idleModel, idleProxy, false, true, false),
+          QStringLiteral("the idle view installs its model pair"));
+    const QString englishHint = idleView.statusText();
+    check(englishHint.contains(QStringLiteral("Place the cursor on a type")),
+          QStringLiteral("the empty view shows the initial hint"));
+
+    QTranslator translator;
+    check(translator.load(QStringLiteral("gusu_zh_CN"), QStringLiteral(GUSU_TRANSLATIONS_DIR)),
+          QStringLiteral("the Simplified Chinese catalog loads"));
+    QCoreApplication::installTranslator(&translator);
+    QCoreApplication::processEvents();
+    QEvent languageChange { QEvent::LanguageChange };
+    QCoreApplication::sendEvent(&idleView, &languageChange);
+    QCoreApplication::sendEvent(&view, &languageChange);
+
+    check(idleView.statusText() != englishHint &&
+              idleView.statusText() ==
+                  QCoreApplication::translate("SuTypeHierarchyView",
+                                              "Place the cursor on a type and press F4 to open its type hierarchy."),
+          QStringLiteral("the Type Hierarchy empty hint is retranslated"));
+    check(view.statusText() ==
+              QCoreApplication::translate("SuTypeHierarchyView",
+                                          "The symbol under the cursor is not a type."),
+          QStringLiteral("the Type Hierarchy state-derived status is retranslated"));
+
+    QCoreApplication::removeTranslator(&translator);
 
     SuServices::shutdown();
     return failures == 0 ? 0 : 1;

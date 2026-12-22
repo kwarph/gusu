@@ -326,6 +326,7 @@ QList<SuTextEdit> withExpectedText(const QList<SuTextEdit>& edits, const QString
 
 class SuLspEditorSupportPrivate
 {
+    Q_DECLARE_TR_FUNCTIONS(SuLspEditorSupport)
 public:
     explicit SuLspEditorSupportPrivate(SuLspEditorSupport* owner, SuDocument* document, SuTextViewer* viewer);
 
@@ -1851,8 +1852,8 @@ bool SuLspEditorSupportPrivate::requestFormatting(bool selection)
     }
     if (!token)
     {
-        postNotification(QcwNotification::Level::Information, owner->tr("Format"),
-                         owner->tr("The language server is not ready yet."));
+        postNotification(QcwNotification::Level::Information, tr("Format"),
+                         tr("The language server is not ready yet."));
         return false;
     }
 
@@ -1880,8 +1881,8 @@ void SuLspEditorSupportPrivate::handleFormattingReady(quint64 token, const QList
 
     if (document->document()->revision() != formattingRevision)
     {
-        postNotification(QcwNotification::Level::Warning, owner->tr("Format"),
-                         owner->tr("The file changed while the formatting request was in flight."));
+        postNotification(QcwNotification::Level::Warning, tr("Format"),
+                         tr("The file changed while the formatting request was in flight."));
         emit owner->formattingFinished(false, false);
         return;
     }
@@ -1894,10 +1895,9 @@ void SuLspEditorSupportPrivate::handleFormattingReady(quint64 token, const QList
     const int applied = expected.size() == edits.size() ? document->applyTextEdits(expected) : 0;
     if (applied != edits.size())
     {
-        postNotification(QcwNotification::Level::Warning, owner->tr("Format"),
-                         owner
-                             ->tr("The formatting edit could not be applied (%1 edits, %2 matched, %3 applied). "
-                                  "The file may have changed while the request was in flight.")
+        postNotification(QcwNotification::Level::Warning, tr("Format"),
+                         tr("The formatting edit could not be applied (%1 edits, %2 matched, %3 applied). "
+                            "The file may have changed while the request was in flight.")
                              .arg(edits.size())
                              .arg(expected.size())
                              .arg(applied));
@@ -1935,8 +1935,8 @@ void SuLspEditorSupportPrivate::requestCodeActions()
     const quint64 token = service->requestCodeActions(currentPath, range);
     if (!token)
     {
-        postNotification(QcwNotification::Level::Information, owner->tr("Code Actions"),
-                         owner->tr("The language server is not ready yet."));
+        postNotification(QcwNotification::Level::Information, tr("Code Actions"),
+                         tr("The language server is not ready yet."));
         return;
     }
 
@@ -1969,8 +1969,8 @@ void SuLspEditorSupportPrivate::handleCodeActionsReady(quint64 token, const QLis
     }
     if (applicable.isEmpty())
     {
-        postNotification(QcwNotification::Level::Information, owner->tr("Code Actions"),
-                         owner->tr("No code actions are available here (%1 returned, %2 with edits).")
+        postNotification(QcwNotification::Level::Information, tr("Code Actions"),
+                         tr("No code actions are available here (%1 returned, %2 with edits).")
                              .arg(actions.size())
                              .arg(applicable.size()));
         return;
@@ -1987,8 +1987,8 @@ void SuLspEditorSupportPrivate::handleCodeActionsReady(quint64 token, const QLis
         {
             if (!applyWorkspaceEdit(action.edit))
             {
-                postNotification(QcwNotification::Level::Warning, owner->tr("Code Actions"),
-                                 owner->tr("The code action could not be applied; the file changed."));
+                postNotification(QcwNotification::Level::Warning, tr("Code Actions"),
+                                 tr("The code action could not be applied; the file changed."));
                 return;
             }
             if (viewer)
@@ -2059,8 +2059,8 @@ void SuLspEditorSupportPrivate::findReferencesAt(int position, SuSearchTransform
         service->requestReferences(currentPath, SuLspConversions::textPosition(document->document(), position), true);
     if (!token)
     {
-        postNotification(QcwNotification::Level::Information, owner->tr("Find References"),
-                         owner->tr("The language server is not ready yet."));
+        postNotification(QcwNotification::Level::Information, tr("Find References"),
+                         tr("The language server is not ready yet."));
         return;
     }
 
@@ -2144,10 +2144,10 @@ void SuLspEditorSupportPrivate::handleReferencesReady(quint64 token, const QList
     }
 
     SuSearchResult result;
-    result.title = symbol.isEmpty() ? owner->tr("Found references") : owner->tr("Found references: %1").arg(symbol);
+    result.title = symbol.isEmpty() ? tr("Found references") : tr("Found references: %1").arg(symbol);
     if (hiddenInBuildOutput > 0)
     {
-        result.title += owner->tr(" (%n in build output hidden)", nullptr, hiddenInBuildOutput);
+        result.title += tr(" (%n in build output hidden)", nullptr, hiddenInBuildOutput);
     }
     result.options = options;
     QHash<QString, QString> displayPaths;
@@ -2176,8 +2176,8 @@ void SuLspEditorSupportPrivate::handleReferencesReady(quint64 token, const QList
     auto* searchResults = SuServices::get<SuSearchResultsService>();
     if (!searchResults)
     {
-        postNotification(QcwNotification::Level::Warning, owner->tr("Find References"),
-                         owner->tr("The search results view is not available."));
+        postNotification(QcwNotification::Level::Warning, tr("Find References"),
+                         tr("The search results view is not available."));
         return;
     }
 

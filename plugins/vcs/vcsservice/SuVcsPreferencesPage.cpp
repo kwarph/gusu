@@ -27,7 +27,7 @@ QString normalizedGitExecutable(const QString& text)
 } // namespace
 
 SuVcsPreferencesPage::SuVcsPreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent },
+    SuPreferencesPage { parent },
     mPullMode { new QComboBox { this } },
     mGitExecutable { new QLineEdit { this } }
 {
@@ -40,25 +40,27 @@ SuVcsPreferencesPage::SuVcsPreferencesPage(QWidget* parent) :
     mGitExecutable->setPlaceholderText(QStringLiteral("git"));
 
     auto* form = new QFormLayout;
-    form->addRow(tr("Pull:"), mPullMode);
-    form->addRow(tr("Git executable:"), mGitExecutable);
+    mPullLabel = new QLabel { tr("Pull:"), this };
+    form->addRow(mPullLabel, mPullMode);
+    mGitExecutableLabel = new QLabel { tr("Git executable:"), this };
+    form->addRow(mGitExecutableLabel, mGitExecutable);
 
-    auto* scopeHint = new QLabel { tr("This is the workspace default. Vcs > Pull Mode stores the choice "
-                                       "for one project, and a project with its own value ignores this one."),
-                                   this };
-    scopeHint->setObjectName(QStringLiteral("vcsPullModeScopeHint"));
-    scopeHint->setWordWrap(true);
-
-    auto* hint = new QLabel { tr("Authentication uses the system credential helper or SSH agent; "
-                                  "the IDE does not store credentials."),
+    mScopeHint = new QLabel { tr("This is the workspace default. Vcs > Pull Mode stores the choice "
+                                 "for one project, and a project with its own value ignores this one."),
                               this };
-    hint->setWordWrap(true);
+    mScopeHint->setObjectName(QStringLiteral("vcsPullModeScopeHint"));
+    mScopeHint->setWordWrap(true);
+
+    mHint = new QLabel { tr("Authentication uses the system credential helper or SSH agent; "
+                            "the IDE does not store credentials."),
+                         this };
+    mHint->setWordWrap(true);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->addLayout(form);
-    layout->addWidget(scopeHint);
-    layout->addWidget(hint);
+    layout->addWidget(mScopeHint);
+    layout->addWidget(mHint);
     layout->addStretch(1);
 
     connect(mPullMode, &QComboBox::currentIndexChanged, this, [this](int)
@@ -71,6 +73,21 @@ SuVcsPreferencesPage::SuVcsPreferencesPage(QWidget* parent) :
     });
 
     loadSettings();
+}
+
+void SuVcsPreferencesPage::retranslateUi()
+{
+    mPullLabel->setText(tr("Pull:"));
+    mPullMode->setItemText(0, tr("Fast-forward only"));
+    mPullMode->setItemText(1, tr("Merge"));
+    mPullMode->setItemText(2, tr("Rebase"));
+    mPullMode->setToolTip(tr("Fast-forward only refuses a diverged branch; Merge creates a merge commit; "
+                             "Rebase replays local commits on top of the upstream and keeps history linear."));
+    mGitExecutableLabel->setText(tr("Git executable:"));
+    mScopeHint->setText(tr("This is the workspace default. Vcs > Pull Mode stores the choice "
+                           "for one project, and a project with its own value ignores this one."));
+    mHint->setText(tr("Authentication uses the system credential helper or SSH agent; "
+                      "the IDE does not store credentials."));
 }
 
 QString SuVcsPreferencesPage::settingsGroup() const

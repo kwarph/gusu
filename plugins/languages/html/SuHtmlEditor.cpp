@@ -330,6 +330,27 @@ void SuHtmlEditor::changeEvent(QEvent* event)
     }
 }
 
+void SuHtmlEditor::retranslateUi()
+{
+    SuTextEditor::retranslateUi();
+
+    if (mEditorOnlyAction)
+    {
+        mEditorOnlyAction->setText(tr("Editor Only"));
+        mEditorOnlyAction->setToolTip(tr("Show only the HTML source"));
+    }
+    if (mSplitAction)
+    {
+        mSplitAction->setText(tr("Editor and Preview"));
+        mSplitAction->setToolTip(tr("Show the source and the preview side by side"));
+    }
+    if (mPreviewOnlyAction)
+    {
+        mPreviewOnlyAction->setText(tr("Preview Only"));
+        mPreviewOnlyAction->setToolTip(tr("Show only the rendered HTML preview"));
+    }
+}
+
 void SuHtmlEditor::showEvent(QShowEvent* event)
 {
     SuTextEditor::showEvent(event);

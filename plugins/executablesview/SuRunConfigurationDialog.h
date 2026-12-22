@@ -21,6 +21,7 @@ class SuRunConfigurationDialogPrivate;
  */
 class SuRunConfigurationDialog : public QDialog
 {
+    Q_OBJECT
 public:
     SuRunConfigurationDialog(SuProject* project, const QString& targetName, QWidget* parent = nullptr);
     ~SuRunConfigurationDialog() override;

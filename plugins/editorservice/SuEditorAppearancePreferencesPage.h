@@ -5,12 +5,14 @@
 
 #include <QList>
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
 class QCheckBox;
 class QComboBox;
+class QGroupBox;
+class QLabel;
 class QPushButton;
 
 /**
@@ -21,7 +23,7 @@ class QPushButton;
  * by the editor, Problems and VCS surfaces. The page and the
  * `appearance/version-control` page share SuColorScheme's `gusu/colors/<id>` keys.
  */
-class SuEditorAppearancePreferencesPage : public QcwPreferencesPage
+class SuEditorAppearancePreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -32,6 +34,9 @@ public:
     bool matchesFilter(const QString& filterText) const override;
     void restoreDefaults() override;
     void loadSettings() override;
+
+protected:
+    void retranslateUi() override;
 
 private:
     struct ColorRow
@@ -47,6 +52,12 @@ private:
     void updateThemeControls();
 
     QList<ColorRow> mRows;
+    QGroupBox* mThemeGroup { nullptr };
+    QGroupBox* mColorsGroup { nullptr };
+    QLabel* mLightThemeLabel { nullptr };
+    QLabel* mDarkThemeLabel { nullptr };
+    QLabel* mCurrentThemeLabel { nullptr };
+    QLabel* mColorsHint { nullptr };
     QCheckBox* mFollowUi { nullptr };
     QComboBox* mLightTheme { nullptr };
     QComboBox* mDarkTheme { nullptr };

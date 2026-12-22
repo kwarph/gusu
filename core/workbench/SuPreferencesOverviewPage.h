@@ -5,7 +5,7 @@
 
 #include "SuGlobal.h"
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 #include <QList>
 #include <QPair>
@@ -13,6 +13,8 @@
 #include <QStringList>
 
 QT_BEGIN_NAMESPACE
+
+class QLabel;
 
 /**
  * @class SuPreferencesOverviewPage
@@ -29,7 +31,7 @@ QT_BEGIN_NAMESPACE
  *
  * The page edits no settings: loadSettings()/restoreDefaults() are intentionally no-ops.
  */
-class GUSU_EXPORT SuPreferencesOverviewPage : public QcwPreferencesPage
+class GUSU_EXPORT SuPreferencesOverviewPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -46,6 +48,12 @@ public:
     void restoreDefaults() override;
     void loadSettings() override;
 
+    /// Replaces the overview's translated title, description and child links. Used when the
+    /// preferences language changes; the page keeps its registered group.
+    void setOverview(const QString& title,
+                     const QString& description,
+                     const QList<QPair<QString, QString>>& children);
+
 private:
     void activateGroup(const QString& group);
 
@@ -53,6 +61,8 @@ private:
     QString mTitle;
     QString mDescription;
     QStringList mChildLabels;
+    QLabel* mDescriptionLabel { nullptr };
+    QLabel* mLinkLabel { nullptr };
 };
 
 QT_END_NAMESPACE

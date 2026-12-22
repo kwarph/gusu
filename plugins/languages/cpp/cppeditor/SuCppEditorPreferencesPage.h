@@ -3,11 +3,12 @@
 
 #pragma once
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
 class QCheckBox;
+class QLabel;
 
 /**
  * @class SuCppEditorPreferencesPage
@@ -17,7 +18,7 @@ class QCheckBox;
  * C/C++ editor's own group (`editor/cpp`); today it only has the clang-format-on-save switch,
  * which would be noise on editors whose language server cannot format.
  */
-class SuCppEditorPreferencesPage : public QcwPreferencesPage
+class SuCppEditorPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -29,8 +30,12 @@ public:
     void restoreDefaults() override;
     void loadSettings() override;
 
+protected:
+    void retranslateUi() override;
+
 private:
     QCheckBox* mFormatOnSave { nullptr };
+    QLabel* mNote { nullptr };
 };
 
 QT_END_NAMESPACE

@@ -39,27 +39,27 @@ SuBuildToolSpec rustAnalyzerSpec()
 } // namespace
 
 SuRustAnalyzerPreferencesPage::SuRustAnalyzerPreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent }
+    SuPreferencesPage { parent }
 {
-    auto* executableGroup = new QGroupBox { tr("rust-analyzer executable"), this };
-    auto* groupLayout = new QVBoxLayout { executableGroup };
+    mExecutableGroup = new QGroupBox { tr("rust-analyzer executable"), this };
+    auto* groupLayout = new QVBoxLayout { mExecutableGroup };
     groupLayout->setContentsMargins(9, 6, 9, 6);
     groupLayout->setSpacing(4);
 
     auto* executableLayout = new QHBoxLayout;
     executableLayout->setContentsMargins(0, 0, 0, 0);
     executableLayout->setSpacing(4);
-    mExecutable = new QLineEdit { executableGroup };
+    mExecutable = new QLineEdit { mExecutableGroup };
     mExecutable->setObjectName(QStringLiteral("rustAnalyzerExecutable"));
     mExecutable->setPlaceholderText(tr("Use PATH"));
     executableLayout->addWidget(mExecutable, 1);
 
-    auto* browse = new QPushButton { tr("Browse..."), executableGroup };
-    executableLayout->addWidget(browse);
-    auto* detect = new QPushButton { tr("Detect"), executableGroup };
-    executableLayout->addWidget(detect);
+    mBrowseButton = new QPushButton { tr("Browse..."), mExecutableGroup };
+    executableLayout->addWidget(mBrowseButton);
+    mDetectButton = new QPushButton { tr("Detect"), mExecutableGroup };
+    executableLayout->addWidget(mDetectButton);
 
-    mExecutableStatus = new QLabel { executableGroup };
+    mExecutableStatus = new QLabel { mExecutableGroup };
     mExecutableStatus->setObjectName(QStringLiteral("rustAnalyzerExecutableStatus"));
     mExecutableStatus->setWordWrap(true);
     mExecutableStatus->setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -86,34 +86,37 @@ SuRustAnalyzerPreferencesPage::SuRustAnalyzerPreferencesPage(QWidget* parent) :
     auto* commandLayout = new QHBoxLayout;
     commandLayout->setContentsMargins(0, 0, 0, 0);
     commandLayout->addWidget(mCheckOnSave);
-    commandLayout->addWidget(new QLabel { tr("Command:"), this });
+    mCommandLabel = new QLabel { tr("Command:"), this };
+    commandLayout->addWidget(mCommandLabel);
     commandLayout->addWidget(mCheckCommand);
     commandLayout->addStretch(1);
 
     auto* form = new QFormLayout;
-    form->addRow(executableGroup);
-    form->addRow(tr("Extra arguments:"), mExtraArguments);
+    form->addRow(mExecutableGroup);
+    mExtraArgumentsLabel = new QLabel { tr("Extra arguments:"), this };
+    form->addRow(mExtraArgumentsLabel, mExtraArguments);
     form->addRow(QString {}, commandLayout);
 
-    auto* note = new QLabel { tr("rust-analyzer uses the project's selected Cargo toolchain "
-                                 "(RUSTUP_TOOLCHAIN) when it can resolve one. Changes apply to new "
-                                 "sessions; restart the language server to apply them to a running "
-                                 "session."),
-                              this };
-    note->setWordWrap(true);
-    QFont noteFont = note->font();
+    mNote = new QLabel { tr("rust-analyzer uses the project's selected Cargo toolchain "
+                            "(RUSTUP_TOOLCHAIN) when it can resolve one. Changes apply to new "
+                            "sessions; restart the language server to apply them to a running "
+                            "session."),
+                         this };
+    mNote->setWordWrap(true);
+    QFont noteFont = mNote->font();
     noteFont.setItalic(true);
-    note->setFont(noteFont);
+    mNote->setFont(noteFont);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->addLayout(form);
-    layout->addWidget(note);
+    layout->addWidget(mNote);
     layout->addStretch(1);
 
     connect(mExecutable, &QLineEdit::textChanged, this, [this](const QString&)
     {
-        mExecutableStatus->setText(mExecutable->text().isEmpty() ? tr("Use PATH") : tr("Configured"));
+        mExecutableStatusKind = ExecutableStatus::Auto;
+        updateExecutableStatus();
         writeSettings();
     });
     connect(mExtraArguments, &QLineEdit::textChanged, this, [this](const QString&)
@@ -129,7 +132,7 @@ SuRustAnalyzerPreferencesPage::SuRustAnalyzerPreferencesPage(QWidget* parent) :
     {
         writeSettings();
     });
-    connect(browse, &QPushButton::clicked, this, [this]()
+    connect(mBrowseButton, &QPushButton::clicked, this, [this]()
     {
         const QString chosen = QFileDialog::getOpenFileName(this, tr("Select rust-analyzer"), mExecutable->text());
         if (!chosen.isEmpty())
@@ -137,23 +140,64 @@ SuRustAnalyzerPreferencesPage::SuRustAnalyzerPreferencesPage(QWidget* parent) :
             mExecutable->setText(chosen);
         }
     });
-    connect(detect, &QPushButton::clicked, this, [this]()
+    connect(mDetectButton, &QPushButton::clicked, this, [this]()
     {
         const SuBuildToolSpec spec = rustAnalyzerSpec();
         const QList<SuToolCandidate> candidates = SuToolDiscovery::discover(spec);
         if (candidates.isEmpty())
         {
-            mExecutableStatus->setText(tr("Not found on PATH"));
+            mExecutableStatusKind = ExecutableStatus::NotFound;
+            mStatusExecutableText = mExecutable->text();
+            updateExecutableStatus();
             return;
         }
         const SuToolCandidate candidate = SuToolDiscovery::probe(candidates.first().path, spec);
         mExecutable->setText(candidate.path);
-        mExecutableStatus->setText(candidate.version.isEmpty() ?
-                                       tr("Detected: %1").arg(candidate.path) :
-                                       tr("Detected: %1 — %2").arg(candidate.version, candidate.path));
+        mDetectedVersion = candidate.version;
+        mDetectedPath = candidate.path;
+        mExecutableStatusKind = ExecutableStatus::Detected;
+        updateExecutableStatus();
     });
 
     loadSettings();
+}
+
+void SuRustAnalyzerPreferencesPage::updateExecutableStatus()
+{
+    if (mExecutableStatusKind == ExecutableStatus::NotFound
+        && mExecutable->text() == mStatusExecutableText)
+    {
+        mExecutableStatus->setText(tr("Not found on PATH"));
+        return;
+    }
+    if (mExecutableStatusKind == ExecutableStatus::Detected && mExecutable->text() == mDetectedPath)
+    {
+        mExecutableStatus->setText(mDetectedVersion.isEmpty() ?
+                                       tr("Detected: %1").arg(mDetectedPath) :
+                                       tr("Detected: %1 — %2").arg(mDetectedVersion, mDetectedPath));
+        return;
+    }
+    mExecutableStatus->setText(mExecutable->text().isEmpty() ? tr("Use PATH") : tr("Configured"));
+}
+
+void SuRustAnalyzerPreferencesPage::retranslateUi()
+{
+    mExecutableGroup->setTitle(tr("rust-analyzer executable"));
+    mExecutable->setPlaceholderText(tr("Use PATH"));
+    mBrowseButton->setText(tr("Browse..."));
+    mDetectButton->setText(tr("Detect"));
+    updateExecutableStatus();
+    mExtraArguments->setToolTip(tr("Space-separated arguments appended to the rust-analyzer command."));
+    mExtraArgumentsLabel->setText(tr("Extra arguments:"));
+    mCheckOnSave->setText(tr("Run cargo check on save"));
+    mCheckOnSave->setToolTip(tr("Reports workspace-wide diagnostics for files that are not open. "
+                                "It runs cargo concurrently with Build, so the two can wait on the "
+                                "same target directory."));
+    mCommandLabel->setText(tr("Command:"));
+    mNote->setText(tr("rust-analyzer uses the project's selected Cargo toolchain "
+                      "(RUSTUP_TOOLCHAIN) when it can resolve one. Changes apply to new "
+                      "sessions; restart the language server to apply them to a running "
+                      "session."));
 }
 
 QString SuRustAnalyzerPreferencesPage::settingsGroup() const

@@ -22,9 +22,11 @@ no `.clang-format` is found, clangd uses the fallback style selected on the clan
 default). **Editor > C/C++** owns the separate Format On Save switch; it is off by default. Rust
 has a manual Format command but no Format On Save switch in this release.
 
-The **Appearance** pages choose the UI theme and editor colors; the **Appearance > Version
-Control** page edits the VCS status colors. **Notifications** controls the in-app notification
-placement and history.
+The **Appearance** pages choose the UI language (System Default, English, Simplified Chinese or
+Traditional Chinese), the UI theme and editor colors; the **Appearance > Version Control** page
+edits the VCS status colors. **Notifications** controls the in-app notification placement and
+history. The main window, editors, preference pages and modeless dialogs update in place when the
+language changes. A modal dialog picks up the new language the next time it is opened.
 
 ## C/C++ and Rust
 

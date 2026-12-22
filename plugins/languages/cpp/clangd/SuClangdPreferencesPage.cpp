@@ -39,29 +39,29 @@ SuBuildToolSpec clangdSpec()
 } // namespace
 
 SuClangdPreferencesPage::SuClangdPreferencesPage(QWidget* parent) :
-    QcwPreferencesPage { parent }
+    SuPreferencesPage { parent }
 {
     // Same shape as the build-system tool rows: the path and buttons share one line and the
     // detection result gets its own line, so a long version string cannot squeeze the edit.
-    auto* executableGroup = new QGroupBox { tr("clangd executable"), this };
-    auto* groupLayout = new QVBoxLayout { executableGroup };
+    mExecutableGroup = new QGroupBox { tr("clangd executable"), this };
+    auto* groupLayout = new QVBoxLayout { mExecutableGroup };
     groupLayout->setContentsMargins(9, 6, 9, 6);
     groupLayout->setSpacing(4);
 
     auto* executableLayout = new QHBoxLayout;
     executableLayout->setContentsMargins(0, 0, 0, 0);
     executableLayout->setSpacing(4);
-    mExecutable = new QLineEdit { executableGroup };
+    mExecutable = new QLineEdit { mExecutableGroup };
     mExecutable->setObjectName(QStringLiteral("clangdExecutable"));
     mExecutable->setPlaceholderText(tr("Use PATH"));
     executableLayout->addWidget(mExecutable, 1);
 
-    auto* browse = new QPushButton { tr("Browse..."), executableGroup };
-    executableLayout->addWidget(browse);
-    auto* detect = new QPushButton { tr("Detect"), executableGroup };
-    executableLayout->addWidget(detect);
+    mBrowseButton = new QPushButton { tr("Browse..."), mExecutableGroup };
+    executableLayout->addWidget(mBrowseButton);
+    mDetectButton = new QPushButton { tr("Detect"), mExecutableGroup };
+    executableLayout->addWidget(mDetectButton);
 
-    mExecutableStatus = new QLabel { executableGroup };
+    mExecutableStatus = new QLabel { mExecutableGroup };
     mExecutableStatus->setObjectName(QStringLiteral("clangdExecutableStatus"));
     mExecutableStatus->setWordWrap(true);
     mExecutableStatus->setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -84,30 +84,33 @@ SuClangdPreferencesPage::SuClangdPreferencesPage(QWidget* parent) :
     mBackgroundIndex->setToolTip(tr("Required for cross-file references; disable it for very large trees."));
 
     auto* form = new QFormLayout;
-    form->addRow(executableGroup);
-    form->addRow(tr("Extra arguments:"), mExtraArguments);
-    form->addRow(tr("Formatting fallback:"), mFallbackStyle);
+    form->addRow(mExecutableGroup);
+    mExtraArgumentsLabel = new QLabel { tr("Extra arguments:"), this };
+    form->addRow(mExtraArgumentsLabel, mExtraArguments);
+    mFallbackStyleLabel = new QLabel { tr("Formatting fallback:"), this };
+    form->addRow(mFallbackStyleLabel, mFallbackStyle);
     form->addRow(QString {}, mBackgroundIndex);
 
-    auto* note = new QLabel { tr("Formatting uses the project's .clang-format when one is found; the "
-                                 "fallback style applies otherwise. Changes apply to new clangd "
-                                 "sessions; restart the language server to apply them to an "
-                                 "already-running session."),
-                              this };
-    note->setWordWrap(true);
-    QFont noteFont = note->font();
+    mNote = new QLabel { tr("Formatting uses the project's .clang-format when one is found; the "
+                            "fallback style applies otherwise. Changes apply to new clangd "
+                            "sessions; restart the language server to apply them to an "
+                            "already-running session."),
+                         this };
+    mNote->setWordWrap(true);
+    QFont noteFont = mNote->font();
     noteFont.setItalic(true);
-    note->setFont(noteFont);
+    mNote->setFont(noteFont);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->addLayout(form);
-    layout->addWidget(note);
+    layout->addWidget(mNote);
     layout->addStretch(1);
 
     connect(mExecutable, &QLineEdit::textChanged, this, [this](const QString&)
     {
-        mExecutableStatus->setText(mExecutable->text().isEmpty() ? tr("Use PATH") : tr("Configured"));
+        mExecutableStatusKind = ExecutableStatus::Auto;
+        updateExecutableStatus();
         writeSettings();
     });
     connect(mExtraArguments, &QLineEdit::textChanged, this, [this](const QString&)
@@ -122,7 +125,7 @@ SuClangdPreferencesPage::SuClangdPreferencesPage(QWidget* parent) :
     {
         writeSettings();
     });
-    connect(browse, &QPushButton::clicked, this, [this]()
+    connect(mBrowseButton, &QPushButton::clicked, this, [this]()
     {
         const QString chosen = QFileDialog::getOpenFileName(this, tr("Select clangd"), mExecutable->text());
         if (!chosen.isEmpty())
@@ -130,23 +133,64 @@ SuClangdPreferencesPage::SuClangdPreferencesPage(QWidget* parent) :
             mExecutable->setText(chosen);
         }
     });
-    connect(detect, &QPushButton::clicked, this, [this]()
+    connect(mDetectButton, &QPushButton::clicked, this, [this]()
     {
         const SuBuildToolSpec spec = clangdSpec();
         const QList<SuToolCandidate> candidates = SuToolDiscovery::discover(spec);
         if (candidates.isEmpty())
         {
-            mExecutableStatus->setText(tr("Not found on PATH"));
+            mExecutableStatusKind = ExecutableStatus::NotFound;
+            mStatusExecutableText = mExecutable->text();
+            updateExecutableStatus();
             return;
         }
         const SuToolCandidate candidate = SuToolDiscovery::probe(candidates.first().path, spec);
         mExecutable->setText(candidate.path);
-        mExecutableStatus->setText(candidate.version.isEmpty() ?
-                                       tr("Detected: %1").arg(candidate.path) :
-                                       tr("Detected: %1 — %2").arg(candidate.version, candidate.path));
+        mDetectedVersion = candidate.version;
+        mDetectedPath = candidate.path;
+        mExecutableStatusKind = ExecutableStatus::Detected;
+        updateExecutableStatus();
     });
 
     loadSettings();
+}
+
+void SuClangdPreferencesPage::updateExecutableStatus()
+{
+    if (mExecutableStatusKind == ExecutableStatus::NotFound
+        && mExecutable->text() == mStatusExecutableText)
+    {
+        mExecutableStatus->setText(tr("Not found on PATH"));
+        return;
+    }
+    if (mExecutableStatusKind == ExecutableStatus::Detected && mExecutable->text() == mDetectedPath)
+    {
+        mExecutableStatus->setText(mDetectedVersion.isEmpty() ?
+                                       tr("Detected: %1").arg(mDetectedPath) :
+                                       tr("Detected: %1 — %2").arg(mDetectedVersion, mDetectedPath));
+        return;
+    }
+    mExecutableStatus->setText(mExecutable->text().isEmpty() ? tr("Use PATH") : tr("Configured"));
+}
+
+void SuClangdPreferencesPage::retranslateUi()
+{
+    mExecutableGroup->setTitle(tr("clangd executable"));
+    mExecutable->setPlaceholderText(tr("Use PATH"));
+    mBrowseButton->setText(tr("Browse..."));
+    mDetectButton->setText(tr("Detect"));
+    updateExecutableStatus();
+    mExtraArguments->setToolTip(tr("Space-separated arguments appended to the clangd command."));
+    mExtraArgumentsLabel->setText(tr("Extra arguments:"));
+    mFallbackStyle->setToolTip(tr("clang-format style used when the file and its parent directories "
+                                  "have no .clang-format. A project .clang-format always wins."));
+    mFallbackStyleLabel->setText(tr("Formatting fallback:"));
+    mBackgroundIndex->setText(tr("Build a background index"));
+    mBackgroundIndex->setToolTip(tr("Required for cross-file references; disable it for very large trees."));
+    mNote->setText(tr("Formatting uses the project's .clang-format when one is found; the "
+                      "fallback style applies otherwise. Changes apply to new clangd "
+                      "sessions; restart the language server to apply them to an "
+                      "already-running session."));
 }
 
 QString SuClangdPreferencesPage::settingsGroup() const

@@ -42,8 +42,10 @@ signals:
 
 protected:
     void mousePressEvent(QMouseEvent* event) override;
+    void changeEvent(QEvent* event) override;
 
 private:
+    void retranslateUi();
     void refresh();
 
     Mode mMode { Mode::OtherProcesses };

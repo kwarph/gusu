@@ -178,6 +178,21 @@ void forgetRecentFile(const QString& path)
     }
 }
 
+/// Command metadata is re-registered on every language change. Keep an icon that a toolbar or
+/// another caller attached to the existing catalogue entry; otherwise QCW would replace the
+/// action's icon with the null icon carried by the newly built metadata.
+void registerCommandKeepingIcon(QcwCommandRegistry* registry, QcwCommandInfo info)
+{
+    if (info.icon.isNull())
+    {
+        const auto existing = registry->command(info.id);
+        if (existing && !existing->icon.isNull())
+        {
+            info.icon = existing->icon;
+        }
+    }
+    registry->registerCommand(info);
+}
 } // namespace
 
 class SuWindowPrivate
@@ -231,6 +246,7 @@ public:
     SuNavigationEntry entryForEditor(SuEditor* editor) const;
 
     void setupVcsMenu();
+    void registerVcsCommands();
     void showChanges();
     void registerRepositoryCommands();
     /// Builds the Vcs > Pull Mode submenu once; it is inserted on every menu show because a
@@ -275,6 +291,7 @@ public:
     void registerEditorCommands();
     void registerFindInFilesCommand();
     void registerHelpCommands();
+    void retranslateCommands();
     void applyBuiltinIcons();
     void showNewProjectDialog();
     void showOpenFileDialog();
@@ -291,6 +308,7 @@ public:
     QMenu* newMenu { nullptr };
     QMenu* recentMenu { nullptr };
     QAction* clearRecentAction { nullptr };
+    QLabel* workspaceLabel { nullptr };
     QcwCommandHandler* findInFilesHandler { nullptr };
 
     QMenu* navigateMenu { nullptr };
@@ -334,6 +352,9 @@ public:
     bool closing { false };
     bool vcsConnected { false };
     bool vcsEditorConnected { false };
+    /// True while the command registration helpers refresh their labels for a new language
+    /// without creating duplicate handlers or contributions.
+    bool metadataOnly { false };
 };
 
 // -----------------------------------------------------------------------------
@@ -366,6 +387,7 @@ SuWindow::SuWindow(QWidget* parent) :
     // status bar is built by QcwWindow (spacer, view status, separator, toolbar), so the new
     // label goes in front of the toolbar, after the separator.
     auto* workspaceLabel = new QLabel { statusBar() };
+    impl->workspaceLabel = workspaceLabel;
     workspaceLabel->setObjectName(QStringLiteral("workspaceStatusLabel"));
     const QString workspace = SuProjectManager::instance()->workspaceName();
     workspaceLabel->setText(workspace.isEmpty() ? tr("Workspace") : tr("Workspace [%1]").arg(workspace));
@@ -513,6 +535,60 @@ void SuWindow::postSetupUi()
     impl->updateVcsActions();
 }
 
+void SuWindow::retranslateUi()
+{
+    QcwWindow::retranslateUi();
+
+    impl->newMenu->setTitle(tr("New"));
+    impl->recentMenu->setTitle(tr("Open Recent Files"));
+    impl->clearRecentAction->setText(tr("Clear History"));
+    impl->clearRecentAction->setStatusTip(tr("Remove every file from the Open Recent Files list"));
+
+    if (impl->workspaceLabel)
+    {
+        const QString workspace = SuProjectManager::instance()->workspaceName();
+        impl->workspaceLabel->setText(workspace.isEmpty() ? tr("Workspace") : tr("Workspace [%1]").arg(workspace));
+    }
+    if (impl->navigateMenu)
+    {
+        impl->navigateMenu->setTitle(tr("&Navigate"));
+    }
+    if (impl->recentVisitedMenu)
+    {
+        impl->recentVisitedMenu->setTitle(tr("Recently &Visited"));
+    }
+    if (impl->recentEditsMenu)
+    {
+        impl->recentEditsMenu->setTitle(tr("Recent &Edits"));
+    }
+    if (impl->vcsMenu)
+    {
+        impl->vcsMenu->setTitle(tr("&Vcs"));
+    }
+    if (impl->vcsPullModeMenu)
+    {
+        impl->vcsPullModeMenu->setTitle(tr("Pull &Mode"));
+        const auto relabel = [this](const QString& objectName, const QString& text)
+        {
+            for (QAction* action : impl->vcsPullModeMenu->actions())
+            {
+                if (action->objectName() == objectName)
+                {
+                    action->setText(text);
+                    return;
+                }
+            }
+        };
+        relabel(QStringLiteral("vcsPullModeFastForward"), tr("&Fast-Forward Only"));
+        relabel(QStringLiteral("vcsPullModeMerge"), tr("&Merge"));
+        relabel(QStringLiteral("vcsPullModeRebase"), tr("&Rebase"));
+        relabel(QStringLiteral("vcsPullModeDefault"), tr("Use &Workspace Default"));
+    }
+
+    impl->retranslateCommands();
+    impl->applyBuiltinIcons();
+}
+
 QMenu* SuWindow::navigateMenu() const
 {
     return impl->navigateMenu;
@@ -531,27 +607,30 @@ void SuWindowPrivate::registerOpenFileCommand()
     info.label = SuWindow::tr("&Open File...");
     info.description = SuWindow::tr("Open a file in a new editor tab");
     info.defaultShortcut = QKeySequence::Open;
-    commandRegistry->registerCommand(info);
+    registerCommandKeepingIcon(commandRegistry, info);
 
-    QcwContribution contribution;
-    contribution.id = QString(SuWindowActionIds::OpenFileContribution);
-    contribution.target = QString(QcwWindowActionIds::MenuFile);
-    contribution.commandId = QString(SuWindowActionIds::OpenFileCommand);
-    contribution.groupId = QStringLiteral("file-open");
-    contribution.before = QStringLiteral("File/openAppDir");
-    contributionRegistry->registerContribution(contribution);
-
-    auto* handler = new QcwLambdaCommandHandler { owner };
-    handler->onExecute([this](const QVariantMap&)
+    if (!metadataOnly)
     {
-        showOpenFileDialog();
-    });
-    handler->onEnabled([]()
-    {
-        return SuServices::get<SuEditorService>() != nullptr;
-    });
+        QcwContribution contribution;
+        contribution.id = QString(SuWindowActionIds::OpenFileContribution);
+        contribution.target = QString(QcwWindowActionIds::MenuFile);
+        contribution.commandId = QString(SuWindowActionIds::OpenFileCommand);
+        contribution.groupId = QStringLiteral("file-open");
+        contribution.before = QStringLiteral("File/openAppDir");
+        contributionRegistry->registerContribution(contribution);
 
-    owner->registerHandler(QString(SuWindowActionIds::OpenFileCommand), handler);
+        auto* handler = new QcwLambdaCommandHandler { owner };
+        handler->onExecute([this](const QVariantMap&)
+        {
+            showOpenFileDialog();
+        });
+        handler->onEnabled([]()
+        {
+            return SuServices::get<SuEditorService>() != nullptr;
+        });
+
+        owner->registerHandler(QString(SuWindowActionIds::OpenFileCommand), handler);
+    }
 }
 
 void SuWindowPrivate::registerCompareFilesCommand()
@@ -562,28 +641,31 @@ void SuWindowPrivate::registerCompareFilesCommand()
     info.label = SuWindow::tr("Compare Files...");
     info.description = SuWindow::tr("Show two files side by side in a read-only diff");
     info.icon = SuIcons::icon(SuIconNames::Diff);
-    commandRegistry->registerCommand(info);
+    registerCommandKeepingIcon(commandRegistry, info);
 
-    QcwContribution contribution;
-    contribution.id = QString(SuWindowActionIds::CompareWithContribution);
-    contribution.target = QString(QcwWindowActionIds::MenuFile);
-    contribution.commandId = QString(SuWindowActionIds::CompareWith);
-    contribution.groupId = QStringLiteral("file-compare");
-    contribution.before = QStringLiteral("File/openAppDir");
-    contributionRegistry->registerContribution(contribution);
-
-    auto* handler = new QcwLambdaCommandHandler { owner };
-    handler->onExecute([this](const QVariantMap&)
+    if (!metadataOnly)
     {
-        showCompareFilesDialog();
-    });
+        QcwContribution contribution;
+        contribution.id = QString(SuWindowActionIds::CompareWithContribution);
+        contribution.target = QString(QcwWindowActionIds::MenuFile);
+        contribution.commandId = QString(SuWindowActionIds::CompareWith);
+        contribution.groupId = QStringLiteral("file-compare");
+        contribution.before = QStringLiteral("File/openAppDir");
+        contributionRegistry->registerContribution(contribution);
 
-    handler->onEnabled([]()
-    {
-        return SuServices::get<SuDiffService>() != nullptr;
-    });
+        auto* handler = new QcwLambdaCommandHandler { owner };
+        handler->onExecute([this](const QVariantMap&)
+        {
+            showCompareFilesDialog();
+        });
 
-    owner->registerHandler(QString(SuWindowActionIds::CompareWith), handler);
+        handler->onEnabled([]()
+        {
+            return SuServices::get<SuDiffService>() != nullptr;
+        });
+
+        owner->registerHandler(QString(SuWindowActionIds::CompareWith), handler);
+    }
 }
 
 QcwTabFolder* SuWindow::createSharedFolder()
@@ -672,21 +754,24 @@ void SuWindowPrivate::registerNewProjectCommand()
     info.label = SuWindow::tr("Project...");
     info.description = SuWindow::tr("Create a new project or add an existing project to this workspace");
     info.defaultShortcut = QKeySequence { QStringLiteral("Ctrl+Shift+N") };
-    commandRegistry->registerCommand(info);
+    registerCommandKeepingIcon(commandRegistry, info);
 
-    QcwContribution contribution;
-    contribution.id = QString(SuWindowActionIds::NewProjectContribution);
-    contribution.target = QString(SuWindowActionIds::NewMenu);
-    contribution.commandId = QString(SuWindowActionIds::NewProjectCommand);
-    contribution.groupId = QStringLiteral("file-new");
-    contributionRegistry->registerContribution(contribution);
-
-    auto* handler = new QcwLambdaCommandHandler { owner };
-    handler->onExecute([this](const QVariantMap&)
+    if (!metadataOnly)
     {
-        showNewProjectDialog();
-    });
-    owner->registerHandler(QString(SuWindowActionIds::NewProjectCommand), handler);
+        QcwContribution contribution;
+        contribution.id = QString(SuWindowActionIds::NewProjectContribution);
+        contribution.target = QString(SuWindowActionIds::NewMenu);
+        contribution.commandId = QString(SuWindowActionIds::NewProjectCommand);
+        contribution.groupId = QStringLiteral("file-new");
+        contributionRegistry->registerContribution(contribution);
+
+        auto* handler = new QcwLambdaCommandHandler { owner };
+        handler->onExecute([this](const QVariantMap&)
+        {
+            showNewProjectDialog();
+        });
+        owner->registerHandler(QString(SuWindowActionIds::NewProjectCommand), handler);
+    }
 }
 
 void SuWindowPrivate::registerHelpCommands()
@@ -698,38 +783,41 @@ void SuWindowPrivate::registerHelpCommands()
     info.description = SuWindow::tr("Open the gusu user manual");
     info.defaultShortcut = QKeySequence::HelpContents;
     info.icon = SuIcons::icon(SuIconNames::HelpManual);
-    commandRegistry->registerCommand(info);
+    registerCommandKeepingIcon(commandRegistry, info);
 
-    QcwContribution contribution;
-    contribution.id = QString(SuWindowActionIds::UserManualContribution);
-    contribution.target = QString(QcwWindowActionIds::MenuHelp);
-    contribution.commandId = QString(SuWindowActionIds::UserManualCommand);
-    contribution.groupId = QStringLiteral("help-manual");
-    contribution.before = QStringLiteral("Help/about");
-    contributionRegistry->registerContribution(contribution);
-
-    auto* manual = new QcwLambdaCommandHandler { owner };
-    manual->onExecute([this](const QVariantMap&)
+    if (!metadataOnly)
     {
-        SuHelp::openUserManual(owner);
-    });
-    owner->registerHandler(QString(SuWindowActionIds::UserManualCommand), manual);
+        QcwContribution contribution;
+        contribution.id = QString(SuWindowActionIds::UserManualContribution);
+        contribution.target = QString(QcwWindowActionIds::MenuHelp);
+        contribution.commandId = QString(SuWindowActionIds::UserManualCommand);
+        contribution.groupId = QStringLiteral("help-manual");
+        contribution.before = QStringLiteral("Help/about");
+        contributionRegistry->registerContribution(contribution);
 
-    auto* about = new QcwLambdaCommandHandler { owner };
-    about->onExecute([this](const QVariantMap&)
-    {
-        SuAboutDialog dialog { owner, SuAboutDialog::Tab::About };
-        dialog.exec();
-    });
-    owner->registerHandler(QString(QcwWindowActionIds::ActionAbout), about);
+        auto* manual = new QcwLambdaCommandHandler { owner };
+        manual->onExecute([this](const QVariantMap&)
+        {
+            SuHelp::openUserManual(owner);
+        });
+        owner->registerHandler(QString(SuWindowActionIds::UserManualCommand), manual);
 
-    auto* aboutPlugins = new QcwLambdaCommandHandler { owner };
-    aboutPlugins->onExecute([this](const QVariantMap&)
-    {
-        SuAboutDialog dialog { owner, SuAboutDialog::Tab::Plugins };
-        dialog.exec();
-    });
-    owner->registerHandler(QString(QcwWindowActionIds::ActionAboutPlugins), aboutPlugins);
+        auto* about = new QcwLambdaCommandHandler { owner };
+        about->onExecute([this](const QVariantMap&)
+        {
+            SuAboutDialog dialog { owner, SuAboutDialog::Tab::About };
+            dialog.exec();
+        });
+        owner->registerHandler(QString(QcwWindowActionIds::ActionAbout), about);
+
+        auto* aboutPlugins = new QcwLambdaCommandHandler { owner };
+        aboutPlugins->onExecute([this](const QVariantMap&)
+        {
+            SuAboutDialog dialog { owner, SuAboutDialog::Tab::Plugins };
+            dialog.exec();
+        });
+        owner->registerHandler(QString(QcwWindowActionIds::ActionAboutPlugins), aboutPlugins);
+    }
 }
 
 void SuWindowPrivate::applyBuiltinIcons()
@@ -755,6 +843,21 @@ void SuWindowPrivate::applyBuiltinIcons()
             action->setIcon(SuIcons::icon(entry.icon));
         }
     }
+}
+
+void SuWindowPrivate::retranslateCommands()
+{
+    metadataOnly = true;
+    registerOpenFileCommand();
+    registerCompareFilesCommand();
+    registerNewProjectCommand();
+    registerNewItemCommands();
+    registerEditorCommands();
+    registerFindInFilesCommand();
+    registerHelpCommands();
+    registerNavigateCommands();
+    registerVcsCommands();
+    metadataOnly = false;
 }
 
 void SuWindowPrivate::registerSaveAllCommand()
@@ -790,7 +893,7 @@ void SuWindowPrivate::registerEditorCommands()
     info.label = SuWindow::tr("Go to &Definition");
     info.description = SuWindow::tr("Open the definition of the symbol under the cursor");
     info.defaultShortcut = QKeySequence { Qt::Key_F12 };
-    commandRegistry->registerCommand(info);
+    registerCommandKeepingIcon(commandRegistry, info);
 
     QcwContribution contribution;
     contribution.id = QString(SuEditorActionIds::GoToDefinition);
@@ -805,7 +908,7 @@ void SuWindowPrivate::registerEditorCommands()
     referencesInfo.label = SuWindow::tr("Find &References");
     referencesInfo.description = SuWindow::tr("Show the references of the symbol under the cursor");
     referencesInfo.defaultShortcut = QKeySequence { QStringLiteral("Shift+F12") };
-    commandRegistry->registerCommand(referencesInfo);
+    registerCommandKeepingIcon(commandRegistry, referencesInfo);
 
     // The same group as Go to Definition and explicitly after it, so the two navigations stay
     // adjacent without a separator and the completion entry keeps its own group below.
@@ -823,7 +926,7 @@ void SuWindowPrivate::registerEditorCommands()
     typeHierarchyInfo.label = SuWindow::tr("Open Type &Hierarchy");
     typeHierarchyInfo.description = SuWindow::tr("Show the supertypes and subtypes of the type under the cursor");
     typeHierarchyInfo.defaultShortcut = QKeySequence { Qt::Key_F4 };
-    commandRegistry->registerCommand(typeHierarchyInfo);
+    registerCommandKeepingIcon(commandRegistry, typeHierarchyInfo);
 
     QcwContribution typeHierarchyContribution;
     typeHierarchyContribution.id = QString(SuEditorActionIds::TypeHierarchy);
@@ -839,7 +942,7 @@ void SuWindowPrivate::registerEditorCommands()
     completionInfo.label = SuWindow::tr("&Completion");
     completionInfo.description = SuWindow::tr("Show completion candidates for the text under the cursor");
     completionInfo.defaultShortcut = QKeySequence { QStringLiteral("Ctrl+Shift+Space") };
-    commandRegistry->registerCommand(completionInfo);
+    registerCommandKeepingIcon(commandRegistry, completionInfo);
 
     QcwContribution completionContribution;
     completionContribution.id = QString(SuEditorActionIds::Completion);
@@ -854,7 +957,7 @@ void SuWindowPrivate::registerEditorCommands()
     renameInfo.label = SuWindow::tr("&Rename Symbol");
     renameInfo.description = SuWindow::tr("Rename the symbol under the cursor");
     renameInfo.defaultShortcut = QKeySequence { Qt::Key_F2 };
-    commandRegistry->registerCommand(renameInfo);
+    registerCommandKeepingIcon(commandRegistry, renameInfo);
 
     QcwContribution renameContribution;
     renameContribution.id = QString(SuEditorActionIds::Rename);
@@ -870,7 +973,7 @@ void SuWindowPrivate::registerEditorCommands()
     codeActionsInfo.label = SuWindow::tr("Code &Actions...");
     codeActionsInfo.description = SuWindow::tr("Show quick fixes and refactors for the cursor position");
     codeActionsInfo.defaultShortcut = QKeySequence { QStringLiteral("Ctrl+.") };
-    commandRegistry->registerCommand(codeActionsInfo);
+    registerCommandKeepingIcon(commandRegistry, codeActionsInfo);
 
     QcwContribution codeActionsContribution;
     codeActionsContribution.id = QString(SuEditorActionIds::CodeActions);
@@ -886,7 +989,7 @@ void SuWindowPrivate::registerEditorCommands()
     formatInfo.label = SuWindow::tr("&Format");
     formatInfo.description = SuWindow::tr("Format the selection, or the whole document when there is no selection");
     formatInfo.defaultShortcut = QKeySequence { QStringLiteral("Ctrl+Shift+I") };
-    commandRegistry->registerCommand(formatInfo);
+    registerCommandKeepingIcon(commandRegistry, formatInfo);
 
     QcwContribution formatContribution;
     formatContribution.id = QString(SuEditorActionIds::Format);
@@ -901,7 +1004,7 @@ void SuWindowPrivate::registerEditorCommands()
     foldAllInfo.category = QString(QcwWindowActionIds::MenuEdit);
     foldAllInfo.label = SuWindow::tr("Fold &All");
     foldAllInfo.description = SuWindow::tr("Collapse every foldable region in the current editor");
-    commandRegistry->registerCommand(foldAllInfo);
+    registerCommandKeepingIcon(commandRegistry, foldAllInfo);
 
     QcwContribution foldAllContribution;
     foldAllContribution.id = QString(SuEditorActionIds::FoldAll);
@@ -916,7 +1019,7 @@ void SuWindowPrivate::registerEditorCommands()
     unfoldAllInfo.category = QString(QcwWindowActionIds::MenuEdit);
     unfoldAllInfo.label = SuWindow::tr("&Unfold All");
     unfoldAllInfo.description = SuWindow::tr("Expand every collapsed region in the current editor");
-    commandRegistry->registerCommand(unfoldAllInfo);
+    registerCommandKeepingIcon(commandRegistry, unfoldAllInfo);
 
     QcwContribution unfoldAllContribution;
     unfoldAllContribution.id = QString(SuEditorActionIds::UnfoldAll);
@@ -932,7 +1035,7 @@ void SuWindowPrivate::registerEditorCommands()
     foldCommentsInfo.label = SuWindow::tr("Fold All &Comments");
     foldCommentsInfo.description =
         SuWindow::tr("Collapse comment paragraphs and block comments, leaving code folds unchanged");
-    commandRegistry->registerCommand(foldCommentsInfo);
+    registerCommandKeepingIcon(commandRegistry, foldCommentsInfo);
 
     QcwContribution foldCommentsContribution;
     foldCommentsContribution.id = QString(SuEditorActionIds::FoldComments);
@@ -948,7 +1051,7 @@ void SuWindowPrivate::registerEditorCommands()
     unfoldCommentsInfo.label = SuWindow::tr("Unfold All C&omments");
     unfoldCommentsInfo.description =
         SuWindow::tr("Expand comment paragraphs and block comments, leaving code folds unchanged");
-    commandRegistry->registerCommand(unfoldCommentsInfo);
+    registerCommandKeepingIcon(commandRegistry, unfoldCommentsInfo);
 
     QcwContribution unfoldCommentsContribution;
     unfoldCommentsContribution.id = QString(SuEditorActionIds::UnfoldComments);
@@ -964,7 +1067,7 @@ void SuWindowPrivate::registerEditorCommands()
     expandInfo.label = SuWindow::tr("E&xpand Selection");
     expandInfo.description = SuWindow::tr("Enlarge the selection to the next syntax node");
     expandInfo.defaultShortcut = QKeySequence { QStringLiteral("Shift+Alt+Right") };
-    commandRegistry->registerCommand(expandInfo);
+    registerCommandKeepingIcon(commandRegistry, expandInfo);
 
     QcwContribution expandContribution;
     expandContribution.id = QString(SuEditorActionIds::ExpandSelection);
@@ -980,7 +1083,7 @@ void SuWindowPrivate::registerEditorCommands()
     shrinkInfo.label = SuWindow::tr("S&hrink Selection");
     shrinkInfo.description = SuWindow::tr("Undo one Expand Selection step");
     shrinkInfo.defaultShortcut = QKeySequence { QStringLiteral("Shift+Alt+Left") };
-    commandRegistry->registerCommand(shrinkInfo);
+    registerCommandKeepingIcon(commandRegistry, shrinkInfo);
 
     QcwContribution shrinkContribution;
     shrinkContribution.id = QString(SuEditorActionIds::ShrinkSelection);
@@ -996,7 +1099,7 @@ void SuWindowPrivate::registerEditorCommands()
     nextProblemInfo.label = SuWindow::tr("&Next Problem");
     nextProblemInfo.description = SuWindow::tr("Move to the next problem in the current file");
     nextProblemInfo.defaultShortcut = QKeySequence { QStringLiteral("F8") };
-    commandRegistry->registerCommand(nextProblemInfo);
+    registerCommandKeepingIcon(commandRegistry, nextProblemInfo);
 
     QcwContribution nextProblemContribution;
     nextProblemContribution.id = QString(SuEditorActionIds::NextProblem);
@@ -1011,7 +1114,7 @@ void SuWindowPrivate::registerEditorCommands()
     previousProblemInfo.label = SuWindow::tr("Previous &Problem");
     previousProblemInfo.description = SuWindow::tr("Move to the previous problem in the current file");
     previousProblemInfo.defaultShortcut = QKeySequence { QStringLiteral("Shift+F8") };
-    commandRegistry->registerCommand(previousProblemInfo);
+    registerCommandKeepingIcon(commandRegistry, previousProblemInfo);
 
     QcwContribution previousProblemContribution;
     previousProblemContribution.id = QString(SuEditorActionIds::PreviousProblem);
@@ -1031,7 +1134,7 @@ void SuWindowPrivate::registerEditorCommands()
     vimInfo.description = SuWindow::tr("Toggle Vim modal editing for every editor");
     vimInfo.icon = SuIcons::icon(SuIconNames::Vim);
     vimInfo.checkable = true;
-    commandRegistry->registerCommand(vimInfo);
+    registerCommandKeepingIcon(commandRegistry, vimInfo);
 
     QcwContribution vimContribution;
     vimContribution.id = QString(SuEditorActionIds::ToggleVimMode);
@@ -1041,26 +1144,29 @@ void SuWindowPrivate::registerEditorCommands()
     vimContribution.after = QString(SuEditorActionIds::Format);
     contributionRegistry->registerContribution(vimContribution);
 
-    vimModeHandler = new QcwLambdaCommandHandler { owner };
-    vimModeHandler->onChecked([]()
+    if (!metadataOnly)
     {
-        return SuEditorSettings::load().vim;
-    });
-    vimModeHandler->onSetChecked([](bool checked)
-    {
-        SuEditorSettings settings = SuEditorSettings::load();
-        if (settings.vim == checked)
+        vimModeHandler = new QcwLambdaCommandHandler { owner };
+        vimModeHandler->onChecked([]()
         {
-            return;
-        }
-        settings.vim = checked;
-        SuEditorSettings::save(settings);
-        SuEditorSettings::publishChanged();
-    });
-    vimModeHandler->onExecute([](const QVariantMap&)
-    {
-    });
-    owner->registerHandler(QString(SuEditorActionIds::ToggleVimMode), vimModeHandler);
+            return SuEditorSettings::load().vim;
+        });
+        vimModeHandler->onSetChecked([](bool checked)
+        {
+            SuEditorSettings settings = SuEditorSettings::load();
+            if (settings.vim == checked)
+            {
+                return;
+            }
+            settings.vim = checked;
+            SuEditorSettings::save(settings);
+            SuEditorSettings::publishChanged();
+        });
+        vimModeHandler->onExecute([](const QVariantMap&)
+        {
+        });
+        owner->registerHandler(QString(SuEditorActionIds::ToggleVimMode), vimModeHandler);
+    }
 }
 
 void SuWindowPrivate::registerFindInFilesCommand()
@@ -1071,80 +1177,83 @@ void SuWindowPrivate::registerFindInFilesCommand()
     info.label = SuWindow::tr("Find in F&iles...");
     info.description = SuWindow::tr("Search the open projects for text");
     info.defaultShortcut = QKeySequence { QStringLiteral("Ctrl+Shift+F") };
-    commandRegistry->registerCommand(info);
+    registerCommandKeepingIcon(commandRegistry, info);
 
-    QcwContribution contribution;
-    contribution.id = QString(SuWindowActionIds::FindInFiles);
-    contribution.target = QString(QcwWindowActionIds::MenuEdit);
-    contribution.commandId = QString(SuWindowActionIds::FindInFiles);
-    contribution.groupId = QStringLiteral("navigation");
-    contribution.after = QString(SuEditorActionIds::FindReferences);
-    contributionRegistry->registerContribution(contribution);
-
-    auto* handler = new QcwLambdaCommandHandler { owner };
-    handler->onExecute([this](const QVariantMap&)
+    if (!metadataOnly)
     {
-        if (auto* service = SuServices::get<SuFindInFilesService>())
-        {
-            service->showFindInFilesDialog(owner);
-        }
-    });
-    handler->onEnabled([this]()
-    {
-        if (!SuServices::get<SuFindInFilesService>())
-        {
-            return false;
-        }
+        QcwContribution contribution;
+        contribution.id = QString(SuWindowActionIds::FindInFiles);
+        contribution.target = QString(QcwWindowActionIds::MenuEdit);
+        contribution.commandId = QString(SuWindowActionIds::FindInFiles);
+        contribution.groupId = QStringLiteral("navigation");
+        contribution.after = QString(SuEditorActionIds::FindReferences);
+        contributionRegistry->registerContribution(contribution);
 
-        for (SuProject* project : projectManager->allProjects())
+        auto* handler = new QcwLambdaCommandHandler { owner };
+        handler->onExecute([this](const QVariantMap&)
         {
-            if (project && project->isOpened())
+            if (auto* service = SuServices::get<SuFindInFilesService>())
             {
-                return true;
+                service->showFindInFilesDialog(owner);
             }
-        }
-
-        // "Files opened in editors" is a valid scope even when no project is open.
-        if (auto* editors = SuServices::get<SuEditorService>())
+        });
+        handler->onEnabled([this]()
         {
-            for (SuEditor* editor : editors->openEditors())
+            if (!SuServices::get<SuFindInFilesService>())
             {
-                if (editor && !editor->filePath().isEmpty())
+                return false;
+            }
+
+            for (SuProject* project : projectManager->allProjects())
+            {
+                if (project && project->isOpened())
                 {
                     return true;
                 }
             }
-        }
-        return false;
-    });
 
-    findInFilesHandler = handler;
-    owner->registerHandler(QString(SuWindowActionIds::FindInFiles), handler);
+            // "Files opened in editors" is a valid scope even when no project is open.
+            if (auto* editors = SuServices::get<SuEditorService>())
+            {
+                for (SuEditor* editor : editors->openEditors())
+                {
+                    if (editor && !editor->filePath().isEmpty())
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        });
 
-    const auto notify = [this]()
-    {
-        if (findInFilesHandler)
+        findInFilesHandler = handler;
+        owner->registerHandler(QString(SuWindowActionIds::FindInFiles), handler);
+
+        const auto notify = [this]()
         {
-            findInFilesHandler->notifyStateChanged();
-        }
-    };
-    QObject::connect(projectManager, &SuProjectManager::projectAdded, owner, [notify](const QString&)
-    {
-        notify();
-    });
+            if (findInFilesHandler)
+            {
+                findInFilesHandler->notifyStateChanged();
+            }
+        };
+        QObject::connect(projectManager, &SuProjectManager::projectAdded, owner, [notify](const QString&)
+        {
+            notify();
+        });
 
-    QObject::connect(projectManager, &SuProjectManager::projectRemoved, owner, [notify](const QString&)
-    {
-        notify();
-    });
-    QObject::connect(projectManager, &SuProjectManager::projectOpened, owner, [notify](const QString&)
-    {
-        notify();
-    });
-    QObject::connect(projectManager, &SuProjectManager::projectClosed, owner, [notify](const QString&)
-    {
-        notify();
-    });
+        QObject::connect(projectManager, &SuProjectManager::projectRemoved, owner, [notify](const QString&)
+        {
+            notify();
+        });
+        QObject::connect(projectManager, &SuProjectManager::projectOpened, owner, [notify](const QString&)
+        {
+            notify();
+        });
+        QObject::connect(projectManager, &SuProjectManager::projectClosed, owner, [notify](const QString&)
+        {
+            notify();
+        });
+    }
 }
 
 void SuWindowPrivate::registerNewItemCommands()
@@ -1159,7 +1268,7 @@ void SuWindowPrivate::registerNewItemCommands()
         info.category = QString(QcwWindowActionIds::MenuFile);
         info.label = label;
         info.description = description;
-        commandRegistry->registerCommand(info);
+        registerCommandKeepingIcon(commandRegistry, info);
     };
 
     registerCommand(SuWindowActionIds::NewFileCommand, SuWindow::tr("&File..."),
@@ -1484,7 +1593,7 @@ void SuWindowPrivate::registerNavigateCommands()
         {
             info.icon = SuIcons::icon(iconName);
         }
-        commandRegistry->registerCommand(info);
+        registerCommandKeepingIcon(commandRegistry, info);
     };
 
     registerCommand(SuNavigateActionIds::GoToLine, SuWindow::tr("Go to &Line..."),
@@ -1534,6 +1643,10 @@ void SuWindowPrivate::registerNavigateCommands()
                                           const std::function<bool(const SuNavigationHistory&)>& available,
                                           QcwLambdaCommandHandler** slot, bool updateCurrent)
     {
+        if (metadataOnly)
+        {
+            return;
+        }
         auto* handler = new QcwLambdaCommandHandler { owner };
         handler->onExecute([this, step, updateCurrent](const QVariantMap&)
         {
@@ -2004,35 +2117,47 @@ void SuWindowPrivate::setupVcsMenu()
     }
 
     owner->registeredMenus().insert(QString(SuVcsActionIds::VcsMenu), vcsMenu);
+    registerVcsCommands();
+}
 
+void SuWindowPrivate::registerVcsCommands()
+{
     QcwCommandInfo info;
     info.id = QString(SuVcsActionIds::ShowChanges);
     info.category = QStringLiteral("Vcs");
     info.label = SuWindow::tr("&Show Changes");
-    commandRegistry->registerCommand(info);
+    registerCommandKeepingIcon(commandRegistry, info);
 
-    showChangesHandler = new QcwLambdaCommandHandler { owner };
-    showChangesHandler->onExecute([this](const QVariantMap&)
+    if (!metadataOnly)
     {
-        showChanges();
-    });
-    owner->registerHandler(QString(SuVcsActionIds::ShowChanges), showChangesHandler);
+        showChangesHandler = new QcwLambdaCommandHandler { owner };
+        showChangesHandler->onExecute([this](const QVariantMap&)
+        {
+            showChanges();
+        });
+        owner->registerHandler(QString(SuVcsActionIds::ShowChanges), showChangesHandler);
 
-    QcwContribution contribution;
-    contribution.id = QString(SuVcsActionIds::ShowChanges);
-    contribution.target = QString(SuVcsActionIds::VcsMenu);
-    contribution.commandId = QString(SuVcsActionIds::ShowChanges);
-    contribution.groupId = QStringLiteral("view");
-    contributionRegistry->registerContribution(contribution);
+        QcwContribution contribution;
+        contribution.id = QString(SuVcsActionIds::ShowChanges);
+        contribution.target = QString(SuVcsActionIds::VcsMenu);
+        contribution.commandId = QString(SuVcsActionIds::ShowChanges);
+        contribution.groupId = QStringLiteral("view");
+        contributionRegistry->registerContribution(contribution);
 
-    vcsMenu->addSeparator();
+        vcsMenu->addSeparator();
+    }
     const auto registerFileCommand = [this](QLatin1String id, const QString& label, VcsCommand command)
     {
         QcwCommandInfo fileInfo;
         fileInfo.id = QString(id);
         fileInfo.category = QStringLiteral("Vcs");
         fileInfo.label = label;
-        commandRegistry->registerCommand(fileInfo);
+        registerCommandKeepingIcon(commandRegistry, fileInfo);
+
+        if (metadataOnly)
+        {
+            return;
+        }
 
         auto* handler = new QcwLambdaCommandHandler { owner };
         handler->onEnabled([this, command]()
@@ -2063,6 +2188,7 @@ void SuWindowPrivate::setupVcsMenu()
     registerRepositoryCommands();
 }
 
+
 void SuWindowPrivate::registerRepositoryCommands()
 {
     const auto add = [this](QLatin1String id, RepositoryCommand command, const QString& label, QLatin1String icon,
@@ -2072,7 +2198,12 @@ void SuWindowPrivate::registerRepositoryCommands()
         info.id = QString(id);
         info.category = QStringLiteral("Vcs");
         info.label = label;
-        commandRegistry->registerCommand(info);
+        registerCommandKeepingIcon(commandRegistry, info);
+
+        if (metadataOnly)
+        {
+            return;
+        }
 
         auto* handler = new QcwLambdaCommandHandler { owner };
         handler->onEnabled([this, command]()
@@ -2134,7 +2265,10 @@ void SuWindowPrivate::registerRepositoryCommands()
     add(SuVcsActionIds::ManageTags, RepositoryCommand::ManageTags, SuWindow::tr("Ta&gs..."), SuIconNames::Tag,
         QStringLiteral("stash"));
 
-    setupVcsPullModeMenu();
+    if (!metadataOnly)
+    {
+        setupVcsPullModeMenu();
+    }
 }
 
 QString SuWindowPrivate::pullModeLabel(SuVcsPullMode mode)

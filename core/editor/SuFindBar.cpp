@@ -5,6 +5,7 @@
 #include "SuIconNames.h"
 #include "SuIcons.h"
 
+#include <QEvent>
 #include <QFormLayout>
 #include <QFrame>
 #include <QHBoxLayout>
@@ -45,6 +46,7 @@ public:
     QToolButton* preserveCaseButton { nullptr };
     QToolButton* replaceButton { nullptr };
     QToolButton* replaceAllButton { nullptr };
+    QToolButton* closeButton { nullptr };
     QLabel* statusLabel { nullptr };
     QFrame* findFrame { nullptr };
     QFrame* replaceFrame { nullptr };
@@ -174,11 +176,10 @@ SuFindBar::SuFindBar(QWidget* parent) :
 
     findLayout->addWidget(impl->statusLabel);
 
-    QToolButton* closeButton { nullptr };
-    buttonCreator(impl->findFrame, closeButton, tr("Close"), tr("Close"), SuIconNames::CloseSmall, false);
-    closeButton->setObjectName("closeButton");
+    buttonCreator(impl->findFrame, impl->closeButton, tr("Close"), tr("Close"), SuIconNames::CloseSmall, false);
+    impl->closeButton->setObjectName("closeButton");
 
-    findLayout->addWidget(closeButton);
+    findLayout->addWidget(impl->closeButton);
 
     actionsLayout->addWidget(impl->findFrame);
 
@@ -239,7 +240,7 @@ SuFindBar::SuFindBar(QWidget* parent) :
         impl->setReplaceMode(!impl->replaceMode);
     });
 
-    connect(closeButton, &QToolButton::clicked, this, &SuFindBar::closeRequested);
+    connect(impl->closeButton, &QToolButton::clicked, this, &SuFindBar::closeRequested);
     connect(impl->nextButton, &QToolButton::clicked, this, &SuFindBar::findNextRequested);
     connect(impl->previousButton, &QToolButton::clicked, this, &SuFindBar::findPreviousRequested);
     connect(impl->replaceButton, &QToolButton::clicked, this, &SuFindBar::replaceCurrentRequested);
@@ -436,6 +437,82 @@ bool SuFindBar::eventFilter(QObject* watched, QEvent* event)
     }
 
     return QWidget::eventFilter(watched, event);
+}
+
+void SuFindBar::changeEvent(QEvent* event)
+{
+    QWidget::changeEvent(event);
+
+    if (event->type() == QEvent::LanguageChange)
+    {
+        retranslateUi();
+    }
+}
+
+void SuFindBar::retranslateUi()
+{
+    if (!impl)
+    {
+        return;
+    }
+
+    impl->updateShowReplaceButton();
+
+    if (impl->findEdit)
+    {
+        impl->findEdit->setAccessibleName(tr("Find"));
+        impl->findEdit->setPlaceholderText(tr("Text to find"));
+    }
+    if (impl->replaceEdit)
+    {
+        impl->replaceEdit->setAccessibleName(tr("Replace with"));
+        impl->replaceEdit->setPlaceholderText(tr("Replacement text"));
+    }
+    if (impl->caseButton)
+    {
+        impl->caseButton->setText(tr("Match Case"));
+        impl->caseButton->setToolTip(tr("Match case"));
+    }
+    if (impl->wordsButton)
+    {
+        impl->wordsButton->setText(tr("Whole Words"));
+        impl->wordsButton->setToolTip(tr("Whole words"));
+    }
+    if (impl->regexButton)
+    {
+        impl->regexButton->setText(tr("Regex"));
+        impl->regexButton->setToolTip(tr("Use regular expression"));
+    }
+    if (impl->previousButton)
+    {
+        impl->previousButton->setText(tr("Previous"));
+        impl->previousButton->setToolTip(tr("Previous"));
+    }
+    if (impl->nextButton)
+    {
+        impl->nextButton->setText(tr("Next"));
+        impl->nextButton->setToolTip(tr("Next"));
+    }
+    if (impl->closeButton)
+    {
+        impl->closeButton->setText(tr("Close"));
+        impl->closeButton->setToolTip(tr("Close"));
+    }
+    if (impl->preserveCaseButton)
+    {
+        impl->preserveCaseButton->setText(tr("Preserve Case"));
+        impl->preserveCaseButton->setToolTip(tr("Preserve case"));
+    }
+    if (impl->replaceButton)
+    {
+        impl->replaceButton->setText(tr("Replace"));
+        impl->replaceButton->setToolTip(tr("Replace the selected match"));
+    }
+    if (impl->replaceAllButton)
+    {
+        impl->replaceAllButton->setText(tr("Replace All"));
+        impl->replaceAllButton->setToolTip(tr("Replace all matches"));
+    }
 }
 
 // -----------------------------------------------------------------------------

@@ -5,10 +5,12 @@
 
 #include <QList>
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
+class QGroupBox;
+class QLabel;
 class QPushButton;
 
 /**
@@ -18,7 +20,7 @@ class QPushButton;
  * @details The page is the VCS-side view of SuColorScheme; the editor appearance page owns
  * diagnostics/search/occurrence. Both persist `gusu/colors/<id>`.
  */
-class SuVcsColorsPreferencesPage : public QcwPreferencesPage
+class SuVcsColorsPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -30,17 +32,23 @@ public:
     void restoreDefaults() override;
     void loadSettings() override;
 
+protected:
+    void retranslateUi() override;
+
 private:
     struct ColorRow
     {
         int role { 0 };
         QPushButton* button { nullptr };
+        QLabel* label { nullptr };
     };
 
     void updateButton(const ColorRow& row);
     void chooseColor(const ColorRow& row);
 
     QList<ColorRow> mRows;
+    QGroupBox* mColorsGroup { nullptr };
+    QLabel* mColorsHint { nullptr };
 };
 
 QT_END_NAMESPACE

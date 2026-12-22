@@ -25,6 +25,7 @@
 #include <QcwTopicService.h>
 #include <QcwWindow.h>
 
+#include <QAction>
 #include <QApplication>
 #include <QEvent>
 #include <QMenu>
@@ -98,6 +99,27 @@ SuRustEditor::SuRustEditor(QWidget* parent) :
             mSupport->formatSelection();
         }
     });
+
+    const auto makeAction = [this](QcwCommandHandler* handler, const QString& text)
+    {
+        auto* action = new QAction { text, this };
+        if (handler)
+        {
+            QObject::connect(action, &QAction::triggered, handler, [handler]()
+            {
+                handler->execute({});
+            });
+        }
+        return action;
+    };
+
+    mDefinitionAction = makeAction(mDefinitionHandler, tr("Go to Definition"));
+    mReferencesAction = makeAction(mReferencesHandler, tr("Find References"));
+    mTypeHierarchyAction = makeAction(mTypeHierarchyHandler, tr("Open Type Hierarchy"));
+    mCompletionAction = makeAction(mCompletionHandler, tr("Complete Symbol"));
+    mRenameAction = makeAction(mRenameHandler, tr("Rename Symbol..."));
+    mCodeActionsAction = makeAction(mCodeActionsHandler, tr("Code Actions..."));
+    mFormatAction = makeAction(mFormatHandler, tr("Format"));
 }
 
 SuRustEditor::~SuRustEditor()
@@ -255,41 +277,71 @@ void SuRustEditor::populateContextMenu(QMenu* menu)
         return commandAction ? commandAction->shortcut() : fallback;
     };
 
-    const auto addCommand = [menu, this, &effectiveShortcut](QcwCommandHandler* handler, const QString& commandId,
-                                                             const QString& text, const QKeySequence& fallback,
+    const auto addCommand = [menu, this, &effectiveShortcut](QAction* action, QcwCommandHandler* handler,
+                                                             const QString& commandId, const QKeySequence& fallback,
                                                              bool allowReadOnly = true)
     {
-        if (!handler)
+        if (!action || !handler)
         {
             return;
         }
 
-        QAction* action = menu->addAction(text);
         action->setShortcut(effectiveShortcut(commandId, fallback));
         action->setShortcutContext(Qt::WidgetShortcut);
         action->setEnabled(handler->isEnabled() && (allowReadOnly || !textDocument()->isReadOnly()));
-        QObject::connect(action, &QAction::triggered, handler, [handler]()
-        {
-            handler->execute({});
-        });
+        menu->addAction(action);
     };
 
     menu->addSeparator();
-    addCommand(mDefinitionHandler, QString(SuEditorActionIds::GoToDefinition), tr("Go to Definition"),
+    addCommand(mDefinitionAction, mDefinitionHandler, QString(SuEditorActionIds::GoToDefinition),
                QKeySequence { QStringLiteral("F12") });
-    addCommand(mReferencesHandler, QString(SuEditorActionIds::FindReferences), tr("Find References"),
+    addCommand(mReferencesAction, mReferencesHandler, QString(SuEditorActionIds::FindReferences),
                QKeySequence { QStringLiteral("Shift+F12") });
-    addCommand(mTypeHierarchyHandler, QString(SuEditorActionIds::TypeHierarchy), tr("Open Type Hierarchy"),
+    addCommand(mTypeHierarchyAction, mTypeHierarchyHandler, QString(SuEditorActionIds::TypeHierarchy),
                QKeySequence { Qt::Key_F4 });
-    addCommand(mCompletionHandler, QString(SuEditorActionIds::Completion), tr("Complete Symbol"),
+    addCommand(mCompletionAction, mCompletionHandler, QString(SuEditorActionIds::Completion),
                QKeySequence { QStringLiteral("Ctrl+Space") });
-    addCommand(mRenameHandler, QString(SuEditorActionIds::Rename), tr("Rename Symbol..."),
+    addCommand(mRenameAction, mRenameHandler, QString(SuEditorActionIds::Rename),
                QKeySequence { QStringLiteral("F2") }, false);
-    addCommand(mCodeActionsHandler, QString(SuEditorActionIds::CodeActions), tr("Code Actions..."),
+    addCommand(mCodeActionsAction, mCodeActionsHandler, QString(SuEditorActionIds::CodeActions),
                QKeySequence { QStringLiteral("Ctrl+.") });
     menu->addSeparator();
-    addCommand(mFormatHandler, QString(SuEditorActionIds::Format), tr("Format"),
+    addCommand(mFormatAction, mFormatHandler, QString(SuEditorActionIds::Format),
                QKeySequence { QStringLiteral("Ctrl+Shift+I") }, false);
+}
+
+void SuRustEditor::retranslateUi()
+{
+    SuTextEditor::retranslateUi();
+
+    if (mDefinitionAction)
+    {
+        mDefinitionAction->setText(tr("Go to Definition"));
+    }
+    if (mReferencesAction)
+    {
+        mReferencesAction->setText(tr("Find References"));
+    }
+    if (mTypeHierarchyAction)
+    {
+        mTypeHierarchyAction->setText(tr("Open Type Hierarchy"));
+    }
+    if (mCompletionAction)
+    {
+        mCompletionAction->setText(tr("Complete Symbol"));
+    }
+    if (mRenameAction)
+    {
+        mRenameAction->setText(tr("Rename Symbol..."));
+    }
+    if (mCodeActionsAction)
+    {
+        mCodeActionsAction->setText(tr("Code Actions..."));
+    }
+    if (mFormatAction)
+    {
+        mFormatAction->setText(tr("Format"));
+    }
 }
 
 void SuRustEditor::requestTypeHierarchy()

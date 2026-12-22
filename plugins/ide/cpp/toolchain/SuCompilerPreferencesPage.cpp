@@ -91,7 +91,7 @@ QString derivedCxxCompiler(const QString& cCompiler)
 } // namespace
 
 SuCompilerPreferencesPage::SuCompilerPreferencesPage(SuToolchainDescriptor descriptor, QString group, QWidget* parent) :
-    QcwPreferencesPage { parent }, mDescriptor { std::move(descriptor) }, mGroup { std::move(group) }
+    SuPreferencesPage { parent }, mDescriptor { std::move(descriptor) }, mGroup { std::move(group) }
 {
     buildUi();
     // Read the stored list (cheap) so the filter can see it before the page is shown; the
@@ -146,6 +146,7 @@ void SuCompilerPreferencesPage::buildUi()
     treeRow->addLayout(buttons);
 
     auto* details = new QGroupBox { tr("Compiler details"), this };
+    mDetailsGroup = details;
     auto* form = new QFormLayout { details };
 
     mName = new QLineEdit { details };
@@ -204,17 +205,28 @@ void SuCompilerPreferencesPage::buildUi()
     cxxLayout->addWidget(browseRow(mCxxCompiler), 1);
     cxxLayout->addWidget(mProvideCxx);
 
-    form->addRow(tr("Name:"), mName);
-    form->addRow(tr("Type:"), mType);
-    form->addRow(tr("C compiler path:"), browseRow(mCCompiler));
-    form->addRow(tr("C++ compiler path:"), cxxRow);
-    form->addRow(tr("Platform codegen flags:"), mCodegenFlags);
-    form->addRow(tr("Platform linker flags:"), mLinkerFlags);
-    form->addRow(tr("ABI:"), mAbi);
-    form->addRow(tr("Target triple:"), mTargetTriple);
-    form->addRow(tr("CMake toolchain file:"), browseRow(mToolchainFile));
-    form->addRow(tr("Sysroot:"), browseRow(mSysroot));
-    form->addRow(tr("Version:"), mVersion);
+    mNameLabel = new QLabel { tr("Name:"), details };
+    form->addRow(mNameLabel, mName);
+    mTypeLabel = new QLabel { tr("Type:"), details };
+    form->addRow(mTypeLabel, mType);
+    mCCompilerLabel = new QLabel { tr("C compiler path:"), details };
+    form->addRow(mCCompilerLabel, browseRow(mCCompiler));
+    mCxxCompilerLabel = new QLabel { tr("C++ compiler path:"), details };
+    form->addRow(mCxxCompilerLabel, cxxRow);
+    mCodegenFlagsLabel = new QLabel { tr("Platform codegen flags:"), details };
+    form->addRow(mCodegenFlagsLabel, mCodegenFlags);
+    mLinkerFlagsLabel = new QLabel { tr("Platform linker flags:"), details };
+    form->addRow(mLinkerFlagsLabel, mLinkerFlags);
+    mAbiLabel = new QLabel { tr("ABI:"), details };
+    form->addRow(mAbiLabel, mAbi);
+    mTargetTripleLabel = new QLabel { tr("Target triple:"), details };
+    form->addRow(mTargetTripleLabel, mTargetTriple);
+    mToolchainFileLabel = new QLabel { tr("CMake toolchain file:"), details };
+    form->addRow(mToolchainFileLabel, browseRow(mToolchainFile));
+    mSysrootLabel = new QLabel { tr("Sysroot:"), details };
+    form->addRow(mSysrootLabel, browseRow(mSysroot));
+    mVersionLabel = new QLabel { tr("Version:"), details };
+    form->addRow(mVersionLabel, mVersion);
 
     mDetailsHint = new QLabel { tr("Automatically detected entries are read-only. Use Add to create a custom compiler "
                                    "entry that you can edit."),
@@ -224,19 +236,19 @@ void SuCompilerPreferencesPage::buildUi()
     mDetailsHint->hide();
     form->addRow(mDetailsHint);
 
-    auto* note = new QLabel { tr("The list is machine-wide and stored in workspace settings. A build system "
-                                 "chooses one of these tool chains as its default."),
-                              this };
-    note->setWordWrap(true);
-    QFont noteFont = note->font();
+    mNote = new QLabel { tr("The list is machine-wide and stored in workspace settings. A build system "
+                            "chooses one of these tool chains as its default."),
+                         this };
+    mNote->setWordWrap(true);
+    QFont noteFont = mNote->font();
     noteFont.setItalic(true);
-    note->setFont(noteFont);
+    mNote->setFont(noteFont);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->addLayout(treeRow, 1);
     layout->addWidget(details);
-    layout->addWidget(note);
+    layout->addWidget(mNote);
 
     connect(mTree, &QTreeWidget::currentItemChanged, this, [this](QTreeWidgetItem* current, QTreeWidgetItem*)
     {
@@ -281,6 +293,53 @@ void SuCompilerPreferencesPage::buildUi()
             mCxxCompiler->setText(derivedCxxCompiler(text));
         }
     });
+}
+
+void SuCompilerPreferencesPage::retranslateUi()
+{
+    mTree->headerItem()->setText(0, tr("Name"));
+    mTree->headerItem()->setText(1, tr("Type"));
+    mTree->headerItem()->setText(2, tr("Language"));
+    mAddButton->setText(tr("Add"));
+    mRemoveButton->setText(tr("Remove"));
+    mRemoveAllButton->setText(tr("Remove All"));
+    mRedetectButton->setText(tr("Re-detect"));
+    for (QPushButton* browse : std::as_const(mBrowseButtons))
+    {
+        browse->setText(tr("Browse..."));
+    }
+    mDetailsGroup->setTitle(tr("Compiler details"));
+    mNameLabel->setText(tr("Name:"));
+    mTypeLabel->setText(tr("Type:"));
+    mCCompilerLabel->setText(tr("C compiler path:"));
+    mCxxCompilerLabel->setText(tr("C++ compiler path:"));
+    mCodegenFlagsLabel->setText(tr("Platform codegen flags:"));
+    mLinkerFlagsLabel->setText(tr("Platform linker flags:"));
+    mAbiLabel->setText(tr("ABI:"));
+    mTargetTripleLabel->setText(tr("Target triple:"));
+    mToolchainFileLabel->setText(tr("CMake toolchain file:"));
+    mSysrootLabel->setText(tr("Sysroot:"));
+    mVersionLabel->setText(tr("Version:"));
+    mProvideCxx->setText(tr("Provide the C++ compiler manually"));
+    mDetailsHint->setText(tr("Automatically detected entries are read-only. Use Add to create a custom compiler "
+                             "entry that you can edit."));
+    mNote->setText(tr("The list is machine-wide and stored in workspace settings. A build system "
+                      "chooses one of these tool chains as its default."));
+    if (mAutoGroupItem)
+    {
+        mAutoGroupItem->setText(0, tr(AutoGroupLabel));
+    }
+    if (mManualGroupItem)
+    {
+        mManualGroupItem->setText(0, tr(ManualGroupLabel));
+    }
+    for (QTreeWidgetItemIterator it { mTree }; *it; ++it)
+    {
+        if ((*it)->data(0, EntryIndexRole).toInt() >= 0)
+        {
+            (*it)->setText(2, tr("C/C++"));
+        }
+    }
 }
 
 QString SuCompilerPreferencesPage::settingsGroup() const
@@ -342,6 +401,7 @@ void SuCompilerPreferencesPage::rebuildTree()
     mTree->clear();
 
     auto* autoGroup = new QTreeWidgetItem { mTree };
+    mAutoGroupItem = autoGroup;
     autoGroup->setText(0, tr(AutoGroupLabel));
     autoGroup->setData(0, EntryIndexRole, -1);
     autoGroup->setFirstColumnSpanned(true);
@@ -350,6 +410,7 @@ void SuCompilerPreferencesPage::rebuildTree()
     autoGroup->setFont(0, groupFont);
 
     auto* manualGroup = new QTreeWidgetItem { mTree };
+    mManualGroupItem = manualGroup;
     manualGroup->setText(0, tr(ManualGroupLabel));
     manualGroup->setData(0, EntryIndexRole, -1);
     manualGroup->setFirstColumnSpanned(true);

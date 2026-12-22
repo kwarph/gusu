@@ -58,11 +58,40 @@
 
 QT_BEGIN_NAMESPACE
 
+namespace
+{
+/// Command metadata is re-registered on every language change. Keep an icon that a toolbar or
+/// another caller attached to the existing catalogue entry; otherwise QCW would replace the
+/// action's icon with the null icon carried by the newly built metadata.
+void registerCommandKeepingIcon(QcwCommandRegistry* registry, QcwCommandInfo info)
+{
+    if (info.icon.isNull())
+    {
+        const auto existing = registry->command(info.id);
+        if (existing && !existing->icon.isNull())
+        {
+            info.icon = existing->icon;
+        }
+    }
+    registry->registerCommand(info);
+}
+} // namespace
+
 SuCppWindow::SuCppWindow(QWidget* parent) :
     SuIdeWindow { parent }
 {
     registerSwitchHeaderSourceCommand();
     setupNewItemCommands();
+}
+
+void SuCppWindow::retranslateUi()
+{
+    SuIdeWindow::retranslateUi();
+    registerSwitchHeaderSourceCommand();
+
+    mRetranslating = true;
+    setupNewItemCommands();
+    mRetranslating = false;
 }
 
 QLatin1String SuCppWindow::defaultPerspectiveType() const
@@ -88,7 +117,7 @@ void SuCppWindow::registerSwitchHeaderSourceCommand()
     info.label = tr("Switch &Header/Source");
     info.description = tr("Open the C/C++ header or source file that belongs to the current file");
     info.defaultShortcut = QKeySequence { Qt::CTRL | Qt::Key_Tab };
-    commandRegistry->registerCommand(info);
+    registerCommandKeepingIcon(commandRegistry, info);
 
     // SuWindow owns the Navigate menu and its common commands; this one is C++-specific and is
     // slotted between Go to Line and Back, the position the old C++ window used.
@@ -111,7 +140,7 @@ void SuCppWindow::setupNewItemCommands()
         info.category = QString(QcwWindowActionIds::MenuFile);
         info.label = label;
         info.description = description;
-        commandRegistry->registerCommand(info);
+        registerCommandKeepingIcon(commandRegistry, info);
     };
 
     registerCommand(SuCppWindowActionIds::NewCppClassCommand, tr("C++ &Class..."),
@@ -139,6 +168,11 @@ void SuCppWindow::setupNewItemCommands()
                          SuCppWindowActionIds::NewCppClassContribution);
     registerContribution(SuCppWindowActionIds::NewCppSourceContribution, SuCppWindowActionIds::NewCppSourceCommand,
                          SuCppWindowActionIds::NewCppHeaderContribution);
+
+    if (mRetranslating)
+    {
+        return;
+    }
 
     const auto addHandler = [this](QLatin1String commandId, SuCppNewFile::Kind kind)
     {

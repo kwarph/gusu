@@ -3,11 +3,13 @@
 
 #pragma once
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
 class QCheckBox;
+class QGroupBox;
+class QLabel;
 class QLineEdit;
 class QPushButton;
 class QSpinBox;
@@ -20,7 +22,7 @@ class QSpinBox;
  * immediately and publishes the settings topic so every open editor applies them. Formatting
  * style remains clang-format's project `.clang-format`.
  */
-class SuEditorPreferencesPage : public QcwPreferencesPage
+class SuEditorPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -32,12 +34,23 @@ public:
     void restoreDefaults() override;
     void loadSettings() override;
 
+protected:
+    void retranslateUi() override;
+
 private:
     void chooseFont();
     void useSystemFont();
     void updateFontDisplay();
     void writeSettings();
 
+    QGroupBox* mFontGroupBox { nullptr };
+    QGroupBox* mInsertionGroupBox { nullptr };
+    QGroupBox* mCompletionGroupBox { nullptr };
+    QGroupBox* mVimGroupBox { nullptr };
+    QGroupBox* mDisplayGroupBox { nullptr };
+    QLabel* mTabWidthLabel { nullptr };
+    QLabel* mCompletionMinCharsLabel { nullptr };
+    QLabel* mVimHint { nullptr };
     QLineEdit* mFontEdit { nullptr };
     QPushButton* mFontButton { nullptr };
     QPushButton* mSystemFontButton { nullptr };

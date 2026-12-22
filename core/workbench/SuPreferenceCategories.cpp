@@ -26,44 +26,44 @@ void registerGusuPreferenceCategories()
     };
 
     // Top level, in product order.
-    category("global", "Global", 10);
-    category("appearance", "Appearance", 20);
-    category("cpp", "C/C++", 30);
-    category("rust", "Rust", 40);
-    category("editor", "Editor", 50);
-    category("lsp", "Language Service", 60);
-    category("notification", "Notifications", 70);
-    category("vcs", "Version Control", 80);
-    category("keys", "Key Bindings", 90);
+    category("global", QT_TRANSLATE_NOOP("SuPreferences", "Global"), 10);
+    category("appearance", QT_TRANSLATE_NOOP("SuPreferences", "Appearance"), 20);
+    category("cpp", QT_TRANSLATE_NOOP("SuPreferences", "C/C++"), 30);
+    category("rust", QT_TRANSLATE_NOOP("SuPreferences", "Rust"), 40);
+    category("editor", QT_TRANSLATE_NOOP("SuPreferences", "Editor"), 50);
+    category("lsp", QT_TRANSLATE_NOOP("SuPreferences", "Language Service"), 60);
+    category("notification", QT_TRANSLATE_NOOP("SuPreferences", "Notifications"), 70);
+    category("vcs", QT_TRANSLATE_NOOP("SuPreferences", "Version Control"), 80);
+    category("keys", QT_TRANSLATE_NOOP("SuPreferences", "Key Bindings"), 90);
 
-    category("appearance/editor", "Editor", 10);
-    category("appearance/version-control", "Version Control", 20);
+    category("appearance/editor", QT_TRANSLATE_NOOP("SuPreferences", "Editor"), 10);
+    category("appearance/version-control", QT_TRANSLATE_NOOP("SuPreferences", "Version Control"), 20);
 
-    category("cpp/build", "Build & Run", 10);
-    category("cpp/build/toolchains", "Tool Chains", 10);
-    category("cpp/build/systems", "Build Systems", 20);
-    category("cpp/build/systems/cmake", "CMake", 10);
-    category("cpp/build/systems/meson", "Meson", 20);
-    category("cpp/build/systems/make", "Make", 30);
-    category("cpp/build/debugger", "Debugger", 30);
-    category("cpp/file-naming", "File Naming", 20);
-    category("cpp/file-header", "File Header", 30);
-    category("cpp/file-templates", "File Templates", 40);
-    category("cpp/outline", "Outline", 50);
+    category("cpp/build", QT_TRANSLATE_NOOP("SuPreferences", "Build & Run"), 10);
+    category("cpp/build/toolchains", QT_TRANSLATE_NOOP("SuPreferences", "Tool Chains"), 10);
+    category("cpp/build/systems", QT_TRANSLATE_NOOP("SuPreferences", "Build Systems"), 20);
+    category("cpp/build/systems/cmake", QT_TRANSLATE_NOOP("SuPreferences", "CMake"), 10);
+    category("cpp/build/systems/meson", QT_TRANSLATE_NOOP("SuPreferences", "Meson"), 20);
+    category("cpp/build/systems/make", QT_TRANSLATE_NOOP("SuPreferences", "Make"), 30);
+    category("cpp/build/debugger", QT_TRANSLATE_NOOP("SuPreferences", "Debugger"), 30);
+    category("cpp/file-naming", QT_TRANSLATE_NOOP("SuPreferences", "File Naming"), 20);
+    category("cpp/file-header", QT_TRANSLATE_NOOP("SuPreferences", "File Header"), 30);
+    category("cpp/file-templates", QT_TRANSLATE_NOOP("SuPreferences", "File Templates"), 40);
+    category("cpp/outline", QT_TRANSLATE_NOOP("SuPreferences", "Outline"), 50);
 
-    category("rust/build", "Build & Run", 10);
-    category("rust/build/toolchains", "Tool Chains", 10);
-    category("rust/build/systems", "Build Systems", 20);
-    category("rust/build/systems/cargo", "Cargo", 10);
-    category("rust/build/debugger", "Debugger", 30);
+    category("rust/build", QT_TRANSLATE_NOOP("SuPreferences", "Build & Run"), 10);
+    category("rust/build/toolchains", QT_TRANSLATE_NOOP("SuPreferences", "Tool Chains"), 10);
+    category("rust/build/systems", QT_TRANSLATE_NOOP("SuPreferences", "Build Systems"), 20);
+    category("rust/build/systems/cargo", QT_TRANSLATE_NOOP("SuPreferences", "Cargo"), 10);
+    category("rust/build/debugger", QT_TRANSLATE_NOOP("SuPreferences", "Debugger"), 30);
 
-    category("editor/cpp", "C/C++", 10);
+    category("editor/cpp", QT_TRANSLATE_NOOP("SuPreferences", "C/C++"), 10);
 
-    category("lsp/cpp", "C/C++", 10);
-    category("lsp/cpp/clangd", "clangd", 10);
-    category("lsp/rust", "Rust", 20);
+    category("lsp/cpp", QT_TRANSLATE_NOOP("SuPreferences", "C/C++"), 10);
+    category("lsp/cpp/clangd", QT_TRANSLATE_NOOP("SuPreferences", "clangd"), 10);
+    category("lsp/rust", QT_TRANSLATE_NOOP("SuPreferences", "Rust"), 20);
 
-    category("vcs/git", "Git", 10);
+    category("vcs/git", QT_TRANSLATE_NOOP("SuPreferences", "Git"), 10);
 }
 
 namespace
@@ -78,10 +78,15 @@ QString labelFor(const QString& group, const QMap<QString, QcwPreferencesPage*>&
 {
     if (auto* page = pages.value(group))
     {
-        const QString name = page->name();
-        if (!name.isEmpty())
+        // An overview page's own name is its previous title; the category is the live source
+        // of that title, so re-registering categories updates it before the overview is reset.
+        if (!qobject_cast<SuPreferencesOverviewPage*>(page))
         {
-            return name;
+            const QString name = page->name();
+            if (!name.isEmpty())
+            {
+                return name;
+            }
         }
     }
 
@@ -168,7 +173,8 @@ void registerGusuPreferenceOverviews()
 
     for (const QString& group : std::as_const(groups))
     {
-        if (pages.contains(group))
+        auto* existing = qobject_cast<SuPreferencesOverviewPage*>(pages.value(group));
+        if (pages.contains(group) && !existing)
         {
             continue;
         }
@@ -180,6 +186,14 @@ void registerGusuPreferenceOverviews()
             description = QCoreApplication::translate("SuPreferences",
                                                       "Configure the %1 settings. Choose one of the pages below.")
                               .arg(title);
+        }
+
+        // A second call (after the language changed) updates the existing overview instead of
+        // registering a duplicate for the same group.
+        if (existing)
+        {
+            existing->setOverview(title, description, children.value(group));
+            continue;
         }
 
         auto* page = new SuPreferencesOverviewPage { group, title, description, children.value(group) };

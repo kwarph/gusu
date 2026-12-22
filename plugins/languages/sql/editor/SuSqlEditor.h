@@ -11,6 +11,7 @@
 
 QT_BEGIN_NAMESPACE
 
+class QAction;
 class QcwCommandHandler;
 class QMenu;
 class SuHighlighter;
@@ -56,6 +57,7 @@ protected:
     void populateContextMenu(QMenu* menu) override;
     void changeEvent(QEvent* event) override;
     void showEvent(QShowEvent* event) override;
+    void retranslateUi() override;
 
 private:
     void installSyntaxForDocument();
@@ -70,6 +72,8 @@ private:
     bool mThemeDirty { false };
     QcwCommandHandler* mDefinitionHandler { nullptr };
     QcwCommandHandler* mCompletionHandler { nullptr };
+    QAction* mDefinitionAction { nullptr };
+    QAction* mCompletionAction { nullptr };
 };
 
 QT_END_NAMESPACE

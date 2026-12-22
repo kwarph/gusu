@@ -7,7 +7,7 @@
 
 #include <QString>
 
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
@@ -32,8 +32,9 @@ class SuBuildStepsPagePrivate;
  * Page keys: `build/configuration/<id>/steps` (project INI) and `build/activeConfiguration`
  * when the selector switches the project's active configuration.
  */
-class GUSU_EXPORT SuBuildStepsPage : public QcwPreferencesPage
+class GUSU_EXPORT SuBuildStepsPage : public SuPreferencesPage
 {
+    Q_OBJECT
 public:
     explicit SuBuildStepsPage(const QString& group, SuProject* project = nullptr, QWidget* parent = nullptr);
     ~SuBuildStepsPage() override;
@@ -43,6 +44,9 @@ public:
     bool matchesFilter(const QString& filterText) const override;
     void restoreDefaults() override;
     void loadSettings() override;
+
+protected:
+    void retranslateUi() override;
 
 private:
     SuBuildStepsPagePrivate* impl;

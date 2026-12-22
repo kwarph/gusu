@@ -4,11 +4,12 @@
 #pragma once
 
 #include "SuGlobal.h"
-#include <QcwPreferencesPage.h>
+#include "SuPreferencesPage.h"
 
 QT_BEGIN_NAMESPACE
 
 class QCheckBox;
+class QLabel;
 class QSpinBox;
 
 /**
@@ -25,7 +26,7 @@ class QSpinBox;
  *
  * Autosave is a stored preference only; no timer consumes it yet.
  */
-class GUSU_EXPORT SuGlobalPreferencesPage : public QcwPreferencesPage
+class GUSU_EXPORT SuGlobalPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
@@ -37,6 +38,9 @@ public:
     void restoreDefaults() override;
     void loadSettings() override;
 
+protected:
+    void retranslateUi() override;
+
 private:
     void writeSettings();
 
@@ -45,6 +49,8 @@ private:
     QCheckBox* mBuildBeforeRun { nullptr };
     QCheckBox* mAutosaveEnabled { nullptr };
     QSpinBox* mAutosaveInterval { nullptr };
+    QLabel* mAutosaveIntervalLabel { nullptr };
+    QLabel* mNote { nullptr };
 };
 
 QT_END_NAMESPACE

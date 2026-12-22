@@ -68,6 +68,7 @@ protected:
     void documentPathChanged(const QString& oldPath, const QString& newPath) override;
     SuOutlineProxyModel* createOutlineModel() override;
     void changeEvent(QEvent* event) override;
+    void retranslateUi() override;
     void showFind() override;
     void showReplace() override;
     void findNext() override;

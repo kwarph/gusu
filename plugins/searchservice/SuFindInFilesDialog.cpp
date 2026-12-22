@@ -17,6 +17,7 @@
 #include <QCloseEvent>
 #include <QCoreApplication>
 #include <QDir>
+#include <QEvent>
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QGridLayout>
@@ -127,19 +128,22 @@ SuFindInFilesDialog::SuFindInFilesDialog(QWidget* parent) :
     mHistoryMenu = new QMenu { mHistoryButton };
     mHistoryButton->setMenu(mHistoryMenu);
     queryLayout->addWidget(mHistoryButton);
-    form->addRow(tr("Search:"), queryRow);
+    mQueryLabel = new QLabel { tr("Search:"), this };
+    form->addRow(mQueryLabel, queryRow);
 
     mIncludeEdit = new QLineEdit { this };
     mIncludeEdit->setObjectName(QStringLiteral("findInFilesInclude"));
     mIncludeEdit->setClearButtonEnabled(true);
     mIncludeEdit->setPlaceholderText(tr("e.g. *.cpp, *.h, src/**"));
-    form->addRow(tr("Files to include:"), mIncludeEdit);
+    mIncludeLabel = new QLabel { tr("Files to include:"), this };
+    form->addRow(mIncludeLabel, mIncludeEdit);
 
     mExcludeEdit = new QLineEdit { this };
     mExcludeEdit->setObjectName(QStringLiteral("findInFilesExclude"));
     mExcludeEdit->setClearButtonEnabled(true);
     mExcludeEdit->setPlaceholderText(tr("e.g. build/, **/*.generated.cpp"));
-    form->addRow(tr("Files to exclude:"), mExcludeEdit);
+    mExcludeLabel = new QLabel { tr("Files to exclude:"), this };
+    form->addRow(mExcludeLabel, mExcludeEdit);
     layout->addLayout(form);
 
     auto* options = new QHBoxLayout;
@@ -156,7 +160,8 @@ SuFindInFilesDialog::SuFindInFilesDialog(QWidget* parent) :
     layout->addLayout(options);
 
     auto* limits = new QHBoxLayout;
-    limits->addWidget(new QLabel { tr("Max results:"), this });
+    mMaxResultsLabel = new QLabel { tr("Max results:"), this };
+    limits->addWidget(mMaxResultsLabel);
     mMaxMatchesSpin = new QSpinBox { this };
     mMaxMatchesSpin->setObjectName(QStringLiteral("findInFilesMaxMatches"));
     mMaxMatchesSpin->setRange(100, 200000);
@@ -164,7 +169,8 @@ SuFindInFilesDialog::SuFindInFilesDialog(QWidget* parent) :
     mMaxMatchesSpin->setValue(20000);
     limits->addWidget(mMaxMatchesSpin);
     limits->addSpacing(12);
-    limits->addWidget(new QLabel { tr("Max file size (MiB):"), this });
+    mMaxFileSizeLabel = new QLabel { tr("Max file size (MiB):"), this };
+    limits->addWidget(mMaxFileSizeLabel);
     mMaxFileSizeSpin = new QSpinBox { this };
     mMaxFileSizeSpin->setObjectName(QStringLiteral("findInFilesMaxFileSize"));
     mMaxFileSizeSpin->setRange(1, 64);
@@ -173,22 +179,22 @@ SuFindInFilesDialog::SuFindInFilesDialog(QWidget* parent) :
     limits->addStretch(1);
     layout->addLayout(limits);
 
-    auto* scopeBox = new QGroupBox { tr("Scope"), this };
-    scopeBox->setObjectName(QStringLiteral("findInFilesScopeBox"));
-    auto* scopeLayout = new QGridLayout { scopeBox };
-    mScopeProjects = new QRadioButton { tr("Open &projects"), scopeBox };
+    mScopeBox = new QGroupBox { tr("Scope"), this };
+    mScopeBox->setObjectName(QStringLiteral("findInFilesScopeBox"));
+    auto* scopeLayout = new QGridLayout { mScopeBox };
+    mScopeProjects = new QRadioButton { tr("Open &projects"), mScopeBox };
     mScopeProjects->setObjectName(QStringLiteral("findInFilesScopeProjects"));
-    mScopeEnclosing = new QRadioButton { tr("&Enclosing project"), scopeBox };
+    mScopeEnclosing = new QRadioButton { tr("&Enclosing project"), mScopeBox };
     mScopeEnclosing->setObjectName(QStringLiteral("findInFilesScopeEnclosing"));
-    mScopeSelected = new QRadioButton { tr("&Selected resources"), scopeBox };
+    mScopeSelected = new QRadioButton { tr("&Selected resources"), mScopeBox };
     mScopeSelected->setObjectName(QStringLiteral("findInFilesScopeSelected"));
-    mScopeEditors = new QRadioButton { tr("Files opened in &editors"), scopeBox };
+    mScopeEditors = new QRadioButton { tr("Files opened in &editors"), mScopeBox };
     mScopeEditors->setObjectName(QStringLiteral("findInFilesScopeEditors"));
     scopeLayout->addWidget(mScopeProjects, 0, 0);
     scopeLayout->addWidget(mScopeEnclosing, 0, 1);
     scopeLayout->addWidget(mScopeSelected, 1, 0);
     scopeLayout->addWidget(mScopeEditors, 1, 1);
-    layout->addWidget(scopeBox);
+    layout->addWidget(mScopeBox);
 
     mScopeLabel = new QLabel { this };
     mScopeLabel->setObjectName(QStringLiteral("findInFilesScope"));
@@ -269,20 +275,20 @@ SuFindInFilesDialog::SuFindInFilesDialog(QWidget* parent) :
     connect(mController, &SuFindInFilesController::searchStarted, this, [this]()
     {
         setSearchUiRunning(true);
-        setStatus(tr("Searching..."));
+        setStatus(StatusKind::Searching);
     });
     connect(mController, &SuFindInFilesController::searchCancelling, this, [this]()
     {
         mCancelButton->setEnabled(false);
         mReplaceButton->setEnabled(false);
-        setStatus(tr("Cancelling..."));
+        setStatus(StatusKind::Cancelling);
     });
     connect(mController, &SuFindInFilesController::searchFinished, this, &SuFindInFilesDialog::handleFinished);
     connect(mController, &SuFindInFilesController::searchFailed, this, [this](const QString& message)
     {
         setSearchUiRunning(false);
         mReplaceButton->setEnabled(false);
-        setStatus(message);
+        setStatus(StatusKind::Message, message);
     });
     connect(this, &QDialog::finished, this, [this]()
     {
@@ -295,7 +301,7 @@ SuFindInFilesDialog::SuFindInFilesDialog(QWidget* parent) :
     loadSettings();
     updateScope();
     setSearchUiRunning(false);
-    setStatus(tr("Choose a scope and press Search or Replace."));
+    setStatus(StatusKind::Hint);
 }
 
 SuFindInFilesDialog::~SuFindInFilesDialog() = default;
@@ -346,6 +352,50 @@ void SuFindInFilesDialog::showEvent(QShowEvent* event)
     mQueryEdit->selectAll();
 }
 
+void SuFindInFilesDialog::changeEvent(QEvent* event)
+{
+    QDialog::changeEvent(event);
+    if (event->type() == QEvent::LanguageChange)
+    {
+        retranslateUi();
+    }
+}
+
+void SuFindInFilesDialog::retranslateUi()
+{
+    setWindowTitle(tr("Find in Files"));
+
+    mQueryLabel->setText(tr("Search:"));
+    mIncludeLabel->setText(tr("Files to include:"));
+    mExcludeLabel->setText(tr("Files to exclude:"));
+    mMaxResultsLabel->setText(tr("Max results:"));
+    mMaxFileSizeLabel->setText(tr("Max file size (MiB):"));
+    mScopeBox->setTitle(tr("Scope"));
+
+    mQueryEdit->setPlaceholderText(tr("Text to find"));
+    mIncludeEdit->setPlaceholderText(tr("e.g. *.cpp, *.h, src/**"));
+    mExcludeEdit->setPlaceholderText(tr("e.g. build/, **/*.generated.cpp"));
+    mHistoryButton->setText(tr("History"));
+    mHistoryButton->setToolTip(tr("Recent Find in Files searches"));
+
+    mCaseCheck->setText(tr("Match &case"));
+    mWordsCheck->setText(tr("Whole &words"));
+    mRegexCheck->setText(tr("Regular &expression"));
+    mScopeProjects->setText(tr("Open &projects"));
+    mScopeEnclosing->setText(tr("&Enclosing project"));
+    mScopeSelected->setText(tr("&Selected resources"));
+    mScopeEditors->setText(tr("Files opened in &editors"));
+
+    mSearchButton->setText(tr("Search"));
+    mReplaceButton->setText(tr("Replace"));
+    mCancelButton->setText(tr("Cancel"));
+    mCloseButton->setText(tr("Close"));
+
+    retranslateHistoryMenu();
+    updateScope();
+    updateStatusText();
+}
+
 void SuFindInFilesDialog::closeEvent(QCloseEvent* event)
 {
     if (mController && mController->isRunning())
@@ -372,42 +422,73 @@ void SuFindInFilesDialog::rebuildHistoryMenu()
     }
 
     mHistoryMenu->clear();
+    mHistoryActions.clear();
     if (mHistory.isEmpty())
     {
         auto* empty = mHistoryMenu->addAction(tr("No recent searches"));
         empty->setEnabled(false);
+        mHistoryActions.append(empty);
         return;
     }
 
     for (const HistoryEntry& entry : mHistory)
     {
-        QString label = entry.query.simplified();
-        if (label.size() > 60)
-        {
-            label = label.left(57) + QStringLiteral("...");
-        }
-        QStringList flags;
-        if (entry.regex)
-        {
-            flags.append(tr("regex"));
-        }
-        if (entry.caseSensitive)
-        {
-            flags.append(tr("case"));
-        }
-        if (entry.wholeWords)
-        {
-            flags.append(tr("whole word"));
-        }
-        if (!flags.isEmpty())
-        {
-            label += QStringLiteral("  [%1]").arg(flags.join(QLatin1Char { ' ' }));
-        }
-        auto* action = mHistoryMenu->addAction(label);
+        auto* action = mHistoryMenu->addAction(historyEntryLabel(entry));
+        mHistoryActions.append(action);
         connect(action, &QAction::triggered, this, [this, entry]()
         {
             applyHistoryEntry(entry);
         });
+    }
+}
+
+QString SuFindInFilesDialog::historyEntryLabel(const HistoryEntry& entry) const
+{
+    QString label = entry.query.simplified();
+    if (label.size() > 60)
+    {
+        label = label.left(57) + QStringLiteral("...");
+    }
+    QStringList flags;
+    if (entry.regex)
+    {
+        flags.append(tr("regex"));
+    }
+    if (entry.caseSensitive)
+    {
+        flags.append(tr("case"));
+    }
+    if (entry.wholeWords)
+    {
+        flags.append(tr("whole word"));
+    }
+    if (!flags.isEmpty())
+    {
+        label += QStringLiteral("  [%1]").arg(flags.join(QLatin1Char { ' ' }));
+    }
+    return label;
+}
+
+void SuFindInFilesDialog::retranslateHistoryMenu()
+{
+    if (!mHistoryMenu)
+    {
+        return;
+    }
+
+    if (mHistory.isEmpty())
+    {
+        if (mHistoryActions.size() == 1)
+        {
+            mHistoryActions.first()->setText(tr("No recent searches"));
+        }
+        return;
+    }
+
+    const qsizetype count = std::min(mHistoryActions.size(), mHistory.size());
+    for (qsizetype index = 0; index < count; ++index)
+    {
+        mHistoryActions.at(index)->setText(historyEntryLabel(mHistory.at(index)));
     }
 }
 
@@ -518,14 +599,14 @@ void SuFindInFilesDialog::startSearch(bool replace)
     updateScope();
     if (mRoots.isEmpty() && mFiles.isEmpty())
     {
-        setStatus(tr("No files to search in this scope."));
+        setStatus(StatusKind::NoFiles);
         return;
     }
 
     const QString pattern = mQueryEdit->text();
     if (pattern.isEmpty())
     {
-        setStatus(tr("Enter the text to find."));
+        setStatus(StatusKind::EmptyQuery);
         mQueryEdit->setFocus(Qt::OtherFocusReason);
         return;
     }
@@ -535,7 +616,7 @@ void SuFindInFilesDialog::startSearch(bool replace)
         QRegularExpression expression { pattern };
         if (!expression.isValid())
         {
-            setStatus(tr("Invalid regular expression: %1").arg(expression.errorString()));
+            setStatus(StatusKind::InvalidRegex, expression.errorString());
             mQueryEdit->setFocus(Qt::OtherFocusReason);
             return;
         }
@@ -556,7 +637,7 @@ void SuFindInFilesDialog::startSearch(bool replace)
 
     saveSettings();
     setSearchUiRunning(true);
-    setStatus(tr("Searching..."));
+    setStatus(StatusKind::Searching);
 
     SuSearchOptions options;
     options.transform = replace ? SuSearchTransform::Replace : SuSearchTransform::None;
@@ -920,8 +1001,57 @@ void SuFindInFilesDialog::setSearchUiRunning(bool running)
     mCancelButton->setEnabled(running);
 }
 
-void SuFindInFilesDialog::setStatus(const QString& text)
+void SuFindInFilesDialog::setStatus(StatusKind kind, const QString& detail, bool truncated, int skippedFiles)
 {
+    mStatus = StatusState { kind, detail, truncated, skippedFiles };
+    updateStatusText();
+}
+
+void SuFindInFilesDialog::updateStatusText()
+{
+    if (!mStatusLabel)
+    {
+        return;
+    }
+
+    QString text;
+    switch (mStatus.kind)
+    {
+    case StatusKind::Hint:
+        text = tr("Choose a scope and press Search or Replace.");
+        break;
+    case StatusKind::Searching:
+        text = tr("Searching...");
+        break;
+    case StatusKind::Cancelling:
+        text = tr("Cancelling...");
+        break;
+    case StatusKind::NoFiles:
+        text = tr("No files to search in this scope.");
+        break;
+    case StatusKind::EmptyQuery:
+        text = tr("Enter the text to find.");
+        break;
+    case StatusKind::InvalidRegex:
+        text = tr("Invalid regular expression: %1").arg(mStatus.detail);
+        break;
+    case StatusKind::Cancelled:
+        text = tr("Search cancelled.");
+        break;
+    case StatusKind::Failed:
+        text = tr("Search failed: %1").arg(mStatus.detail);
+        break;
+    case StatusKind::Finished:
+        text = mStatus.truncated ? tr("Search finished at the match limit.") : tr("Search finished.");
+        if (mStatus.skippedFiles > 0)
+        {
+            text += QLatin1Char { ' ' } + tr("%1 file(s) skipped.").arg(mStatus.skippedFiles);
+        }
+        break;
+    case StatusKind::Message:
+        text = mStatus.detail;
+        break;
+    }
     mStatusLabel->setText(text);
 }
 
@@ -930,25 +1060,19 @@ void SuFindInFilesDialog::handleFinished(const SuFindInFilesFinish& finish)
     updateScope();
     setSearchUiRunning(false);
 
-    QString status;
     switch (finish.end.reason)
     {
     case SuSearchEnd::Reason::Cancelled:
-        status = tr("Search cancelled.");
+        setStatus(StatusKind::Cancelled);
         break;
     case SuSearchEnd::Reason::Failed:
-        status = tr("Search failed: %1").arg(finish.end.message);
+        setStatus(StatusKind::Failed, finish.end.message);
         break;
     case SuSearchEnd::Reason::Completed:
     default:
-        status = finish.end.truncated ? tr("Search finished at the match limit.") : tr("Search finished.");
-        if (finish.end.skippedFiles > 0)
-        {
-            status += QLatin1Char { ' ' } + tr("%1 file(s) skipped.").arg(finish.end.skippedFiles);
-        }
+        setStatus(StatusKind::Finished, QString(), finish.end.truncated, finish.end.skippedFiles);
         break;
     }
-    setStatus(status);
 }
 
 QT_END_NAMESPACE

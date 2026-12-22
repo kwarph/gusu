@@ -9,6 +9,9 @@
 QT_BEGIN_NAMESPACE
 
 class QCheckBox;
+class QAction;
+class QEvent;
+class QGroupBox;
 class QLabel;
 class QLineEdit;
 class QPushButton;
@@ -53,6 +56,7 @@ public:
     void seedQueryFromCurrentEditor();
 
 protected:
+    void changeEvent(QEvent* event) override;
     void showEvent(QShowEvent* event) override;
     void closeEvent(QCloseEvent* event) override;
     void reject() override;
@@ -64,6 +68,20 @@ private:
         EnclosingProject,
         SelectedResources,
         OpenEditors
+    };
+
+    enum class StatusKind
+    {
+        Hint,
+        Searching,
+        Cancelling,
+        NoFiles,
+        EmptyQuery,
+        InvalidRegex,
+        Cancelled,
+        Failed,
+        Finished,
+        Message
     };
 
     void startSearch(bool replace);
@@ -92,13 +110,25 @@ private:
         int maxMatches { 20000 };
         int maxFileSize { 8 };
     };
+    struct StatusState
+    {
+        StatusKind kind { StatusKind::Hint };
+        QString detail;
+        bool truncated { false };
+        int skippedFiles { 0 };
+    };
 
     void rebuildHistoryMenu();
+    void retranslateHistoryMenu();
+    QString historyEntryLabel(const HistoryEntry& entry) const;
     void applyHistoryEntry(const HistoryEntry& entry);
     void loadHistory();
     void saveHistory(const HistoryEntry& entry);
     void setSearchUiRunning(bool running);
-    void setStatus(const QString& text);
+    void setStatus(StatusKind kind, const QString& detail = QString(), bool truncated = false,
+                   int skippedFiles = 0);
+    void updateStatusText();
+    void retranslateUi();
     void handleFinished(const SuFindInFilesFinish& finish);
 
     QLineEdit* mQueryEdit { nullptr };
@@ -115,6 +145,13 @@ private:
     QSpinBox* mMaxFileSizeSpin { nullptr };
     QPushButton* mHistoryButton { nullptr };
     QMenu* mHistoryMenu { nullptr };
+    QList<QAction*> mHistoryActions;
+    QLabel* mQueryLabel { nullptr };
+    QLabel* mIncludeLabel { nullptr };
+    QLabel* mExcludeLabel { nullptr };
+    QLabel* mMaxResultsLabel { nullptr };
+    QLabel* mMaxFileSizeLabel { nullptr };
+    QGroupBox* mScopeBox { nullptr };
     QLabel* mScopeLabel { nullptr };
     QLabel* mStatusLabel { nullptr };
     QPushButton* mSearchButton { nullptr };
@@ -125,6 +162,7 @@ private:
     QStringList mRoots;
     QStringList mFiles;
     QList<HistoryEntry> mHistory;
+    StatusState mStatus;
 };
 
 QT_END_NAMESPACE

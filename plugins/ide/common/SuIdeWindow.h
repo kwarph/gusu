@@ -15,6 +15,7 @@ class QAction;
 class QComboBox;
 class QMenu;
 class QToolBar;
+class QToolButton;
 class QcwLambdaCommandHandler;
 class SuBuildGate;
 class SuBuildService;
@@ -44,6 +45,7 @@ public:
 
 protected:
     void postSetupUi() override;
+    void retranslateUi() override;
 
     /// The perspective a fresh (non-restored) window opens.
     virtual QLatin1String defaultPerspectiveType() const = 0;
@@ -96,7 +98,10 @@ private:
     void attachDebugService();
     void showDebugPerspective();
 
+    bool mRetranslating { false };
     QToolBar* mMainToolBar { nullptr };
+    QToolButton* mNewMenuButton { nullptr };
+    QToolButton* mRecentMenuButton { nullptr };
     QMenu* mToolBarBackMenu { nullptr };
     QMenu* mToolBarForwardMenu { nullptr };
 

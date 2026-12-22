@@ -2536,6 +2536,11 @@ void SuPlainTextViewer::updateExtraSelections()
 
 void SuPlainTextViewer::changeEvent(QEvent* event)
 {
+    if (event->type() == QEvent::LanguageChange)
+    {
+        retranslateUi();
+    }
+
     if (event->type() == QEvent::PaletteChange || event->type() == QEvent::ApplicationPaletteChange ||
         event->type() == QEvent::StyleChange || event->type() == QEvent::FontChange)
     {
@@ -2567,6 +2572,16 @@ void SuPlainTextViewer::changeEvent(QEvent* event)
     }
 
     QWidget::changeEvent(event);
+}
+
+void SuPlainTextViewer::retranslateUi()
+{
+    if (impl)
+    {
+        // The overview ruler caches the merged tooltip text, including the translated "Line N"
+        // heading. Rebuild it from the current marks without touching the document or selection.
+        impl->rebuildOverviewMarks();
+    }
 }
 
 void SuPlainTextViewer::showEvent(QShowEvent* event)

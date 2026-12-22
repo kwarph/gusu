@@ -150,6 +150,7 @@ protected:
     void showEvent(QShowEvent* event) override;
     void hideEvent(QHideEvent* event) override;
     void changeEvent(QEvent* event) override;
+    void retranslateUi() override;
     bool eventFilter(QObject* watched, QEvent* event) override;
 
     /// Opens the counterpart of the current file when the editor knows one (C++ header/source).

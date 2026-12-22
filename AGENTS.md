@@ -44,7 +44,7 @@ cmake --build build/debug -j6
 # 运行 Rust IDE
 ./build/debug/bin/gusu_rust --workspace gusu
 
-# 全量测试（175 个 ctest）
+# 全量测试（176 个 ctest）
 ctest --test-dir build/debug -j6 --output-on-failure
 
 # 单个测试
@@ -138,6 +138,7 @@ QT_QPA_PLATFORM=offscreen \
 | `docs/navigation-design.md` | Navigate 菜单、Back/Forward 访问历史、编辑位置列表、导航主题接缝 |
 | `docs/main-toolbar-design.md` | MainToolBar 的条目、来源、图标与插件贡献方式 |
 | `docs/help-design.md` | Help 菜单与 About 对话框：User Manual（安装的 HTML 手册优先，否则在线手册）、About/About Plugins 两个 QCW 命令的 gusu handler、`SuAboutDialog` 的 About/Plugins 两页与 `SuHelp` URL 解析 |
+| `docs/translations.md` | gusu 的 zh_CN/zh_TW 目录、QCW catalog base 注册与部署、lupdate/lrelease 流程、`tr()` context 约定 |
 | `docs/editor-overview-ruler-design.md` | 编辑器右侧 ruler 的位置、标记模型、颜色角色 |
 | `docs/editor-colors-design.md` | 编辑器语义色角色、`gusu/colors/*`、Appearance/VCS Colors 页 |
 | `docs/editor-theme-design.md` | 语法主题 JSON、内置/用户主题、follow-UI 选择与角色字形 |
@@ -199,7 +200,8 @@ QT_QPA_PLATFORM=offscreen \
 | 导航 | Navigate 菜单由 `SuWindow` 创建（`gusu/Navigate`），位于 Run 与 Vcs 之间：Go to Definition（复用 Edit 命令）、Go to Line（Ctrl+L）、Back/Forward（Alt+←/→）、Previous/Next Edit Location（Ctrl+Alt+←/→）与两个列表子菜单；C++ 窗口只追加 Switch Header/Source（插在 Go to Line 与 Back 之间）。访问历史由每窗口一份的 `SuNavigationHistory` 维护（不持久化），按 Eclipse 语义：Back/Forward 是**位置级**导航历史（`path+line+column`，同一文件可多条，容量 50；`currentViewChanged`、`NavigationStartTopic`、`NavigationTopic` 记录，新导航截断 forward，回放用 `openFileAt` 精确恢复并抑制记录）；Previous/Next Edit Location 是**追加式**编辑位置历史（容量 15、同文件 30 字符内邻近合并、新编辑重置 anchor，Previous/Next 在两端停留；`SelectionTopic` 的光标移动只结束遍历方向）。Eclipse 的编辑历史是 workbench 全局，gusu 中每窗口一份。历史快照（`.gusu-history-*`）不记录。见 `docs/navigation-design.md` |
 | 视图外观 | 树/表统一 26px 行高（`QcwFixedRowHeightItemDelegate::RowHeight`）、16px 图标、树缩进 16px（`QcwTreeView::Indentation`）、overlay scrollbar；树/表由 `QcwTreeView`/`QcwTableView` 构造时给默认值，子类自绘 delegate 必须派生自 `QcwFixedRowHeightItemDelegate`；不在 Su 家族的对话框视图（`QTreeWidget`/`QListWidget`）调 `SuItemViewDefaults::apply()`；`SuTreeView` 的 pane 用 `QcwSplitter`；`sortable=false` 的 `SuTreeView` 必须清掉 QcwTreeView 继承来的 column-0 排序，保持模型行序。`gusu_view_defaults_test` 守护这些不变量 |
 | 图标 | 统一用 vendored codicons（`core/resources/icons/codicons/`，659 个 16×16 SVG）+ `SuIcons` palette 着色；例外：`vim.svg` 是 vendored Teenyicons Vim 线框图标（MIT，文件头保留通知），不是 codicon；名字契约在 `core/contracts/SuIconNames.h`；不依赖桌面图标主题，不新增 `QIcon::fromTheme`/`:/gusu/icons/*.svg`（应用 logo 例外）。诊断严重级用固定色 `SuIcons::pixmap/icon`。view toolbar 显式 16，主题 `QToolBar { icon-size: 16px; }` 兜底 |
-| 测试 | `GUSU_BUILD_TESTS` 默认 ON；测试是普通可执行、打印 `ok:`/`FAIL:`；ctest 共 175 个测试。真实 Git/clangd/gdb/lldb/meson/make 测试在工具缺失时 skip；不依赖网络 |
+| 界面翻译 | gusu 自带 `translations/gusu_zh_CN.ts/.qm` 与 `gusu_zh_TW.ts/.qm`；`SuWorkbench::configureResourcePaths()` 注册 catalog base `gusu`，QCW 在创建插件/窗口前应用 `appearance/language`；CMake 把 catalogs 复制到 `share/gusu/translations`，构建树、安装与打包共用。`tr()` 的 context 由 `Q_OBJECT` 决定；私有 helper 用 `Q_DECLARE_TR_FUNCTIONS(Owner)`，不要用 `owner->tr()`，否则 lupdate 提取不到。实时切换：偏好页经 `SuPreferencesPage` 虚钩子 `retranslateUi()`；`SuWindow`/`SuIdeWindow` 覆盖 `QcwWindow::retranslateUi()` 重注册命令元数据并重设菜单/工具栏；`QcwView` 子类只覆盖 `retranslateUi()`；`SuWorkbench::retranslateGlobalActions()` 重注册偏好类别与 overview。模态对话框阻断语言切换，下次打开即用新语言；non-modal 的 Find In Files 与 Preferences 对话框实时刷新。详见 `docs/translations.md`；`gusu_translations_test` 与 `gusu_rust_window_test` 守护目录发现、真实页面事件路径和已打开主窗口的实时切换 |
+| 测试 | `GUSU_BUILD_TESTS` 默认 ON；测试是普通可执行、打印 `ok:`/`FAIL:`；ctest 共 176 个测试。真实 Git/clangd/gdb/lldb/meson/make 测试在工具缺失时 skip；不依赖网络 |
 
 ## 5. 仓库布局
 
@@ -312,7 +314,7 @@ docs/                 设计文档；见 §3
 
 ## 9. 测试
 
-ctest 共 **175 个测试**，覆盖 services、problems、build/artifact/CMake/Meson/Make、project/workspace、
+ctest 共 **176 个测试**，覆盖 services、problems、build/artifact/CMake/Meson/Make、project/workspace、
 views、editor/highlight/folding/diff、search/run/debug/VCS、语言编辑器（C/C++、Rust、CMake、Meson、
 Makefile、TOML、JSON、YAML、XML、HTML、CSS、Shell、Markdown、SQL）、Type Hierarchy、Rust/SQL 语言服务、
 app smoke/restore、Help 菜单与 About dialog。测试要点：
@@ -320,6 +322,12 @@ app smoke/restore、Help 菜单与 About dialog。测试要点：
 - 测试必须 hermetic：临时 workspace/仓库、独立 `XDG_CONFIG_HOME`、`QT_QPA_PLATFORM=offscreen`；
   涉及 Git 的测试设置 `GIT_CONFIG_GLOBAL`/`GIT_CONFIG_SYSTEM` 与本地 bare remote。
 - VCS 可选性由 `gusu_vcs_absence_test` 守护；新增 VCS 消费者必须保留无服务降级。
+- 翻译目录由 `gusu_translations_test` 守护：QCW 能发现 `gusu_zh_CN.qm`/`gusu_zh_TW.qm`，切换后
+  `SuTextEditor`/`SuBuildSettingsPage` 等 context 能解析出中文，真实 `SuGlobalPreferencesPage` 收到
+  `LanguageChange` 后会重设标签；共享标签表（例如 `SuPreferenceCategories` 的类别标题）必须在调用点
+  用 `QT_TRANSLATE_NOOP` 给 lupdate 提取点。`gusu_rust_window_test` 还检查已打开主窗口的命令/菜单实时
+  改语言，以及多次语言切换后主工具栏命令图标不丢失（命令元数据重注册要保留已有 icon）；
+  `gusu_type_hierarchy_view_test` 检查状态栏提示也能随语言事件重译。新增语言先确认 `.qm` 已提交。
 - `gusu_view_defaults_test` 守护视图外观不变量（26px 行高、16px 图标、16px 树缩进、overlay
   scrollbar、`QcwSplitter`）；新增 view 类型时若绕过 `SuTreeView`/`SuTableView`，要同步扩展它。
 - 真实 clangd/gdb/lldb 测试在工具缺失时返回 77（ctest skip），不要写死依赖；真实 meson/ninja 与 make/c++ 集成测试同样返回 77；`gusu_debug_lldb_service_test`

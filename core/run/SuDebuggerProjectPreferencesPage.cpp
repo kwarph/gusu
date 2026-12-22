@@ -28,7 +28,7 @@ constexpr QLatin1String DebuggerKey { "debug/debugger" };
 SuDebuggerProjectPreferencesPage::SuDebuggerProjectPreferencesPage(QString scope,
                                                                    QString group,
                                                                    QWidget* parent) :
-    QcwPreferencesPage { parent }, mScope { std::move(scope) }, mGroup { std::move(group) }
+    SuPreferencesPage { parent }, mScope { std::move(scope) }, mGroup { std::move(group) }
 {
     mOverride = new QCheckBox { tr("Override the workspace default debugger for this project"), this };
     mOverride->setObjectName(QStringLiteral("projectDebuggerOverride"));
@@ -41,24 +41,25 @@ SuDebuggerProjectPreferencesPage::SuDebuggerProjectPreferencesPage(QString scope
     mInfo->setWordWrap(true);
     mInfo->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
-    auto* note = new QLabel { tr("The debugger list is shared by all projects and lives in Preferences > "
-                                 "C/C++/Rust > Build & Run > Debugger. This page only chooses which entry this "
-                                 "project uses."),
-                              this };
-    note->setWordWrap(true);
-    QFont noteFont = note->font();
+    mNote = new QLabel { tr("The debugger list is shared by all projects and lives in Preferences > "
+                            "C/C++/Rust > Build & Run > Debugger. This page only chooses which entry this "
+                            "project uses."),
+                         this };
+    mNote->setWordWrap(true);
+    QFont noteFont = mNote->font();
     noteFont.setItalic(true);
-    note->setFont(noteFont);
+    mNote->setFont(noteFont);
 
     auto* form = new QFormLayout;
     form->addRow(mOverride);
-    form->addRow(tr("Debugger:"), mDebugger);
+    mDebuggerLabel = new QLabel { tr("Debugger:"), this };
+    form->addRow(mDebuggerLabel, mDebugger);
     form->addRow(QString {}, mInfo);
 
     auto* layout = new QVBoxLayout { this };
     layout->setContentsMargins(9, 9, 9, 9);
     layout->addLayout(form);
-    layout->addWidget(note);
+    layout->addWidget(mNote);
     layout->addStretch(1);
 
     connect(mOverride, &QCheckBox::toggled, this, [this](bool checked)
@@ -77,6 +78,20 @@ SuDebuggerProjectPreferencesPage::SuDebuggerProjectPreferencesPage(QString scope
         updateControls();
         writeSettings();
     });
+}
+
+void SuDebuggerProjectPreferencesPage::retranslateUi()
+{
+    mOverride->setText(tr("Override the workspace default debugger for this project"));
+    mDebuggerLabel->setText(tr("Debugger:"));
+    mNote->setText(tr("The debugger list is shared by all projects and lives in Preferences > "
+                      "C/C++/Rust > Build & Run > Debugger. This page only chooses which entry this "
+                      "project uses."));
+    if (mDebugger->count() > 0)
+    {
+        mDebugger->setItemText(0, tr("Use workspace default: %1").arg(workspaceDefaultLabel()));
+    }
+    updateControls();
 }
 
 QString SuDebuggerProjectPreferencesPage::settingsGroup() const

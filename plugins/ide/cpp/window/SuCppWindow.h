@@ -27,6 +27,7 @@ protected:
     QLatin1String defaultPerspectiveType() const override;
     QLatin1String debugPerspectiveType() const override;
     QString buildSettingsPagePrefix() const override;
+    void retranslateUi() override;
 
 private:
     void registerSwitchHeaderSourceCommand();
@@ -34,6 +35,8 @@ private:
     void createNewCppFile(SuCppNewFile::Kind kind);
     QString newFileDefaultDirectory() const;
     QString projectNameForDirectory(const QString& directory) const;
+
+    bool mRetranslating { false };
 };
 
 QT_END_NAMESPACE
