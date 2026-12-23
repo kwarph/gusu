@@ -154,6 +154,13 @@ int main(int argc, char** argv)
                                "Some text with `inline code` and [a link](https://example.com), "
                                "[jump](#section-two), [other](other.md).\n"
                                "\n"
+                               "| Field | Description | Default | Notes |\n"
+                               "| --- | --- | --- | --- |\n"
+                               "| `buildDir` | Directory that receives the compiled binaries and intermediate object files | `build/debug` | Created on demand |\n"
+                               "| `jobs` | Number of parallel compile jobs | `6` | Ignored for single-file builds |\n"
+                               "| `mode` | Build configuration | `Debug` | Release builds strip symbols |\n"
+                               "| `url` | https://example.com/a/very/long/path/that/must/wrap/inside/a/narrow/cell/with/many/segments | `-` | link |\n"
+                               "\n"
                                "| `field` | Value |\n"
                                "| --- | --- |\n"
                                "| `cell code` | demo |\n"
@@ -268,6 +275,8 @@ int main(int argc, char** argv)
     check(preview->html().contains(QStringLiteral("id=\"section-two\"")) &&
               preview->html().contains(QStringLiteral("gusu-code-block")),
           QStringLiteral("the renderer adds heading ids and code-block copy links"));
+    check(preview->html().contains(QStringLiteral("<div class=\"gusu-table-wrap\"><table")),
+          QStringLiteral("preview tables are wrapped in a horizontal scroller"));
 
     const QString style = preview->documentStyleSheet();
     check(style.contains(QStringLiteral("padding: 32px")) && style.contains(QStringLiteral("font-size: 16px")) &&
@@ -277,11 +286,14 @@ int main(int argc, char** argv)
           QStringLiteral("the preview uses the GitHub-like stylesheet and scrollable code blocks"));
     check(style.contains(preview->palette().color(QPalette::Base).name()),
           QStringLiteral("the preview stylesheet follows the palette background"));
-    check(style.contains(QStringLiteral("table {\n    width: 100%;")) &&
-              style.contains(QStringLiteral("table-layout: fixed;")) &&
-              style.contains(QStringLiteral("th:first-child, td:first-child {\n    width: 30%;")) &&
+    check(!style.contains(QStringLiteral("table-layout: fixed;")) &&
+              !style.contains(QStringLiteral("th:first-child")) &&
+              style.contains(QStringLiteral("table {\n    width: auto;")) &&
+              style.contains(QStringLiteral(".gusu-table-wrap {\n    max-width: 100%;")) &&
+              style.contains(QStringLiteral("overflow-x: auto;")) &&
+              style.contains(QStringLiteral("overflow-wrap: break-word;")) &&
               style.contains(QStringLiteral("overflow-wrap: anywhere;")),
-          QStringLiteral("preview tables follow the page width, keep a readable first column and wrap cells"));
+          QStringLiteral("preview tables size columns from their content and scroll instead of clipping"));
 
     SuEditorThemeManager& themeManager = SuEditorThemeManager::instance();
     const bool originalFollowUi = themeManager.followUi();

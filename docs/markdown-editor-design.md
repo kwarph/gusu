@@ -97,9 +97,11 @@ palette-tinted code colours):
   background, 16 px padding, 6 px radius, no line wrapping; long lines scroll horizontally and
   tall blocks are capped at `max-height: 60vh` with vertical scrolling, using themed litehtml
   overlay scrollbars (`scrollbar-color`);
-- links: link colour, underline on hover; tables: full page width (`width: 100%`,
-  `table-layout: fixed`, first column 30%, `overflow-wrap: anywhere` on cells so narrow previews
-  wrap instead of clipping), solid borders, 6 px/13 px cell padding, shaded header row;
+- links: link colour, underline on hover, `overflow-wrap: anywhere` so a long URL wraps; tables:
+  automatic content-based layout (`table-layout: auto`, `width: auto`, no fixed column) with
+  `overflow-wrap: break-word` cells, wrapped in `.gusu-table-wrap` (`overflow-x: auto`) so a table
+  that cannot shrink below a long unbreakable token scrolls horizontally instead of clipping;
+  solid borders, 6 px/13 px cell padding, shaded header row;
 - images: `max-width: 100%; max-height: 100vh; height: auto;`;
 - the injected code-copy link at the top-right of each code block.
 
@@ -190,8 +192,8 @@ through `SuEditor::revealRange/revealPosition` and therefore also moves the prev
 
 | Test | What it pins |
 |---|---|
-| `gusu_markdown_renderer_test` | md4c -> HTML: GFM table, task list, strikethrough, autolink, fenced code language class, raw HTML pass-through, heading ids (duplicates and markup-derived text), one-pass heading metadata (positions, rendered text, levels; formatted, blockquote/list and setext headings; raw HTML exclusion; BOM), code-block copy wrappers and decoded block text |
-| `gusu_markdown_editor_plugin_test` | file-type claim, view creation, the three modes, rendered heading/table/code preview, palette stylesheet, painted preview content, code copy via the injected link, image-click lightbox, resolved in-page and file links with the preview preserved, Outline navigation scrolling the preview, live preview update, independent editor/preview Find, source highlighting, snapshot provider, heading Outline nesting/fence skipping and caret following |
+| `gusu_markdown_renderer_test` | md4c -> HTML: GFM table and its horizontal-scroller wrapper, task list, strikethrough, autolink, fenced code language class, raw HTML pass-through, heading ids (duplicates and markup-derived text), one-pass heading metadata (positions, rendered text, levels; formatted, blockquote/list and setext headings; raw HTML exclusion; BOM), code-block copy wrappers and decoded block text |
+| `gusu_markdown_editor_plugin_test` | file-type claim, view creation, the three modes, rendered heading/table/code preview, content-based table columns with the scroller, palette stylesheet, painted preview content, code copy via the injected link, image-click lightbox, resolved in-page and file links with the preview preserved, Outline navigation scrolling the preview, live preview update, independent editor/preview Find, source highlighting, snapshot provider, heading Outline nesting/fence skipping and caret following |
 | `gusu_html_view_test` | the library itself: CJK wrapping, local/remote images, selection/copy, plain text, search counts/whole-word/highlight scrolling, anchors, synthetic link click, image click and Ctrl+click on a linked image, Shift+wheel inner horizontal scrolling, vertical inner scrolling with page chain, wrapped inline-code background alignment, md4c end-to-end |
 
 Limits: no Markdown folding or tree-sitter grammar, no remote image fetching, no general

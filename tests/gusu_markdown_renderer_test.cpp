@@ -53,6 +53,9 @@ int main()
     check(html.contains(QStringLiteral("id=\"bold-code\"")), QStringLiteral("heading id uses the rendered text"));
     check(html.contains(QStringLiteral("task-list-item-checkbox")), QStringLiteral("task list checkbox is emitted"));
     check(html.contains(QStringLiteral("<table>")), QStringLiteral("GFM table is rendered"));
+    check(html.contains(QStringLiteral("<div class=\"gusu-table-wrap\"><table>")) &&
+              html.contains(QStringLiteral("</table></div>")),
+          QStringLiteral("tables are wrapped in a horizontal scroller"));
     check(html.contains(QStringLiteral("<del>gone</del>")), QStringLiteral("strikethrough is rendered"));
     check(html.contains(QStringLiteral("href=\"https://example.com/page\"")),
           QStringLiteral("permissive autolink becomes an anchor"));

@@ -184,8 +184,8 @@ post-passes are deterministic:
 `SuMarkdownPreviewStyle` produces a small GitHub-like stylesheet from a palette built from the
 effective editor theme (background/foreground and selection colors; pinned themes are included):
 32 px page padding, 16 px body text with 1.6 line height, 2em/1.5em/1.25em/1em/0.875em/0.85em headings,
-h1/h2 bottom rules, muted blockquote with a left rail, full-width fixed-layout tables with a
-30% first column and wrapping cells, 6/13 px cell padding, shaded header row, code background with
+h1/h2 bottom rules, muted blockquote with a left rail, content-sized tables with automatic column
+layout and horizontally scrolling wrappers, 6/13 px cell padding, shaded header row, code background with
 16 px block padding, rounded code backgrounds, a
 link colour, `img { max-width: 100%; max-height: 100vh; height: auto; }`, code blocks with
 `white-space: pre; max-height: 60vh; overflow-x: auto; overflow-y: auto;` and themed

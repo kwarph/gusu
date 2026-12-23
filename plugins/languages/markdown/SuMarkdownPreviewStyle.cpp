@@ -99,6 +99,7 @@ p {
 a {
     color: @LINK@;
     text-decoration: none;
+    overflow-wrap: anywhere;
 }
 a:hover {
     text-decoration: underline;
@@ -127,22 +128,25 @@ hr {
     border: 0;
     border-top: 1px solid @BORDER@;
 }
-table {
-    width: 100%;
+.gusu-table-wrap {
     max-width: 100%;
-    table-layout: fixed;
     margin-top: 0;
     margin-bottom: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-color: @MUTED@ @BASE@;
+}
+table {
+    width: auto;
+    max-width: 100%;
+    margin: 0;
     border-collapse: collapse;
     border-spacing: 0;
 }
 th, td {
     padding: 6px 13px;
     border: 1px solid @BORDER@;
-    overflow-wrap: anywhere;
-}
-th:first-child, td:first-child {
-    width: 30%;
+    overflow-wrap: break-word;
 }
 th {
     background-color: @CODEBG@;

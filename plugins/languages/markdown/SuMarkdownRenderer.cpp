@@ -260,6 +260,21 @@ QString wrapCodeBlocks(const QString& html, QStringList& codeBlocks)
     return out;
 }
 
+// Widening tables with auto layout are wider than the preview when a cell holds a long
+// unbreakable token. Wrapping every table in its own horizontal scroller keeps those columns
+// readable (the table keeps its content width) instead of clipping the right-hand columns.
+QString wrapTables(const QString& html)
+{
+    static const QRegularExpression openExpression { QStringLiteral("<table(?=[\\s>])"),
+                                                      QRegularExpression::CaseInsensitiveOption };
+    static const QRegularExpression closeExpression { QStringLiteral("</table\\s*>"),
+                                                      QRegularExpression::CaseInsensitiveOption };
+    QString out = html;
+    out.replace(openExpression, QStringLiteral("<div class=\"gusu-table-wrap\"><table"));
+    out.replace(closeExpression, QStringLiteral("</table></div>"));
+    return out;
+}
+
 // md4c reports UTF-8 byte offsets. The editor's positions are UTF-16 code units in the QString.
 // Map each requested offset once by walking the UTF-8 encoding and counting the characters it
 // decodes to (surrogate pairs are two UTF-16 units); heading offsets are UTF-8 boundaries.
@@ -360,6 +375,7 @@ SuMarkdownRenderer::Result SuMarkdownRenderer::render(const QString& markdown)
     result.html = QString::fromUtf8(output);
     result.html = applyHeadingIds(result.html, &sources);
     result.html = wrapCodeBlocks(result.html, result.codeBlocks);
+    result.html = wrapTables(result.html);
 
     QList<int> byteOffsets;
     byteOffsets.reserve(sources.size() * 2);
