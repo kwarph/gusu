@@ -80,8 +80,8 @@ The scripts add the Qt runtime, write `bin/qt.conf`, validate the layout and run
 smoke tests. Linux packages keep the Qt libraries in `lib/` and the Qt plugins in
 `lib/qt6/plugins/`; Windows packages put the Qt, gusu and QCW DLLs in `bin/` because the
 Windows loader does not search `lib/` for an executable's imports. An MSVC Windows package
-also carries the Visual C++ Redistributable installer in `bin/`; run it on machines that do
-not already have the MSVC runtime.
+also carries the Visual C++ runtime DLLs in `bin/` (app-local deployment), so it does not need
+the Visual C++ Redistributable installer. The Universal CRT is part of Windows 10 and 11.
 
 The test suite uses the offscreen Qt platform and its own per-test configuration roots. Real
 clangd/Git/GDB/LLDB/Meson/Make tests are skipped with code 77 when the corresponding tool is

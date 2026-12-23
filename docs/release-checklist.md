@@ -21,9 +21,10 @@ history.
 - The Windows package bundles the same application data. Because the Windows loader does not
   search `lib/` for an executable's imports, the Qt, gusu and QCW DLLs are in `bin/`; the gusu
   and Qt plugin buckets remain under `lib/`. Both packages include `bin/qt.conf`.
-- With an MSVC build, windeployqt places the Visual C++ Redistributable installer in `bin/`
-  rather than loose CRT DLLs. It must be present in the archive and documented for machines
-  that do not already have the MSVC runtime.
+- With an MSVC build, the package carries the Visual C++ runtime DLLs in `bin/` (copied from
+  the Visual Studio redistributable folder; app-local deployment). It does not ship the Visual C++
+  Redistributable installer, and no machine-wide runtime installation is required. The Universal
+  CRT is part of Windows 10 and 11.
 
 ## Pre-release verification
 
@@ -43,9 +44,11 @@ history.
   `lib/qt6/plugins/`.
 - [ ] A package starts from an extracted directory on a machine without the build tree; the
   Windows package starts without a Qt installation in `PATH`.
-- [ ] If the Windows package is an MSVC build, verify `bin/` contains the Visual C++
-  Redistributable installer (or that the required runtime DLLs are bundled) and that the
-  prerequisite is documented.
+- [ ] The Windows package starts on a clean Windows 10/11 machine without the Visual C++
+  Redistributable installed (the MSVC runtime DLLs are app-local in `bin/`).
+- [ ] If the Windows package is an MSVC build, verify `bin/` contains the Visual C++ runtime
+  DLLs (at least `vcruntime140.dll` and `msvcp140.dll`), contains no `vc_redist*.exe`, and has
+  no runtime prerequisite left to document.
 - [ ] The manual builds with MkDocs and all navigation entries resolve.
 - [ ] README screenshots match the current UI and contain no private paths or credentials.
 - [ ] No development-process records, draft status notes or links to local archives remain in

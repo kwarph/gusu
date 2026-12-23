@@ -130,10 +130,11 @@ cmake --build build/release -j6
 
 On Windows the Qt, gusu and QCW DLLs are placed next to the executables in `bin/` because the
 Windows loader does not search `lib/` for an executable's imports; the gusu and Qt plugins stay
-under `lib/`. With an MSVC build, windeployqt places the Visual C++ Redistributable installer
-in `bin/` (for example `vc_redist.x64.exe`); run it on machines that do not already have the
-MSVC runtime. The scripts run packaged smoke tests and validate the staged layout before
-creating the archive.
+under `lib/`. With an MSVC build, the script copies the Visual C++ runtime DLLs from the Visual
+Studio redistributable folder into `bin/` (app-local deployment), so the package does not
+require installing or updating the machine-wide Visual C++ Redistributable. The Universal CRT
+is part of Windows 10 and Windows 11. The scripts run packaged smoke tests and validate the
+staged layout before creating the archive.
 
 See [Getting started](docs/manual/getting-started.md) for first-project instructions and
 [Preferences and key bindings](docs/manual/preferences-keybindings.md) for toolchain setup.

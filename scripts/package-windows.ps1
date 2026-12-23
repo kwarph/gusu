@@ -11,7 +11,10 @@ param(
 # On Windows the Qt/gusu/QCW DLLs must live next to the executables: the Windows loader does
 # not search lib/ for an executable's import table, and qt.conf does not affect that lookup.
 # windeployqt therefore deploys Qt DLLs into bin/; the gusu plugin buckets and Qt plugins stay
-# under lib/.  The script also writes bin/qt.conf and verifies the staged tree before zipping.
+# under lib/.  An MSVC Release package also copies the Visual C++ runtime DLLs from the Visual
+# Studio redistributable folder into bin/ (app-local deployment), so no VC redistributable
+# installer is shipped or required.  The script also writes bin/qt.conf and verifies the staged
+# tree before zipping.
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -75,6 +78,91 @@ function Get-PackageArchitecture {
             return "unknown"
         }
     }
+}
+
+function Resolve-MsvcCrtDirectory {
+    param(
+        [string]$Architecture
+    )
+
+    $redistArch = switch ($Architecture) {
+        "x86_64" { "x64" }
+        "arm64" { "arm64" }
+        "x86" { "x86" }
+        default { $Architecture.ToLowerInvariant() }
+    }
+
+    # A Visual Studio developer environment sets VCToolsRedistDir; VCINSTALLDIR is the
+    # fallback for environments that only export the install root.
+    $roots = @()
+    if ($env:VCToolsRedistDir) {
+        $roots += (Resolve-RepoPath $env:VCToolsRedistDir)
+    }
+    if ($env:VCINSTALLDIR) {
+        $roots += (Join-Path $env:VCINSTALLDIR "Redist\MSVC")
+    }
+
+    $candidates = @()
+    foreach ($root in $roots) {
+        if (-not (Test-Path -LiteralPath $root -PathType Container)) {
+            continue
+        }
+        $candidates += (Join-Path $root $redistArch)
+        foreach ($versionDirectory in @(Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending)) {
+            $candidates += (Join-Path $versionDirectory.FullName $redistArch)
+        }
+    }
+
+    $visited = @{}
+    foreach ($archDirectory in $candidates) {
+        if (-not (Test-Path -LiteralPath $archDirectory -PathType Container)) {
+            continue
+        }
+        $fullArch = [System.IO.Path]::GetFullPath($archDirectory)
+        if ($visited.ContainsKey($fullArch)) {
+            continue
+        }
+        $visited[$fullArch] = $true
+        $crtDirectories = @(Get-ChildItem -LiteralPath $fullArch -Directory -Filter "Microsoft.VC*.CRT" -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending)
+        foreach ($crtDirectory in $crtDirectories) {
+            if (Test-Path -LiteralPath (Join-Path $crtDirectory.FullName "vcruntime140.dll") -PathType Leaf) {
+                return $crtDirectory.FullName
+            }
+        }
+    }
+
+    # Last resort for a shell that did not run vcvars: ask Visual Studio where it is installed.
+    $vswhere = $null
+    if (${env:ProgramFiles(x86)}) {
+        $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+    }
+    if ($null -ne $vswhere -and (Test-Path -LiteralPath $vswhere -PathType Leaf)) {
+        $installations = @(& $vswhere -all -products * -property installationPath 2>$null)
+        foreach ($installation in $installations) {
+            $redistRoot = Join-Path $installation "VC\Redist\MSVC"
+            if (-not (Test-Path -LiteralPath $redistRoot -PathType Container)) {
+                continue
+            }
+            foreach ($versionDirectory in @(Get-ChildItem -LiteralPath $redistRoot -Directory -ErrorAction SilentlyContinue |
+                Sort-Object Name -Descending)) {
+                $archDirectory = Join-Path $versionDirectory.FullName $redistArch
+                if (-not (Test-Path -LiteralPath $archDirectory -PathType Container)) {
+                    continue
+                }
+                $crtDirectories = @(Get-ChildItem -LiteralPath $archDirectory -Directory -Filter "Microsoft.VC*.CRT" -ErrorAction SilentlyContinue |
+                    Sort-Object Name -Descending)
+                foreach ($crtDirectory in $crtDirectories) {
+                    if (Test-Path -LiteralPath (Join-Path $crtDirectory.FullName "vcruntime140.dll") -PathType Leaf) {
+                        return $crtDirectory.FullName
+                    }
+                }
+            }
+        }
+    }
+
+    Fail "could not find the Visual C++ runtime DLLs ($redistArch\Microsoft.VC*.CRT). Run the packaging from a Visual Studio developer environment and make sure the MSVC redistributable component is installed."
 }
 
 function Find-WindeployQt {
@@ -391,7 +479,8 @@ $archivePath = Join-Path $outputPath "$packageName.zip"
 
 $windeployQtExe = Find-WindeployQt -QtBinPath $QtBin -BuildPath $buildPath
 $windeployMode = "--release"
-if ($Config -match "Debug") {
+$isDebugConfig = $Config -match "Debug"
+if ($isDebugConfig) {
     $windeployMode = "--debug"
 }
 
@@ -466,16 +555,46 @@ foreach ($compilerFile in $compilerFiles) {
     }
 }
 
-$compilerRuntime = @(Get-ChildItem -LiteralPath $binDir -File -ErrorAction SilentlyContinue | Where-Object {
-    $_.Name -match '^(vc_redist|vcredist).*\.exe$' -or
-    $_.Name -match '^(msvcp|vcruntime|concrt).*\.dll$' -or
-    $_.Name -match '^(libgcc_s.*|libstdc\+\+.*|libwinpthread.*)\.dll$'
-})
-if ($compilerRuntime.Count -eq 0) {
-    if ($isMsvcBuild) {
-        Fail "an MSVC build did not deploy the Visual C++ Redistributable installer or VC runtime DLLs into bin/"
+if ($isMsvcBuild -and -not $isDebugConfig) {
+    # Microsoft supports deploying the redistributable CRT DLLs in the application-local folder.
+    # Windows searches the executable's directory before System32, so this makes the package
+    # self-contained without installing or updating the machine-wide Visual C++ Redistributable.
+    # The Universal CRT is part of the supported Windows 10/11 systems.
+    $msvcRuntimeDirectory = Resolve-MsvcCrtDirectory -Architecture $arch
+    Note "Bundling the Visual C++ runtime DLLs from $msvcRuntimeDirectory into bin/"
+    Copy-Item -Path (Join-Path $msvcRuntimeDirectory "*.dll") -Destination $binDir -Force
+    # windeployqt's default MSVC compiler-runtime deployment copies vc_redist.x64.exe. The
+    # app-local DLLs above replace it, so remove the installer to keep the package unambiguous.
+    Get-ChildItem -LiteralPath $binDir -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match '^(vc_redist|vcredist).*\.exe$' } |
+        Remove-Item -Force
+}
+
+if ($isMsvcBuild) {
+    if ($isDebugConfig) {
+        $debugRuntime = @(Get-ChildItem -LiteralPath $binDir -File -ErrorAction SilentlyContinue | Where-Object {
+            $_.Name -match '^(msvcp|vcruntime|concrt).*d\.dll$'
+        })
+        if ($debugRuntime.Count -eq 0) {
+            Warn "the Debug package has no MSVC debug runtime DLLs in bin/; it is not intended for redistribution"
+        }
+    } else {
+        Assert-File (Join-Path $binDir "vcruntime140.dll") "bundled Visual C++ runtime DLL"
+        Assert-File (Join-Path $binDir "msvcp140.dll") "bundled Visual C++ runtime DLL"
+        $redistInstallers = @(Get-ChildItem -LiteralPath $binDir -File -ErrorAction SilentlyContinue | Where-Object {
+            $_.Name -match '^(vc_redist|vcredist).*\.exe$'
+        })
+        if ($redistInstallers.Count -gt 0) {
+            Fail "the MSVC package still contains the Visual C++ Redistributable installer; the runtime must be bundled app-locally"
+        }
     }
-    Warn "no compiler runtime DLLs or Visual C++ redistributable were found in bin/"
+} else {
+    $compilerRuntime = @(Get-ChildItem -LiteralPath $binDir -File -ErrorAction SilentlyContinue | Where-Object {
+        $_.Name -match '^(libgcc_s.*|libstdc\+\+.*|libwinpthread.*)\.dll$'
+    })
+    if ($compilerRuntime.Count -eq 0) {
+        Warn "no compiler runtime DLLs were found in bin/"
+    }
 }
 
 $qtConfPath = Join-Path $binDir "qt.conf"

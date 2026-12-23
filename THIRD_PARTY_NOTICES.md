@@ -22,6 +22,13 @@ selected Qt plugins. Qt is available under the GNU LGPLv3, GNU GPLv3 or a commer
 see <https://www.qt.io/licensing/>. Binary distributors should follow the applicable Qt
 license terms, including dynamic linking and license/notice distribution.
 
+## Microsoft Visual C++ runtime
+
+Windows MSVC packages include the redistributable Visual C++ runtime DLLs from the licensed
+Visual Studio installation's `VC\Redist\MSVC\...\Microsoft.VC*.CRT` folder, deployed in the
+application folder. They are subject to the Microsoft Visual Studio license terms; see
+<https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files>.
+
 ## Distribution note
 
 The source tree carries the full license files for vendored components. Binary distributions
