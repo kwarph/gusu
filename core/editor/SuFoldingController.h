@@ -40,9 +40,9 @@ struct SuFoldRange
  * @struct SuFoldMarker
  * @brief What the viewer's gutter and inline placeholder need to show one fold.
  *
- * @details `start` is the UTF-16 position of the range's first character. The viewer uses it to
- * place the inline "..." after the opening brace of a collapsed braced construct. `endBlock` is
- * the range's last block, so the viewer can preview the hidden lines on hover; `keepLastLine`
+ * @details `start` is the UTF-16 position of the range's first character and keys the collapsed
+ * state. The viewer places the inline "..." at the end of the first line, so `endBlock` tells it
+ * how far the hidden range reaches when it previews the hidden lines on hover; `keepLastLine`
  * tells the viewer whether that last block stays visible (a closing brace) or is hidden too.
  */
 struct SuFoldMarker

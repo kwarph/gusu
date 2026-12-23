@@ -406,6 +406,36 @@ int main(int argc, char** argv)
               QStringLiteral("hovering the namespace's inline affordance previews the body"));
     }
 
+    // A shell statement can contain a `${...}` expansion before its real statement end. The
+    // inline box belongs after the whole first line (`then` here), not after that inner brace.
+    {
+        QTextDocument shellDocument;
+        shellDocument.setPlainText(QStringLiteral("if [ -n \"${GUSU_DIR:-}\" ]; then\n"
+                                                  "    echo hidden\n"
+                                                  "fi\n"));
+        SuPlainTextViewer shellViewer;
+        shellViewer.resize(480, 200);
+        shellViewer.setDocument(&shellDocument);
+        shellViewer.show();
+        QCoreApplication::processEvents();
+        shellViewer.setFoldMarkers({ SuFoldMarker { 0, true, 0, 2 } });
+        QCoreApplication::processEvents();
+
+        auto* shellPlaceholder =
+            shellViewer.viewportWidget()->findChild<QWidget*>(QStringLiteral("suFoldPlaceholder"));
+        check(shellPlaceholder != nullptr && shellPlaceholder->isVisible(),
+              QStringLiteral("a collapsed shell condition gets an inline fold affordance"));
+        auto* shellEdit = qobject_cast<QPlainTextEdit*>(shellViewer.inputWidget());
+        const QTextBlock shellLine = shellDocument.findBlockByNumber(0);
+        QTextCursor shellLineEnd { &shellDocument };
+        shellLineEnd.setPosition(shellLine.position() + shellLine.length() - 1);
+        const QRect shellEndCaret = shellEdit ? shellEdit->cursorRect(shellLineEnd) : QRect {};
+        check(shellPlaceholder != nullptr && shellEndCaret.isValid() &&
+                  shellPlaceholder->y() == shellEndCaret.top() &&
+                  shellPlaceholder->x() == shellEndCaret.left() + 2,
+              QStringLiteral("the shell inline affordance sits at the end of the first line, after then"));
+    }
+
     // Fold rebuilds are deferred so the folds query is not on the key-press path. Any read
     // flushes the pending pass immediately; otherwise it runs on its own after a short pause.
     // The document gets the plain-text layout a real editor installs: without a layout Qt does

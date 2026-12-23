@@ -1186,23 +1186,15 @@ void SuPlainTextEdit::updateFoldPlaceholders()
         {
             continue;
         }
-        // A braced construct anchors the box right after its opening brace. A comment, a
-        // namespace or a preprocessor block may have no brace on that line, so the box follows
-        // the first line's text with the trailing padding removed.
+        // The box always follows the first line's text with the trailing padding removed. A
+        // brace on that line, when it is a real block opener, is the last non-space character,
+        // so this also places the box right after it. Searching for an arbitrary `{` instead
+        // lands inside constructs such as shell `${variable}` and splits the line's wording.
         const QString text = block.text();
-        const int foldColumn = qMax(0, marker.start - block.position());
-        const int brace = text.indexOf(QLatin1Char { '{' }, foldColumn);
         int anchor = text.size();
-        if (brace >= 0)
+        while (anchor > 0 && text.at(anchor - 1).isSpace())
         {
-            anchor = brace + 1;
-        }
-        else
-        {
-            while (anchor > 0 && text.at(anchor - 1).isSpace())
-            {
-                --anchor;
-            }
+            --anchor;
         }
         QTextCursor cursor { document() };
         cursor.setPosition(block.position() + anchor);

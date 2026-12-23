@@ -80,11 +80,11 @@ SuDocumentSyntax                     one tree per document, one writer, generati
   otherwise the innermost range containing it. `Ctrl+Shift+]` unfolds the innermost collapsed
   range.
 - Every collapsed fold whose first line is visible gets an inline `...` box on that line;
-  clicking it unfolds that range. The anchor depends on the first line: if it contains a `{` at
-  or after the fold's start column, the box sits just after that opening brace (a function body,
-  a class body, a namespace written as `namespace ns {`); otherwise it sits at the end of the
-  line with the trailing spaces removed (a multi-line block comment, a namespace whose brace is
-  on the next line, a `#if` block). Hovering the box previews the hidden lines as an HTML
+  clicking it unfolds that range. The box sits at the end of the first line with the trailing
+  spaces removed. For a braced construct whose opening `{` ends the line it therefore sits just
+  after that brace; a construct such as a shell `if ...; then` line, a comment, a namespace
+  whose brace is on the next line, or a `#if` block has no trailing brace and gets the box after
+  its last token. Hovering the box previews the hidden lines as an HTML
   tooltip: the source indentation is kept (tabs expanded with the viewer's tab width), long
   lines are capped at 160 characters, the preview ends at the last **hidden** line (a comment
   paragraph or YAML body does not lose its final line, while a braced construct still omits
@@ -155,9 +155,8 @@ SuDocumentSyntax                     one tree per document, one writer, generati
 - Multi-line block comments fold. Consecutive line comments fold as a paragraph at three or
   more lines; one- and two-line comments do not. The inline box of a folded comment paragraph
   sits at the end of its first line and previews the lines below.
-- The inline anchor is the first `{` at or after the fold start on the first line, so a comment
-  or a string that spells a brace on that line anchors the box after that brace rather than at
-  the line end; this is a placement heuristic, not a parse.
+- The inline anchor is the end of the first line, not the first `{` on it. A `{` inside a
+  construct such as shell `${variable}` no longer pulls the box into the middle of the line.
 - A `SuTextViewer::setFont()` switch clears the preview cache and re-places the boxes, because
   the `<pre>` wrapper and the line height both follow the font.
 - The gutter markers are drawn in the existing line-number area; there is no separate folding
@@ -174,7 +173,7 @@ SuDocumentSyntax                     one tree per document, one writer, generati
 
 | Test | Covers |
 |---|---|
-| `gusu_folding_test` | the curated `folds.scm` ranges for a function and a nested `if`, fold/unfold visibility with both brace lines kept, innermost `rangeAt`, nested reveal unfolding every ancestor, collapsed state across an edit after the start, fold all/unfold all, a language without the folds query, the deferred rebuild (an edit schedules it, a read flushes it, the timer runs it after a pause), a gutter click and the inline `...` box reaching `foldMarkerClicked`, plus the hover preview on the box; the inline box on a collapsed block comment (anchored at the end of its first line, previewing and clicking) and on a namespace (anchored after its opening brace, previewing the body); a size-capped session's brace/comment fallback (function/if ranges keep closing braces, line-comment and block-comment folds, `#if`/`#endif`) |
+| `gusu_folding_test` | the curated `folds.scm` ranges for a function and a nested `if`, fold/unfold visibility with both brace lines kept, innermost `rangeAt`, nested reveal unfolding every ancestor, collapsed state across an edit after the start, fold all/unfold all, a language without the folds query, the deferred rebuild (an edit schedules it, a read flushes it, the timer runs it after a pause), a gutter click and the inline `...` box reaching `foldMarkerClicked`, plus the hover preview on the box; the inline box on a collapsed block comment (anchored at the end of its first line, previewing and clicking), on a namespace (anchored after its opening brace, previewing the body) and on a shell condition with `${...}` (anchored after `then`, not after the expansion's brace); a size-capped session's brace/comment fallback (function/if ranges keep closing braces, line-comment and block-comment folds, `#if`/`#endif`) |
 | `gusu_text_viewer_test` | the inline box with an injected preview highlighter: HTML tooltip on the tooltip event, source indentation kept (tabs expanded), role colours, bold role weight and the viewer font family in the `<pre>` style, a height-based line budget instead of a fixed 12, the highlighter runs only on hover, the cache is reused and invalidated by an edit or a font switch, a fold that hides its last line previews that line, and a viewport refresh skips hidden blocks |
 | `gusu_cpp_editor_plugin_test` | the real `gscppeditor` plugin opens a small C++ file, reports an available folding controller, folds the class body and restores it, and its fold tooltip is syntax-coloured; the large size-capped file reports the brace folding fallback |
 
