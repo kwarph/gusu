@@ -128,7 +128,10 @@ int main(int argc, char** argv)
                                "}\n";
     check(writeFile(mainPath, mainSource.toUtf8()), QStringLiteral("the Rust fixture is written"));
 
-    const QString brokenPath = directory.path() + QStringLiteral("/src/broken.rs");
+    // Keep the broken fixture as its own binary target so rust-analyzer loads it with the
+    // workspace. A detached open file can be analyzed later, after the workspace is ready; on a
+    // loaded CI runner that delay exceeded this test's diagnostic timeout.
+    const QString brokenPath = directory.path() + QStringLiteral("/src/bin/broken.rs");
     const QString brokenSource = "fn broken() {\n    let x = ;\n}\n";
     check(writeFile(brokenPath, brokenSource.toUtf8()), QStringLiteral("the broken fixture is written"));
 
@@ -185,7 +188,7 @@ int main(int argc, char** argv)
         }
         return false;
     };
-    check(waitFor(hasBrokenDiagnostics, 30000),
+    check(waitFor(hasBrokenDiagnostics, 60000),
           QStringLiteral("rust-analyzer publishes a syntax-error diagnostic for an open file"));
     bool sawError = false;
     for (const auto& [path, items] : std::as_const(diagnostics))
