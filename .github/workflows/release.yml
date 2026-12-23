@@ -16,7 +16,7 @@ jobs:
       QT_QPA_PLATFORM: offscreen
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check out submodules
         run: |
@@ -67,7 +67,7 @@ jobs:
             QT_QPA_PLATFORM=xcb "$stage_dir/bin/gusu_cpp" --help >/dev/null
 
       - name: Upload package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gusu-linux
           path: dist/*.tar.gz
@@ -79,7 +79,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check out submodules
         shell: pwsh
@@ -89,7 +89,9 @@ jobs:
           git -C thirdparty/qcw submodule update --init --recursive
 
       - name: Set up MSVC
-        uses: ilammy/msvc-dev-cmd@v1
+        # ilammy/msvc-dev-cmd still declares the deprecated Node.js 20 runtime; this
+        # maintained drop-in runs on Node.js 24.
+        uses: TheMrMilchmann/setup-msvc-dev@v4
         with:
           arch: x64
 
@@ -117,7 +119,7 @@ jobs:
         run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/package-windows.ps1 -BuildDir build/release -OutputDir dist
 
       - name: Upload package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gusu-windows
           path: dist/*.zip
@@ -130,7 +132,7 @@ jobs:
     needs: [linux-package, windows-package]
     steps:
       - name: Download packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: packages
           merge-multiple: true
