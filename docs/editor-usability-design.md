@@ -51,7 +51,7 @@ The source of the ranges depends on the editor:
   150 ms debounce and draws exactly the returned file-local ranges. The language server may
   distinguish Text/Read/Write; write occurrences use a stronger alpha (170). Comments, strings
   and same-named symbols in other scopes are therefore not highlighted. The request carries
-  the identifier start; a selection uses its start. A stale token, path or document revision is
+  the identifier start; a selection uses its start. A stale token, path or text generation is
   ignored, and an edit, a new symbol or leaving the word clears the old ranges. The answer is
   asynchronous; the editor does not fall back to a text scan when a semantic answer is empty.
 - **Lexical** (`SuOccurrenceMode::Lexical`): generic editors, and C++ or Rust documents
@@ -179,7 +179,11 @@ and the manual path:
   completion at the cursor regardless of the automatic switch. A manual popup behaves exactly
   like an automatic one.
 - **Fresh text**: the language service flushes its debounced `didChange` before the completion
-  request, so the automatic popup never answers for the text before the last keystroke.
+  request, so the automatic popup never answers for the text before the last keystroke. The
+  request is scheduled from the text-edit path after the document's edit generation advances,
+  not from the viewer's earlier `textChanged` signal. The guard is that edit generation rather
+  than `QTextDocument::revision()`: a syntax-highlighter repaint bumps the revision while the
+  text is unchanged, and an earlier version discarded the pending request on that bump.
 - **Popup keys and lifetime**: Up/Down and PageUp/PageDown move, Enter/Tab accept, Escape
   hides, a click accepts a row. Accepting replaces the prefix in one undo step. The popup
   hides on a selection, an edit that leaves the prefix, focus out, wheel/leave, path change,
@@ -244,10 +248,10 @@ Formatting sends `textDocument/formatting` or `textDocument/rangeFormatting` wit
 options and applies the returned `TextEdit[]` through the same expected-text path. Zero-length
 insertion edits are supported by `SuDocument::applyTextEdits()`. Formatting flushes the debounced
 `didChange` before sending the request; otherwise the server would answer against the previous
-text and the expected-text check would reject a valid answer. The support also records the
-document revision at request time: if it is unchanged when the answer arrives, a formatting
+text and the expected-text check would reject a valid answer. The support also records the text
+generation at request time: if it is unchanged when the answer arrives, a formatting
 answer whose expected-text mapping still fails is applied by range (`applyTextEdits(edits,
-false)`) instead of being rejected. A real revision change is reported separately.
+false)`) instead of being rejected. A real text change is reported separately.
 
 Quick fixes/code actions are covered in §8; Find in Files Replace uses the same
 `SuSearchResultApplier` from the results panel (see `docs/search-design.md`).
@@ -370,7 +374,9 @@ F8 / Shift+F8          next / previous problem
   regex matches, Preserve Case, and the toolbar buttons' focus policy.
 - `gusu_completion_test`: manual trigger, local filtering, Enter with one undo, Escape; the
   word threshold and its debounce, `.`/`->`/`::` member triggers, suppression of numeric
-  dots, no popup for programmatic edits, and the `completion/auto` switch.
+  dots, no popup for programmatic edits, the `completion/auto` switch, and the automatic path
+  with a syntax highlighter whose repaint bumps `QTextDocument::revision()` without editing
+  the text.
 - `gusu_editor_editing_test`: Ctrl+D, Ctrl+Shift+D, comment toggle, line move, Tab/Shift+Tab,
   Enter auto-indent, pair insertion/wrapping, Alt+Left/Right history, and the base context menu.
 - `gusu_cpp_file_pair_test`: same-directory and `include/`/`src/` counterpart lookup.

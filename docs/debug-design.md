@@ -119,6 +119,13 @@ Stopped -> Starting -> Initializing -> Configuring -> Running -> Terminated
    `launch` only after `configurationDone`, so the request is sent without waiting for the
    launch response. GDB also returns the capability object directly in the initialize response
    body (the client accepts both that and `{ "capabilities": ... }`).
+   Older GDB DAP adapters (reported with GDB 15.1) leave source breakpoints set before the
+   launch pending forever once the executable loads, because their DAP adapter defers the
+   `file` command until `configurationDone`. For a GDB-type adapter the client therefore
+   preloads the program with a `repl` evaluate
+   (`file "<program>"`) before sending `launch`; the service's `setBreakpoints` then resolve
+   immediately. The preload is best effort: an adapter that rejects it still gets the normal
+   launch/breakpoint sequence.
 5. Dispatch `stopped`, `continued`, `output`, `terminated`, `exited` and `capabilities` events.
    Other DAP events are ignored. A `stopped` event uses its `threadId` to choose the stopped
    thread. Frame id 0 is a valid frame id.
@@ -369,9 +376,10 @@ so interactive stdin is not supported.
 
 - `gusu_dap_client_test`: a fake Python adapter speaking DAP over stdio; verifies framing,
   initialize/initialized ordering, launch and attach, request/response correlation, output and
-  stopped events, error responses, deferred configuration and adapter termination.
+  stopped events, error responses, deferred configuration, the GDB symbol preload before
+  launch and adapter termination.
 - `gusu_dap_gdb_test`: real `gdb -i=dap` smoke test of the delayed launch/configurationDone
-  ordering; skips when GDB is missing or older than 14.
+  ordering and the symbol preload; skips when GDB is missing or older than 14.
 - `gusu_debug_plugin_test`: real `gsdebugservice` with a fake adapter: session lifecycle,
   breakpoints, the main function breakpoint, configurationDone, attach, project debugger
   selection and the editor gutter anchors.
@@ -379,7 +387,8 @@ so interactive stdin is not supported.
   selection across threads, pointer/reference wrapping, evaluation, step/continue and
   generation-based invalidation.
 - `gusu_debug_gdb_service_test`: real GDB debuggee covering stop at entry, stop at main, a
-  source breakpoint, Debugger Console evaluation and debuggee `stdout` category; skips when GDB
+  source breakpoint with a preloaded file, Debugger Console evaluation and debuggee `stdout`
+  category; skips when GDB
   is missing or older than 14.
 - `gusu_debug_lldb_service_test`: real `lldb-dap` launch through the Debugger page selection
   path; skips when LLDB is unavailable.

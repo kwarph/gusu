@@ -56,6 +56,8 @@ QString SuMarkdownPreviewStyle::styleSheet(const QPalette& palette)
     const QString border = cssColor(previewBorderColor(palette));
     const QString link = cssColor(previewLinkColor(palette));
     const QString codeBackground = cssColor(previewCodeBackgroundColor(palette));
+    const QString selectionBackground = cssColor(palette.color(QPalette::Highlight));
+    const QString selectionText = cssColor(palette.color(QPalette::HighlightedText));
 
     QString css = QStringLiteral(R"CSS(
 html {
@@ -71,10 +73,14 @@ body {
     line-height: 1.6;
     overflow-wrap: break-word;
 }
+::selection {
+    background-color: @SELECTIONBG@;
+    color: @SELECTIONTEXT@;
+}
 h1, h2, h3, h4, h5, h6 {
     margin-top: 24px;
     margin-bottom: 16px;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.25;
 }
 h1 {
@@ -104,7 +110,7 @@ a {
 a:hover {
     text-decoration: underline;
 }
-strong { font-weight: 600; }
+strong { font-weight: 700; }
 del { text-decoration: line-through; }
 ul, ol {
     margin-top: 0;
@@ -150,7 +156,7 @@ th, td {
 }
 th {
     background-color: @CODEBG@;
-    font-weight: 600;
+    font-weight: 700;
 }
 img {
     max-width: 100%;
@@ -213,6 +219,8 @@ pre code {
     css.replace(QStringLiteral("@BORDER@"), border);
     css.replace(QStringLiteral("@LINK@"), link);
     css.replace(QStringLiteral("@CODEBG@"), codeBackground);
+    css.replace(QStringLiteral("@SELECTIONBG@"), selectionBackground);
+    css.replace(QStringLiteral("@SELECTIONTEXT@"), selectionText);
     return css;
 }
 

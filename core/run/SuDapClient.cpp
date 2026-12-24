@@ -7,6 +7,7 @@
 #include "SuProcessRunner.h"
 #include "SuProcessRegistry.h"
 
+#include <QDir>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -74,6 +75,8 @@ public:
     void onResponse(const QJsonObject& message);
     void onEvent(const QJsonObject& message);
     void beginInitialize();
+    void maybeRequestLaunch();
+    void requestGdbPreload();
     void requestLaunch();
     void sendConfigurationDone();
     void finishStartupIfReady();
@@ -103,6 +106,9 @@ public:
     bool stopping { false };
     bool shuttingDown { false };
     QString evaluateContext { QStringLiteral("repl") };
+    bool gdbLike { false };
+    bool preloadPending { false };
+    bool preloadAttempted { false };
 };
 
 void SuDapClientPrivate::emitOutput(const QByteArray& bytes)
@@ -235,10 +241,7 @@ void SuDapClientPrivate::onEvent(const QJsonObject& message)
     {
         capabilities = capabilities.isEmpty() ? body : capabilities;
         emit owner->initialized(capabilities);
-        if (initializeResponded && autoLaunch && !launchSent)
-        {
-            requestLaunch();
-        }
+        maybeRequestLaunch();
     }
     else if (event == QStringLiteral("output"))
     {
@@ -319,7 +322,7 @@ void SuDapClientPrivate::beginInitialize()
         // breakpoint configuration for adapters that send it before launch (GDB).
         if (autoLaunch && !launchSent)
         {
-            requestLaunch();
+            maybeRequestLaunch();
         }
     }))
     {
@@ -350,6 +353,54 @@ void SuDapClientPrivate::sendConfigurationDone()
     }))
     {
         fail(SuDapClient::tr("The configurationDone request could not be written to the adapter."));
+    }
+}
+
+void SuDapClientPrivate::maybeRequestLaunch()
+{
+    if (!autoLaunch || !initializeResponded || launchSent || preloadPending)
+    {
+        return;
+    }
+    // GDB's DAP adapter answers launch only after configurationDone, so the debuggee file is
+    // not loaded when the service sends its initial setBreakpoints. GDB 15 keeps those source
+    // breakpoints pending forever; load the symbol file first with a REPL evaluate. This is a
+    // no-op for LLDB and for adapters that reject the request; those continue to the launch
+    // immediately.
+    if (gdbLike && !preloadAttempted && launchRequest.mode == SuDebugLaunchRequest::Mode::Launch &&
+        !launchRequest.program.trimmed().isEmpty())
+    {
+        preloadAttempted = true;
+        requestGdbPreload();
+        return;
+    }
+    requestLaunch();
+}
+
+void SuDapClientPrivate::requestGdbPreload()
+{
+    preloadPending = true;
+    QString program = launchRequest.program;
+    if (QDir::isRelativePath(program) && !launchRequest.workingDirectory.isEmpty())
+    {
+        program = QDir { launchRequest.workingDirectory }.absoluteFilePath(program);
+    }
+    QString escaped = program;
+    escaped.replace(QLatin1Char { '\\' }, QStringLiteral("\\\\"));
+    escaped.replace(QLatin1Char { '"' }, QStringLiteral("\\\""));
+
+    QJsonObject arguments;
+    arguments.insert(QStringLiteral("expression"), QStringLiteral("file \"%1\"").arg(escaped));
+    arguments.insert(QStringLiteral("context"), QStringLiteral("repl"));
+    if (!sendRequest(QStringLiteral("evaluate"), arguments,
+                     [this](bool, const QJsonObject&, const QString&)
+    {
+        preloadPending = false;
+        maybeRequestLaunch();
+    }))
+    {
+        preloadPending = false;
+        maybeRequestLaunch();
     }
 }
 
@@ -578,6 +629,9 @@ bool SuDapClient::start(const SuDebugAdapterConfig& config, QString* error)
     impl->sessionStartedEmitted = false;
     impl->stopping = false;
     impl->evaluateContext = evaluateContextForProgram(config.program);
+    impl->gdbLike = impl->evaluateContext == QLatin1String { "watch" };
+    impl->preloadPending = false;
+    impl->preloadAttempted = false;
     impl->state = State::Starting;
 
     SuProcessRunner::Command command;
@@ -638,7 +692,7 @@ void SuDapClient::startSession(const SuDebugLaunchRequest& request)
     }
     if (impl->initializeResponded && !impl->launchSent)
     {
-        impl->requestLaunch();
+        impl->maybeRequestLaunch();
     }
 }
 

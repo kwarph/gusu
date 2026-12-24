@@ -99,6 +99,33 @@ QColor colorAtText(QTextDocument* document, const QString& text)
     return {};
 }
 
+int fontWeightAtText(QTextDocument* document, const QString& text)
+{
+    if (!document)
+    {
+        return QFont::Normal;
+    }
+    for (QTextBlock block = document->firstBlock(); block.isValid(); block = block.next())
+    {
+        const int index = block.text().indexOf(text);
+        if (index < 0)
+        {
+            continue;
+        }
+        const QList<QTextLayout::FormatRange> formats =
+            block.layout() ? block.layout()->formats() : QList<QTextLayout::FormatRange> {};
+        for (const QTextLayout::FormatRange& range : formats)
+        {
+            if (index >= range.start && index < range.start + range.length)
+            {
+                return range.format.fontWeight();
+            }
+        }
+        return QFont::Normal;
+    }
+    return QFont::Normal;
+}
+
 bool writeFile(const QString& path, const QByteArray& bytes)
 {
     QFile file { path };
@@ -153,6 +180,7 @@ int main(int argc, char** argv)
                                "## Section One\n"
                                "Some text with `inline code` and [a link](https://example.com), "
                                "[jump](#section-two), [other](other.md).\n"
+                               "Some **strong** text.\n"
                                "\n"
                                "| Field | Description | Default | Notes |\n"
                                "| --- | --- | --- | --- |\n"
@@ -286,6 +314,13 @@ int main(int argc, char** argv)
           QStringLiteral("the preview uses the GitHub-like stylesheet and scrollable code blocks"));
     check(style.contains(preview->palette().color(QPalette::Base).name()),
           QStringLiteral("the preview stylesheet follows the palette background"));
+    check(style.contains(QStringLiteral("::selection")) &&
+              style.contains(preview->palette().color(QPalette::Highlight).name()) &&
+              style.contains(preview->palette().color(QPalette::HighlightedText).name()),
+          QStringLiteral("the preview selection uses the palette highlight colours"));
+    check(style.contains(QStringLiteral("strong { font-weight: 700; }")) &&
+              style.contains(QStringLiteral("font-weight: 700;")),
+          QStringLiteral("the preview headings and strong text use a bold weight"));
     check(!style.contains(QStringLiteral("table-layout: fixed;")) &&
               !style.contains(QStringLiteral("th:first-child")) &&
               style.contains(QStringLiteral("table {\n    width: auto;")) &&
@@ -404,6 +439,10 @@ int main(int argc, char** argv)
           QStringLiteral("an inline code span is colored as a string"));
     check(colorAtText(textEditor->document(), QStringLiteral("int value = 1;")) == theme.color(SuHighlightRole::String),
           QStringLiteral("a fenced code line is colored as code"));
+    check(fontWeightAtText(textEditor->document(), QStringLiteral("Title")) == QFont::Bold,
+          QStringLiteral("a heading is bold in the editor"));
+    check(fontWeightAtText(textEditor->document(), QStringLiteral("strong")) == QFont::Bold,
+          QStringLiteral("strong text is bold in the editor"));
 
     auto* provider = syntaxHighlightProviderForPath(path);
     check(provider != nullptr, QStringLiteral("a snapshot provider is available for Markdown"));

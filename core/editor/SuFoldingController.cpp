@@ -572,16 +572,20 @@ QList<SuFoldMarker> SuFoldingController::markers() const
 {
     const_cast<SuFoldingController*>(this)->impl->ensureCurrent();
     QList<SuFoldMarker> result;
-    int lastBlock = -1;
-    for (const SuFoldRange& range : impl->ranges)
+    for (int index = 0; index < impl->ranges.size();)
     {
-        if (range.startBlock == lastBlock)
+        const SuFoldRange& range = impl->ranges.at(index);
+        // Same-line captures share the marker; report the folded state if any of them is
+        // collapsed, including a comment-only fold that left a sibling range expanded.
+        bool collapsed = false;
+        int next = index;
+        while (next < impl->ranges.size() && impl->ranges.at(next).startBlock == range.startBlock)
         {
-            continue;
+            collapsed = collapsed || impl->collapsed.value(impl->ranges.at(next).start, false);
+            ++next;
         }
-        lastBlock = range.startBlock;
-        result.append(SuFoldMarker { range.startBlock, impl->collapsed.value(range.start, false), range.start,
-                                     range.endBlock, range.keepLastLine });
+        result.append(SuFoldMarker { range.startBlock, collapsed, range.start, range.endBlock, range.keepLastLine });
+        index = next;
     }
     return result;
 }
@@ -642,9 +646,21 @@ const SuFoldRange* SuFoldingController::foldAt(int blockNumber)
         return nullptr;
     }
 
-    if (!impl->collapsed.value(range->start, false))
+    bool folded = false;
+    // Several captures can start on the same line (a YAML sequence item and the mapping pair
+    // inside it). They have one marker and must fold/unfold together; toggling only the first
+    // left the other range hidden after the marker was expanded.
+    for (const SuFoldRange& candidate : impl->ranges)
     {
-        impl->collapsed.insert(range->start, true);
+        if (candidate.startBlock != range->startBlock || impl->collapsed.value(candidate.start, false))
+        {
+            continue;
+        }
+        impl->collapsed.insert(candidate.start, true);
+        folded = true;
+    }
+    if (folded)
+    {
         impl->applyVisibility();
         emit changed();
     }
@@ -673,7 +689,13 @@ const SuFoldRange* SuFoldingController::unfoldAt(int blockNumber)
 
     if (range)
     {
-        impl->collapsed.remove(range->start);
+        for (const SuFoldRange& candidate : impl->ranges)
+        {
+            if (candidate.startBlock == range->startBlock)
+            {
+                impl->collapsed.remove(candidate.start);
+            }
+        }
         impl->applyVisibility();
         emit changed();
     }
@@ -688,13 +710,34 @@ const SuFoldRange* SuFoldingController::toggleAt(int blockNumber)
         return nullptr;
     }
 
-    if (impl->collapsed.value(range->start, false))
+    bool collapsed = false;
+    for (const SuFoldRange& candidate : impl->ranges)
     {
-        impl->collapsed.remove(range->start);
+        if (candidate.startBlock == range->startBlock && impl->collapsed.value(candidate.start, false))
+        {
+            collapsed = true;
+            break;
+        }
+    }
+    if (collapsed)
+    {
+        for (const SuFoldRange& candidate : impl->ranges)
+        {
+            if (candidate.startBlock == range->startBlock)
+            {
+                impl->collapsed.remove(candidate.start);
+            }
+        }
     }
     else
     {
-        impl->collapsed.insert(range->start, true);
+        for (const SuFoldRange& candidate : impl->ranges)
+        {
+            if (candidate.startBlock == range->startBlock)
+            {
+                impl->collapsed.insert(candidate.start, true);
+            }
+        }
     }
     impl->applyVisibility();
     emit changed();

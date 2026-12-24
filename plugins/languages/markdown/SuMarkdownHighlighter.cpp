@@ -240,10 +240,11 @@ void SuMarkdownHighlighter::highlightBlock(const QString& text)
             setRoleFormat(markerStart, markerLength, SuHighlightRole::Keyword);
             if (textEnd > textStart)
             {
-                setRoleFormat(textStart, textEnd - textStart, SuHighlightRole::Type);
+                // GitHub-style headings are bold; keep the Type colour and add weight.
+                setRoleFormat(textStart, textEnd - textStart, SuHighlightRole::Type, true);
             }
         }
-        highlightInline(text, textStart, textEnd, format);
+        highlightInline(text, textStart, textEnd, format, true, SuHighlightRole::Type);
         return;
     }
 
@@ -290,7 +291,22 @@ void SuMarkdownHighlighter::highlightBlock(const QString& text)
     highlightInline(text, 0, text.size(), format);
 }
 
-void SuMarkdownHighlighter::highlightInline(const QString& text, int start, int end, bool format)
+void SuMarkdownHighlighter::highlightStrong(int start, int length, bool format, SuHighlightRole baseRole)
+{
+    if (!format || length <= 0)
+    {
+        return;
+    }
+    // Bold plain text first; the nested spans below repaint their own role on top, still bold.
+    setRoleFormat(start, length, baseRole, true);
+}
+
+void SuMarkdownHighlighter::highlightInline(const QString& text,
+                                            int start,
+                                            int end,
+                                            bool format,
+                                            bool bold,
+                                            SuHighlightRole baseRole)
 {
     int index = qBound(0, start, text.size());
     end = qBound(index, end, text.size());
@@ -311,7 +327,7 @@ void SuMarkdownHighlighter::highlightInline(const QString& text, int start, int 
             const int tokenEnd = close >= 0 && close < end ? close + 1 : index + 1;
             if (format)
             {
-                setRoleFormat(index, tokenEnd - index, SuHighlightRole::String);
+                setRoleFormat(index, tokenEnd - index, SuHighlightRole::String, bold);
             }
             index = tokenEnd;
             continue;
@@ -321,7 +337,7 @@ void SuMarkdownHighlighter::highlightInline(const QString& text, int start, int 
         {
             if (format)
             {
-                setRoleFormat(index, 1, SuHighlightRole::Keyword);
+                setRoleFormat(index, 1, SuHighlightRole::Keyword, bold);
             }
             ++index;
             continue;
@@ -338,8 +354,8 @@ void SuMarkdownHighlighter::highlightInline(const QString& text, int start, int 
                 {
                     if (format)
                     {
-                        setRoleFormat(index + 1, closeBracket - index - 1, SuHighlightRole::Function);
-                        setRoleFormat(closeBracket + 2, closeParen - closeBracket - 2, SuHighlightRole::String);
+                        setRoleFormat(index + 1, closeBracket - index - 1, SuHighlightRole::Function, bold);
+                        setRoleFormat(closeBracket + 2, closeParen - closeBracket - 2, SuHighlightRole::String, bold);
                     }
                     index = closeParen + 1;
                     continue;
@@ -357,6 +373,37 @@ void SuMarkdownHighlighter::highlightInline(const QString& text, int start, int 
             {
                 ++run;
             }
+            if ((character == QLatin1Char { '*' } || character == QLatin1Char { '_' }) && run == 2)
+            {
+                // Markdown strong emphasis: paint both markers and recurse so the content keeps
+                // its syntax colours while becoming bold. A marker without a pair stays a marker.
+                int close = -1;
+                for (int candidate = index + 2; candidate + 1 < end; ++candidate)
+                {
+                    if (text.at(candidate) == QLatin1Char { '\\' })
+                    {
+                        ++candidate;
+                        continue;
+                    }
+                    if (text.at(candidate) == character && text.at(candidate + 1) == character)
+                    {
+                        close = candidate;
+                        break;
+                    }
+                }
+                if (close > index + 2)
+                {
+                    if (format)
+                    {
+                        setRoleFormat(index, 2, SuHighlightRole::Keyword);
+                        setRoleFormat(close, 2, SuHighlightRole::Keyword);
+                    }
+                    highlightStrong(index + 2, close - index - 2, format, baseRole);
+                    highlightInline(text, index + 2, close, format, true, baseRole);
+                    index = close + 2;
+                    continue;
+                }
+            }
             if (format && (run == 1 || run == 2 || (character == QLatin1Char { '~' } && run == 2)))
             {
                 setRoleFormat(index, run, SuHighlightRole::Keyword);
@@ -372,7 +419,7 @@ void SuMarkdownHighlighter::highlightInline(const QString& text, int start, int 
             {
                 if (format)
                 {
-                    setRoleFormat(index, close + 1 - index, SuHighlightRole::String);
+                    setRoleFormat(index, close + 1 - index, SuHighlightRole::String, bold);
                 }
                 index = close + 1;
                 continue;
@@ -383,7 +430,7 @@ void SuMarkdownHighlighter::highlightInline(const QString& text, int start, int 
         {
             if (format)
             {
-                setRoleFormat(index, 1, SuHighlightRole::Operator);
+                setRoleFormat(index, 1, SuHighlightRole::Operator, bold);
             }
             ++index;
             continue;

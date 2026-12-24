@@ -174,6 +174,19 @@ int main(int argc, char** argv)
     const SuFoldRange* blockScalar = folding ? folding->rangeStartingAt(10) : nullptr;
     check(blockScalar != nullptr && blockScalar->endBlock == 11 && !blockScalar->keepLastLine,
           QStringLiteral("a block scalar folds from its key line through the last body line"));
+    if (folding)
+    {
+        // The `- name: inner` line is both a sequence item and a mapping pair. Folding and
+        // expanding that one marker must not leave the other range hidden.
+        folding->foldAll();
+        check(!textEditor->document()->findBlockByNumber(8).isVisible(),
+              QStringLiteral("folding the sequence item hides its mapping body"));
+        folding->toggleAt(6);
+        folding->toggleAt(7);
+        check(textEditor->document()->findBlockByNumber(7).isVisible() &&
+                  textEditor->document()->findBlockByNumber(8).isVisible(),
+              QStringLiteral("expanding the sequence item shows the whole mapping body"));
+    }
 
     textEditor->document()->adjustSize();
     const SuEditorTheme theme = SuEditorTheme::fromPalette(QApplication::palette());

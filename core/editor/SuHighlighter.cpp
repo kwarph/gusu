@@ -135,6 +135,11 @@ SuTextHighlightSpans SuHighlighter::highlightPass()
 
 void SuHighlighter::setRoleFormat(int start, int length, SuHighlightRole role)
 {
+    setRoleFormat(start, length, role, false);
+}
+
+void SuHighlighter::setRoleFormat(int start, int length, SuHighlightRole role, bool bold)
+{
     if (start < 0 || length <= 0)
     {
         return;
@@ -149,7 +154,12 @@ void SuHighlighter::setRoleFormat(int start, int length, SuHighlightRole role)
             mRoleSpans.append(SuTextHighlightSpan { static_cast<int>(block.position()) + start, length, role });
         }
     }
-    setFormat(start, length, mTheme.format(role));
+    QTextCharFormat format = mTheme.format(role);
+    if (bold)
+    {
+        format.setFontWeight(QFont::Bold);
+    }
+    setFormat(start, length, format);
 }
 
 QT_END_NAMESPACE

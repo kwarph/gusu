@@ -675,6 +675,35 @@ int main(int argc, char** argv)
     check(tooltipText(hover(tabPlaceholder)).contains(QStringLiteral("    int value = 1;")),
           QStringLiteral("a tab is expanded to the viewer's tab width in the fold tooltip"));
 
+    // A folded block comment ends before its closing `*/`; the highlighter's slice must include
+    // the trailing context, otherwise the comment body is parsed as C++ and coloured as code.
+    QTextDocument commentDocument;
+    commentDocument.setPlainText(QStringLiteral("/*\n * hidden\n */\nint after = 1;\n"));
+    SuPlainTextViewer commentViewer;
+    commentViewer.setDocument(&commentDocument);
+    commentViewer.resize(480, 200);
+    commentViewer.show();
+    QCoreApplication::processEvents();
+    QString highlightedSlice;
+    commentViewer.setFoldPreviewHighlighter([&highlightedSlice](const QString& text)
+    {
+        highlightedSlice = text;
+        return SuTextHighlightSpans {};
+    });
+    SuFoldMarker commentMarker;
+    commentMarker.block = 0;
+    commentMarker.collapsed = true;
+    commentMarker.start = 0;
+    commentMarker.endBlock = 2;
+    commentMarker.keepLastLine = true;
+    commentViewer.setFoldMarkers({ commentMarker });
+    QCoreApplication::processEvents();
+    auto* commentPlaceholder = commentViewer.findChild<QWidget*>(QStringLiteral("suFoldPlaceholder"));
+    check(commentPlaceholder != nullptr, QStringLiteral("a folded block comment gets a placeholder"));
+    check(!hover(commentPlaceholder).isEmpty(), QStringLiteral("the block-comment fold shows a tooltip"));
+    check(highlightedSlice.contains(QStringLiteral("*/")),
+          QStringLiteral("the fold-preview highlighter sees the comment's closing context"));
+
     // The preview is bounded by the available tooltip height, not by a fixed line count.
     QStringList longLines { QStringLiteral("void demo() {") };
     for (int index = 0; index < 80; ++index)

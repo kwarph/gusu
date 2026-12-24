@@ -37,7 +37,10 @@ SuDocumentSyntax                     one tree per document, one writer, generati
   declarations and folding them adds markers without saving meaningful space. C/C++ and Rust set
   the prefix to `//`; a language without a prefix does not group line comments.
 - Duplicate ranges are dropped and the list is sorted by first block (outermost end first).
-  Nested ranges are independent: the gutter shows one marker per foldable first line, outermost.
+  Nested ranges are independent and the gutter shows one marker per foldable first line,
+  outermost. Several captures can start on the same block (a YAML sequence item and the mapping
+  pair inside it); they share that marker and fold/unfold/toggle together, so expanding a line
+  cannot leave a same-line range hidden behind the marker.
 - `@fold` keeps both ends visible (a braced construct). `@fold_full` hides the last line too,
   for formats where the nested node has no closing line of its own: YAML captures
   `block_mapping_pair` and `block_sequence_item` with it, so the fold starts on the key/dash line
@@ -95,8 +98,10 @@ SuDocumentSyntax                     one tree per document, one writer, generati
   colour plus bold and italic, so the preview matches the code style instead of the tooltip's
   default font. When the editor plugin installed
   `SuTextViewer::setFoldPreviewHighlighter()`, the hidden text is coloured by the same engine as
-  the document: the tooltip is built from a slice with 20 lines of context, the returned roles
-  are mapped onto the trimmed/truncated preview lines and turned into `<span>` colours with
+  the document: the tooltip is built from a slice with 20 lines of context above and below the
+  hidden range (the trailing context closes a folded block comment whose `*/` line stays
+  visible), the returned roles are mapped onto the trimmed/truncated preview lines and turned
+  into `<span>` colours with
   `SuEditorTheme::fromPalette()`. The C/C++ editor installs `suCppHighlightSnapshot()` (the same
   engine choice as its own highlighter), so tree-sitter and the lexical fallback both work.
   The HTML is built lazily on the `QEvent::ToolTip` of the box and cached per fold until the

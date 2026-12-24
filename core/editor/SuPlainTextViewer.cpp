@@ -1068,17 +1068,19 @@ QString SuPlainTextEdit::foldedPreview(const SuFoldMarker& marker)
         QStringList htmlLines;
         if (mFoldPreviewHighlighter)
         {
-            // The preview shows only the top of the folded range; a little context above it
-            // keeps tree-sitter and the lexical block state from starting inside a comment or
-            // a construct that opened earlier in the file. Tabs are expanded in the slice too,
-            // so a span maps directly to a display column.
+            // The preview shows only the top of the folded range; context above and below it
+            // keeps tree-sitter and the lexical block state from starting or ending inside a
+            // construct. The trailing context matters for a folded block comment: the hidden
+            // lines end before `*/`, and a slice cut there parses the comment body as code.
+            // Tabs are expanded in the slice too, so a span maps directly to a display column.
             constexpr int ContextLines = 20;
             const int contextStart = qMax(0, marker.block - ContextLines);
             const int shownEnd = lines.last().block;
+            const int contextEnd = qMin(document()->blockCount() - 1, shownEnd + ContextLines);
             QStringList sliceLines;
             QHash<int, int> blockOffsets;
             int offset = 0;
-            for (int number = contextStart; number <= shownEnd; ++number)
+            for (int number = contextStart; number <= contextEnd; ++number)
             {
                 const QTextBlock block = document()->findBlockByNumber(number);
                 const QString text = block.isValid() ? expandFoldPreviewTabs(block.text(), tabSize) : QString {};

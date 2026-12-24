@@ -75,6 +75,10 @@ protected:
     /// Applies @p role's format to a UTF-16 range; empty/invalid ranges are ignored.
     void setRoleFormat(int start, int length, SuHighlightRole role);
 
+    /// The same as setRoleFormat(), with the range forced bold on top of the role's own style.
+    /// Markdown headings and `**strong**` spans need weight without giving up their syntax role.
+    void setRoleFormat(int start, int length, SuHighlightRole role, bool bold);
+
     /// True when @p blockNumber is inside the active viewport range, or no range is active.
     bool formatsBlock(int blockNumber) const;
 

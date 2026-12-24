@@ -102,6 +102,11 @@ detent scrolls `QApplication::wheelScrollLines() * singleStep` pixels, fractiona
 accumulate, and `pixelDelta` is used only when `angleDelta` is zero. (On X11/Wayland smooth-scroll
 devices `pixelDelta` can be much smaller than `angleDelta`, so preferring it would under-scroll.)
 
+Selection redraws expand litehtml's reported placement by a line-box margin vertically. A
+selected text fragment paints its background across the CSS line box, which is taller than the
+text-fragment placement; without the margin, clearing or moving a selection left thin strips of
+the old selection above and below each line until a full viewport repaint (such as scrolling).
+
 Wheel events are first offered to litehtml's inner scroll containers (`overflow: auto/scroll`):
 Shift+wheel maps to horizontal scrolling, horizontal `angleDelta` is used for trackpads, vertical
 wheels scroll the inner container until its end and then chain to the page, and an inner scroll

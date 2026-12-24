@@ -7,8 +7,10 @@
 #include "SuDapClient.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QElapsedTimer>
 #include <QEventLoop>
+#include <QFile>
 #include <QFileInfo>
 #include <QStandardPaths>
 #include <QStringList>
@@ -334,6 +336,69 @@ int main(int argc, char** argv)
               QStringLiteral("a terminated event closes the session without Stop"));
         check(client.state() == SuDapClient::State::Terminated, QStringLiteral("the client is terminated"));
         check(errors.isEmpty(), QStringLiteral("the automatic close reports no error"));
+    }
+
+    // A GDB-type adapter loads the executable through the preload evaluate before launch, so
+    // source breakpoints sent after the launch request verify on GDB 15 too.
+    {
+        QTemporaryDir wrapperDirectory;
+        const QString wrapperPath = wrapperDirectory.path() + QStringLiteral("/gdb");
+        QFile wrapper { wrapperPath };
+        check(wrapper.open(QIODevice::WriteOnly | QIODevice::Truncate),
+              QStringLiteral("the GDB-named wrapper is writable"));
+        wrapper.write(QStringLiteral("#!/bin/sh\nexec \"%1\" \"%2\" --echo-evaluate \"$@\"\n")
+                          .arg(python, script)
+                          .toUtf8());
+        wrapper.close();
+        check(QFile::setPermissions(wrapperPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner |
+                                                     QFileDevice::ExeOwner),
+              QStringLiteral("the GDB-named wrapper is executable"));
+
+        SuDapClient client;
+        bool sessionStarted = false;
+        QStringList output;
+        QObject::connect(&client, &SuDapClient::sessionStarted, &client, [&sessionStarted]()
+        {
+            sessionStarted = true;
+        });
+        QObject::connect(&client, &SuDapClient::output, &client, [&output](const QString&, const QString& text)
+        {
+            output.append(text);
+        });
+
+        SuDebugAdapterConfig gdbAdapter;
+        gdbAdapter.program = wrapperPath;
+        check(client.start(gdbAdapter), QStringLiteral("the GDB-named adapter starts"));
+        SuDebugLaunchRequest request;
+        request.program = QStringLiteral("/bin/true");
+        client.startSession(request);
+        check(waitFor(
+                  [&sessionStarted]()
+        {
+            return sessionStarted;
+        }),
+              QStringLiteral("the preload adapter reaches Running"));
+        int preloadIndex = -1;
+        int launchIndex = -1;
+        for (int index = 0; index < output.size(); ++index)
+        {
+            if (preloadIndex < 0 && output.at(index).startsWith(QStringLiteral("evaluate file")))
+            {
+                preloadIndex = index;
+            }
+            if (output.at(index).contains(QStringLiteral("fake launch started")))
+            {
+                launchIndex = index;
+            }
+        }
+        check(preloadIndex >= 0 && (launchIndex < 0 || preloadIndex < launchIndex),
+              QStringLiteral("GDB preloads the symbol file before launch: %1")
+                  .arg(output.join(QStringLiteral(" | "))));
+        client.stop();
+        waitFor([&client]()
+        {
+            return client.state() == SuDapClient::State::Terminated;
+        });
     }
 
     if (failures == 0)

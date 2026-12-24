@@ -398,21 +398,25 @@ public:
     QString lastText; ///< Only used to ignore format-only repaints in documents without a layout.
     int version { 0 };
     bool syncing { false };
+    /// Counts actual text edits (contentsChange with a non-zero delta), not format changes.
+    /// QSyntaxHighlighter repaints increment QTextDocument::revision(), so revision cannot answer
+    /// "is this answer still for the same text?" in an editor that has a highlighter.
+    int textGeneration { 0 };
 
     quint64 hoverToken { 0 };
     QString hoverPath;
-    int hoverRevision { -1 };
+    int hoverGeneration { -1 };
     int hoverRangeStart { -1 };
     int hoverRangeEnd { -1 };
     int hoverShownRangeStart { -1 };
     int hoverShownRangeEnd { -1 };
     QPoint hoverGlobalPosition;
 
-    // Hover content is cached per symbol range, path and document revision. Re-entering the same
+    // Hover content is cached per symbol range, path and text generation. Re-entering the same
     // symbol can show it again without a server round trip, so small pointer moves never rebuild
     // the tooltip.
     QString hoverCachePath;
-    int hoverCacheRevision { -1 };
+    int hoverCacheGeneration { -1 };
     int hoverCacheStart { -1 };
     int hoverCacheEnd { -1 };
     QString hoverCacheHtml;
@@ -434,7 +438,7 @@ public:
     SuSearchOptions referencesOptions;
     quint64 formattingToken { 0 };
     QString formattingPath;
-    int formattingRevision { -1 };
+    int formattingGeneration { -1 };
     quint64 codeActionsToken { 0 };
     QString codeActionsPath;
 
@@ -443,7 +447,7 @@ public:
     QString occurrencesPath;
     QString occurrencesWord;
     int occurrencesStart { -1 };
-    int occurrencesRevision { -1 };
+    int occurrencesGeneration { -1 };
 
     QPointer<SuCompletionPopup> completionPopup;
     QList<SuCompletionItem> completionItems;
@@ -469,16 +473,16 @@ public:
         SuCompletionItem item;
         int prefixStart { -1 };
         int cursorEnd { -1 };
-        int revision { -1 };
+        int generation { -1 };
     };
     PendingCompletionAccept pendingCompletionAccept;
     QTimer* completionResolveTimer { nullptr };
 
     SuEditorSettings settings;
     QTimer* autoCompletionTimer { nullptr };
-    int autoCompletionRevision { -1 };
-    /// Set by a printable KeyPress and consumed by the matching textChanged; programmatic
-    /// edits, paste and undo/redo therefore never open the popup on their own.
+    int autoCompletionGeneration { -1 };
+    /// Set by a printable KeyPress and consumed by the matching text edit; programmatic edits,
+    /// paste and undo/redo therefore never open the popup on their own.
     bool typingKeyPending { false };
 };
 
@@ -634,9 +638,9 @@ void SuLspEditorSupportPrivate::requestOccurrences()
         return;
     }
 
-    const int revision = document->document()->revision();
+    const int generation = textGeneration;
     if (currentPath == occurrencesPath && word == occurrencesWord && start == occurrencesStart &&
-        revision == occurrencesRevision)
+        generation == occurrencesGeneration)
     {
         // The same symbol is already resolved or being resolved; moving inside it is free.
         return;
@@ -655,7 +659,7 @@ void SuLspEditorSupportPrivate::requestOccurrences()
     occurrencesPath = currentPath;
     occurrencesWord = word;
     occurrencesStart = start;
-    occurrencesRevision = revision;
+    occurrencesGeneration = generation;
 }
 
 void SuLspEditorSupportPrivate::handleDocumentHighlightsReady(quint64 token,
@@ -667,7 +671,7 @@ void SuLspEditorSupportPrivate::handleDocumentHighlightsReady(quint64 token,
     }
 
     occurrencesToken = 0;
-    if (!syncing || document->path() != occurrencesPath || document->document()->revision() != occurrencesRevision)
+    if (!syncing || document->path() != occurrencesPath || textGeneration != occurrencesGeneration)
     {
         return;
     }
@@ -685,7 +689,7 @@ void SuLspEditorSupportPrivate::clearOccurrences()
     occurrencesPath.clear();
     occurrencesWord.clear();
     occurrencesStart = -1;
-    occurrencesRevision = -1;
+    occurrencesGeneration = -1;
     if (viewer)
     {
         emit owner->occurrencesReady({});
@@ -722,6 +726,7 @@ void SuLspEditorSupportPrivate::handleEdit(bool textChangeKnown)
     {
         return;
     }
+    ++textGeneration;
 
     // An edit invalidates hover, definition and a pending references answer, but the completion
     // popup must stay open so typing can narrow it locally.
@@ -747,6 +752,11 @@ void SuLspEditorSupportPrivate::handleEdit(bool textChangeKnown)
 
     ++version;
     service->didChange(path, textChangeKnown ? text() : lastText, version);
+    // The automatic request runs after the edit has advanced the text generation. The viewer
+    // emits its textChanged while the same contentsChange is still being dispatched, before the
+    // document's text generation is known here; scheduling from there captured the previous
+    // generation and the request then discarded itself.
+    scheduleAutoCompletion();
 }
 
 void SuLspEditorSupportPrivate::startSync()
@@ -983,7 +993,7 @@ void SuLspEditorSupportPrivate::scheduleAutoCompletion()
     }
 
     const bool memberAccess = isMemberAccessBefore(start);
-    autoCompletionRevision = document->document()->revision();
+    autoCompletionGeneration = textGeneration;
     autoCompletionTimer->start(memberAccess && prefix.isEmpty() ? 0 : AutoCompletionDelayMs);
 }
 
@@ -995,8 +1005,9 @@ void SuLspEditorSupportPrivate::performAutoCompletion()
     }
 
     // Any edit (including undo/redo and external changes) invalidates the scheduled request;
-    // typing schedules a new one with the current revision.
-    if (document->document()->revision() != autoCompletionRevision)
+    // typing schedules a new one with the current text generation. Syntax-highlighter repaints
+    // must not count: they bump QTextDocument::revision() without changing the text.
+    if (textGeneration != autoCompletionGeneration)
     {
         return;
     }
@@ -1245,7 +1256,7 @@ void SuLspEditorSupportPrivate::acceptCompletion()
             pendingCompletionAccept.item = item;
             pendingCompletionAccept.prefixStart = prefixStart;
             pendingCompletionAccept.cursorEnd = cursorEnd;
-            pendingCompletionAccept.revision = document->document()->revision();
+            pendingCompletionAccept.generation = textGeneration;
             completionResolveTimer->start();
             return;
         }
@@ -1290,15 +1301,15 @@ void SuLspEditorSupportPrivate::finishCompletionAccept(const SuCompletionItem& i
 
     const int prefixStart = pendingCompletionAccept.prefixStart;
     const int cursorEnd = pendingCompletionAccept.cursorEnd;
-    const int revision = pendingCompletionAccept.revision;
+    const int generation = pendingCompletionAccept.generation;
     pendingCompletionAccept.prefixStart = -1;
     pendingCompletionAccept.cursorEnd = -1;
-    pendingCompletionAccept.revision = -1;
+    pendingCompletionAccept.generation = -1;
     pendingCompletionAccept.item = {};
 
     // Typing, undo or a document reload while resolve was in flight invalidates the positions
     // captured at accept time; dropping the accept is safer than inserting at a stale offset.
-    if (!document || !document->document() || document->document()->revision() != revision)
+    if (!document || !document->document() || textGeneration != generation)
     {
         return;
     }
@@ -1311,7 +1322,7 @@ void SuLspEditorSupportPrivate::cancelCompletionAccept()
     pendingCompletionAccept.token = 0;
     pendingCompletionAccept.prefixStart = -1;
     pendingCompletionAccept.cursorEnd = -1;
-    pendingCompletionAccept.revision = -1;
+    pendingCompletionAccept.generation = -1;
     pendingCompletionAccept.item = {};
     if (completionResolveTimer)
     {
@@ -1409,7 +1420,7 @@ void SuLspEditorSupportPrivate::hideCompletion()
     {
         autoCompletionTimer->stop();
     }
-    autoCompletionRevision = -1;
+    autoCompletionGeneration = -1;
     completionToken = 0;
     completionPath.clear();
     completionItems.clear();
@@ -1555,7 +1566,7 @@ void SuLspEditorSupportPrivate::removeFilters()
 void SuLspEditorSupportPrivate::invalidateAnswers()
 {
     hoverToken = 0;
-    hoverRevision = -1;
+    hoverGeneration = -1;
     hoverPath.clear();
     definitionToken = 0;
     definitionPath.clear();
@@ -1565,21 +1576,21 @@ void SuLspEditorSupportPrivate::invalidateAnswers()
     referencesOptions = {};
     formattingToken = 0;
     formattingPath.clear();
-    formattingRevision = -1;
+    formattingGeneration = -1;
     codeActionsToken = 0;
     codeActionsPath.clear();
     occurrencesToken = 0;
     occurrencesPath.clear();
     occurrencesWord.clear();
     occurrencesStart = -1;
-    occurrencesRevision = -1;
+    occurrencesGeneration = -1;
     QToolTip::hideText();
     hoverRangeStart = -1;
     hoverRangeEnd = -1;
     hoverShownRangeStart = -1;
     hoverShownRangeEnd = -1;
     hoverCachePath.clear();
-    hoverCacheRevision = -1;
+    hoverCacheGeneration = -1;
     hoverCacheStart = -1;
     hoverCacheEnd = -1;
     hoverCacheHtml.clear();
@@ -1617,7 +1628,7 @@ void SuLspEditorSupportPrivate::handleRequestFailed(quint64 token)
     if (hoverToken == token)
     {
         hoverToken = 0;
-        hoverRevision = -1;
+        hoverGeneration = -1;
         hoverPath.clear();
         return;
     }
@@ -1639,7 +1650,7 @@ void SuLspEditorSupportPrivate::handleRequestFailed(quint64 token)
     {
         formattingToken = 0;
         formattingPath.clear();
-        formattingRevision = -1;
+        formattingGeneration = -1;
         emit owner->formattingFinished(false, false);
         return;
     }
@@ -1692,7 +1703,7 @@ void SuLspEditorSupportPrivate::requestHoverAt(int position, const QPoint& globa
     int rangeStart = position;
     int rangeEnd = position;
     hoverRangeAt(document->document(), position, &rangeStart, &rangeEnd);
-    const int revision = document->document()->revision();
+    const int generation = textGeneration;
     const auto sameRange = [rangeStart, rangeEnd](int shownStart, int shownEnd)
     {
         return rangeStart == shownStart && rangeEnd == shownEnd;
@@ -1708,7 +1719,7 @@ void SuLspEditorSupportPrivate::requestHoverAt(int position, const QPoint& globa
     // The same symbol was hovered before and the text is unchanged: show the cached tooltip
     // immediately instead of asking the server again. This is what makes moving inside one
     // symbol feel stable.
-    if (currentPath == hoverCachePath && revision == hoverCacheRevision && sameRange(hoverCacheStart, hoverCacheEnd) &&
+    if (currentPath == hoverCachePath && generation == hoverCacheGeneration && sameRange(hoverCacheStart, hoverCacheEnd) &&
         !hoverCacheHtml.isEmpty())
     {
         if (QToolTip::isVisible() && sameRange(hoverShownRangeStart, hoverShownRangeEnd))
@@ -1717,7 +1728,7 @@ void SuLspEditorSupportPrivate::requestHoverAt(int position, const QPoint& globa
         }
 
         hoverToken = 0;
-        hoverRevision = -1;
+        hoverGeneration = -1;
         QToolTip::showText(globalPosition, hoverCacheHtml, viewer->viewportWidget());
         hoverShownRangeStart = rangeStart;
         hoverShownRangeEnd = rangeEnd;
@@ -1741,7 +1752,7 @@ void SuLspEditorSupportPrivate::requestHoverAt(int position, const QPoint& globa
     }
 
     hoverPath = currentPath;
-    hoverRevision = revision;
+    hoverGeneration = generation;
     hoverRangeStart = rangeStart;
     hoverRangeEnd = rangeEnd;
     hoverGlobalPosition = globalPosition;
@@ -1755,7 +1766,7 @@ void SuLspEditorSupportPrivate::handleHoverReady(quint64 token, const SuHover& h
     }
 
     hoverToken = 0;
-    if (hover.text.isEmpty() || document->path() != hoverPath || document->document()->revision() != hoverRevision)
+    if (hover.text.isEmpty() || document->path() != hoverPath || textGeneration != hoverGeneration)
     {
         hoverShownRangeStart = -1;
         hoverShownRangeEnd = -1;
@@ -1764,7 +1775,7 @@ void SuLspEditorSupportPrivate::handleHoverReady(quint64 token, const SuHover& h
 
     const QString html = hoverHtml(hover);
     hoverCachePath = hoverPath;
-    hoverCacheRevision = hoverRevision;
+    hoverCacheGeneration = hoverGeneration;
     hoverCacheStart = hoverRangeStart;
     hoverCacheEnd = hoverRangeEnd;
     hoverCacheHtml = html;
@@ -1859,7 +1870,7 @@ bool SuLspEditorSupportPrivate::requestFormatting(bool selection)
 
     formattingToken = token;
     formattingPath = currentPath;
-    formattingRevision = document->document()->revision();
+    formattingGeneration = textGeneration;
     return true;
 }
 
@@ -1879,7 +1890,7 @@ void SuLspEditorSupportPrivate::handleFormattingReady(quint64 token, const QList
         return;
     }
 
-    if (document->document()->revision() != formattingRevision)
+    if (textGeneration != formattingGeneration)
     {
         postNotification(QcwNotification::Level::Warning, tr("Format"),
                          tr("The file changed while the formatting request was in flight."));
@@ -1888,8 +1899,8 @@ void SuLspEditorSupportPrivate::handleFormattingReady(quint64 token, const QList
     }
 
     const QList<SuTextEdit> expected = withExpectedText(edits, document->document()->toPlainText());
-    // The request was flushed and the revision did not change, so the ranges belong to this
-    // text. SuDocument::applyTextEdits() is all-or-nothing for expected-text edits: when an
+    // The request was flushed and the text generation did not change, so the ranges belong to
+    // this text. SuDocument::applyTextEdits() is all-or-nothing for expected-text edits: when an
     // answer does not fit, nothing is written. Retrying with the expected-text check disabled
     // used to apply the answer on top of a partially applied one and corrupted the document.
     const int applied = expected.size() == edits.size() ? document->applyTextEdits(expected) : 0;
@@ -2368,9 +2379,12 @@ SuLspEditorSupport::SuLspEditorSupport(SuDocument* document, SuTextViewer* viewe
         // and comparing the whole document for every formatted block. A layout-less document
         // (tests, a document created before its viewer) only emits contentsChanged, so that
         // path keeps the old full-text comparison and ignores identical text.
-        QObject::connect(textDocument, &QTextDocument::contentsChange, this, [this](int, int, int)
+        QObject::connect(textDocument, &QTextDocument::contentsChange, this, [this](int, int charsRemoved, int charsAdded)
         {
-            impl->handleTextChanged();
+            if (charsRemoved > 0 || charsAdded > 0)
+            {
+                impl->handleTextChanged();
+            }
         });
         QObject::connect(textDocument, &QTextDocument::contentsChanged, this, [this]()
         {
@@ -2431,10 +2445,6 @@ SuLspEditorSupport::SuLspEditorSupport(SuDocument* document, SuTextViewer* viewe
         {
             impl->clearOccurrences();
             impl->scheduleOccurrences();
-        });
-        QObject::connect(impl->viewer, &SuTextViewer::textChanged, this, [this]()
-        {
-            impl->scheduleAutoCompletion();
         });
     }
 }
@@ -2723,7 +2733,7 @@ bool SuLspEditorSupport::eventFilter(QObject* watched, QEvent* event)
                     // the same symbol must not cancel: hand jitter used to drop the request and
                     // leave the tooltip missing until the user hovered the symbol again.
                     impl->hoverToken = 0;
-                    impl->hoverRevision = -1;
+                    impl->hoverGeneration = -1;
                     impl->hoverRangeStart = -1;
                     impl->hoverRangeEnd = -1;
                 }
@@ -2733,7 +2743,7 @@ bool SuLspEditorSupport::eventFilter(QObject* watched, QEvent* event)
         case QEvent::Wheel:
             impl->clearDefinitionHover();
             impl->hoverToken = 0;
-            impl->hoverRevision = -1;
+            impl->hoverGeneration = -1;
             impl->hoverRangeStart = -1;
             impl->hoverRangeEnd = -1;
             impl->hoverShownRangeStart = -1;
@@ -2746,7 +2756,7 @@ bool SuLspEditorSupport::eventFilter(QObject* watched, QEvent* event)
             // impossible. Esc, a click, a scroll or a real focus change still close it.
             impl->clearDefinitionHover();
             impl->hoverToken = 0;
-            impl->hoverRevision = -1;
+            impl->hoverGeneration = -1;
             impl->hoverRangeStart = -1;
             impl->hoverRangeEnd = -1;
             impl->hoverShownRangeStart = -1;
@@ -2811,7 +2821,7 @@ bool SuLspEditorSupport::eventFilter(QObject* watched, QEvent* event)
         {
             impl->clearDefinitionHover();
             impl->hoverToken = 0;
-            impl->hoverRevision = -1;
+            impl->hoverGeneration = -1;
             impl->hoverRangeStart = -1;
             impl->hoverRangeEnd = -1;
             // A non-activating popup or a window-activation change can send a transient

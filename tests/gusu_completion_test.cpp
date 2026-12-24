@@ -17,7 +17,9 @@
 #include <QFile>
 #include <QJsonObject>
 #include <QKeyEvent>
+#include <QSyntaxHighlighter>
 #include <QTemporaryDir>
+#include <QTextCharFormat>
 #include <QTextCursor>
 #include <QTextDocument>
 #include <QTextStream>
@@ -168,6 +170,30 @@ public:
     SuCompletionItem lastResolveItem;
     bool resolveUnavailable { false };
 };
+
+/// A real editor always has a syntax highlighter. QSyntaxHighlighter repaints bump the
+/// document revision without changing its text, so automatic completion must not key its
+/// "same text" guard on that revision.
+class RevisionBumpingHighlighter : public QSyntaxHighlighter
+{
+public:
+    explicit RevisionBumpingHighlighter(QTextDocument* document) :
+        QSyntaxHighlighter { document }
+    {
+    }
+
+protected:
+    void highlightBlock(const QString& text) override
+    {
+        if (text.isEmpty())
+        {
+            return;
+        }
+        QTextCharFormat format;
+        format.setForeground(Qt::red);
+        setFormat(0, text.size(), format);
+    }
+};
 } // namespace
 
 int main(int argc, char** argv)
@@ -197,6 +223,7 @@ int main(int argc, char** argv)
     viewer.resize(600, 400);
     viewer.setDocument(document.document());
     viewer.show();
+    RevisionBumpingHighlighter syntaxHighlighter { document.document() };
 
     FakeLanguageService service;
     SuLspEditorSupport support { &document, &viewer, &host };

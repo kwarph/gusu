@@ -209,6 +209,8 @@ def main():
             event("output", {"category": "console", "text": "run control %s\n" % command})
         elif command == "evaluate":
             expression = request.get("arguments", {}).get("expression", "")
+            if "--echo-evaluate" in sys.argv:
+                event("output", {"category": "console", "text": "evaluate %s\n" % expression})
             if "bad" in expression:
                 response(request, success=False, message="evaluation failed")
             else:

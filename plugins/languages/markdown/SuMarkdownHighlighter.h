@@ -32,7 +32,13 @@ protected:
     void highlightBlock(const QString& text) override;
 
 private:
-    void highlightInline(const QString& text, int start, int end, bool format);
+    void highlightInline(const QString& text,
+                         int start,
+                         int end,
+                         bool format,
+                         bool bold = false,
+                         SuHighlightRole baseRole = SuHighlightRole::Normal);
+    void highlightStrong(int start, int length, bool format, SuHighlightRole baseRole);
 };
 
 QT_END_NAMESPACE

@@ -257,6 +257,12 @@ public:
     {
         QRect rect { qRound(static_cast<float>(box.x)), qRound(static_cast<float>(box.y)),
                      qRound(static_cast<float>(box.width)), qRound(static_cast<float>(box.height)) };
+        // A selected text fragment paints its background across the line box, which is taller
+        // than the fragment placement litehtml reports for the redraw. Repainting only that
+        // placement leaves the top and bottom strips of the old selection behind until a full
+        // viewport repaint (for example a scroll) clears them. Expand the damage vertically.
+        constexpr int LineBoxMargin = 16;
+        rect.adjust(0, -LineBoxMargin, 0, LineBoxMargin);
         rect.translate(-owner->horizontalScrollBar()->value(), -owner->verticalScrollBar()->value());
         owner->viewport()->update(rect);
     }

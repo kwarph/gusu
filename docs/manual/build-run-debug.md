@@ -71,6 +71,9 @@ The Debug perspective provides:
 Click the gutter to set a source breakpoint. Breakpoint anchors follow lines as the file is
 edited. Starting a debug session switches to the product's Debug perspective. A debuggee's own
 output goes to the Run console; adapter output and REPL traffic stay in the Debugger Console.
+The Run console does not feed the debuggee's stdin during a debug session: DAP has no channel for
+it in this preview, so the input row is hidden. Programs that read stdin can be exercised with
+**Run**; debugging them with interactive input is not supported yet.
 
 ## Processes and status
 

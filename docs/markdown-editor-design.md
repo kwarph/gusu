@@ -39,12 +39,13 @@ split mode) and each has its own match list, next/previous navigation and status
 `SuMarkdownHighlighter` is a lexical `SuHighlighter` with one multi-line state (fenced code
 blocks). It colours:
 
-- ATX headings: `#` markers as Keyword, heading text as Type;
+- ATX headings: `#` markers as Keyword, heading text as bold Type;
 - fenced code: fence lines as Comment and body lines as String;
 - blockquotes: `>` as Keyword and the rest as Comment;
 - list markers and horizontal rules as Keyword;
 - inline code, links/images, angle links and table pipes;
-- emphasis/strikethrough markers.
+- emphasis/strikethrough markers. Paired `**`/`__` delimiters mark their content bold (plain text
+  keeps the Normal colour as a bold base; nested syntax roles keep their own colour and weight).
 
 `SuMarkdownHighlighter::highlightSnapshot()` returns theme-independent roles for diff/History;
 the editor applies the UI theme and recolours on `SuEditorThemeManager::ChangedTopic` and palette
@@ -110,7 +111,9 @@ preview palette is built from the effective `SuEditorTheme` background/foregroun
 colors, so a pinned editor theme (with Follow the UI theme off) drives the preview's light/dark
 base and code tint; the GitHub-like accent colors are chosen from that background's
 lightness. Palette changes and the `SuEditorThemeManager::ChangedTopic` publish re-render the
-preview and regenerate the stylesheet.
+preview and regenerate the stylesheet. Headings, `strong` and table headers use weight 700 so a
+font without a 600 face still renders them bold, and the generated `::selection` rule uses the
+palette's Highlight/HighlightedText pair instead of litehtml's fixed light-blue fallback.
 
 ### 4.3 Images
 
