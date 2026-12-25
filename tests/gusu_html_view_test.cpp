@@ -12,6 +12,9 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QElapsedTimer>
+#include <QFont>
+#include <QFontDatabase>
+#include <QFontMetrics>
 #include <QImage>
 #include <QKeyEvent>
 #include <QMouseEvent>
@@ -21,6 +24,8 @@
 #include <QScrollBar>
 #include <QTemporaryDir>
 #include <QTextStream>
+#include <QTextLayout>
+#include <QTextLine>
 #include <QThread>
 #include <QUrl>
 #include <QWheelEvent>
@@ -205,6 +210,82 @@ int main(int argc, char** argv)
     QCoreApplication::processEvents();
     check(cjkView.verticalScrollBar()->maximum() > 0,
           QStringLiteral("a long CJK paragraph wraps and creates a scroll range"));
+
+    // A primary font that does not cover CJK makes Qt shape "A、" with a fallback font whose
+    // ascent is larger than the primary metrics. QPainter's rectangle-aligned drawText used that
+    // ascent for the baseline, while litehtml laid the line out with the primary metrics; the
+    // whole run was pushed down and clipped by the placement rectangle. The view must keep the
+    // primary baseline (and paint the fallback glyphs outside the line box).
+    {
+        QFont primary = QApplication::font();
+        primary.setPixelSize(48);
+        const auto fallbackShiftsBaseline = [](const QFont& font)
+        {
+            QTextLayout layout { QStringLiteral("A、"), font };
+            layout.beginLayout();
+            const QTextLine line = layout.createLine();
+            layout.endLayout();
+            return line.ascent() > QFontMetrics { font }.ascent() + 2.0;
+        };
+        if (!fallbackShiftsBaseline(primary))
+        {
+            const QStringList candidates { QStringLiteral("DejaVu Sans"), QStringLiteral("Liberation Sans"),
+                                           QStringLiteral("Ubuntu"), QStringLiteral("Adwaita Sans"),
+                                           QStringLiteral("Noto Sans") };
+            for (const QString& family : candidates)
+            {
+                if (!QFontDatabase::hasFamily(family))
+                {
+                    continue;
+                }
+                QFont candidate { family };
+                candidate.setPixelSize(48);
+                if (fallbackShiftsBaseline(candidate))
+                {
+                    primary = candidate;
+                    break;
+                }
+            }
+        }
+        if (!fallbackShiftsBaseline(primary))
+        {
+            QTextStream { stdout } << "skip: no installed font has a CJK fallback with a taller ascent\n";
+        }
+        else
+        {
+            const auto topInkRow = [&primary](const QString& text)
+            {
+                SuHtmlView baselineView;
+                baselineView.resize(400, 200);
+                baselineView.setDefaultFont(primary);
+                baselineView.setDocumentStyleSheet(QStringLiteral(
+                    "body{margin:0;padding:0;color:#000000;background-color:#ffffff;font-family:sans-serif;}"
+                    "p{margin:0;padding:0;font-size:48px;line-height:normal;}"));
+                baselineView.setHtml(QStringLiteral("<html><body><p>%1</p></body></html>").arg(text));
+                baselineView.show();
+                QCoreApplication::processEvents();
+                const QImage image = baselineView.viewport()->grab().toImage();
+                for (int y = 0; y < image.height(); ++y)
+                {
+                    for (int x = 0; x < image.width(); ++x)
+                    {
+                        if (qGray(image.pixel(x, y)) < 128)
+                        {
+                            return y;
+                        }
+                    }
+                }
+                return -1;
+            };
+            const int latinTop = topInkRow(QStringLiteral("A"));
+            const int mixedTop = topInkRow(QStringLiteral("A、"));
+            check(latinTop >= 0 && mixedTop >= 0, QStringLiteral("the fallback baseline probes paint ink"));
+            check(qAbs(latinTop - mixedTop) <= 1,
+                  QStringLiteral("a mixed-script run keeps the primary-font baseline (latin top %1, mixed top %2)")
+                      .arg(latinTop)
+                      .arg(mixedTop));
+        }
+    }
 
     // A local image reports its decoded size to the layout engine.
     SuHtmlView imageView;

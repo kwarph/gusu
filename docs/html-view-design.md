@@ -120,6 +120,13 @@ targeting are handled by litehtml's own hit testing.
 
 - fonts: CSS family list to `QFont` (generic `monospace`/`serif`/`sans-serif` mapped to Qt font
   database/system fonts), size/weight/style/decoration, and `font_metrics`;
+- text: litehtml splits CJK text into individual characters and keeps Latin words intact, so a
+  run can mix the primary family with a fallback font. Painting uses the primary font's baseline
+  (`pos.y + QFontMetrics(font).ascent()`), which is the baseline litehtml laid the line out with.
+  QPainter's rectangle-aligned `drawText()` instead takes the baseline from the shaped run; a
+  fallback glyph such as CJK punctuation then moves the whole run down and its descenders are
+  clipped by litehtml's placement rectangle. Drawing at the baseline also lets fallback glyphs
+  paint outside the line box, as they do in a browser;
 - painting: text, solid/gradient backgrounds, bordered and rounded layers, images, list markers,
   checkbox/combobox markers, litehtml's overlay scrollbars (`draw_scrollbar`), clipping chains;
 - resources: `load_image()` resolves against the base URL and decodes **local files only**;
@@ -258,9 +265,9 @@ derive from the same heading list.
   (including formatted, blockquote/list and setext headings), raw HTML heading exclusion, BOM
   handling, code-block wrappers and decoded `codeBlocks` (entities too), empty input.
 - `gusu_html_view_test` — offscreen QApplication test: title and non-blank painted output, CJK
-  wrapping, local/remote images, selection/copy/clear, plain text, find count/whole-word/
-  highlight scrolling, id anchors + `scrollToAnchor`, synthetic anchor click, md4c -> HTML ->
-  litehtml end to end.
+  wrapping, mixed Latin/CJK fallback baseline, local/remote images, selection/copy/clear, plain
+  text, find count/whole-word/highlight scrolling, id anchors + `scrollToAnchor`, synthetic
+  anchor click, md4c -> HTML -> litehtml end to end.
 - `gusu_markdown_editor_plugin_test` — three view modes, rendered heading/table/code structure,
   palette stylesheet, painted preview pixels, code-copy link, image-click lightbox, resolved
   in-page and file links (preview content preserved), Outline navigation scrolling the preview,

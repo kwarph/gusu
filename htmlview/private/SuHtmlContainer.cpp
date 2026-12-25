@@ -407,7 +407,15 @@ void SuHtmlContainer::draw_text(litehtml::uint_ptr hdc, const char* text, const 
     applyClipping(painter, opt.clip);
     painter->setFont(*font);
     painter->setPen(resolveColor(opt.color));
-    painter->drawText(toRectF(opt.pos), 0, QString::fromUtf8(text));
+    // QPainter's rectangle-aligned drawText takes the baseline from the shaped run. When a Latin
+    // run contains a fallback glyph (CJK punctuation in mixed text), the fallback font's ascent
+    // moves that baseline down; the placement rectangle litehtml gives us only fits the primary
+    // font and then clips the descenders. litehtml laid the line out with the primary font
+    // metrics, so draw at that baseline and let fallback glyphs paint outside the line box.
+    const QFontMetrics metrics { *font };
+    painter->drawText(QPointF { static_cast<float>(opt.pos.x),
+                                static_cast<float>(opt.pos.y) + metrics.ascent() },
+                      QString::fromUtf8(text));
     painter->restore();
 }
 
