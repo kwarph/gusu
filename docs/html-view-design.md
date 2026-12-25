@@ -299,3 +299,11 @@ Always rebuild litehtml and `gusuhtmlview` together and re-run the tests. Pin a 
 `md_html_ex` rather than `md_html`. Keep those changes when updating the pin, and keep the md4c
 static target hidden: Qt6Gui links the system libmd4c, so unhidden md4c symbols can bind to the
 system parser and corrupt the extended heading detail ABI.
+
+litehtml also has a local patch: `render_inline_context.cpp` clamps `line_max_width` with a plain
+value comparison in `calc_intrinsic_size()` instead of the nested
+`std::max(0_px, line_max_width)`. MSVC 19.52 Release kept the reference to the temporary across
+the inline loop, and the final intrinsic-width update dereferenced an uninitialized pointer
+(0xC0000005 in `gusuhtmlview.dll`) whenever inline content was laid out on Windows. The result is
+unchanged; keep the patch when syncing `thirdparty/litehtml` (recorded in
+`thirdparty/litehtml/UPSTREAM`).

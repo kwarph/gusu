@@ -1,3 +1,9 @@
 upstream: https://github.com/litehtml/litehtml
 commit: 8e38959686ce431f3ee05c502d7b122c516be41b (2026-12-19)
 vendored: src/, include/, cmake/, doc/, CMakeLists.txt, LICENSE, README.md
+local changes:
+- src/render_inline_context.cpp: calc_intrinsic_size() clamps line_max_width with a plain value
+  comparison instead of the nested std::max(0_px, line_max_width). MSVC 19.52 Release kept the
+  reference to the temporary across the inline loop and the final intrinsic-width update
+  dereferenced an uninitialized pointer, crashing while laying out any inline content on Windows
+  (Markdown/HTML preview). The arithmetic result is unchanged.
