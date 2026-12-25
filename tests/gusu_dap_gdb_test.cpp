@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 // Optional integration smoke for the real DAP adapter: gdb -i=dap. Skips when GDB is missing
-// or older than 14. This is the regression test for GDB's delayed launch response: launch is
-// acknowledged only after configurationDone, so the client must send configurationDone without
-// waiting for the launch response.
+// or older than 14. GDB sends initialized before launch and GDB 15 starts the inferior as soon
+// as launch arrives, so the client must expose initialized first and send launch only when the
+// owner has configured breakpoints.
 
 #include "SuDapClient.h"
 
@@ -71,23 +71,25 @@ int main(int argc, char** argv)
         return 77;
     }
     const QString versionText = QString::fromUtf8(version.readAllStandardOutput());
-    const QRegularExpressionMatch match = QRegularExpression(QStringLiteral("GDB\\) (\\d+)")).match(versionText);
+    const QRegularExpressionMatch match = QRegularExpression(QStringLiteral("(\\d+)\\.\\d+")).match(versionText);
     if (!match.hasMatch() || match.captured(1).toInt() < 14)
     {
         QTextStream { stdout } << "skip: gdb 14 or newer is required for -i=dap\n";
         return 77;
     }
-
     SuDapClient client;
     bool adapterStarted = false;
+    bool initialized = false;
     bool sessionStarted = false;
     bool sessionEnded = false;
-    bool stopped = false;
     QStringList errors;
     QObject::connect(&client, &SuDapClient::adapterStarted, &client, [&adapterStarted]() { adapterStarted = true; });
+    QObject::connect(&client, &SuDapClient::initialized, &client, [&initialized](const QJsonObject&)
+    {
+        initialized = true;
+    });
     QObject::connect(&client, &SuDapClient::sessionStarted, &client, [&sessionStarted]() { sessionStarted = true; });
     QObject::connect(&client, &SuDapClient::sessionEnded, &client, [&sessionEnded](int, bool) { sessionEnded = true; });
-    QObject::connect(&client, &SuDapClient::stopped, &client, [&stopped](const QString&, const QJsonObject&) { stopped = true; });
     QObject::connect(&client, &SuDapClient::errorOccurred, &client, [&errors](const QString& message)
     {
         errors.append(message);
@@ -103,17 +105,23 @@ int main(int argc, char** argv)
 
     SuDebugLaunchRequest request;
     request.mode = SuDebugLaunchRequest::Mode::Launch;
-    request.program = QStringLiteral("/bin/true");
-    request.stopOnEntry = true;
+    // A short-lived program can exit before GDB answers configurationDone (GDB 15 starts the
+    // inferior on launch); a long sleep keeps the session alive long enough to observe the
+    // Running state without depending on stopOnEntry, which GDB 15 does not implement.
+    request.program = QStringLiteral("/bin/sleep");
+    request.arguments = { QStringLiteral("30") };
     client.startSession(request);
 
+    check(waitFor([&initialized]() { return initialized; }, 15000),
+          QStringLiteral("gdb sends initialized before launch"));
+    check(client.configurationBeforeLaunch(),
+          QStringLiteral("a GDB launch configures breakpoints before launch"));
+    check(client.launch(), QStringLiteral("the launch request is sent after configuration"));
     check(waitFor([&sessionStarted]() { return sessionStarted; }, 15000),
           QStringLiteral("the real gdb session reaches Running after configurationDone"));
     check(client.state() == SuDapClient::State::Running, QStringLiteral("the client state is Running"));
     check(!client.capabilities().isEmpty(), QStringLiteral("gdb capabilities were received"));
-    check(waitFor([&stopped]() { return stopped; }, 10000), QStringLiteral("gdb stops at entry"));
     check(errors.isEmpty(), QStringLiteral("gdb reports no adapter error: %1").arg(errors.join(QStringLiteral(" | "))));
-
     client.stop();
     check(waitFor([&sessionEnded]() { return sessionEnded; }, 5000), QStringLiteral("gdb disconnects cleanly"));
 

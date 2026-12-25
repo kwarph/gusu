@@ -76,6 +76,8 @@ public:
     void onEvent(const QJsonObject& message);
     void beginInitialize();
     void maybeRequestLaunch();
+    void maybeEmitInitialized();
+    void startGdbPreloadIfNeeded();
     void requestGdbPreload();
     void requestLaunch();
     void sendConfigurationDone();
@@ -107,6 +109,9 @@ public:
     bool shuttingDown { false };
     QString evaluateContext { QStringLiteral("repl") };
     bool gdbLike { false };
+    bool initializedReceived { false };
+    bool initializedEmitted { false };
+    bool launchRequestedByService { false };
     bool preloadPending { false };
     bool preloadAttempted { false };
 };
@@ -240,8 +245,21 @@ void SuDapClientPrivate::onEvent(const QJsonObject& message)
     if (event == QStringLiteral("initialized"))
     {
         capabilities = capabilities.isEmpty() ? body : capabilities;
-        emit owner->initialized(capabilities);
+        initializedReceived = true;
+        if (gdbLike)
+        {
+            maybeEmitInitialized();
+        }
+        else if (!initializedEmitted)
+        {
+            initializedEmitted = true;
+            emit owner->initialized(capabilities);
+        }
         maybeRequestLaunch();
+    }
+    else if (event == QStringLiteral("process"))
+    {
+        emit owner->processStarted();
     }
     else if (event == QStringLiteral("output"))
     {
@@ -362,19 +380,49 @@ void SuDapClientPrivate::maybeRequestLaunch()
     {
         return;
     }
-    // GDB's DAP adapter answers launch only after configurationDone, so the debuggee file is
-    // not loaded when the service sends its initial setBreakpoints. GDB 15 keeps those source
-    // breakpoints pending forever; load the symbol file first with a REPL evaluate. This is a
-    // no-op for LLDB and for adapters that reject the request; those continue to the launch
-    // immediately.
-    if (gdbLike && !preloadAttempted && launchRequest.mode == SuDebugLaunchRequest::Mode::Launch &&
-        !launchRequest.program.trimmed().isEmpty())
+    if (gdbLike)
     {
-        preloadAttempted = true;
-        requestGdbPreload();
-        return;
+        startGdbPreloadIfNeeded();
+        if (preloadPending)
+        {
+            return;
+        }
+        maybeEmitInitialized();
+        // GDB starts the inferior as soon as it receives launch (GDB 15) and sends initialized
+        // before launch. The owner configures breakpoints in between, so a GDB launch must wait
+        // for launch() rather than being sent here.
+        if (launchRequest.mode == SuDebugLaunchRequest::Mode::Launch &&
+            (!launchRequestedByService || !initializedEmitted))
+        {
+            return;
+        }
     }
     requestLaunch();
+}
+
+void SuDapClientPrivate::maybeEmitInitialized()
+{
+    if (!initializeResponded || !initializedReceived || initializedEmitted || preloadPending)
+    {
+        return;
+    }
+    initializedEmitted = true;
+    emit owner->initialized(capabilities);
+}
+
+void SuDapClientPrivate::startGdbPreloadIfNeeded()
+{
+    if (!gdbLike || preloadAttempted || preloadPending || launchRequest.mode != SuDebugLaunchRequest::Mode::Launch ||
+        launchRequest.program.trimmed().isEmpty())
+    {
+        return;
+    }
+    // GDB 15's DAP adapter does not run the `file` command until launch/configurationDone, and
+    // source breakpoints set before the executable is known stay pending. Load the symbol file
+    // with a REPL evaluate before the owner configures breakpoints. An adapter that rejects the
+    // request still gets the normal ordering.
+    preloadAttempted = true;
+    requestGdbPreload();
 }
 
 void SuDapClientPrivate::requestGdbPreload()
@@ -396,10 +444,12 @@ void SuDapClientPrivate::requestGdbPreload()
                      [this](bool, const QJsonObject&, const QString&)
     {
         preloadPending = false;
+        maybeEmitInitialized();
         maybeRequestLaunch();
     }))
     {
         preloadPending = false;
+        maybeEmitInitialized();
         maybeRequestLaunch();
     }
 }
@@ -630,8 +680,12 @@ bool SuDapClient::start(const SuDebugAdapterConfig& config, QString* error)
     impl->stopping = false;
     impl->evaluateContext = evaluateContextForProgram(config.program);
     impl->gdbLike = impl->evaluateContext == QLatin1String { "watch" };
+    impl->initializedReceived = false;
+    impl->initializedEmitted = false;
+    impl->launchRequestedByService = false;
     impl->preloadPending = false;
     impl->preloadAttempted = false;
+    impl->launchRequest = {};
     impl->state = State::Starting;
 
     SuProcessRunner::Command command;
@@ -709,6 +763,22 @@ void SuDapClient::setDeferConfiguration(bool defer)
 bool SuDapClient::deferConfiguration() const
 {
     return impl->deferConfiguration;
+}
+
+bool SuDapClient::configurationBeforeLaunch() const
+{
+    return impl && impl->gdbLike && impl->launchRequest.mode == SuDebugLaunchRequest::Mode::Launch;
+}
+
+bool SuDapClient::launch()
+{
+    if (!impl)
+    {
+        return false;
+    }
+    impl->launchRequestedByService = true;
+    impl->maybeRequestLaunch();
+    return impl->launchSent;
 }
 
 bool SuDapClient::setBreakpoints(const QString& path, const QList<SuBreakpoint>& breakpoints, ResponseHandler handler)

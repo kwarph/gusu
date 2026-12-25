@@ -107,25 +107,25 @@ Stopped -> Starting -> Initializing -> Configuring -> Running -> Terminated
    `linesStartAt1=true`, `columnsStartAt1=true`, `pathFormat=path`,
    `supportsRunInTerminalRequest=false`, `supportsStartDebuggingRequest=false` and
    `supportsVariableType=true`.
-3. Store the returned capabilities and send `launch`/`attach` as soon as the initialize response
-   arrives; **do not wait for the `initialized` event** here. Adapters differ: GDB sends
-   `initialized` before launch, while `lldb-dap` sends it only after the launch request, so
-   waiting for it first deadlocks LLDB. The `initialized` event is forwarded as
-   `initialized(capabilities)`; breakpoint configuration starts once the launch/attach request
-   has been sent, not when this event arrives.
-4. The service sets `deferConfiguration`, so the client emits `launchAccepted` after the
-   launch/attach request when the adapter advertises `supportsConfigurationDoneRequest`. The
-   service then applies breakpoints and sends `configurationDone`; GDB's DAP adapter answers
-   `launch` only after `configurationDone`, so the request is sent without waiting for the
-   launch response. GDB also returns the capability object directly in the initialize response
-   body (the client accepts both that and `{ "capabilities": ... }`).
-   Older GDB DAP adapters (reported with GDB 15.1) leave source breakpoints set before the
-   launch pending forever once the executable loads, because their DAP adapter defers the
-   `file` command until `configurationDone`. For a GDB-type adapter the client therefore
-   preloads the program with a `repl` evaluate
-   (`file "<program>"`) before sending `launch`; the service's `setBreakpoints` then resolve
-   immediately. The preload is best effort: an adapter that rejects it still gets the normal
-   launch/breakpoint sequence.
+3. Store the returned capabilities. A `GDB`-named adapter is launched in
+   configuration-before-launch mode (`SuDapClient::configurationBeforeLaunch()`): GDB sends
+   `initialized` right after the initialize response, and GDB 15 starts the inferior as soon as
+   it receives `launch`. The client first preloads the symbol file with a `repl` evaluate
+   (`file "<program>"`), holds the `initialized` event until that answer arrives, and emits
+   `initialized(capabilities)`. The service applies all breakpoints in that slot. Only after the
+   breakpoint requests finish does the service call `SuDapClient::launch()`; the client sends
+   `launch` and, when the adapter supports it, `configurationDone` immediately. GDB 18 delays
+   the `launch` response until `configurationDone` (the request is sent without waiting), while
+   GDB 15 answers `launch` immediately and may report a `stopped` event before the
+   `configurationDone` response; both orderings work. The preload is best effort: a rejected
+   evaluate still continues with the configured breakpoints.
+4. For other adapters the client sends `launch`/`attach` as soon as the initialize response
+   arrives, without waiting for `initialized`: `lldb-dap` sends `initialized` only after the
+   launch request, so waiting would deadlock. The service sets `deferConfiguration` for these
+   adapters; the client emits `launchAccepted` after the launch/attach request, the service
+   applies breakpoints and sends `configurationDone`, and the client keeps the session in
+   Configuring until that answer. GDB also returns the capability object directly in the
+   initialize response body (the client accepts both that and `{ "capabilities": ... }`).
 5. Dispatch `stopped`, `continued`, `output`, `terminated`, `exited` and `capabilities` events.
    Other DAP events are ignored. A `stopped` event uses its `threadId` to choose the stopped
    thread. Frame id 0 is a valid frame id.
@@ -183,6 +183,10 @@ environment by the adapter, not by a shell. No command string is ever passed thr
 first hit. The launch dialog defaults to this mode and keeps loader entry as an explicit
 option. The main breakpoint is sent only when the adapter advertises
 `supportsFunctionBreakpoints`.
+
+GDB 15's DAP launch implementation has no `stopOnEntry` field (it was added in GDB 16), so the
+loader-entry option is ignored by GDB 15; newer GDB, lldb-dap and other adapters implement it.
+The client still sends the standard field.
 
 The service resolves the adapter in this order:
 
@@ -247,7 +251,10 @@ On launch/configuring, when the adapter advertises `supportsConfigurationDoneReq
   whose last breakpoint was removed still receives an empty list so the adapter clears it;
 - send `setFunctionBreakpoints` with `main` when `stopAtMain` is set and the adapter supports
   function breakpoints;
-- send `configurationDone` after all `setBreakpoints` (and the main breakpoint) responses.
+- for a GDB launch, send `launch()` after all `setBreakpoints` (and the main breakpoint)
+  responses; the client then sends `configurationDone` immediately;
+- otherwise send `configurationDone` after all `setBreakpoints` (and the main breakpoint)
+  responses.
 
 Breakpoint edits during an active session are resent through the same path. The client does not
 send `setExceptionBreakpoints`.
@@ -307,9 +314,10 @@ DAP `output` events are category-tagged and routed by owner:
   for the debuggee's stderr. `OutputEvent.output` and the older `text` key are both accepted.
 - GDB prints its breakpoint/loader diagnostics on **stdout** (`No source file named ...`,
   `Breakpoint N ... pending.`, `No symbol table is loaded.`, `Function "..." not defined`).
-  `SuDebugServiceImpl` retags `stdout`/`stderr` as `console` before the session starts (the
-  inferior cannot run before `configurationDone`) and retags the known GDB prefixes during a
-  session, so they reach the Debugger Console instead of the program page.
+  `SuDebugServiceImpl` retags `stdout`/`stderr` as `console` until the debuggee exists: it uses
+  the DAP `process` event as well as `sessionStarted`, because GDB 15 starts the inferior on
+  `launch` before `configurationDone` is answered. It also retags the known GDB prefixes during
+  a session, so they reach the Debugger Console instead of the program page.
 - `SuDapClient` advertises `supportsVariableType`, so GDB fills `Variable.type` for locals and
   registers; it is what the Variables/Registers Type column shows.
 
@@ -376,13 +384,13 @@ so interactive stdin is not supported.
 
 - `gusu_dap_client_test`: a fake Python adapter speaking DAP over stdio; verifies framing,
   initialize/initialized ordering, launch and attach, request/response correlation, output and
-  stopped events, error responses, deferred configuration, the GDB symbol preload before
-  launch and adapter termination.
-- `gusu_dap_gdb_test`: real `gdb -i=dap` smoke test of the delayed launch/configurationDone
-  ordering and the symbol preload; skips when GDB is missing or older than 14.
+  stopped events, error responses, deferred configuration, the GDB configuration-before-launch
+  ordering, the symbol preload and adapter termination.
+- `gusu_dap_gdb_test`: real `gdb -i=dap` smoke test of the configuration-before-launch ordering
+  and the symbol preload; skips when GDB is missing or older than 14.
 - `gusu_debug_plugin_test`: real `gsdebugservice` with a fake adapter: session lifecycle,
-  breakpoints, the main function breakpoint, configurationDone, attach, project debugger
-  selection and the editor gutter anchors.
+  breakpoints, the main function breakpoint, configurationDone, attach, GDB configuration
+  before launch, project debugger selection and the editor gutter anchors.
 - `gusu_debug_session_test`: threads/frames/scopes/variables, per-thread stack cache, frame
   selection across threads, pointer/reference wrapping, evaluation, step/continue and
   generation-based invalidation.

@@ -55,7 +55,13 @@ public:
     /// Starts @p config but does not send any DAP request. False is a setup error.
     bool start(const SuDebugAdapterConfig& config, QString* error = nullptr);
 
-    /// Sends initialize and, after the adapter's initialized event, launch/attach.
+    /**
+     * @brief Sends initialize and then drives the adapter's startup.
+     * @details For most adapters this sends launch/attach automatically. For a GDB launch the
+     * client instead holds the `initialized` event until the symbol-file preload finishes,
+     * forwards it, and waits for the owner to call launch() after configuring breakpoints. GDB
+     * 15 starts the inferior as soon as launch arrives, so breakpoints must be sent first.
+     */
     void startSession(const SuDebugLaunchRequest& request);
 
     /// Sends one request; false when the adapter is not running. A null handler is allowed for
@@ -64,12 +70,23 @@ public:
 
     /**
      * @brief Keeps the session in Configuring after launch/attach until configurationDone().
-     * @details SuDebugService uses this to send the breakpoints between launch and
-     * configurationDone. The default path leaves it false and sends configurationDone
-     * automatically when the adapter supports it.
+     * @details SuDebugService uses this for adapters that send `initialized` after launch
+     * (lldb-dap): it sends the breakpoints between launch and configurationDone. GDB launches set
+     * this false because their breakpoints are sent before launch(); configurationDone is sent
+     * immediately after the launch request.
      */
     void setDeferConfiguration(bool defer);
     bool deferConfiguration() const;
+
+    /// True when the adapter needs breakpoints configured before launch() (GDB launch).
+    bool configurationBeforeLaunch() const;
+
+    /**
+     * @brief Sends the waiting launch/attach request.
+     * @details Only needed for adapters with configurationBeforeLaunch(); the owner calls it
+     * after its breakpoint requests have been answered. Returns whether launch was sent.
+     */
+    bool launch();
 
     /// Sends one source's enabled breakpoints; an empty list clears that source.
     bool setBreakpoints(const QString& path, const QList<SuBreakpoint>& breakpoints, ResponseHandler handler = {});
@@ -115,12 +132,19 @@ public:
 
 signals:
     void adapterStarted();
+
+    /// Emitted once after initialize. For a GDB launch it is held until the symbol-file preload
+    /// finishes, so listeners may set breakpoints and then call launch().
     void initialized(const QJsonObject& capabilities);
 
-    /// Emitted after launch/attach succeeded while deferConfiguration() is true; the service
+    /// Emitted after launch/attach was sent while deferConfiguration() is true; the service
     /// should send breakpoints and then configurationDone().
     void launchAccepted();
     void sessionStarted();
+
+    /// The adapter reported that the debuggee process exists; stdout/stderr can now be the
+    /// debuggee's (GDB also prints diagnostics there, which the service filters).
+    void processStarted();
 
     /// The adapter answered setBreakpoints; @p verified is its `breakpoints` array.
     void breakpointsSet(const QString& path, const QJsonArray& verified);

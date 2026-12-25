@@ -245,6 +245,73 @@ int main(int argc, char** argv)
     }),
           QStringLiteral("the attach session stops"));
 
+    // GDB sends initialized before launch and starts the inferior as soon as launch arrives.
+    // The service must therefore send both source and main breakpoints before launch; the
+    // preload evaluate has to precede them so the symbols are known.
+    {
+        const QString wrapperPath = directory.path() + QStringLiteral("/gdb-fake");
+        QFile wrapper { wrapperPath };
+        check(wrapper.open(QIODevice::WriteOnly | QIODevice::Truncate),
+              QStringLiteral("the GDB-named adapter wrapper is writable"));
+        wrapper.write(QStringLiteral("#!/bin/sh\nexec \"%1\" \"%2\" --echo-evaluate \"$@\"\n")
+                          .arg(python, script)
+                          .toUtf8());
+        wrapper.close();
+        check(QFile::setPermissions(wrapperPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner |
+                                                     QFileDevice::ExeOwner),
+              QStringLiteral("the GDB-named adapter wrapper is executable"));
+
+        settings.setValue(QStringLiteral("gusu/debug/adapter"), wrapperPath);
+        settings.setValue(QStringLiteral("gusu/debug/adapterArguments"), QStringList {});
+        settings.sync();
+
+        service->breakpoints()->clear();
+        const QString gdbBreakpointId = service->breakpoints()->addBreakpoint(sourcePath, 3);
+        sessionStarted = false;
+        sessionEnded = false;
+        output.clear();
+        errors.clear();
+
+        SuDebugLaunchRequest gdbRequest;
+        gdbRequest.mode = SuDebugLaunchRequest::Mode::Launch;
+        gdbRequest.program = QStringLiteral("/bin/true");
+        gdbRequest.workingDirectory = directory.path();
+        gdbRequest.stopAtMain = true;
+        check(service->startSession(nullptr, gdbRequest), QStringLiteral("the GDB-ordered session starts"));
+        check(waitFor(
+                  [&]()
+        {
+            return sessionStarted && output.join(QString()).contains(QStringLiteral("configured"));
+        }),
+              QStringLiteral("the GDB-ordered session reaches Running"));
+
+        const QString order = output.join(QString());
+        const int preloadIndex = order.indexOf(QStringLiteral("evaluate file"));
+        const int breakpointIndex = order.indexOf(QStringLiteral("breakpoints 1"));
+        const int functionIndex = order.indexOf(QStringLiteral("function breakpoints 1 main"));
+        const int launchIndex = order.indexOf(QStringLiteral("fake launch started"));
+        check(preloadIndex >= 0 && breakpointIndex >= 0 && preloadIndex < breakpointIndex,
+              QStringLiteral("the GDB symbol preload precedes breakpoints: %1").arg(order));
+        check(breakpointIndex >= 0 && functionIndex >= 0 && launchIndex >= 0 &&
+                  breakpointIndex < launchIndex && functionIndex < launchIndex,
+              QStringLiteral("the service sends source and main breakpoints before launch: %1").arg(order));
+        check(errors.isEmpty(), QStringLiteral("the GDB-ordered session reports no error: %1")
+                                    .arg(errors.join(QStringLiteral(" | "))));
+
+        service->stopSession();
+        check(waitFor(
+                  [&sessionEnded]()
+        {
+            return sessionEnded;
+        }),
+              QStringLiteral("the GDB-ordered session stops"));
+        service->breakpoints()->removeBreakpoint(gdbBreakpointId);
+
+        settings.setValue(QStringLiteral("gusu/debug/adapter"), python);
+        settings.setValue(QStringLiteral("gusu/debug/adapterArguments"), QStringList { script });
+        settings.sync();
+    }
+
     // A project's Debugger page selection reaches the service without gusu/debug/adapter:
     // the request carries the scope and the entry id from GusuProject.ini.
     settings.remove(QStringLiteral("gusu/debug/adapter"));

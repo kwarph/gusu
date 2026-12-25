@@ -338,8 +338,9 @@ int main(int argc, char** argv)
         check(errors.isEmpty(), QStringLiteral("the automatic close reports no error"));
     }
 
-    // A GDB-type adapter loads the executable through the preload evaluate before launch, so
-    // source breakpoints sent after the launch request verify on GDB 15 too.
+    // A GDB-type launch waits for the symbol-file preload and forwards initialized before the
+    // owner sends launch, so source breakpoints can be configured first (GDB 15 starts the
+    // inferior as soon as launch arrives).
     {
         QTemporaryDir wrapperDirectory;
         const QString wrapperPath = wrapperDirectory.path() + QStringLiteral("/gdb");
@@ -355,8 +356,14 @@ int main(int argc, char** argv)
               QStringLiteral("the GDB-named wrapper is executable"));
 
         SuDapClient client;
+        bool initialized = false;
         bool sessionStarted = false;
         QStringList output;
+        QObject::connect(&client, &SuDapClient::initialized, &client, [&client, &initialized](const QJsonObject&)
+        {
+            initialized = true;
+            client.launch();
+        });
         QObject::connect(&client, &SuDapClient::sessionStarted, &client, [&sessionStarted]()
         {
             sessionStarted = true;
@@ -372,10 +379,12 @@ int main(int argc, char** argv)
         SuDebugLaunchRequest request;
         request.program = QStringLiteral("/bin/true");
         client.startSession(request);
+        check(client.configurationBeforeLaunch(),
+              QStringLiteral("a GDB launch waits for breakpoint configuration before launch"));
         check(waitFor(
-                  [&sessionStarted]()
+                  [&initialized, &sessionStarted]()
         {
-            return sessionStarted;
+            return initialized && sessionStarted;
         }),
               QStringLiteral("the preload adapter reaches Running"));
         int preloadIndex = -1;
@@ -391,7 +400,7 @@ int main(int argc, char** argv)
                 launchIndex = index;
             }
         }
-        check(preloadIndex >= 0 && (launchIndex < 0 || preloadIndex < launchIndex),
+        check(preloadIndex >= 0 && launchIndex >= 0 && preloadIndex < launchIndex,
               QStringLiteral("GDB preloads the symbol file before launch: %1")
                   .arg(output.join(QStringLiteral(" | "))));
         client.stop();

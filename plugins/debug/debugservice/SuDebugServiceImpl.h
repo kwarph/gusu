@@ -57,11 +57,13 @@ private:
     QSet<QString> mSentBreakpointPaths;
     int mPendingBreakpointRequests { 0 };
     bool mConfigureAfterBreakpoints { false };
+    bool mLaunchAfterBreakpoints { false };
     bool mStopAtMain { false };
     bool mApplying { false };
     bool mDirty { false };
     bool mRelaunchPending { false };
     bool mSessionRunning { false };
+    bool mInferiorStarted { false };
     SuBuildGate* mLaunchGate { nullptr };
 };
 

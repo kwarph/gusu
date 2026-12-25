@@ -219,11 +219,24 @@ bool SuDebugServiceImpl::startSession(QWidget* origin, const SuDebugLaunchReques
     mSentBreakpointPaths.clear();
     mPendingBreakpointRequests = 0;
     mConfigureAfterBreakpoints = false;
+    mLaunchAfterBreakpoints = false;
     mStopAtMain = request.mode == SuDebugLaunchRequest::Mode::Launch && request.stopAtMain;
     mApplying = false;
     mDirty = false;
     mSessionRunning = false;
+    mInferiorStarted = false;
 
+    connect(client, &SuDapClient::initialized, this, [this]()
+    {
+        if (!mClient || !mClient->configurationBeforeLaunch() || mLaunchAfterBreakpoints)
+        {
+            return;
+        }
+        // GDB sends initialized before launch and starts the inferior as soon as launch arrives.
+        // Configure the breakpoints now; finishConfiguration() sends the deferred launch.
+        mLaunchAfterBreakpoints = true;
+        applyBreakpoints(false);
+    });
     connect(client, &SuDapClient::launchAccepted, this, [this]()
     {
         applyBreakpoints(true);
@@ -238,6 +251,12 @@ bool SuDebugServiceImpl::startSession(QWidget* origin, const SuDebugLaunchReques
     connect(client, &SuDapClient::output, this, [this](const QString& category, const QString& text)
     {
         emit output(outputCategory(category, text), text);
+    });
+    connect(client, &SuDapClient::processStarted, this, [this]()
+    {
+        // GDB 15 starts the inferior on launch, before configurationDone is answered, so a
+        // debuggee's first output can precede sessionStarted().
+        mInferiorStarted = true;
     });
     connect(client, &SuDapClient::stopped, this, [this](const QString& reason, const QJsonObject&)
     {
@@ -263,11 +282,13 @@ bool SuDebugServiceImpl::startSession(QWidget* origin, const SuDebugLaunchReques
         }
         mSentBreakpointPaths.clear();
         mPendingBreakpointRequests = 0;
+        mLaunchAfterBreakpoints = false;
         mStopAtMain = false;
         mApplying = false;
         mDirty = false;
         mOriginWindowId.clear();
         mSessionRunning = false;
+        mInferiorStarted = false;
         if (mClient)
         {
             mClient->deleteLater();
@@ -276,7 +297,6 @@ bool SuDebugServiceImpl::startSession(QWidget* origin, const SuDebugLaunchReques
         startPendingRelaunch();
     });
 
-    client->setDeferConfiguration(true);
     QString error;
     if (!client->start(config, &error))
     {
@@ -287,6 +307,9 @@ bool SuDebugServiceImpl::startSession(QWidget* origin, const SuDebugLaunchReques
     }
     emit sessionStarting();
     client->startSession(request);
+    // GDB launches need breakpoints before launch; adapters that send initialized after launch
+    // (lldb-dap) keep the deferred configuration path.
+    client->setDeferConfiguration(!client->configurationBeforeLaunch());
     mLastRequest = request;
     return true;
 }
@@ -374,9 +397,9 @@ QString SuDebugServiceImpl::outputCategory(const QString& category, const QStrin
         return category;
     }
 
-    // Before configurationDone the inferior has not run yet, so stdout/stderr cannot be the
-    // debuggee's: they are GDB's breakpoint/loader diagnostics.
-    if (!mSessionRunning)
+    // GDB 15 starts the inferior on launch, before configurationDone is answered, so use the DAP
+    // process event as the second "the debuggee exists" signal.
+    if (!mSessionRunning && !mInferiorStarted)
     {
         return QStringLiteral("console");
     }
@@ -511,6 +534,21 @@ void SuDebugServiceImpl::finishConfiguration()
 {
     if (!mClient || !mClient->isRunning())
     {
+        return;
+    }
+    if (mLaunchAfterBreakpoints)
+    {
+        // A breakpoint edit made while the requests were in flight must be sent before the
+        // inferior starts; onBreakpointRequestFinished() will apply it first.
+        if (mDirty)
+        {
+            return;
+        }
+        mLaunchAfterBreakpoints = false;
+        if (!mClient->launch())
+        {
+            reportError(tr("The debug adapter is not ready for the launch request."));
+        }
         return;
     }
     if (mConfigureAfterBreakpoints)

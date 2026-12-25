@@ -78,12 +78,15 @@ int main(int argc, char** argv)
         return 77;
     }
     const QRegularExpressionMatch match =
-        QRegularExpression(QStringLiteral("GDB\\) (\\d+)")).match(QString::fromUtf8(version.readAllStandardOutput()));
+        QRegularExpression(QStringLiteral("(\\d+)\\.\\d+")).match(QString::fromUtf8(version.readAllStandardOutput()));
     if (!match.hasMatch() || match.captured(1).toInt() < 14)
     {
         QTextStream { stdout } << "skip: gdb 14 or newer is required for -i=dap\n";
         return 77;
     }
+    // GDB 15's DAP launch has no stopOnEntry option (it was added in GDB 16); the launch simply
+    // ignores that field. Stop at entry is exercised on adapters that implement it.
+    const bool supportsStopOnEntry = match.captured(1).toInt() >= 16;
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
     check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsdebugservice.so")),
@@ -129,32 +132,40 @@ int main(int argc, char** argv)
     });
 
     service->breakpoints()->clear();
-    SuDebugLaunchRequest request;
-    request.mode = SuDebugLaunchRequest::Mode::Launch;
-    request.program = QStringLiteral("/bin/true");
-    request.stopOnEntry = true;
-    check(service->startSession(nullptr, request), QStringLiteral("the service starts a real gdb session"));
-    check(waitFor(
-              [&started]()
+    if (supportsStopOnEntry)
     {
-        return started;
-    }, 15000),
-          QStringLiteral("the service session starts after configurationDone"));
-    check(waitFor(
-              [&stopped]()
-    {
-        return stopped;
-    }, 10000),
-          QStringLiteral("gdb stops at entry through the service"));
-    check(errors.isEmpty(), QStringLiteral("the service reports no error: %1").arg(errors.join(QStringLiteral(" | "))));
+        SuDebugLaunchRequest request;
+        request.mode = SuDebugLaunchRequest::Mode::Launch;
+        request.program = QStringLiteral("/bin/true");
+        request.stopOnEntry = true;
+        check(service->startSession(nullptr, request), QStringLiteral("the service starts a real gdb session"));
+        check(waitFor(
+                  [&started]()
+        {
+            return started;
+        }, 15000),
+              QStringLiteral("the service session starts after configurationDone"));
+        check(waitFor(
+                  [&stopped]()
+        {
+            return stopped;
+        }, 10000),
+              QStringLiteral("gdb stops at entry through the service"));
+        check(errors.isEmpty(),
+              QStringLiteral("the service reports no error: %1").arg(errors.join(QStringLiteral(" | "))));
 
-    service->stopSession();
-    check(waitFor(
-              [&ended]()
+        service->stopSession();
+        check(waitFor(
+                  [&ended]()
+        {
+            return ended;
+        }, 5000),
+              QStringLiteral("the real session ends"));
+    }
+    else
     {
-        return ended;
-    }, 5000),
-          QStringLiteral("the real session ends"));
+        QTextStream { stdout } << "skip: gdb 15's DAP has no stopOnEntry option\n";
+    }
 
     // A debuggee that runs to completion must close the session without an explicit Stop.
     started = false;
