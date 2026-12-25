@@ -505,8 +505,9 @@ void SuDapClientPrivate::requestLaunch()
         return;
     }
 
-    // GDB answers launch only after configurationDone. Breakpoint clients therefore have to
-    // send their configuration immediately after the launch request, not after its response.
+    // GDB 18 answers launch only after configurationDone, so configuration must not wait for the
+    // launch response. GDB 15 answers launch immediately and starts the inferior; a GDB launch
+    // therefore configures its breakpoints before reaching this point.
     if (capabilities.value(QStringLiteral("supportsConfigurationDoneRequest")).toBool())
     {
         if (deferConfiguration)

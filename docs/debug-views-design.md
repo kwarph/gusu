@@ -123,8 +123,9 @@ view that identifies the session.
 - GDB prints its own breakpoint/loader diagnostics on **stdout** (`No source file named ...`,
   `Breakpoint N ... pending.`, `No symbol table is loaded.`, `Function "..." not defined`), so
   category alone cannot separate them from the program's output. `SuDebugServiceImpl` routes
-  `stdout`/`stderr` to the Debugger Console while the session has not started (the inferior
-  cannot run before `configurationDone`) and keeps the known GDB diagnostic prefixes out of the
+  `stdout`/`stderr` to the Debugger Console until the debuggee exists, using both
+  `sessionStarted` and the DAP `process` event (GDB 15 starts the inferior on launch, before
+  `configurationDone` is answered), and keeps the known GDB diagnostic prefixes out of the
   program page during a session.
 - No new service is involved: the Run host is the UI aggregator for process output. A normal
   Run has no debug session and its process output keeps its category.
