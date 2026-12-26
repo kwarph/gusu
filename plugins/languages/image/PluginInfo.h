@@ -3,7 +3,7 @@
 
 #pragma once
 
-#define QCW_PLUGIN_VERSION "0.1.0"
+#define QCW_PLUGIN_VERSION "0.1.1"
 #define QCW_PLUGIN_PROVIDER "Cheng Lei <kwarph@users.noreply.github.com>"
 #define QCW_PLUGIN_UPDATE_TIME "2026-12-19 16:20:00 CST"
 #define QCW_PLUGIN_DESCRIPTION "Image viewer editor"

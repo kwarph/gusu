@@ -3,6 +3,32 @@
 All notable changes are recorded here. gusu follows a simple pre-1.0 version series; the current
 release is the `0.1.x` public preview.
 
+## [0.1.1] - preview
+
+### Added
+
+- Per-editor zoom via Ctrl++/Ctrl+=, Ctrl+-, Ctrl+0 and Ctrl+wheel, with a status-bar percentage
+  that resets to 100% when clicked.
+- Word wrap with a continuation marker in the line-number gutter and Word Wrap toggles on the
+  main tool bar, the console/run-console and diff top-right tool bars, and the Edit menu;
+  consoles and the unified diff follow the setting, while side-by-side diff stays unwrapped for
+  row alignment.
+- Show Whitespace: spaces and tabs render as visible glyphs, toggled from the main tool bar,
+  Edit menu and Preferences.
+
+### Fixed
+
+- Avoided an MSVC 19.52 Release crash while laying out inline content in the Markdown/HTML
+  preview (the litehtml intrinsic-width workaround).
+- Draw Markdown/HTML preview text on litehtml's baseline so mixed-script runs stay aligned.
+- Fixed editor, preview, completion and debug issues found during 0.1.0 validation: Markdown
+  preview selection colors and bold headings, block-comment fold previews, same-line YAML folds,
+  LSP completion generation, selection highlight damage and GDB 15 breakpoint configuration.
+
+### Changed
+
+- CI uses Node.js 24-compatible action releases.
+
 ## [0.1.0] - preview
 
 ### Added

@@ -8,6 +8,7 @@
 #include "SuProject.h"
 #include "SuProjectManager.h"
 #include "SuServices.h"
+#include "SuVersion.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -1992,7 +1993,8 @@ QJsonObject SuLspSessionService::initializeParams(const Session* session) const
     QJsonObject params;
     params.insert(QStringLiteral("processId"), static_cast<qint64>(QCoreApplication::applicationPid()));
     params.insert(QStringLiteral("clientInfo"), QJsonObject { { QStringLiteral("name"), QStringLiteral("gusu") },
-                                                              { QStringLiteral("version"), QStringLiteral("0.1.0") } });
+                                                              { QStringLiteral("version"),
+                                                                QString::fromLatin1(gusuVersion()) } });
     params.insert(QStringLiteral("capabilities"), capabilities);
     params.insert(QStringLiteral("trace"), QStringLiteral("off"));
 

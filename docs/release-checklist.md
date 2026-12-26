@@ -62,7 +62,7 @@ history.
   `main` there.
 - [ ] Enable GitHub Pages with **Source: GitHub Actions**, then allow the `docs` workflow to
   publish the manual.
-- [ ] Push a `v0.1.0` tag to trigger `.github/workflows/release.yml`; review the generated
+- [ ] Push a `v0.1.1` tag to trigger `.github/workflows/release.yml`; review the generated
   prerelease notes and both the Linux and Windows packages before announcing the release.
 - [ ] Confirm the QCW submodule setup documented in [README](../README.md) and
   [Getting started](manual/getting-started.md) works for a fresh clone. The nested

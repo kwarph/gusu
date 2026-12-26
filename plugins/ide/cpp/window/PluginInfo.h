@@ -3,7 +3,7 @@
 
 #pragma once
 
-#define QCW_PLUGIN_VERSION "0.1.0"
+#define QCW_PLUGIN_VERSION "0.1.1"
 #define QCW_PLUGIN_PROVIDER "Cheng Lei <kwarph@users.noreply.github.com>"
 #define QCW_PLUGIN_UPDATE_TIME "2026-11-15 14:43:00 CST"
 #define QCW_PLUGIN_DESCRIPTION "The main window of Gusu C/C++ IDE"
