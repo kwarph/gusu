@@ -4,6 +4,7 @@
 // The JSON editor plugin: file-type claims, the SuJsonEditor view, highlighting, folding,
 // comment-action policy and the snapshot provider.
 
+#include "TestPluginPaths.h"
 #include "SuEditor.h"
 #include "SuEditorService.h"
 #include "SuEditorTheme.h"
@@ -99,11 +100,11 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgseditorservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gseditorservice")),
           QStringLiteral("the editor service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsjsoneditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsjsoneditor")),
           QStringLiteral("the JSON plugin loads"));
 
     QString error;

@@ -3,6 +3,7 @@
 
 // The Processes view plugin: registry rows and the Stop/Kill actions that reach the producer.
 
+#include "TestPluginPaths.h"
 #include "SuProcessRegistry.h"
 #include "SuProcessViewTypes.h"
 
@@ -34,7 +35,7 @@ void check(bool condition, const QString& message)
 int main(int argc, char** argv)
 {
     QApplication app { argc, argv };
-    check(QcwPluginLoader::loadPlugin(QStringLiteral(GUSU_PLUGIN_DIR "/libgsprocessesview.so")),
+    check(loadGusuTestPlugin(QStringLiteral(GUSU_PLUGIN_DIR "/gsprocessesview")),
           QStringLiteral("the Processes plugin loads"));
 
     auto* creator = QcwPluginManager::instance()->getPluginT<QcwViewCreator>(QString(SuProcessViewTypes::Processes));

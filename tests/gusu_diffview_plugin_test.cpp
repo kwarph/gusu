@@ -4,6 +4,7 @@
 // The gsdiffview plugin: service registration, the view creator, multi-instance tabs, file
 // loading and the Compare Files command metadata.
 
+#include "TestPluginPaths.h"
 #include "SuDiffModel.h"
 #include "SuDiffService.h"
 #include "SuDiffView.h"
@@ -66,7 +67,7 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsdiffview.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsdiffview")),
           QStringLiteral("the diffview plugin loads"));
 
     QString error;
@@ -150,7 +151,7 @@ int main(int argc, char** argv)
 
     // A C++ file is coloured by the editor plugin that owns the suffix, even though the diff
     // service, not the editor, produced the view.
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscppeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gscppeditor")),
           QStringLiteral("the C++ editor plugin loads for the suffix mapping"));
     const QString cppLeftPath = directory.path() + QStringLiteral("/alpha.cpp");
     const QString cppRightPath = directory.path() + QStringLiteral("/beta.cpp");

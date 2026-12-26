@@ -4,6 +4,7 @@
 // Artifact scanner: native executable detection, pruning, configuration grouping.
 
 #include "SuBuildArtifactScanner.h"
+#include "TestTools.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -85,19 +86,25 @@ int main(int argc, char** argv)
         return 1;
     }
 
-    const QByteArray elf = QByteArrayLiteral("\x7f"
-                                             "ELF");
     const QDir root { temporary.path() };
     const QString debugRoot = root.filePath(QStringLiteral("build/debug"));
     const QString releaseRoot = root.filePath(QStringLiteral("build/release"));
 
-    check(writeFile(QDir { debugRoot }.filePath(QStringLiteral("bin/app")), elf, true),
-          QStringLiteral("debug app is written"));
-    check(writeFile(QDir { debugRoot }.filePath(QStringLiteral("bin/app_test")), elf, true),
-          QStringLiteral("debug test is written"));
-    check(writeFile(QDir { debugRoot }.filePath(QStringLiteral("lib/libfoo.so")), elf, true),
+    const QString debugApp =
+        gusuTestInstallTool(QDir { debugRoot }.filePath(QStringLiteral("bin")), QStringLiteral("app"));
+    const QString debugTest =
+        gusuTestInstallTool(QDir { debugRoot }.filePath(QStringLiteral("bin")), QStringLiteral("app_test"));
+    check(!debugApp.isEmpty(), QStringLiteral("debug app is written"));
+    check(!debugTest.isEmpty(), QStringLiteral("debug test is written"));
+    check(writeFile(QDir { debugRoot }.filePath(QStringLiteral("lib/libfoo.so")),
+                    QByteArrayLiteral("\x7f"
+                                      "ELF"),
+                    true),
           QStringLiteral("shared library is written"));
-    check(writeFile(QDir { debugRoot }.filePath(QStringLiteral("CMakeFiles/probe")), elf, true),
+    check(writeFile(QDir { debugRoot }.filePath(QStringLiteral("CMakeFiles/probe")),
+                    QByteArrayLiteral("\x7f"
+                                      "ELF"),
+                    true),
           QStringLiteral("CMake probe is written"));
     check(writeFile(QDir { debugRoot }.filePath(QStringLiteral("scripts/run.sh")),
                     QByteArrayLiteral("#!/bin/sh\nexit 0\n"), true),
@@ -105,8 +112,9 @@ int main(int argc, char** argv)
     check(writeFile(QDir { debugRoot }.filePath(QStringLiteral("bin/notes.txt")),
                     QByteArrayLiteral("not an executable\n"), false),
           QStringLiteral("plain file is written"));
-    check(writeFile(QDir { releaseRoot }.filePath(QStringLiteral("bin/app")), elf, true),
-          QStringLiteral("release app is written"));
+    const QString releaseApp =
+        gusuTestInstallTool(QDir { releaseRoot }.filePath(QStringLiteral("bin")), QStringLiteral("app"));
+    check(!releaseApp.isEmpty(), QStringLiteral("release app is written"));
 
     QString error;
     const QList<SuBuildArtifact> debug = SuBuildArtifactScanner::scan(
@@ -114,10 +122,8 @@ int main(int argc, char** argv)
     check(error.isEmpty(), QStringLiteral("debug scan has no error"));
     check(debug.size() == 2, QStringLiteral("debug scan finds only native executables"));
     const QStringList debugNames = paths(debug);
-    check(debugNames.contains(QDir { debugRoot }.filePath(QStringLiteral("bin/app"))),
-          QStringLiteral("debug app is found"));
-    check(debugNames.contains(QDir { debugRoot }.filePath(QStringLiteral("bin/app_test"))),
-          QStringLiteral("debug test is found"));
+    check(debugNames.contains(debugApp), QStringLiteral("debug app is found"));
+    check(debugNames.contains(debugTest), QStringLiteral("debug test is found"));
     check(!debugNames.contains(QDir { debugRoot }.filePath(QStringLiteral("lib/libfoo.so"))),
           QStringLiteral("shared library is excluded"));
     check(!debugNames.contains(QDir { debugRoot }.filePath(QStringLiteral("CMakeFiles/probe"))),
@@ -137,8 +143,7 @@ int main(int argc, char** argv)
     check(release.size() == 1, QStringLiteral("release scan finds one executable"));
     if (!release.isEmpty())
     {
-        check(release.first().path == QDir { releaseRoot }.filePath(QStringLiteral("bin/app")),
-              QStringLiteral("release app path is correct"));
+        check(release.first().path == releaseApp, QStringLiteral("release app path is correct"));
         check(release.first().configurationId == QStringLiteral("release"),
               QStringLiteral("release configuration is assigned"));
         check(release.first().configurationLabel == QStringLiteral("Release"),
@@ -146,10 +151,12 @@ int main(int argc, char** argv)
     }
 
     const QString multiRoot = root.filePath(QStringLiteral("multi"));
-    check(writeFile(QDir { multiRoot }.filePath(QStringLiteral("Debug/app")), elf, true),
-          QStringLiteral("multi-config debug app is written"));
-    check(writeFile(QDir { multiRoot }.filePath(QStringLiteral("Release/app")), elf, true),
-          QStringLiteral("multi-config release app is written"));
+    const QString multiDebug =
+        gusuTestInstallTool(QDir { multiRoot }.filePath(QStringLiteral("Debug")), QStringLiteral("app"));
+    const QString multiRelease =
+        gusuTestInstallTool(QDir { multiRoot }.filePath(QStringLiteral("Release")), QStringLiteral("app"));
+    check(!multiDebug.isEmpty(), QStringLiteral("multi-config debug app is written"));
+    check(!multiRelease.isEmpty(), QStringLiteral("multi-config release app is written"));
     const QList<SuBuildArtifact> multi = SuBuildArtifactScanner::scan(
         requestFor(temporary.path(), QStringLiteral("debug"), multiRoot), &error);
     check(multi.size() == 2, QStringLiteral("multi-config scan finds both configurations"));
@@ -163,8 +170,8 @@ int main(int argc, char** argv)
 
     check(!SuBuildArtifactScanner::isNativeExecutable(QDir { debugRoot }.filePath(QStringLiteral("scripts/run.sh"))),
           QStringLiteral("script does not pass the native executable check"));
-    check(SuBuildArtifactScanner::isNativeExecutable(QDir { debugRoot }.filePath(QStringLiteral("bin/app"))),
-          QStringLiteral("ELF executable passes the native executable check"));
+    check(SuBuildArtifactScanner::isNativeExecutable(debugApp),
+          QStringLiteral("a native executable passes the native executable check"));
 
     if (failures == 0)
     {

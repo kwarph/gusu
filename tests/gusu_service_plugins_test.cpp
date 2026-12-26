@@ -44,15 +44,12 @@ int main(int argc, char** argv)
 
     SuServices::resetForTesting();
 
-    check(loadGusuTestPlugin(QStringLiteral("libgsbuildservice.so")),
-          QStringLiteral("the build service plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gsbuildservice")), QStringLiteral("the build service plugin loads"));
     check(preferencesManager->getPage(QStringLiteral("build")) == nullptr,
           QStringLiteral("the build service no longer registers a generic Build & Run page"));
 
-    check(loadGusuTestPlugin(QStringLiteral("libgscppcmakebuild.so")),
-          QStringLiteral("the CMake build-system plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscpptoolchain.so")),
-          QStringLiteral("the C/C++ toolchain plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscppcmakebuild")), QStringLiteral("the CMake build-system plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscpptoolchain")), QStringLiteral("the C/C++ toolchain plugin loads"));
     check(preferencesManager->getPage(QStringLiteral("cpp/build/systems/cmake")) != nullptr,
           QStringLiteral("the CMake plugin registers its own preferences page"));
     check(preferencesManager->getPage(QStringLiteral("cpp/build/toolchains")) != nullptr,
@@ -65,12 +62,10 @@ int main(int argc, char** argv)
     }
     check(foundCppProvider, QStringLiteral("the C/C++ toolchain provider is registered"));
 
-    check(loadGusuTestPlugin(QStringLiteral("libgseditorservice.so")),
-          QStringLiteral("the editor service plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscppclangd.so")),
-          QStringLiteral("the language service plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgsrunservice.so")), QStringLiteral("the run service plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgsvcsservice.so")), QStringLiteral("the VCS service plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gseditorservice")), QStringLiteral("the editor service plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscppclangd")), QStringLiteral("the language service plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gsrunservice")), QStringLiteral("the run service plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gsvcsservice")), QStringLiteral("the VCS service plugin loads"));
     check(preferencesManager->getPage(QStringLiteral("appearance/version-control")) != nullptr,
           QStringLiteral("the VCS plugin registers the Colors page"));
 

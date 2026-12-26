@@ -10,6 +10,7 @@
 #include "SuRunConsole.h"
 #include "SuRunConsoleHost.h"
 #include "SuRunServiceImpl.h"
+#include "TestTools.h"
 
 #include "SuServices.h"
 #include "SuWindow.h"
@@ -40,17 +41,17 @@ void check(bool condition, const QString& message)
     }
 }
 
-SuRunRequest requestFor(const QString& script, const QString& workingDirectory)
+SuRunRequest requestFor(const QStringList& arguments, const QString& workingDirectory)
 {
     SuRunRequest request;
     request.projectName = QStringLiteral("project");
     request.projectDirectory = workingDirectory;
     request.targetName = QStringLiteral("demo");
-    request.executablePath = QStringLiteral("/bin/sh");
+    request.executablePath = gusuTestToolPath();
     request.configurationId = QStringLiteral("debug");
     request.configurationLabel = QStringLiteral("Debug");
     request.workingDirectory = workingDirectory;
-    request.arguments = { QStringLiteral("-c"), script };
+    request.arguments = arguments;
     return request;
 }
 
@@ -142,12 +143,6 @@ int main(int argc, char** argv)
 {
     QApplication app { argc, argv };
 
-    if (!QFileInfo { QStringLiteral("/bin/sh") }.isExecutable())
-    {
-        QTextStream { stdout } << "skipped: /bin/sh is not executable\n";
-        return 0;
-    }
-
     {
         SuRunConsole console;
         console.setupUi(false);
@@ -198,7 +193,7 @@ int main(int argc, char** argv)
             return 1;
         }
 
-        const auto run = [&](const QString& script)
+        const auto run = [&](const QStringList& arguments)
         {
             QEventLoop loop;
             QString runId;
@@ -208,7 +203,7 @@ int main(int argc, char** argv)
             {
                 loop.quit();
             });
-            runId = service->start(requestFor(script, temporary.path()), host, &startError);
+            runId = service->start(requestFor(arguments, temporary.path()), host, &startError);
             check(!runId.isEmpty(), QStringLiteral("run starts: %1").arg(startError));
             if (!runId.isEmpty())
             {
@@ -216,13 +211,12 @@ int main(int argc, char** argv)
             }
         };
 
-        const QString counterScript =
-            QStringLiteral("f=run-counter; n=$(cat $f 2>/dev/null || echo 0); n=$((n+1)); echo $n > $f; "
-                           "printf 'run %s' $n; exit 0");
+        const QStringList counterArguments { QStringLiteral("--increment"), QStringLiteral("run-counter"),
+                                             QStringLiteral("run ") };
 
         // The same command line (and working directory/environment) reuses the finished page,
         // while the command itself produces different output each time.
-        run(counterScript);
+        run(counterArguments);
         check(host->pageCount() == 1, QStringLiteral("the first run creates one page"));
         check(host->isPageActive(0) == false, QStringLiteral("the finished page is inactive"));
         const QString firstText = pageText(host, 0);
@@ -270,13 +264,13 @@ int main(int argc, char** argv)
                   QStringLiteral("the run console Word Wrap action toggles back"));
         }
 
-        run(counterScript);
+        run(counterArguments);
         check(host->pageCount() == 1, QStringLiteral("a finished page with the same key is reused"));
         const QString secondText = pageText(host, 0);
         check(secondText.contains(QStringLiteral("run 2")), QStringLiteral("reused page shows the new output"));
         check(!secondText.contains(QStringLiteral("run 1")), QStringLiteral("reused page clears the old output"));
 
-        run(counterScript);
+        run(counterArguments);
         check(host->pageCount() == 1, QStringLiteral("the reused page stays a singleton for the key"));
         check(pageText(host, 0).contains(QStringLiteral("run 3")), QStringLiteral("reuse runs the command again"));
 
@@ -302,7 +296,7 @@ int main(int argc, char** argv)
                   QStringLiteral("Run Again builds the page's project first"));
         }
 
-        run(QStringLiteral("printf 'failed'; exit 3"));
+        run({ QStringLiteral("--print"), QStringLiteral("failed"), QStringLiteral("--exit"), QStringLiteral("3") });
         check(host->pageCount() == 2, QStringLiteral("a different command line gets its own page"));
         check(pageText(host, 1).contains(QStringLiteral("exit code 3")),
               QStringLiteral("the new page carries its own result marker"));
@@ -335,7 +329,7 @@ int main(int argc, char** argv)
         });
         QString inputError;
         inputRunId = service->start(
-            requestFor(QStringLiteral("read line; printf 'got:%s' \"$line\""), temporary.path()), host, &inputError);
+            requestFor({ QStringLiteral("--read-line"), QStringLiteral("got:") }, temporary.path()), host, &inputError);
         check(!inputRunId.isEmpty(), QStringLiteral("the stdin run starts: %1").arg(inputError));
         if (!inputRunId.isEmpty())
         {

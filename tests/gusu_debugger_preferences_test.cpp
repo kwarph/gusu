@@ -8,6 +8,7 @@
 #include "SuDebuggerProjectPreferencesPage.h"
 #include "SuDebuggerScanner.h"
 #include "SuDebuggerStore.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -36,21 +37,6 @@ void check(bool condition, const QString& message)
     {
         ++failures;
     }
-}
-
-bool writeScript(const QString& path, const QByteArray& body)
-{
-    QFile file { path };
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
-    {
-        return false;
-    }
-    file.write("#!/bin/sh\n");
-    file.write(body);
-    file.close();
-    file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner | QFile::ReadGroup |
-                        QFile::ReadOther);
-    return true;
 }
 
 SuDebuggerKind gdbKind()
@@ -90,17 +76,16 @@ int main(int argc, char** argv)
     }
 
     QTemporaryDir toolDirectory;
-    const QString gdbPath = toolDirectory.path() + QStringLiteral("/gdb");
-    const QString lldbPath = toolDirectory.path() + QStringLiteral("/lldb");
-    const QString lldbDapPath = toolDirectory.path() + QStringLiteral("/lldb-dap");
-    check(writeScript(gdbPath, "echo 'GNU gdb (GDB) 15.0.50'\n"), QStringLiteral("the fake gdb is written"));
-    check(writeScript(lldbPath, "echo 'lldb version 18.1.0'\n"), QStringLiteral("the fake lldb is written"));
-    check(writeScript(lldbDapPath, "echo 'lldb-dap 18.1.0'\n"), QStringLiteral("the fake lldb-dap is written"));
+    const QString gdbPath = gusuTestInstallTool(toolDirectory.path(), QStringLiteral("gdb"));
+    const QString lldbPath = gusuTestInstallTool(toolDirectory.path(), QStringLiteral("lldb"));
+    const QString lldbDapPath = gusuTestInstallTool(toolDirectory.path(), QStringLiteral("lldb-dap"));
+    check(!gdbPath.isEmpty(), QStringLiteral("the fake gdb is available"));
+    check(!lldbPath.isEmpty(), QStringLiteral("the fake lldb is available"));
+    check(!lldbDapPath.isEmpty(), QStringLiteral("the fake lldb-dap is available"));
 
-#ifndef Q_OS_WIN
     const QByteArray oldPath = qgetenv("PATH");
-    qputenv("PATH", toolDirectory.path().toLocal8Bit() + ':' + oldPath);
-#endif
+    const QByteArray separator(1, QDir::listSeparator().toLatin1());
+    qputenv("PATH", toolDirectory.path().toLocal8Bit() + separator + oldPath);
 
     const QList<SuDebuggerEntry> detected = SuDebuggerScanner::scan({ gdbKind(), lldbKind() });
     bool foundFakeGdb = false;
@@ -134,31 +119,27 @@ int main(int argc, char** argv)
     check(lldbOk, QStringLiteral("LLDB pairs with lldb-dap"));
 
     // A GDB below 14 has no DAP interpreter.
-    const QString oldGdb = toolDirectory.path() + QStringLiteral("/gdb-old");
-    check(writeScript(oldGdb, "echo 'GNU gdb (GDB) 12.1'\n"), QStringLiteral("the old gdb is written"));
+    const QString oldGdb = gusuTestInstallTool(toolDirectory.path(), QStringLiteral("gdb-old"));
+    check(!oldGdb.isEmpty(), QStringLiteral("the old gdb is available"));
     const SuDebuggerEntry oldEntry = SuDebuggerScanner::probe(oldGdb, gdbKind());
     check(!oldEntry.dapSupported, QStringLiteral("GDB before 14 is listed but not DAP-capable"));
 
     // Ubuntu/Debian install versioned adapters (lldb-dap-18) instead of a plain lldb-dap.
     QTemporaryDir versionedDirectory;
-    const QString versionedLldb = versionedDirectory.path() + QStringLiteral("/lldb-18");
-    const QString versionedDap18 = versionedDirectory.path() + QStringLiteral("/lldb-dap-18");
-    const QString versionedDap19 = versionedDirectory.path() + QStringLiteral("/lldb-dap-19");
-    check(writeScript(versionedLldb, "echo 'lldb version 18.1.8'\n") &&
-              writeScript(versionedDap18, "echo 'lldb-dap 18.1.8'\n") &&
-              writeScript(versionedDap19, "echo 'lldb-dap 19.1.0'\n"),
-          QStringLiteral("the versioned lldb/lldb-dap fakes are written"));
+    const QString versionedLldb = gusuTestInstallTool(versionedDirectory.path(), QStringLiteral("lldb-18"));
+    const QString versionedDap18 = gusuTestInstallTool(versionedDirectory.path(), QStringLiteral("lldb-dap-18"));
+    const QString versionedDap19 = gusuTestInstallTool(versionedDirectory.path(), QStringLiteral("lldb-dap-19"));
+    check(!versionedLldb.isEmpty() && !versionedDap18.isEmpty() && !versionedDap19.isEmpty(),
+          QStringLiteral("the versioned lldb/lldb-dap fakes are available"));
     const SuDebuggerEntry versioned = SuDebuggerScanner::probe(versionedLldb, lldbKind());
     check(versioned.dapSupported && versioned.adapterProgram == versionedDap18,
           QStringLiteral("lldb-18 pairs with lldb-dap-18 rather than the newer lldb-dap-19"));
 
     // LLVM 17 and older only ship lldb-vscode.
     QTemporaryDir vscodeDirectory;
-    const QString vscodeLldb = vscodeDirectory.path() + QStringLiteral("/lldb-14");
-    const QString vscode14 = vscodeDirectory.path() + QStringLiteral("/lldb-vscode-14");
-    check(writeScript(vscodeLldb, "echo 'lldb version 14.0.6'\n") &&
-              writeScript(vscode14, "echo 'lldb-vscode 14.0.6'\n"),
-          QStringLiteral("the lldb-vscode fake is written"));
+    const QString vscodeLldb = gusuTestInstallTool(vscodeDirectory.path(), QStringLiteral("lldb-14"));
+    const QString vscode14 = gusuTestInstallTool(vscodeDirectory.path(), QStringLiteral("lldb-vscode-14"));
+    check(!vscodeLldb.isEmpty() && !vscode14.isEmpty(), QStringLiteral("the lldb-vscode fake is available"));
     SuDebuggerKind vscodeKind = lldbKind();
     vscodeKind.adapterProgramNames = { QStringLiteral("lldb-vscode") };
     const SuDebuggerEntry vscode = SuDebuggerScanner::probe(vscodeLldb, vscodeKind);
@@ -167,9 +148,8 @@ int main(int argc, char** argv)
 
     // A missing lldb-dap makes LLDB unusable for DAP.
     QTemporaryDir lonelyDirectory;
-    const QString lonelyLldb = lonelyDirectory.path() + QStringLiteral("/lldb");
-    check(writeScript(lonelyLldb, "echo 'lldb version 18.1.0'\n"),
-          QStringLiteral("the lldb-only fake is written"));
+    const QString lonelyLldb = gusuTestInstallTool(lonelyDirectory.path(), QStringLiteral("lldb"));
+    check(!lonelyLldb.isEmpty(), QStringLiteral("the lldb-only fake is available"));
     SuDebuggerKind lonelyKind = lldbKind();
     lonelyKind.adapterProgramNames = { QStringLiteral("missing-lldb-dap") };
     const SuDebuggerEntry lonely = SuDebuggerScanner::probe(lonelyLldb, lonelyKind);
@@ -321,9 +301,7 @@ int main(int argc, char** argv)
         }
     }
 
-#ifndef Q_OS_WIN
     qputenv("PATH", oldPath);
-#endif
 
     {
         QSettings settings;

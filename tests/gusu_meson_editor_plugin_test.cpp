@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Cheng Lei <kwarph@users.noreply.github.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "TestPluginPaths.h"
 #include "SuEditorActionIds.h"
 #include "SuEditorService.h"
 #include "SuEditorTheme.h"
@@ -71,12 +72,11 @@ int main(int argc, char** argv)
 {
     QApplication app { argc, argv };
     const QString dir = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(dir + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgseditorservice.so")),
+    check(loadGusuTestPlugin(dir + QStringLiteral("/gseditorservice")),
           QStringLiteral("the editor service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgsmesoneditor.so")),
-          QStringLiteral("the Meson plugin loads"));
+    check(loadGusuTestPlugin(dir + QStringLiteral("/gsmesoneditor")), QStringLiteral("the Meson plugin loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("the services start"));
     check(SuFileTypeRegistry::instance()->fileTypeForPath(QStringLiteral("/tmp/meson.build")) ==

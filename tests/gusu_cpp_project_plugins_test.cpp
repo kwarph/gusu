@@ -68,22 +68,14 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
     QCoreApplication::setOrganizationDomain(QStringLiteral("gusu.dev"));
 
-    check(loadGusuTestPlugin(QStringLiteral("libgscppcmakeproject.so")),
-          QStringLiteral("CMake project plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscppmakeproject.so")),
-          QStringLiteral("Make project plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscppmesonproject.so")),
-          QStringLiteral("Meson project plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscppcmakebuild.so")),
-          QStringLiteral("CMake build-system plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscppmesonbuild.so")),
-          QStringLiteral("Meson build-system plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscppmakebuild.so")),
-          QStringLiteral("Make build-system plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscpptoolchain.so")),
-          QStringLiteral("C/C++ toolchain plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscppsupport.so")),
-          QStringLiteral("C/C++ support plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscppcmakeproject")), QStringLiteral("CMake project plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscppmakeproject")), QStringLiteral("Make project plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscppmesonproject")), QStringLiteral("Meson project plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscppcmakebuild")), QStringLiteral("CMake build-system plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscppmesonbuild")), QStringLiteral("Meson build-system plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscppmakebuild")), QStringLiteral("Make build-system plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscpptoolchain")), QStringLiteral("C/C++ toolchain plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscppsupport")), QStringLiteral("C/C++ support plugin loads"));
 
     const QString workspaceName = QStringLiteral("cpp-plugins-test-%1").arg(QCoreApplication::applicationPid());
     QString error;

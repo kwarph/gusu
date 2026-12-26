@@ -7,6 +7,7 @@
 // owner has configured breakpoints.
 
 #include "SuDapClient.h"
+#include "TestTools.h"
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
@@ -108,8 +109,8 @@ int main(int argc, char** argv)
     // A short-lived program can exit before GDB answers configurationDone (GDB 15 starts the
     // inferior on launch); a long sleep keeps the session alive long enough to observe the
     // Running state without depending on stopOnEntry, which GDB 15 does not implement.
-    request.program = QStringLiteral("/bin/sleep");
-    request.arguments = { QStringLiteral("30") };
+    request.program = gusuTestToolPath();
+    request.arguments = { QStringLiteral("--sleep-ms"), QStringLiteral("30000") };
     client.startSession(request);
 
     check(waitFor([&initialized]() { return initialized; }, 15000),

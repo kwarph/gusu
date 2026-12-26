@@ -8,6 +8,8 @@
 // - Debugger Console: adapter output and the REPL, without the debuggee's stdout;
 // - Run console host: the debuggee's stdout lands there as a "(Debug)" page.
 
+#include "TestTools.h"
+#include "TestPluginPaths.h"
 #include "SuBreakpointManager.h"
 #include "SuConsole.h"
 #include "SuDebugModel.h"
@@ -197,7 +199,7 @@ int main(int argc, char** argv)
     check(SuProjectManager::instance()->initialize(workspaceName, &workspaceError),
           QStringLiteral("the project manager opens the debug workspace: %1").arg(workspaceError));
 
-    const QString python = QStandardPaths::findExecutable(QStringLiteral("python3"));
+    const QString python = gusuTestPythonExecutable();
     const QString script = QStringLiteral(GUSU_SOURCE_DIR) + QStringLiteral("/tests/fake_dap_adapter.py");
     if (python.isEmpty() || !QFileInfo::exists(script))
     {
@@ -207,14 +209,13 @@ int main(int argc, char** argv)
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
     const QStringList plugins {
-        QStringLiteral("/libgsdebugservice.so"),    QStringLiteral("/libgsdebugview.so"),
-        QStringLiteral("/libgsvariablesview.so"),   QStringLiteral("/libgsregistersview.so"),
-        QStringLiteral("/libgsbreakpointsview.so"), QStringLiteral("/libgsdebugconsole.so"),
-        QStringLiteral("/libgsrunconsole.so"),
+        QStringLiteral("/gsdebugservice"),  QStringLiteral("/gsdebugview"),       QStringLiteral("/gsvariablesview"),
+        QStringLiteral("/gsregistersview"), QStringLiteral("/gsbreakpointsview"), QStringLiteral("/gsdebugconsole"),
+        QStringLiteral("/gsrunconsole"),
     };
     for (const QString& plugin : plugins)
     {
-        check(QcwPluginLoader::loadPlugin(pluginDirectory + plugin), QStringLiteral("%1 loads").arg(plugin.mid(1)));
+        check(loadGusuTestPlugin(pluginDirectory + plugin), QStringLiteral("%1 loads").arg(plugin.mid(1)));
     }
 
     QSettings settings = QcwSettings::get();

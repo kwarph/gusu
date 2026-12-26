@@ -90,17 +90,17 @@ int main(int argc, char* argv[])
     QCoreApplication::setApplicationName(QStringLiteral("gusu-preferences-tree-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
-    load(QStringLiteral("libgseditorservice.so"), QStringLiteral("the editor service plugin loads"));
-    load(QStringLiteral("libgscppclangd.so"), QStringLiteral("the clangd plugin loads"));
-    load(QStringLiteral("libgscppsupport.so"), QStringLiteral("the C/C++ support plugin loads"));
-    load(QStringLiteral("libgscppeditor.so"), QStringLiteral("the C/C++ editor plugin loads"));
-    load(QStringLiteral("libgscpptoolchain.so"), QStringLiteral("the C/C++ toolchain plugin loads"));
-    load(QStringLiteral("libgscppcmakebuild.so"), QStringLiteral("the CMake build-system plugin loads"));
-    load(QStringLiteral("libgscppmesonbuild.so"), QStringLiteral("the Meson build-system plugin loads"));
-    load(QStringLiteral("libgscppmakebuild.so"), QStringLiteral("the Make build-system plugin loads"));
-    load(QStringLiteral("libgscargobuild.so"), QStringLiteral("the Cargo build-system plugin loads"));
-    load(QStringLiteral("libgsrusttoolchain.so"), QStringLiteral("the Rust toolchain plugin loads"));
-    load(QStringLiteral("libgsvcsservice.so"), QStringLiteral("the VCS service plugin loads"));
+    load(QStringLiteral("gseditorservice"), QStringLiteral("the editor service plugin loads"));
+    load(QStringLiteral("gscppclangd"), QStringLiteral("the clangd plugin loads"));
+    load(QStringLiteral("gscppsupport"), QStringLiteral("the C/C++ support plugin loads"));
+    load(QStringLiteral("gscppeditor"), QStringLiteral("the C/C++ editor plugin loads"));
+    load(QStringLiteral("gscpptoolchain"), QStringLiteral("the C/C++ toolchain plugin loads"));
+    load(QStringLiteral("gscppcmakebuild"), QStringLiteral("the CMake build-system plugin loads"));
+    load(QStringLiteral("gscppmesonbuild"), QStringLiteral("the Meson build-system plugin loads"));
+    load(QStringLiteral("gscppmakebuild"), QStringLiteral("the Make build-system plugin loads"));
+    load(QStringLiteral("gscargobuild"), QStringLiteral("the Cargo build-system plugin loads"));
+    load(QStringLiteral("gsrusttoolchain"), QStringLiteral("the Rust toolchain plugin loads"));
+    load(QStringLiteral("gsvcsservice"), QStringLiteral("the VCS service plugin loads"));
 
     // The workbench registers the Global page itself; a plugin-only test process must do it.
     if (!preferencesManager->getPage(QStringLiteral("global")))

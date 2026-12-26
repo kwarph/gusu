@@ -4,6 +4,7 @@
 // The Problems view creator against the real plugin: the view's model follows the process
 // store it subscribed to, without the old service in between.
 
+#include "TestPluginPaths.h"
 #include "SuProblemManager.h"
 #include "SuProblems.h"
 #include "SuProblemsModel.h"
@@ -57,7 +58,7 @@ int main(int argc, char** argv)
     QCoreApplication::setApplicationName(QStringLiteral("gusu-problems-view-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsproblemsview.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsproblemsview")),
           QStringLiteral("the problems view plugin loads"));
 
     auto* creator = QcwPluginManager::instance()->getPluginT<QcwViewCreator>(QStringLiteral("gusu.SuProblemsView"));

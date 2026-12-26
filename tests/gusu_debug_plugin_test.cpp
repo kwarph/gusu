@@ -4,6 +4,7 @@
 // gsdebug: SuDebugService registration, breakpoint delivery before configurationDone, session
 // lifecycle and the editor gutter projection. Uses the same fake DAP adapter as the client test.
 
+#include "TestPluginPaths.h"
 #include "SuBreakpointManager.h"
 #include "SuDebugService.h"
 #include "SuDebuggerEntry.h"
@@ -11,6 +12,7 @@
 #include "SuPlainTextViewer.h"
 #include "SuServices.h"
 #include "SuTextEditor.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QElapsedTimer>
@@ -69,7 +71,7 @@ int main(int argc, char** argv)
     QCoreApplication::setApplicationName(QStringLiteral("gusu-debug-plugin-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
-    const QString python = QStandardPaths::findExecutable(QStringLiteral("python3"));
+    const QString python = gusuTestPythonExecutable();
     const QString script = QStringLiteral(GUSU_SOURCE_DIR) + QStringLiteral("/tests/fake_dap_adapter.py");
     if (python.isEmpty() || !QFileInfo::exists(script))
     {
@@ -78,7 +80,7 @@ int main(int argc, char** argv)
     }
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsdebugservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsdebugservice")),
           QStringLiteral("the debug plugin loads"));
 
     QSettings settings = QcwSettings::get();
@@ -249,17 +251,12 @@ int main(int argc, char** argv)
     // The service must therefore send both source and main breakpoints before launch; the
     // preload evaluate has to precede them so the symbols are known.
     {
-        const QString wrapperPath = directory.path() + QStringLiteral("/gdb-fake");
-        QFile wrapper { wrapperPath };
-        check(wrapper.open(QIODevice::WriteOnly | QIODevice::Truncate),
-              QStringLiteral("the GDB-named adapter wrapper is writable"));
-        wrapper.write(QStringLiteral("#!/bin/sh\nexec \"%1\" \"%2\" --echo-evaluate \"$@\"\n")
-                          .arg(python, script)
-                          .toUtf8());
-        wrapper.close();
-        check(QFile::setPermissions(wrapperPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner |
-                                                     QFileDevice::ExeOwner),
-              QStringLiteral("the GDB-named adapter wrapper is executable"));
+        const QString wrapperPath = gusuTestInstallTool(directory.path(), QStringLiteral("gdb-fake"));
+        check(!wrapperPath.isEmpty(), QStringLiteral("the GDB-named adapter wrapper is available"));
+        qputenv("GUSU_TEST_TOOL_EXEC_PROGRAM", python.toUtf8());
+        qputenv("GUSU_TEST_TOOL_EXEC_ARG_COUNT", "2");
+        qputenv("GUSU_TEST_TOOL_EXEC_ARG_1", script.toUtf8());
+        qputenv("GUSU_TEST_TOOL_EXEC_ARG_2", "--echo-evaluate");
 
         settings.setValue(QStringLiteral("gusu/debug/adapter"), wrapperPath);
         settings.setValue(QStringLiteral("gusu/debug/adapterArguments"), QStringList {});

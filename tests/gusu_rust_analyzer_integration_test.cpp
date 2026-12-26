@@ -4,6 +4,7 @@
 // Optional real rust-analyzer integration: document sync, diagnostics, hover, definition,
 // document symbols and completion. Skipped (exit 77) when rust-analyzer or cargo is missing.
 
+#include "TestPluginPaths.h"
 #include "SuLanguageIds.h"
 #include "SuLanguageService.h"
 #include "SuServices.h"
@@ -88,7 +89,7 @@ int main(int argc, char** argv)
     }
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsrustanalyzer.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsrustanalyzer")),
           QStringLiteral("the rust-analyzer plugin loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("services start: %1").arg(error));

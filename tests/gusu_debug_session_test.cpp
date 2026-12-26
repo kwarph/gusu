@@ -4,6 +4,7 @@
 // SuDebugSession: threads -> stack -> scopes, lazy variables, stale-response invalidation and
 // run control, against the fake DAP adapter.
 
+#include "TestTools.h"
 #include "SuDapClient.h"
 #include "SuDebugSession.h"
 
@@ -54,7 +55,7 @@ int main(int argc, char** argv)
     QCoreApplication::setApplicationName(QStringLiteral("gusu-debug-session-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
-    const QString python = QStandardPaths::findExecutable(QStringLiteral("python3"));
+    const QString python = gusuTestPythonExecutable();
     const QString script = QStringLiteral(GUSU_SOURCE_DIR) + QStringLiteral("/tests/fake_dap_adapter.py");
     if (python.isEmpty() || !QFileInfo::exists(script))
     {

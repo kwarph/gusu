@@ -2,6 +2,13 @@
 # dependency. Every GUI-dependent test runs offscreen and gets its own configuration root, so
 # tests can run in parallel without sharing settings or workspaces.
 
+add_executable(gusu_test_tool TestTool.cpp)
+target_link_libraries(gusu_test_tool PRIVATE Qt6::Core)
+
+add_library(gusu_test_bootstrap OBJECT TestBootstrap.cpp)
+target_link_libraries(gusu_test_bootstrap PRIVATE Qt6::Core)
+link_libraries(gusu_test_bootstrap)
+
 set(GUSU_COMMON_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucommon")
 set(GUSU_CPP_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucpp")
 set(GUSU_RUST_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusurust")
@@ -9,9 +16,10 @@ set(GUSU_RUST_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusurust")
 function(gusu_add_test target)
     add_executable(${target} ${ARGN})
     target_link_libraries(${target} PRIVATE gusucore)
+    add_dependencies(${target} gusu_test_tool)
     add_test(NAME ${target} COMMAND ${target})
     set_tests_properties(${target} PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/${target};GIT_OPTIONAL_LOCKS=0"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/${target};GIT_OPTIONAL_LOCKS=0;APPDATA=${CMAKE_BINARY_DIR}/test-config/${target}/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/${target}/localappdata"
         TIMEOUT 120
         LABELS "core"
     )
@@ -467,12 +475,14 @@ target_link_libraries(gusu_problems_model_test PRIVATE gusucore)
 
 add_test(NAME gusu_problems_model_test COMMAND gusu_problems_model_test)
 set_tests_properties(gusu_problems_model_test PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_problems_model_test"
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_problems_model_test;APPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_problems_model_test/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_problems_model_test/localappdata"
     TIMEOUT 120
     LABELS "core"
 )
 
-if(UNIX)
+# These plugin/editor tests used to sit behind one broad if(UNIX). Plugin file names now come
+# from TestPluginPaths, native/tool fixtures come from TestTools, and a test that needs an
+# external host tool returns 77, so Windows registers the same coverage as Linux.
     gusu_add_test(gusu_outline_view_test gusu_outline_view_test.cpp)
     target_compile_definitions(gusu_outline_view_test PRIVATE
         GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
@@ -683,7 +693,7 @@ gusu_add_test(gusu_rust_std_outline_test gusu_rust_std_outline_test.cpp)
                         "${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/cache")
     add_test(NAME gusu_rust_app_help COMMAND $<TARGET_FILE:gusu_rust> --help)
     set_tests_properties(gusu_rust_app_help PROPERTIES
-        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/config;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/cache"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/config;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/cache;APPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/localappdata"
         TIMEOUT 30
         LABELS "app"
     )
@@ -694,7 +704,7 @@ gusu_add_test(gusu_rust_std_outline_test gusu_rust_std_outline_test.cpp)
             COMMAND /bin/sh -c "rm -rf '${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/config/gusu/gusu_rust/rust-smoke-startup' && timeout 3 $<TARGET_FILE:gusu_rust> --workspace rust-smoke-startup; test $? -eq 124"
         )
         set_tests_properties(gusu_rust_app_startup PROPERTIES
-            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/config;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/cache"
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/config;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/cache;APPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/localappdata"
             TIMEOUT 30
             LABELS "app"
         )
@@ -913,12 +923,11 @@ add_dependencies(gusu_diffview_plugin_test gsdiffview gscppeditor)
     set_target_properties(gusu_vcs_e2e_test PROPERTIES AUTOMOC ON)
     add_dependencies(gusu_vcs_e2e_test gsvcsservice gsvcschangesview gseditorservice gsgenericeditor)
     set_tests_properties(gusu_vcs_e2e_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 180)
-endif()
 
 # Application-level smoke: command-line handling must work without opening a window.
 add_test(NAME gusu_app_help COMMAND $<TARGET_FILE:gusu_cpp> --help)
 set_tests_properties(gusu_app_help PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_app_help"
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_app_help;APPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_app_help/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_app_help/localappdata"
     TIMEOUT 30
     LABELS "app"
 )
@@ -930,7 +939,7 @@ add_test(NAME gusu_app_startup
     COMMAND /bin/sh -c "timeout 3 $<TARGET_FILE:gusu_cpp> --workspace smoke-startup; test $? -eq 124"
 )
 set_tests_properties(gusu_app_startup PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_app_startup"
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_app_startup;APPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_app_startup/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_app_startup/localappdata"
     TIMEOUT 30
     LABELS "app"
 )

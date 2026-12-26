@@ -3,6 +3,7 @@
 
 // The Rust editor plugin: file-type claim, view creation, syntax session and syntax-tree Outline.
 
+#include "TestPluginPaths.h"
 #include "SuDocumentSyntax.h"
 #include "SuEditorActionIds.h"
 #include "SuEditorService.h"
@@ -66,12 +67,9 @@ int main(int argc, char** argv)
 {
     QApplication app { argc, argv };
     const QString dir = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgsgenericeditor.so")),
-          QStringLiteral("the generic editor loads"));
-    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgseditorservice.so")),
-          QStringLiteral("the editor service loads"));
-    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgsrusteditor.so")),
-          QStringLiteral("the Rust editor plugin loads"));
+    check(loadGusuTestPlugin(dir + QStringLiteral("/gsgenericeditor")), QStringLiteral("the generic editor loads"));
+    check(loadGusuTestPlugin(dir + QStringLiteral("/gseditorservice")), QStringLiteral("the editor service loads"));
+    check(loadGusuTestPlugin(dir + QStringLiteral("/gsrusteditor")), QStringLiteral("the Rust editor plugin loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("services start"));
 

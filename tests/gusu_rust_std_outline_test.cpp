@@ -4,6 +4,7 @@
 // A rust-src file with nightly-only syntax: tree-sitter's root becomes an ERROR node, but the
 // Outline must still expose the items it can see. Skipped (77) when rust-src is not installed.
 
+#include "TestPluginPaths.h"
 #include "SuDocumentSyntax.h"
 #include "SuEditorService.h"
 #include "SuOutlineProxyModel.h"
@@ -38,7 +39,7 @@ void check(bool condition, const QString& message)
 
 bool load(const QString& fileName)
 {
-    return QcwPluginLoader::loadPlugin(QDir { QStringLiteral(GUSU_PLUGIN_DIR) }.filePath(fileName));
+    return loadGusuTestPlugin(QDir { QStringLiteral(GUSU_PLUGIN_DIR) }.filePath(fileName));
 }
 
 class TestWindow : public QcwWindow
@@ -78,9 +79,9 @@ int main(int argc, char** argv)
         return 77;
     }
 
-    check(load(QStringLiteral("libgsgenericeditor.so")), QStringLiteral("the generic editor loads"));
-    check(load(QStringLiteral("libgseditorservice.so")), QStringLiteral("the editor service loads"));
-    check(load(QStringLiteral("libgsrusteditor.so")), QStringLiteral("the Rust editor loads"));
+    check(load(QStringLiteral("gsgenericeditor")), QStringLiteral("the generic editor loads"));
+    check(load(QStringLiteral("gseditorservice")), QStringLiteral("the editor service loads"));
+    check(load(QStringLiteral("gsrusteditor")), QStringLiteral("the Rust editor loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("services start: %1").arg(error));
 

@@ -5,12 +5,13 @@
 
 #include "SuBuildOutputParser.h"
 #include "SuBuildSystem.h"
+#include "TestTools.h"
 
 #include <QcwPlugin.h>
 
 #include <memory>
 
-/// A build-system adapter for tests: one shell command that prints a diagnostic and fails.
+/// A build-system adapter for tests: one helper command that prints a diagnostic and fails.
 class FakeBuildSystem : public QcwPlugin, public SuBuildSystem
 {
     Q_OBJECT
@@ -50,10 +51,9 @@ private:
     SuBuildCommand logCommand(const SuBuildRequest& request, const QString& phase) const
     {
         SuBuildCommand command;
-        command.program = QStringLiteral("/bin/sh");
+        command.program = gusuTestToolPath();
         command.workingDirectory = request.projectDirectory;
-        command.arguments = { QStringLiteral("-c"),
-                              QStringLiteral("printf '%1\\n' >> '%2'").arg(phase, successLogPath) };
+        command.arguments = { QStringLiteral("--append-line"), successLogPath, phase };
         return command;
     }
 
@@ -118,8 +118,8 @@ public:
         }
 
         SuBuildCommand command;
-        command.program = QStringLiteral("/bin/sh");
-        command.arguments = { QStringLiteral("-c"), QStringLiteral("printf 'configure ok\\n'") };
+        command.program = gusuTestToolPath();
+        command.arguments = { QStringLiteral("--print-line"), QStringLiteral("configure ok") };
         command.workingDirectory = request.projectDirectory;
         return { command };
     }
@@ -130,10 +130,9 @@ public:
         if (slowBuildMs > 0)
         {
             SuBuildCommand command;
-            command.program = QStringLiteral("/bin/sh");
+            command.program = gusuTestToolPath();
             command.workingDirectory = request.projectDirectory;
-            command.arguments = { QStringLiteral("-c"),
-                                  QStringLiteral("sleep %1").arg(QString::number(slowBuildMs / 1000.0, 'f', 3)) };
+            command.arguments = { QStringLiteral("--sleep-ms"), QString::number(slowBuildMs) };
             return { command };
         }
         if (!successLogPath.isEmpty())
@@ -141,10 +140,11 @@ public:
             return { logCommand(request, QStringLiteral("build")) };
         }
         SuBuildCommand command;
-        command.program = QStringLiteral("/bin/sh");
+        command.program = gusuTestToolPath();
         command.workingDirectory = request.projectDirectory;
-        command.arguments = { QStringLiteral("-c"),
-                              QStringLiteral("printf 'main.cpp:2:3: error: boom\\n'; printf 'raw out\\n'; exit 1") };
+        command.arguments = { QStringLiteral("--print-line"), QStringLiteral("main.cpp:2:3: error: boom"),
+                              QStringLiteral("--print-line"), QStringLiteral("raw out"),
+                              QStringLiteral("--exit"),       QStringLiteral("1") };
         return { command };
     }
 

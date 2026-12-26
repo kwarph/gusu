@@ -4,6 +4,7 @@
 // A crashing server restarts once, then stops automatic restarts instead of looping. The
 // session is still torn down cleanly afterwards.
 
+#include "TestPluginPaths.h"
 #include "SuLanguageIds.h"
 #include "SuLanguageService.h"
 #include "SuServices.h"
@@ -110,7 +111,7 @@ int main(int argc, char** argv)
         settings.sync();
     }
 
-    check(QcwPluginLoader::loadPlugin(QStringLiteral(GUSU_PLUGIN_DIR) + QStringLiteral("/libgscppclangd.so")),
+    check(loadGusuTestPlugin(QStringLiteral(GUSU_PLUGIN_DIR) + QStringLiteral("/gscppclangd")),
           QStringLiteral("the clangd language plugin loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("the language service starts"));

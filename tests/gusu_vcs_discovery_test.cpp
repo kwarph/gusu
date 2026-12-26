@@ -6,6 +6,7 @@
 #include "SuGitCommand.h"
 #include "SuGitRepositoryDiscovery.h"
 #include "TestGitProcess.h"
+#include "TestTools.h"
 
 #include <QByteArray>
 #include <QCoreApplication>
@@ -336,19 +337,13 @@ void cancelledDiscovery()
 {
     QTemporaryDir temp;
     const QString seed = makeDirectory(temp.path(), QStringLiteral("seed"));
-    const QString script = QDir { temp.path() }.filePath(QStringLiteral("fake-git"));
-    QFile file { script };
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    const QString script = gusuTestInstallTool(temp.path(), QStringLiteral("fake-git"));
+    if (script.isEmpty())
     {
-        check(false, QStringLiteral("the fake git script is writable"));
+        check(false, QStringLiteral("the fake git helper is available"));
         return;
     }
-    file.write("#!/bin/sh\nsleep 5\n");
-    file.close();
-    check(file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner |
-                              QFileDevice::ReadGroup | QFileDevice::ExeGroup | QFileDevice::ReadOther |
-                              QFileDevice::ExeOther),
-          QStringLiteral("the fake git script is executable"));
+    qputenv("GUSU_TEST_TOOL_SLEEP_MS", "5000");
 
     SuGitRepositoryDiscovery discovery;
     SuGitRepositoryDiscovery::Result result;
@@ -369,6 +364,7 @@ void cancelledDiscovery()
           QStringLiteral("the discovery run starts with the fake git"));
     QTimer::singleShot(100, &discovery, &SuGitRepositoryDiscovery::cancel);
     loop.exec();
+    qunsetenv("GUSU_TEST_TOOL_SLEEP_MS");
 
     check(finished, QStringLiteral("a canceled discovery still finishes"));
     check(result.canceled, QStringLiteral("a canceled discovery is marked canceled"));
@@ -402,7 +398,7 @@ int main(int argc, char** argv)
         configFile.close();
     }
     qputenv("GIT_CONFIG_GLOBAL", globalConfig.toUtf8());
-    qputenv("GIT_CONFIG_SYSTEM", "/dev/null");
+    qputenv("GIT_CONFIG_SYSTEM", gusuTestNullDevice().toUtf8());
     qputenv("GIT_AUTHOR_NAME", "Gusu Test");
     qputenv("GIT_AUTHOR_EMAIL", "gusu@example.com");
     qputenv("GIT_COMMITTER_NAME", "Gusu Test");

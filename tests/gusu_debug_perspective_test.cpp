@@ -106,15 +106,15 @@ int main(int argc, char** argv)
     themes->initialize();
 
     const QStringList plugins {
-        QStringLiteral("libgsdebugservice.so"),    QStringLiteral("libgsdebugview.so"),
-        QStringLiteral("libgsvariablesview.so"),   QStringLiteral("libgsregistersview.so"),
-        QStringLiteral("libgsbreakpointsview.so"), QStringLiteral("libgsdebugconsole.so"),
-        QStringLiteral("libgsrunconsole.so"),      QStringLiteral("libgsexecutablesview.so"),
-        QStringLiteral("libgsproblemsview.so"),    QStringLiteral("libgssearchresultsview.so"),
-        QStringLiteral("libgsvcshistoryview.so"),  QStringLiteral("libgsvcschangesview.so"),   QStringLiteral("libgsbuildconsole.so"),
-        QStringLiteral("libgscppprojectview.so"),
-        QStringLiteral("libgsoutline.so"),         QStringLiteral("libgstypehierarchyview.so"),
-        QStringLiteral("libgscppperspective.so"),  QStringLiteral("libgscppdebugperspective.so"),
+        QStringLiteral("gsdebugservice"),    QStringLiteral("gsdebugview"),
+        QStringLiteral("gsvariablesview"),   QStringLiteral("gsregistersview"),
+        QStringLiteral("gsbreakpointsview"), QStringLiteral("gsdebugconsole"),
+        QStringLiteral("gsrunconsole"),      QStringLiteral("gsexecutablesview"),
+        QStringLiteral("gsproblemsview"),    QStringLiteral("gssearchresultsview"),
+        QStringLiteral("gsvcshistoryview"),  QStringLiteral("gsvcschangesview"),
+        QStringLiteral("gsbuildconsole"),    QStringLiteral("gscppprojectview"),
+        QStringLiteral("gsoutline"),         QStringLiteral("gstypehierarchyview"),
+        QStringLiteral("gscppperspective"),  QStringLiteral("gscppdebugperspective"),
     };
     for (const QString& plugin : plugins)
     {

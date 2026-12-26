@@ -4,6 +4,7 @@
 // Optional real-clangd Outline integration: an editor for a real header must render the
 // struct's member functions, not only the top-level struct. Skipped (77) without clangd.
 
+#include "TestPluginPaths.h"
 #include "SuEditor.h"
 #include "SuOutlineProxyModel.h"
 #include "SuServices.h"
@@ -87,9 +88,9 @@ int main(int argc, char** argv)
     }
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscppeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gscppeditor")),
           QStringLiteral("the C++ editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscppclangd.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gscppclangd")),
           QStringLiteral("the clangd language plugin loads"));
 
     QString error;

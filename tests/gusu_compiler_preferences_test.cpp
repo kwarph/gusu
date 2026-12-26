@@ -8,6 +8,7 @@
 #include "SuCompilerPreferencesPage.h"
 #include "SuCompilerScanner.h"
 #include "SuCompilerStore.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -35,21 +36,6 @@ void check(bool condition, const QString& message)
     {
         ++failures;
     }
-}
-
-bool writeScript(const QString& path, const QByteArray& body)
-{
-    QFile file { path };
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
-    {
-        return false;
-    }
-    file.write("#!/bin/sh\n");
-    file.write(body);
-    file.close();
-    file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner | QFile::ReadGroup |
-                        QFile::ReadOther);
-    return true;
 }
 
 SuCompilerKind gccKind()
@@ -97,20 +83,14 @@ int main(int argc, char** argv)
 
     // --- Fake compiler and scanning ------------------------------------------------------
     QTemporaryDir toolDirectory;
-    const QString gccPath = toolDirectory.path() + QStringLiteral("/gcc");
-    const QString gxxPath = toolDirectory.path() + QStringLiteral("/g++");
-    check(writeScript(gccPath, "echo 'gcc (GCC) 13.2.0'\n"), QStringLiteral("the fake C compiler is written"));
-    check(writeScript(gxxPath,
-                      "case \"$1\" in\n"
-                      "  --version) echo 'g++ (GCC) 13.2.0' ;;\n"
-                      "  -dumpmachine) echo 'x86_64-linux-gnu' ;;\n"
-                      "esac\n"),
-          QStringLiteral("the fake C++ compiler is written"));
+    const QString gccPath = gusuTestInstallTool(toolDirectory.path(), QStringLiteral("gcc"));
+    const QString gxxPath = gusuTestInstallTool(toolDirectory.path(), QStringLiteral("g++"));
+    check(!gccPath.isEmpty(), QStringLiteral("the fake C compiler is available"));
+    check(!gxxPath.isEmpty(), QStringLiteral("the fake C++ compiler is available"));
 
-#ifndef Q_OS_WIN
     const QByteArray oldPath = qgetenv("PATH");
-    qputenv("PATH", toolDirectory.path().toLocal8Bit() + ':' + oldPath);
-#endif
+    const QByteArray separator(1, QDir::listSeparator().toLatin1());
+    qputenv("PATH", toolDirectory.path().toLocal8Bit() + separator + oldPath);
 
     const QStringList found = SuCompilerScanner::findCompilers(gccKind());
     check(found.contains(gxxPath), QStringLiteral("the scanner finds the C++ compiler"));
@@ -231,9 +211,7 @@ int main(int argc, char** argv)
               QStringLiteral("Restore Defaults clears the list and redetects"));
     }
 
-#ifndef Q_OS_WIN
     qputenv("PATH", oldPath);
-#endif
 
     {
         QSettings settings;

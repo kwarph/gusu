@@ -288,7 +288,7 @@ int main(int argc, char** argv)
             bool sawFile = false;
             for (QAction* action : recentActions)
             {
-                if (action->data().toString() == QDir::toNativeSeparators(recentPath))
+                if (QDir::fromNativeSeparators(action->data().toString()) == QDir::fromNativeSeparators(recentPath))
                 {
                     sawFile = true;
                 }

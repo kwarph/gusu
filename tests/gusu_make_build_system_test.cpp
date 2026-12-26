@@ -7,6 +7,7 @@
 #include "SuCppMakeBuildSystem.h"
 #include "SuMakeOutputParser.h"
 #include "SuMakefile.h"
+#include "TestTools.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -38,17 +39,6 @@ bool writeFile(const QString& path, const QByteArray& bytes)
         return false;
     }
     return file.write(bytes) == bytes.size();
-}
-
-bool writeExecutable(const QString& path, const QByteArray& bytes)
-{
-    if (!writeFile(path, bytes))
-    {
-        return false;
-    }
-    return QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner |
-                                           QFileDevice::ReadGroup | QFileDevice::ExeGroup | QFileDevice::ReadOther |
-                                           QFileDevice::ExeOther);
 }
 
 bool containsSequence(const QStringList& values, const QStringList& sequence)
@@ -288,10 +278,8 @@ int main(int argc, char** argv)
           QStringLiteral("unexpanded variables do not leak into output candidates"));
 
     // Artifacts: the target named by TARGET and a native executable in the project root.
-    const QString executable = QDir { projectDirectory }.filePath(QStringLiteral("makeapp"));
-    check(writeExecutable(executable, QByteArrayLiteral("\x7f"
-                                                        "ELF")),
-          QStringLiteral("the executable fixture is written"));
+    const QString executable = gusuTestInstallTool(projectDirectory, QStringLiteral("makeapp"));
+    check(!executable.isEmpty(), QStringLiteral("the executable fixture is written"));
     const QList<SuBuildArtifact> artifacts = adapter.artifacts(request);
     check(artifacts.size() == 1 && artifacts.first().path == executable &&
               artifacts.first().targetName == QStringLiteral("makeapp") &&

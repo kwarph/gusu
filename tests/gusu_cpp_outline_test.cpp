@@ -4,6 +4,7 @@
 // The C++ Outline model against a fake language service: requesting only while shown, rendering
 // document symbols, mapping the cursor and the kind filters.
 
+#include "TestPluginPaths.h"
 #include "SuLanguageIds.h"
 #include "SuCppOutlineFilters.h"
 #include "SuEditor.h"
@@ -193,7 +194,7 @@ int main(int argc, char** argv)
     }
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscppeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gscppeditor")),
           QStringLiteral("the C++ editor plugin loads"));
 
     auto* creator = QcwPluginManager::instance()->getPluginT<QcwViewCreator>(QStringLiteral("gusu.SuCppEditor"));

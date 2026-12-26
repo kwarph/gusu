@@ -54,16 +54,11 @@ int main(int argc, char** argv)
     QCoreApplication::setApplicationName(QStringLiteral("gusu-rust-project-plugins-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
-    check(loadGusuTestPlugin(QStringLiteral("libgsrustproject.so")),
-          QStringLiteral("Rust project plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscargobuild.so")),
-          QStringLiteral("Cargo build-system plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgsrusttoolchain.so")),
-          QStringLiteral("Rust toolchain plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscppcmakebuild.so")),
-          QStringLiteral("CMake build-system plugin loads"));
-    check(loadGusuTestPlugin(QStringLiteral("libgscpptoolchain.so")),
-          QStringLiteral("C/C++ toolchain plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gsrustproject")), QStringLiteral("Rust project plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscargobuild")), QStringLiteral("Cargo build-system plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gsrusttoolchain")), QStringLiteral("Rust toolchain plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscppcmakebuild")), QStringLiteral("CMake build-system plugin loads"));
+    check(loadGusuTestPlugin(QStringLiteral("gscpptoolchain")), QStringLiteral("C/C++ toolchain plugin loads"));
     check(preferencesManager->getPage(QStringLiteral("rust/build/systems/cargo")) != nullptr &&
               preferencesManager->getPage(QStringLiteral("rust/build/toolchains")) != nullptr,
           QStringLiteral("the Cargo/Rust plugins register their pages"));

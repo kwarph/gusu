@@ -91,17 +91,17 @@ int main(int argc, char** argv)
     }
 
     const QStringList plugins {
-        QStringLiteral("libgsgenericeditor.so"),        QStringLiteral("libgseditorservice.so"),
-        QStringLiteral("libgsrusteditor.so"),           QStringLiteral("libgsoutline.so"),
-        QStringLiteral("libgsproblemsview.so"),         QStringLiteral("libgssearchresultsview.so"),
-        QStringLiteral("libgsvcschangesview.so"),       QStringLiteral("libgsvcshistoryview.so"),
-        QStringLiteral("libgsbuildconsole.so"),         QStringLiteral("libgsrunconsole.so"),
-        QStringLiteral("libgsexecutablesview.so"),      QStringLiteral("libgsrustperspective.so"),
-        QStringLiteral("libgsrustprojectview.so"),      QStringLiteral("libgsrustwindow.so"),
-        QStringLiteral("libgsdebugservice.so"),         QStringLiteral("libgsdebugview.so"),
-        QStringLiteral("libgsvariablesview.so"),        QStringLiteral("libgsregistersview.so"),
-        QStringLiteral("libgsbreakpointsview.so"),      QStringLiteral("libgsdebugconsole.so"),
-        QStringLiteral("libgsrustdebugperspective.so"),
+        QStringLiteral("gsgenericeditor"),        QStringLiteral("gseditorservice"),
+        QStringLiteral("gsrusteditor"),           QStringLiteral("gsoutline"),
+        QStringLiteral("gsproblemsview"),         QStringLiteral("gssearchresultsview"),
+        QStringLiteral("gsvcschangesview"),       QStringLiteral("gsvcshistoryview"),
+        QStringLiteral("gsbuildconsole"),         QStringLiteral("gsrunconsole"),
+        QStringLiteral("gsexecutablesview"),      QStringLiteral("gsrustperspective"),
+        QStringLiteral("gsrustprojectview"),      QStringLiteral("gsrustwindow"),
+        QStringLiteral("gsdebugservice"),         QStringLiteral("gsdebugview"),
+        QStringLiteral("gsvariablesview"),        QStringLiteral("gsregistersview"),
+        QStringLiteral("gsbreakpointsview"),      QStringLiteral("gsdebugconsole"),
+        QStringLiteral("gsrustdebugperspective"),
     };
     for (const QString& plugin : plugins)
     {

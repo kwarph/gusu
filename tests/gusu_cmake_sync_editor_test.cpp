@@ -5,6 +5,7 @@
 // through SuEditor::applyTextEdits() (one undo step) and the disk keeps the old text until the
 // user saves.
 
+#include "TestPluginPaths.h"
 #include "SuCmakeProjectSync.h"
 
 #include "SuEditorService.h"
@@ -71,11 +72,11 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgseditorservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gseditorservice")),
           QStringLiteral("the editor service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscmakeeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gscmakeeditor")),
           QStringLiteral("the CMake plugin loads"));
 
     QString error;

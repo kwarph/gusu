@@ -4,6 +4,7 @@
 // The SQL editor plugin and its built-in project-local language service: file-type claims,
 // syntax/folds, SQL comments, Outline, snapshot highlighting, completion, hover and definition.
 
+#include "TestPluginPaths.h"
 #include "SuDocumentSyntax.h"
 #include "SuEditor.h"
 #include "SuEditorActionIds.h"
@@ -142,13 +143,13 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgseditorservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gseditorservice")),
           QStringLiteral("the editor service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgssqllanguage.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gssqllanguage")),
           QStringLiteral("the SQL language service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsqleditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsqleditor")),
           QStringLiteral("the SQL editor plugin loads"));
 
     QString error;

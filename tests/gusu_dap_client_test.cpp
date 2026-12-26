@@ -5,6 +5,7 @@
 // output/stopped events, an error response and adapter termination. Uses a fake Python adapter.
 
 #include "SuDapClient.h"
+#include "TestTools.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -57,7 +58,7 @@ int main(int argc, char** argv)
     QCoreApplication::setApplicationName(QStringLiteral("gusu-dap-client-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
-    const QString python = QStandardPaths::findExecutable(QStringLiteral("python3"));
+    const QString python = gusuTestPythonExecutable();
     if (python.isEmpty())
     {
         QTextStream { stdout } << "skip: python3 is not available\n";
@@ -343,17 +344,12 @@ int main(int argc, char** argv)
     // inferior as soon as launch arrives).
     {
         QTemporaryDir wrapperDirectory;
-        const QString wrapperPath = wrapperDirectory.path() + QStringLiteral("/gdb");
-        QFile wrapper { wrapperPath };
-        check(wrapper.open(QIODevice::WriteOnly | QIODevice::Truncate),
-              QStringLiteral("the GDB-named wrapper is writable"));
-        wrapper.write(QStringLiteral("#!/bin/sh\nexec \"%1\" \"%2\" --echo-evaluate \"$@\"\n")
-                          .arg(python, script)
-                          .toUtf8());
-        wrapper.close();
-        check(QFile::setPermissions(wrapperPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner |
-                                                     QFileDevice::ExeOwner),
-              QStringLiteral("the GDB-named wrapper is executable"));
+        const QString wrapperPath = gusuTestInstallTool(wrapperDirectory.path(), QStringLiteral("gdb"));
+        check(!wrapperPath.isEmpty(), QStringLiteral("the GDB-named wrapper is available"));
+        qputenv("GUSU_TEST_TOOL_EXEC_PROGRAM", python.toUtf8());
+        qputenv("GUSU_TEST_TOOL_EXEC_ARG_COUNT", "2");
+        qputenv("GUSU_TEST_TOOL_EXEC_ARG_1", script.toUtf8());
+        qputenv("GUSU_TEST_TOOL_EXEC_ARG_2", "--echo-evaluate");
 
         SuDapClient client;
         bool initialized = false;

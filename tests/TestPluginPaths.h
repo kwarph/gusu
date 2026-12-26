@@ -6,6 +6,7 @@
 #include <QcwPluginLoader.h>
 #include <QDir>
 #include <QFileInfo>
+#include <QLibrary>
 #include <QString>
 #include <QStringList>
 
@@ -50,15 +51,41 @@ inline QStringList gusuTestPluginDirectories()
     return directories;
 }
 
-/// The full path of @p fileName in the first plugin directory that carries it, or empty.
-inline QString gusuTestPluginPath(const QString& fileName)
+/// The plugin target name without the platform's library prefix or suffix.
+///
+/// Callers may pass either the target name ("gsomething") or the historical Unix file name
+/// ("libgsomething.so"). The latter is accepted so a ported test does not need a different
+/// spelling on every platform; new code should pass the target name.
+inline QString gusuTestPluginStem(const QString& nameOrFileName)
 {
+    QString stem = QFileInfo { nameOrFileName }.completeBaseName();
+    if (stem.startsWith(QStringLiteral("lib")))
+    {
+        stem.remove(0, 3);
+    }
+    return stem;
+}
+
+/// The full path of @p nameOrFileName in the first plugin directory that carries it, or empty.
+/// A file is matched by its plugin target stem, so libgsx.so, libgsx.dll and gsx.dll all
+/// satisfy a request for gsx.
+inline QString gusuTestPluginPath(const QString& nameOrFileName)
+{
+    const QString wantedStem = gusuTestPluginStem(nameOrFileName);
     for (const QString& directory : gusuTestPluginDirectories())
     {
-        const QString path = QDir { directory }.filePath(fileName);
-        if (QFileInfo::exists(path))
+        const QDir root { directory };
+        const QString direct = root.filePath(nameOrFileName);
+        if (QFileInfo::exists(direct))
         {
-            return path;
+            return direct;
+        }
+        for (const QString& entry : root.entryList(QDir::Files))
+        {
+            if (QLibrary::isLibrary(entry) && gusuTestPluginStem(entry) == wantedStem)
+            {
+                return root.filePath(entry);
+            }
         }
     }
     return {};

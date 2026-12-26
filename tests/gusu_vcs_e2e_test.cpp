@@ -4,6 +4,8 @@
 // VCS V1 end to end: two projects, a nested repository, the real service, project decoration,
 // Changes panel and editor decoration, plus save and explicit-Refresh updates.
 
+#include "TestTools.h"
+#include "TestPluginPaths.h"
 #include "SuEditor.h"
 #include "SuEditorService.h"
 #include "SuProject.h"
@@ -66,7 +68,7 @@ void check(bool condition, const QString& message)
 
 bool load(const QString& fileName)
 {
-    return QcwPluginLoader::loadPlugin(QDir { QStringLiteral(GUSU_PLUGIN_DIR) }.filePath(fileName));
+    return loadGusuTestPlugin(QDir { QStringLiteral(GUSU_PLUGIN_DIR) }.filePath(fileName));
 }
 
 bool runGit(const QString& directory, const QStringList& arguments)
@@ -208,7 +210,7 @@ int main(int argc, char** argv)
         configFile.close();
     }
     qputenv("GIT_CONFIG_GLOBAL", globalConfig.toUtf8());
-    qputenv("GIT_CONFIG_SYSTEM", "/dev/null");
+    qputenv("GIT_CONFIG_SYSTEM", gusuTestNullDevice().toUtf8());
     qputenv("GIT_AUTHOR_NAME", "Gusu Test");
     qputenv("GIT_AUTHOR_EMAIL", "gusu@example.com");
     qputenv("GIT_COMMITTER_NAME", "Gusu Test");
@@ -283,10 +285,10 @@ int main(int argc, char** argv)
     check(writeFile(innerFile, "two\n"), QStringLiteral("the nested file is modified"));
 
     // --- Plugins and service ---------------------------------------------------------------
-    check(load(QStringLiteral("libgsvcsservice.so")), QStringLiteral("the VCS service plugin loads"));
-    check(load(QStringLiteral("libgsvcschangesview.so")), QStringLiteral("the Changes view plugin loads"));
-    check(load(QStringLiteral("libgseditorservice.so")), QStringLiteral("the editor service plugin loads"));
-    check(load(QStringLiteral("libgsgenericeditor.so")), QStringLiteral("the generic editor plugin loads"));
+    check(load(QStringLiteral("gsvcsservice")), QStringLiteral("the VCS service plugin loads"));
+    check(load(QStringLiteral("gsvcschangesview")), QStringLiteral("the Changes view plugin loads"));
+    check(load(QStringLiteral("gseditorservice")), QStringLiteral("the editor service plugin loads"));
+    check(load(QStringLiteral("gsgenericeditor")), QStringLiteral("the generic editor plugin loads"));
 
     check(SuServices::startEager(&error), QStringLiteral("the eager services start: %1").arg(error));
     auto* service = SuServices::get<SuVcsService>();

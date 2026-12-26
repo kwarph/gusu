@@ -5,6 +5,7 @@
 
 #include "SuBuildSettingsPage.h"
 #include "SuCargoBuildSystem.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -39,16 +40,6 @@ bool writeFile(const QString& path, const QByteArray& bytes)
         return false;
     }
     return file.write(bytes) == bytes.size();
-}
-
-bool writeExecutable(const QString& path)
-{
-    if (!writeFile(path, QByteArrayLiteral("\x7f"
-                                           "ELF\x02\x01\x01\x00")))
-    {
-        return false;
-    }
-    return QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
 }
 
 QString canonicalPath(const QString& path)
@@ -157,13 +148,9 @@ int main(int argc, char** argv)
 
     // A stale setting could point at rustup itself; use its sibling cargo shim instead.
     const QString dispatchDirectory = directory.path() + QStringLiteral("/dispatch");
-    const QString rustupPath = dispatchDirectory + QStringLiteral("/rustup");
-    const QString cargoShim = dispatchDirectory + QStringLiteral("/cargo");
-    check(writeFile(rustupPath, QByteArrayLiteral("#!/bin/sh\nexit 0\n")) &&
-              writeFile(cargoShim, QByteArrayLiteral("#!/bin/sh\nexit 0\n")),
-          QStringLiteral("the rustup dispatch fixtures are written"));
-    QFile::setPermissions(rustupPath, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
-    QFile::setPermissions(cargoShim, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+    const QString rustupPath = gusuTestInstallTool(dispatchDirectory, QStringLiteral("rustup"));
+    const QString cargoShim = gusuTestInstallTool(dispatchDirectory, QStringLiteral("cargo"));
+    check(!rustupPath.isEmpty() && !cargoShim.isEmpty(), QStringLiteral("the rustup dispatch fixtures are available"));
     SuBuildRequest staleRequest = request;
     staleRequest.tools.insert(QStringLiteral("cargo"), rustupPath);
     const QList<SuBuildCommand> staleBuild = adapter.buildCommands(staleRequest);
@@ -175,12 +162,16 @@ int main(int argc, char** argv)
     QTemporaryDir artifactDirectory;
     const QString artifactRoot = artifactDirectory.path();
     const QString targetDirectory = artifactRoot + QStringLiteral("/target/debug");
-    check(writeExecutable(targetDirectory + QStringLiteral("/demo")),
+    check(!gusuTestInstallTool(targetDirectory, QStringLiteral("demo")).isEmpty(),
           QStringLiteral("the target executable fixture is written"));
-    check(writeExecutable(targetDirectory + QStringLiteral("/build/demo-123/out/build_script_build")),
+    check(!gusuTestInstallTool(targetDirectory + QStringLiteral("/build/demo-123/out"),
+                               QStringLiteral("build_script_build"))
+               .isEmpty(),
           QStringLiteral("the build-script fixture is written"));
-    check(writeExecutable(targetDirectory + QStringLiteral("/build/demo-123/out/generated-tool")),
-          QStringLiteral("the generated-tool fixture is written"));
+    check(
+        !gusuTestInstallTool(targetDirectory + QStringLiteral("/build/demo-123/out"), QStringLiteral("generated-tool"))
+             .isEmpty(),
+        QStringLiteral("the generated-tool fixture is written"));
     SuBuildRequest artifactRequest = request;
     artifactRequest.projectDirectory = artifactRoot + QStringLiteral("/project");
     artifactRequest.configuration.buildDirectory = targetDirectory;
@@ -204,21 +195,21 @@ int main(int argc, char** argv)
         check(writeFile(oldProfile + QStringLiteral("/.fingerprint/demo-") + oldHash + QStringLiteral("/test-lib-demo"),
                         {}),
               QStringLiteral("the old-layout test fingerprint is written"));
-        check(writeExecutable(oldProfile + QStringLiteral("/deps/demo-") + oldHash),
-              QStringLiteral("the old-layout test harness is written"));
+        const QString oldHarness =
+            gusuTestInstallTool(oldProfile + QStringLiteral("/deps"), QStringLiteral("demo-") + oldHash);
+        check(!oldHarness.isEmpty(), QStringLiteral("the old-layout test harness is written"));
 
         SuBuildRequest oldRequest = request;
         oldRequest.projectDirectory = artifactRoot + QStringLiteral("/old/project");
         oldRequest.configuration.buildDirectory = oldRoot;
         const QHash<QString, QStringList> oldTests = adapter.testExecutables(oldRequest);
-        const QString oldHarness = canonicalPath(oldProfile + QStringLiteral("/deps/demo-") + oldHash);
-        check(oldTests.value(oldHarness).contains(QStringLiteral("demo")),
+        check(oldTests.value(canonicalPath(oldHarness)).contains(QStringLiteral("demo")),
               QStringLiteral("the old-layout test harness is registered as a test"));
 
         bool sawOldHarness = false;
         for (const SuBuildArtifact& artifact : adapter.artifacts(oldRequest))
         {
-            if (canonicalPath(artifact.path) != oldHarness)
+            if (canonicalPath(artifact.path) != canonicalPath(oldHarness))
             {
                 continue;
             }
@@ -236,20 +227,21 @@ int main(int argc, char** argv)
         const QString unit = newProfile + QStringLiteral("/build/demo/") + newHash;
         check(writeFile(unit + QStringLiteral("/fingerprint/test-integration-test-integration"), {}),
               QStringLiteral("the build-layout test fingerprint is written"));
-        check(writeExecutable(unit + QStringLiteral("/out/integration-") + newHash),
-              QStringLiteral("the build-layout test harness is written"));
-        check(writeExecutable(unit + QStringLiteral("/out/generated-tool")),
-              QStringLiteral("the build-layout generated helper is written"));
-        check(writeExecutable(newProfile + QStringLiteral("/demo")),
-              QStringLiteral("the build-layout target executable is written"));
+        const QString harness =
+            gusuTestInstallTool(unit + QStringLiteral("/out"), QStringLiteral("integration-") + newHash);
+        const QString generated = gusuTestInstallTool(unit + QStringLiteral("/out"), QStringLiteral("generated-tool"));
+        const QString target = gusuTestInstallTool(newProfile, QStringLiteral("demo"));
+        check(!harness.isEmpty(), QStringLiteral("the build-layout test harness is written"));
+        check(!generated.isEmpty(), QStringLiteral("the build-layout generated helper is written"));
+        check(!target.isEmpty(), QStringLiteral("the build-layout target executable is written"));
 
         SuBuildRequest newRequest = request;
         newRequest.projectDirectory = artifactRoot + QStringLiteral("/new/project");
         newRequest.configuration.buildDirectory = newRoot;
         const QHash<QString, QStringList> newTests = adapter.testExecutables(newRequest);
-        const QString harness = canonicalPath(unit + QStringLiteral("/out/integration-") + newHash);
-        const QString generated = canonicalPath(unit + QStringLiteral("/out/generated-tool"));
-        check(newTests.value(harness).contains(QStringLiteral("integration")),
+        const QString harnessPath = canonicalPath(harness);
+        const QString generatedPath = canonicalPath(generated);
+        check(newTests.value(harnessPath).contains(QStringLiteral("integration")),
               QStringLiteral("the build-layout test harness is registered as a test"));
 
         bool sawHarness = false;
@@ -258,10 +250,10 @@ int main(int argc, char** argv)
         for (const SuBuildArtifact& artifact : adapter.artifacts(newRequest))
         {
             const QString path = canonicalPath(artifact.path);
-            sawHarness = sawHarness || path == harness;
-            sawGenerated = sawGenerated || path == generated;
-            sawTarget = sawTarget || path == canonicalPath(newProfile + QStringLiteral("/demo"));
-            if (path == harness)
+            sawHarness = sawHarness || path == harnessPath;
+            sawGenerated = sawGenerated || path == generatedPath;
+            sawTarget = sawTarget || path == canonicalPath(target);
+            if (path == harnessPath)
             {
                 check(artifact.targetName == QStringLiteral("integration"),
                       QStringLiteral("the build-layout test harness uses the Cargo target name"));
@@ -297,8 +289,9 @@ int main(int argc, char** argv)
     check(process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0,
           QStringLiteral("the real cargo build succeeds: %1")
               .arg(QString::fromLocal8Bit(process.readAllStandardError()).trimmed()));
-    check(QFileInfo::exists(buildDirectory + QStringLiteral("/debug/demo")),
-          QStringLiteral("Cargo produced the debug executable"));
+    const QString realTarget = QDir { buildDirectory + QStringLiteral("/debug") }.filePath(QStringLiteral("demo") +
+                                                                                           gusuTestExecutableSuffix());
+    check(QFileInfo::exists(realTarget), QStringLiteral("Cargo produced the debug executable"));
 
     // Real test metadata: Cargo's fingerprints must mark the unit and integration harnesses,
     // and the harness under Cargo's build/ layout must survive the artifact filter.

@@ -4,6 +4,7 @@
 // Save-on-format: the C++ editor saves, asks the language service, applies the answer and
 // saves the formatted buffer once more.
 
+#include "TestPluginPaths.h"
 #include "SuLanguageIds.h"
 #include "SuEditor.h"
 #include "SuEditorService.h"
@@ -151,9 +152,9 @@ int main(int argc, char** argv)
     }
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscppeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gscppeditor")),
           QStringLiteral("the C++ editor plugin loads"));
 
     auto* languageService = new FakeLanguageService;

@@ -5,6 +5,7 @@
 // (77) when meson or ninja is not installed.
 
 #include "SuCppMesonBuildSystem.h"
+#include "TestTools.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -85,6 +86,7 @@ int main(int argc, char** argv)
 
     QTemporaryDir directory;
     const QString projectDirectory = directory.path();
+    const QString suffix = gusuTestExecutableSuffix();
     check(writeFile(QDir { projectDirectory }.filePath(QStringLiteral("meson.build")),
                     QByteArray { "project('mesonint', 'c')\n"
                                  "executable('mesonint-app', 'main.c')\n"
@@ -128,7 +130,7 @@ int main(int argc, char** argv)
     for (auto it = tests.cbegin(); it != tests.cend(); ++it)
     {
         if (it.value().contains(QStringLiteral("mesonint-test")) &&
-            QFileInfo { it.key() }.fileName() == QStringLiteral("mesonint-test-bin"))
+            QFileInfo { it.key() }.fileName() == QStringLiteral("mesonint-test-bin") + suffix)
         {
             foundTest = true;
         }
@@ -137,9 +139,9 @@ int main(int argc, char** argv)
 
     exitCode = run(adapter.cleanCommands(request).first(), &output);
     check(exitCode == 0, QStringLiteral("meson compile --clean succeeds"));
-    check(
-        !QFileInfo { QDir { request.configuration.buildDirectory }.filePath(QStringLiteral("mesonint-app")) }.exists(),
-        QStringLiteral("clean removes the built executable"));
+    check(!QFileInfo { QDir { request.configuration.buildDirectory }.filePath(QStringLiteral("mesonint-app") + suffix) }
+               .exists(),
+          QStringLiteral("clean removes the built executable"));
 
     return failures == 0 ? 0 : 1;
 }

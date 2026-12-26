@@ -5,6 +5,7 @@
 // sync, diagnostics into Problems, version gating, hover/definition/symbols/completion and
 // references requests, pending-request rejection and shutdown.
 
+#include "TestPluginPaths.h"
 #include "SuLanguageIds.h"
 #include "SuLanguageService.h"
 #include "SuLspConversions.h"
@@ -100,7 +101,7 @@ int main(int argc, char** argv)
         settings.sync();
     }
 
-    check(QcwPluginLoader::loadPlugin(QStringLiteral(GUSU_PLUGIN_DIR) + QStringLiteral("/libgscppclangd.so")),
+    check(loadGusuTestPlugin(QStringLiteral(GUSU_PLUGIN_DIR) + QStringLiteral("/gscppclangd")),
           QStringLiteral("the clangd language plugin loads"));
 
     QString error;

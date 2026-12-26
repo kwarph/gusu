@@ -3,6 +3,7 @@
 
 // The editor service against the real generic editor plugin: open, activate, track, tabs.
 
+#include "TestPluginPaths.h"
 #include "SuEditorService.h"
 #include "SuEditorViewTypes.h"
 #include "SuServices.h"
@@ -86,7 +87,7 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
 
     SuServices::add<SuEditorService>(std::make_unique<SuEditorService>());

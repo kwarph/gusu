@@ -5,6 +5,7 @@
 // completion and references requests must work with the actual server. The test is skipped
 // (exit 77, ctest reports it as skipped) when clangd is not installed.
 
+#include "TestPluginPaths.h"
 #include "SuLanguageIds.h"
 #include "SuLanguageService.h"
 #include "SuDocument.h"
@@ -170,7 +171,7 @@ int main(int argc, char** argv)
         settings.sync();
     }
 
-    check(QcwPluginLoader::loadPlugin(QStringLiteral(GUSU_PLUGIN_DIR) + QStringLiteral("/libgscppclangd.so")),
+    check(loadGusuTestPlugin(QStringLiteral(GUSU_PLUGIN_DIR) + QStringLiteral("/gscppclangd")),
           QStringLiteral("the clangd language plugin loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("the language service starts"));

@@ -14,6 +14,7 @@
 #include "SuServices.h"
 #include "SuWorkspacePaths.h"
 #include "TestProjectCreator.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QDir>
@@ -74,9 +75,7 @@ SuBuildStep systemStep()
 /// A command step that appends @p text to @p path.
 SuBuildStep appendStep(const QString& name, const QString& text, const QString& path)
 {
-    return commandStep(name, QStringLiteral("/bin/sh"),
-                       { QStringLiteral("-c"),
-                         QStringLiteral("printf '%1\\n' >> '%2'").arg(text, path) });
+    return commandStep(name, gusuTestToolPath(), { QStringLiteral("--append-line"), path, text });
 }
 
 QString actionText(SuBuildAction action)
@@ -287,10 +286,9 @@ int main(int argc, char** argv)
         diagnostics = 0;
         consoleOutput.clear();
         SuBuildSteps steps = suDefaultBuildSteps();
-        steps.build = { systemStep(),
-                        commandStep(QStringLiteral("noisy"), QStringLiteral("/bin/sh"),
-                                    { QStringLiteral("-c"),
-                                      QStringLiteral("printf 'step.cpp:2:3: error: not a diagnostic\\n'") }) };
+        steps.build = { systemStep(), commandStep(QStringLiteral("noisy"), gusuTestToolPath(),
+                                                  { QStringLiteral("--print-line"),
+                                                    QStringLiteral("step.cpp:2:3: error: not a diagnostic") }) };
         check(storeSteps(steps), QStringLiteral("the noisy step list is written"));
         SuBuildResult result;
         check(runBuild(SuBuildAction::Build, &result) && result.success,
@@ -305,8 +303,8 @@ int main(int argc, char** argv)
         QFile::remove(marker);
         SuBuildSteps steps = suDefaultBuildSteps();
         steps.build = { systemStep(),
-                        commandStep(QStringLiteral("failing"), QStringLiteral("/bin/sh"),
-                                    { QStringLiteral("-c"), QStringLiteral("exit 3") }),
+                        commandStep(QStringLiteral("failing"), gusuTestToolPath(),
+                                    { QStringLiteral("--exit"), QStringLiteral("3") }),
                         appendStep(QStringLiteral("after"), QStringLiteral("after"), marker) };
         check(storeSteps(steps), QStringLiteral("the failing step list is written"));
         SuBuildResult result;
@@ -343,9 +341,9 @@ int main(int argc, char** argv)
         legacyArray.append(QJsonObject {
             { QStringLiteral("kind"), QStringLiteral("command") },
             { QStringLiteral("name"), QStringLiteral("legacy") },
-            { QStringLiteral("program"), QStringLiteral("/bin/sh") },
+            { QStringLiteral("program"), gusuTestToolPath() },
             { QStringLiteral("arguments"),
-              QJsonArray { QStringLiteral("-c"), QStringLiteral("printf 'legacy\\n' >> '%1'").arg(marker) } },
+              QJsonArray { QStringLiteral("--append-line"), marker, QStringLiteral("legacy") } },
         });
         const QString legacyJson = QString::fromUtf8(QJsonDocument { legacyArray }.toJson(QJsonDocument::Compact));
         check(project->setSettingValue(QStringLiteral("build/configuration/debug/steps"), legacyJson),

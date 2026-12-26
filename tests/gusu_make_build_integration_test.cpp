@@ -5,6 +5,7 @@
 // make or a C++ compiler is not installed.
 
 #include "SuCppMakeBuildSystem.h"
+#include "TestTools.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -85,6 +86,7 @@ int main(int argc, char** argv)
 
     QTemporaryDir directory;
     const QString projectDirectory = directory.path();
+    const QString suffix = gusuTestExecutableSuffix();
     const QByteArray makefile { "CXX ?= c++\n"
                                 "CXXFLAGS ?= -std=c++17 -Wall\n"
                                 "TARGET := makeint-app\n"
@@ -124,7 +126,7 @@ int main(int argc, char** argv)
     int exitCode = run(adapter.buildCommands(request).first(), &output);
     check(exitCode == 0, QStringLiteral("make succeeds: %1").arg(output.section(QLatin1Char('\n'), -3)));
 
-    const QString executable = QDir { projectDirectory }.filePath(QStringLiteral("makeint-app"));
+    const QString executable = QDir { projectDirectory }.filePath(QStringLiteral("makeint-app") + suffix);
     check(QFileInfo { executable }.isFile(), QStringLiteral("make produced the target binary"));
 
     const QList<SuBuildArtifact> artifacts = adapter.artifacts(request);

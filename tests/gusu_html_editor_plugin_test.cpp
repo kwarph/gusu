@@ -4,6 +4,7 @@
 // The HTML editor plugin: file-type claims, the SuHtmlEditor view, folding, block comments and
 // snapshot highlighting.
 
+#include "TestPluginPaths.h"
 #include "SuEditor.h"
 #include "SuEditorService.h"
 #include "SuEditorViewTypes.h"
@@ -87,11 +88,11 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgseditorservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gseditorservice")),
           QStringLiteral("the editor service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgshtmleditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gshtmleditor")),
           QStringLiteral("the HTML plugin loads"));
 
     QString error;

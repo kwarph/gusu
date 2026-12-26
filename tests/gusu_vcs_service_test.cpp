@@ -10,6 +10,7 @@
 #include "SuWorkspacePaths.h"
 #include "TestProjectCreator.h"
 #include "TestGitProcess.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QcwPluginManager.h>
@@ -183,7 +184,7 @@ int main(int argc, char** argv)
         configFile.close();
     }
     qputenv("GIT_CONFIG_GLOBAL", globalConfig.toUtf8());
-    qputenv("GIT_CONFIG_SYSTEM", "/dev/null");
+    qputenv("GIT_CONFIG_SYSTEM", gusuTestNullDevice().toUtf8());
     qputenv("GIT_AUTHOR_NAME", "Gusu Test");
     qputenv("GIT_AUTHOR_EMAIL", "gusu@example.com");
     qputenv("GIT_COMMITTER_NAME", "Gusu Test");
@@ -241,16 +242,11 @@ int main(int argc, char** argv)
     });
 
     const QString realGit = QStandardPaths::findExecutable(QStringLiteral("git"));
-    const QString deferredGit = QDir { configDirectory.path() }.filePath(QStringLiteral("deferred-git"));
+    const QString deferredGit = gusuTestInstallTool(configDirectory.path(), QStringLiteral("deferred-git"));
     const QString deferredLog = QDir { configDirectory.path() }.filePath(QStringLiteral("deferred-git.log"));
-    check(writeFile(deferredGit, "#!/bin/sh\nprintf '%s\\n' \"$*\" >> \"" + deferredLog.toUtf8() + "\"\nexec \"" +
-                                    realGit.toUtf8() + "\" \"$@\"\n"),
-          QStringLiteral("the discovery-recording git wrapper is written"));
-    check(QFile { deferredGit }.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner |
-                                               QFileDevice::ExeOwner | QFileDevice::ReadGroup |
-                                               QFileDevice::ExeGroup | QFileDevice::ReadOther |
-                                               QFileDevice::ExeOther),
-          QStringLiteral("the discovery-recording git wrapper is executable"));
+    check(!deferredGit.isEmpty(), QStringLiteral("the discovery-recording git wrapper is available"));
+    qputenv("GUSU_TEST_TOOL_LOG", deferredLog.toUtf8());
+    qputenv("GUSU_TEST_TOOL_EXEC_PROGRAM", realGit.toUtf8());
     service.setGitExecutableForTesting(deferredGit);
 
     check(service.start(&error), QStringLiteral("the VCS service starts: %1").arg(error));
@@ -267,6 +263,8 @@ int main(int argc, char** argv)
               deferredLogFile.readAll().contains("rev-parse --show-toplevel"),
           QStringLiteral("deferred discovery runs once the event loop turns"));
     service.setGitExecutableForTesting(QStringLiteral("git"));
+    qunsetenv("GUSU_TEST_TOOL_LOG");
+    qunsetenv("GUSU_TEST_TOOL_EXEC_PROGRAM");
 
     const QList<SuVcsRepository> repositories = service.repositories();
     check(repositories.size() == 1, QStringLiteral("one repository is registered"));
@@ -371,13 +369,11 @@ int main(int argc, char** argv)
     }
 
     // A failed status keeps the last good file list and records the error.
-    const QString fakeGit = QDir { configDirectory.path() }.filePath(QStringLiteral("fake-git"));
-    if (writeFile(fakeGit, "#!/bin/sh\nexit 1\n"))
+    const QString fakeGit = gusuTestInstallTool(configDirectory.path(), QStringLiteral("fake-git"));
+    check(!fakeGit.isEmpty(), QStringLiteral("the failing fake git is available"));
+    if (!fakeGit.isEmpty())
     {
-        check(QFile { fakeGit }.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner |
-                                               QFileDevice::ExeOwner | QFileDevice::ReadGroup | QFileDevice::ExeGroup |
-                                               QFileDevice::ReadOther | QFileDevice::ExeOther),
-              QStringLiteral("the failing fake git is executable"));
+        qputenv("GUSU_TEST_TOOL_EXIT", "1");
         service.setGitExecutableForTesting(fakeGit);
         service.requestRefresh(tracked);
         check(waitUntil(
@@ -390,6 +386,7 @@ int main(int argc, char** argv)
         check(!service.lastError().isEmpty(), QStringLiteral("the service records the status error"));
         check(hasFileStatus(&service, tracked), QStringLiteral("the last good status is retained"));
 
+        qunsetenv("GUSU_TEST_TOOL_EXIT");
         service.setGitExecutableForTesting(QStringLiteral("git"));
         service.requestRefresh(tracked);
         check(waitUntil(

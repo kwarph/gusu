@@ -4,8 +4,10 @@
 // The shared process runner: separate streams, exit status, failed start and cancellation.
 
 #include "SuProcessRunner.h"
+#include "TestTools.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QTextStream>
@@ -31,6 +33,7 @@ void check(bool condition, const QString& message)
 int main(int argc, char** argv)
 {
     QCoreApplication app { argc, argv };
+    const QString tool = gusuTestToolPath();
 
     {
         SuProcessRunner runner;
@@ -41,8 +44,9 @@ int main(int argc, char** argv)
         QString error;
 
         SuProcessRunner::Command command;
-        command.program = QStringLiteral("/bin/sh");
-        command.arguments = { QStringLiteral("-c"), QStringLiteral("printf 'out'; printf 'err' >&2; exit 3") };
+        command.program = tool;
+        command.arguments = { QStringLiteral("--print"), QStringLiteral("out"),    QStringLiteral("--err"),
+                              QStringLiteral("err"),     QStringLiteral("--exit"), QStringLiteral("3") };
 
         QEventLoop loop;
         QTimer::singleShot(5000, &loop, &QEventLoop::quit);
@@ -79,8 +83,8 @@ int main(int argc, char** argv)
         elapsed.start();
 
         SuProcessRunner::Command command;
-        command.program = QStringLiteral("/bin/sh");
-        command.arguments = { QStringLiteral("-c"), QStringLiteral("sleep 5") };
+        command.program = tool;
+        command.arguments = { QStringLiteral("--sleep-ms"), QStringLiteral("5000") };
 
         QTimer::singleShot(3000, &loop, &QEventLoop::quit);
         const bool started = runner.start(command,
@@ -115,7 +119,8 @@ int main(int argc, char** argv)
         QTimer::singleShot(5000, &loop, &QEventLoop::quit);
 
         SuProcessRunner::Command command;
-        command.program = QStringLiteral("/no/such/executable");
+        command.program =
+            QDir::temp().filePath(QStringLiteral("gusu-no-such-executable-%1").arg(QCoreApplication::applicationPid()));
         runner.start(command,
                      [](SuProcessRunner::Channel, const QByteArray&)
         {
@@ -141,8 +146,8 @@ int main(int argc, char** argv)
         QTimer::singleShot(5000, &loop, &QEventLoop::quit);
 
         SuProcessRunner::Command command;
-        command.program = QStringLiteral("/bin/sh");
-        command.arguments = { QStringLiteral("-c"), QStringLiteral("read line; printf 'got:%s' \"$line\"") };
+        command.program = tool;
+        command.arguments = { QStringLiteral("--read-line"), QStringLiteral("got:") };
         command.stdinOpen = true;
 
         const bool started = runner.start(command,

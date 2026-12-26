@@ -4,6 +4,7 @@
 // The VCS Changes panel end to end: real gsvcsservice + gsvcschangesview plugins, the C++
 // perspective placement, rows from a temporary repository, and editor navigation.
 
+#include "TestTools.h"
 #include "SuDiffModel.h"
 #include "SuEditor.h"
 #include "SuEditorService.h"
@@ -326,7 +327,7 @@ int main(int argc, char** argv)
         configFile.close();
     }
     qputenv("GIT_CONFIG_GLOBAL", globalConfig.toUtf8());
-    qputenv("GIT_CONFIG_SYSTEM", "/dev/null");
+    qputenv("GIT_CONFIG_SYSTEM", gusuTestNullDevice().toUtf8());
     qputenv("GIT_AUTHOR_NAME", "Gusu Test");
     qputenv("GIT_AUTHOR_EMAIL", "gusu@example.com");
     qputenv("GIT_COMMITTER_NAME", "Gusu Test");
@@ -401,18 +402,18 @@ int main(int argc, char** argv)
           QStringLiteral("the untracked directory has a file"));
 
     // --- Plugins --------------------------------------------------------------------------
-    check(load(QStringLiteral("libgsvcsservice.so")), QStringLiteral("the VCS service plugin loads"));
+    check(load(QStringLiteral("gsvcsservice")), QStringLiteral("the VCS service plugin loads"));
     auto* gitPreferences = QcwPreferencesManager::instance()->getPage(QStringLiteral("vcs/git"));
     check(gitPreferences != nullptr, QStringLiteral("the VCS service registers its Git preferences page"));
     auto* pullMode = gitPreferences ? gitPreferences->findChild<QComboBox*>(QStringLiteral("vcsPullMode")) : nullptr;
     check(pullMode && pullMode->findData(QStringLiteral("rebase")) >= 0,
           QStringLiteral("the Git page offers a rebase pull strategy"));
-    check(load(QStringLiteral("libgsvcschangesview.so")), QStringLiteral("the Changes view plugin loads"));
-    check(load(QStringLiteral("libgsvcsdiffview.so")), QStringLiteral("the VCS diff view plugin loads"));
-    check(load(QStringLiteral("libgsvcshistoryview.so")), QStringLiteral("the VCS history view plugin loads"));
-    check(load(QStringLiteral("libgseditorservice.so")), QStringLiteral("the editor service plugin loads"));
-    check(load(QStringLiteral("libgsgenericeditor.so")), QStringLiteral("the generic editor plugin loads"));
-    check(load(QStringLiteral("libgscppeditor.so")), QStringLiteral("the C++ editor plugin loads"));
+    check(load(QStringLiteral("gsvcschangesview")), QStringLiteral("the Changes view plugin loads"));
+    check(load(QStringLiteral("gsvcsdiffview")), QStringLiteral("the VCS diff view plugin loads"));
+    check(load(QStringLiteral("gsvcshistoryview")), QStringLiteral("the VCS history view plugin loads"));
+    check(load(QStringLiteral("gseditorservice")), QStringLiteral("the editor service plugin loads"));
+    check(load(QStringLiteral("gsgenericeditor")), QStringLiteral("the generic editor plugin loads"));
+    check(load(QStringLiteral("gscppeditor")), QStringLiteral("the C++ editor plugin loads"));
 
     check(SuServices::startEager(&error), QStringLiteral("the host starts the eager services: %1").arg(error));
     auto* service = SuServices::get<SuVcsService>();
@@ -436,15 +437,15 @@ int main(int argc, char** argv)
     check(creator && !creator->defaultViewIcon().isNull(), QStringLiteral("the creator has an icon"));
 
     // The other view plugins make the whole C++ layout build, as in a real start.
-    check(load(QStringLiteral("libgscppprojectview.so")), QStringLiteral("the project view plugin loads"));
-    check(load(QStringLiteral("libgsoutline.so")), QStringLiteral("the outline plugin loads"));
-    check(load(QStringLiteral("libgsproblemsview.so")), QStringLiteral("the problems view plugin loads"));
-    check(load(QStringLiteral("libgsbuildconsole.so")), QStringLiteral("the build console plugin loads"));
-    check(load(QStringLiteral("libgsvcsconsole.so")), QStringLiteral("the VCS console plugin loads"));
-    check(load(QStringLiteral("libgsexecutablesview.so")), QStringLiteral("the executables view plugin loads"));
-    check(load(QStringLiteral("libgsrunconsole.so")), QStringLiteral("the run console plugin loads"));
-    check(load(QStringLiteral("libgscppperspective.so")), QStringLiteral("the C++ perspective plugin loads"));
-    check(load(QStringLiteral("libgscppwindow.so")), QStringLiteral("the C++ window plugin loads"));
+    check(load(QStringLiteral("gscppprojectview")), QStringLiteral("the project view plugin loads"));
+    check(load(QStringLiteral("gsoutline")), QStringLiteral("the outline plugin loads"));
+    check(load(QStringLiteral("gsproblemsview")), QStringLiteral("the problems view plugin loads"));
+    check(load(QStringLiteral("gsbuildconsole")), QStringLiteral("the build console plugin loads"));
+    check(load(QStringLiteral("gsvcsconsole")), QStringLiteral("the VCS console plugin loads"));
+    check(load(QStringLiteral("gsexecutablesview")), QStringLiteral("the executables view plugin loads"));
+    check(load(QStringLiteral("gsrunconsole")), QStringLiteral("the run console plugin loads"));
+    check(load(QStringLiteral("gscppperspective")), QStringLiteral("the C++ perspective plugin loads"));
+    check(load(QStringLiteral("gscppwindow")), QStringLiteral("the C++ window plugin loads"));
 
     SuWindow window;
     window.setId(QStringLiteral("vcs-plugin-test"));

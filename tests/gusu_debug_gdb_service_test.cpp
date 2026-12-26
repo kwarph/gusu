@@ -5,6 +5,7 @@
 // Debug view uses: deferConfiguration, an (empty) breakpoint round, configurationDone, stop.
 // Skips when GDB is missing or older than 14.
 
+#include "TestPluginPaths.h"
 #include "SuBreakpointManager.h"
 #include "SuDebugService.h"
 #include "SuDebugSession.h"
@@ -89,7 +90,7 @@ int main(int argc, char** argv)
     const bool supportsStopOnEntry = match.captured(1).toInt() >= 16;
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsdebugservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsdebugservice")),
           QStringLiteral("the debug plugin loads"));
 
     QSettings settings = QcwSettings::get();

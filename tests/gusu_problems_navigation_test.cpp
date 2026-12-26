@@ -4,6 +4,7 @@
 // Problems -> editor navigation: the view creator opens the file at the problem's position
 // through the editor service, without knowing any editor class.
 
+#include "TestPluginPaths.h"
 #include "SuEditor.h"
 #include "SuEditorService.h"
 #include "SuProblemManager.h"
@@ -66,9 +67,9 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsproblemsview.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsproblemsview")),
           QStringLiteral("the Problems view plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
 
     SuServices::add<SuEditorService>(std::make_unique<SuEditorService>());

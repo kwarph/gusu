@@ -4,6 +4,7 @@
 // Run service: start, output channels, exit status, synchronous validation and cancellation.
 
 #include "SuRunServiceImpl.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QElapsedTimer>
@@ -27,17 +28,17 @@ void check(bool condition, const QString& message)
     }
 }
 
-SuRunRequest requestFor(const QString& script, const QString& workingDirectory)
+SuRunRequest requestFor(const QStringList& arguments, const QString& workingDirectory)
 {
     SuRunRequest request;
     request.projectName = QStringLiteral("project");
     request.projectDirectory = workingDirectory;
-    request.targetName = QStringLiteral("sh");
-    request.executablePath = QStringLiteral("/bin/sh");
+    request.targetName = QStringLiteral("gusu_test_tool");
+    request.executablePath = gusuTestToolPath();
     request.configurationId = QStringLiteral("debug");
     request.configurationLabel = QStringLiteral("Debug");
     request.workingDirectory = workingDirectory;
-    request.arguments = { QStringLiteral("-c"), script };
+    request.arguments = arguments;
     return request;
 }
 
@@ -52,13 +53,6 @@ int main(int argc, char** argv)
     if (!temporary.isValid())
     {
         return 1;
-    }
-
-    const QString sh = QStringLiteral("/bin/sh");
-    if (!QFileInfo { sh }.isExecutable())
-    {
-        QTextStream { stdout } << "skipped: /bin/sh is not executable\n";
-        return 0;
     }
 
     {
@@ -104,8 +98,11 @@ int main(int argc, char** argv)
         });
 
         QString error;
-        const QString id = service.start(
-            requestFor(QStringLiteral("printf 'out'; printf 'err' >&2; exit 7"), temporary.path()), nullptr, &error);
+        const QString id =
+            service.start(requestFor({ QStringLiteral("--print"), QStringLiteral("out"), QStringLiteral("--err"),
+                                       QStringLiteral("err"), QStringLiteral("--exit"), QStringLiteral("7") },
+                                     temporary.path()),
+                          nullptr, &error);
         check(!id.isEmpty(), QStringLiteral("run starts: %1").arg(error));
         if (!id.isEmpty())
         {
@@ -126,8 +123,9 @@ int main(int argc, char** argv)
     {
         SuRunServiceImpl service;
         QString error;
-        SuRunRequest request = requestFor(QStringLiteral("exit 0"), temporary.path());
-        request.executablePath = QStringLiteral("/no/such/executable");
+        SuRunRequest request = requestFor({ QStringLiteral("--exit"), QStringLiteral("0") }, temporary.path());
+        request.executablePath =
+            QDir::temp().filePath(QStringLiteral("gusu-no-such-executable-%1").arg(QCoreApplication::applicationPid()));
         const QString id = service.start(request, nullptr, &error);
         check(id.isEmpty(), QStringLiteral("missing executable fails synchronously"));
         check(!error.isEmpty(), QStringLiteral("missing executable reports an error"));
@@ -165,7 +163,7 @@ int main(int argc, char** argv)
         });
 
         QString error;
-        runId = service.start(requestFor(QStringLiteral("read line; printf 'got:%s' \"$line\""), temporary.path()),
+        runId = service.start(requestFor({ QStringLiteral("--read-line"), QStringLiteral("got:") }, temporary.path()),
                               nullptr, &error);
         check(!runId.isEmpty(), QStringLiteral("the stdin run starts: %1").arg(error));
         if (!runId.isEmpty())
@@ -195,7 +193,8 @@ int main(int argc, char** argv)
         });
 
         QString error;
-        const QString id = service.start(requestFor(QStringLiteral("sleep 5"), temporary.path()), nullptr, &error);
+        const QString id = service.start(
+            requestFor({ QStringLiteral("--sleep-ms"), QStringLiteral("5000") }, temporary.path()), nullptr, &error);
         check(!id.isEmpty(), QStringLiteral("long run starts: %1").arg(error));
         QTimer::singleShot(150, &service, [&service, id]()
         {
@@ -215,7 +214,9 @@ int main(int argc, char** argv)
         {
             SuRunServiceImpl service;
             QString error;
-            const QString id = service.start(requestFor(QStringLiteral("sleep 5"), temporary.path()), nullptr, &error);
+            const QString id =
+                service.start(requestFor({ QStringLiteral("--sleep-ms"), QStringLiteral("5000") }, temporary.path()),
+                              nullptr, &error);
             check(!id.isEmpty(), QStringLiteral("active run starts before destruction: %1").arg(error));
         }
         check(shutdown.elapsed() < 3000, QStringLiteral("service destruction terminates an active run"));

@@ -16,6 +16,7 @@
 #include "FakeBuildSystem.h"
 #include "SuWorkspacePaths.h"
 #include "TestProjectCreator.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QCheckBox>
@@ -114,26 +115,20 @@ int main(int argc, char** argv)
 
     // --- Tool discovery spec -------------------------------------------------------------
     QTemporaryDir toolDirectory;
-    const QString scriptPath = toolDirectory.path() + QStringLiteral("/cmake");
-    {
-        QFile script { scriptPath };
-        check(script.open(QIODevice::WriteOnly | QIODevice::Truncate),
-              QStringLiteral("the fake cmake script is created"));
-        script.write("#!/bin/sh\necho 'cmake version 9.9.9'\n");
-        script.close();
-        script.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner | QFile::ReadGroup |
-                              QFile::ReadOther);
-    }
-#ifndef Q_OS_WIN
+    const QString cmakePath = gusuTestInstallTool(toolDirectory.path(), QStringLiteral("cmake"));
+    check(!cmakePath.isEmpty(), QStringLiteral("the fake cmake is available"));
+
     const QByteArray oldPath = qgetenv("PATH");
-    qputenv("PATH", toolDirectory.path().toLocal8Bit() + ':' + oldPath);
+    const QByteArray separator(1, QDir::listSeparator().toLatin1());
+    qputenv("PATH", toolDirectory.path().toLocal8Bit() + separator + oldPath);
     const QList<SuToolCandidate> candidates = SuToolDiscovery::discover(cmakeToolSpec());
-    check(!candidates.isEmpty() && QFileInfo { candidates.first().path }.fileName() == QStringLiteral("cmake"),
+    check(!candidates.isEmpty() && QFileInfo { candidates.first().path }.completeBaseName() == QStringLiteral("cmake"),
           QStringLiteral("discovery follows the plugin tool spec"));
-    const SuToolCandidate probed = SuToolDiscovery::probe(scriptPath, cmakeToolSpec());
+    const SuToolCandidate probed = SuToolDiscovery::probe(cmakePath, cmakeToolSpec());
     check(probed.version.contains(QStringLiteral("9.9.9")), QStringLiteral("detect probes the tool version"));
     qputenv("PATH", oldPath);
 
+#ifndef Q_OS_WIN
     // A rustup shim must stay a shim: /usr/bin/cargo is a symlink to rustup and dispatches on
     // argv[0], so discovery must not canonicalize it to /usr/bin/rustup.
     QTemporaryDir symlinkDirectory;
@@ -147,7 +142,7 @@ int main(int argc, char** argv)
         file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner | QFile::ReadGroup |
                             QFile::ReadOther);
         check(QFile::link(realTool, shim), QStringLiteral("the cargo shim symlink is created"));
-        qputenv("PATH", symlinkDirectory.path().toLocal8Bit() + ':' + oldPath);
+        qputenv("PATH", symlinkDirectory.path().toLocal8Bit() + separator + oldPath);
         SuBuildToolSpec cargoSpec;
         cargoSpec.id = QStringLiteral("cargo");
         cargoSpec.executableNames = { QStringLiteral("cargo") };

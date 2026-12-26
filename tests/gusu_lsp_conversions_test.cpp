@@ -7,6 +7,7 @@
 #include "SuLspProblems.h"
 
 #include <QApplication>
+#include <QDir>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QTextDocument>
@@ -36,7 +37,7 @@ int main(int argc, char** argv)
 {
     QApplication app { argc, argv };
 
-    const QString path = QStringLiteral("/tmp/a directory/file name.cpp");
+    const QString path = QDir::temp().filePath(QStringLiteral("a directory/file name.cpp"));
     const QString uri = SuLspConversions::pathToUri(path);
     check(uri.startsWith(QStringLiteral("file://")), QStringLiteral("a local path becomes a file URI"));
     check(!uri.contains(QLatin1Char { ' ' }), QStringLiteral("the URI is percent-encoded"));

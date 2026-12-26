@@ -6,6 +6,7 @@
 // a source breakpoint at main.rs:7 must stop on the Rust frame. Skips (exit 77) when cargo,
 // lldb or lldb-dap is unavailable.
 
+#include "TestPluginPaths.h"
 #include "SuBreakpointManager.h"
 #include "SuDebugService.h"
 #include "SuDebugSession.h"
@@ -126,7 +127,7 @@ int main(int argc, char** argv)
     QcwSettings::get().sync();
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsdebugservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsdebugservice")),
           QStringLiteral("the debug plugin loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("the debug service starts: %1").arg(error));

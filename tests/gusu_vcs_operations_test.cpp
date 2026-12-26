@@ -4,6 +4,7 @@
 // V5 repository operations against real temporary Git repositories: branch listing, fetch/pull/
 // push through a local bare remote, merge, rebase with continue/skip/abort and the stash stack.
 
+#include "TestTools.h"
 #include "SuVcsServiceImpl.h"
 
 #include "SuProjectManager.h"
@@ -521,7 +522,7 @@ int main(int argc, char** argv)
         configFile.close();
     }
     qputenv("GIT_CONFIG_GLOBAL", globalConfig.toUtf8());
-    qputenv("GIT_CONFIG_SYSTEM", "/dev/null");
+    qputenv("GIT_CONFIG_SYSTEM", gusuTestNullDevice().toUtf8());
     qputenv("GIT_AUTHOR_NAME", "Gusu Test");
     qputenv("GIT_AUTHOR_EMAIL", "gusu@example.com");
     qputenv("GIT_COMMITTER_NAME", "Gusu Test");

@@ -6,6 +6,7 @@
 #include "SuCompilerScanner.h"
 #include "SuCompilerStore.h"
 #include "SuRustToolchainPreferencesPage.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QFile>
@@ -33,21 +34,6 @@ void check(bool condition, const QString& message)
     }
 }
 
-bool writeScript(const QString& path, const QByteArray& body)
-{
-    QFile file { path };
-    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate))
-    {
-        return false;
-    }
-    file.write("#!/bin/sh\n");
-    file.write(body);
-    file.close();
-    file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner | QFile::ReadGroup |
-                        QFile::ReadOther);
-    return true;
-}
-
 } // namespace
 
 int main(int argc, char** argv)
@@ -63,32 +49,15 @@ int main(int argc, char** argv)
     }
 
     QTemporaryDir toolDirectory;
-    const QString rustcPath = toolDirectory.path() + QStringLiteral("/rustc");
-    const QString rustupPath = toolDirectory.path() + QStringLiteral("/rustup");
-    check(writeScript(rustcPath,
-                      "case \"$1\" in\n"
-                      "  -vV) printf 'rustc 1.83.0 (90b35a623 2024-11-26)\\n"
-                      "binary: rustc\\nhost: x86_64-unknown-linux-gnu\\nrelease: 1.83.0\\n' ;;\n"
-                      "esac\n"),
-          QStringLiteral("the fake rustc is written"));
-    check(writeScript(rustupPath,
-                      "case \"$1\" in\n"
-                      "  toolchain)\n"
-                      "    [ \"$2\" = list ] && printf 'stable-x86_64-unknown-linux-gnu (default)\\n"
-                      "1.83.0-x86_64-unknown-linux-gnu\\n' ;;\n"
-                      "  which) echo '" +
-                          rustcPath.toLatin1() +
-                          "' ;;\n"
-                          "  run) exec '" +
-                          rustcPath.toLatin1() +
-                          "' -vV ;;\n"
-                          "esac\n"),
-          QStringLiteral("the fake rustup is written"));
+    const QString rustcPath = gusuTestInstallTool(toolDirectory.path(), QStringLiteral("rustc"));
+    const QString rustupPath = gusuTestInstallTool(toolDirectory.path(), QStringLiteral("rustup"));
+    check(!rustcPath.isEmpty(), QStringLiteral("the fake rustc is available"));
+    check(!rustupPath.isEmpty(), QStringLiteral("the fake rustup is available"));
+    qputenv("GUSU_TEST_TOOL_RUSTC", rustcPath.toUtf8());
 
-#ifndef Q_OS_WIN
     const QByteArray oldPath = qgetenv("PATH");
-    qputenv("PATH", toolDirectory.path().toLocal8Bit() + ':' + oldPath);
-#endif
+    const QByteArray separator(1, QDir::listSeparator().toLatin1());
+    qputenv("PATH", toolDirectory.path().toLocal8Bit() + separator + oldPath);
 
     const QList<SuCompilerEntry> detected = SuCompilerScanner::scanRustup();
     check(detected.size() == 2, QStringLiteral("rustup toolchain list is scanned"));
@@ -175,9 +144,8 @@ int main(int argc, char** argv)
               QStringLiteral("Restore Defaults redetects the rustup toolchains"));
     }
 
-#ifndef Q_OS_WIN
     qputenv("PATH", oldPath);
-#endif
+    qunsetenv("GUSU_TEST_TOOL_RUSTC");
 
     {
         QSettings settings;

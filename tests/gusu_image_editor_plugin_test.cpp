@@ -4,6 +4,7 @@
 // Image editor plugin: image suffix claims, editor creation in the editor area and the shared
 // SuImageViewer widget.
 
+#include "TestPluginPaths.h"
 #include "SuEditor.h"
 #include "SuEditorService.h"
 #include "SuEditorViewTypes.h"
@@ -49,11 +50,11 @@ int main(int argc, char** argv)
 {
     QApplication app { argc, argv };
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgseditorservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gseditorservice")),
           QStringLiteral("the editor service loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsimageeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsimageeditor")),
           QStringLiteral("the image editor plugin loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("services start"));

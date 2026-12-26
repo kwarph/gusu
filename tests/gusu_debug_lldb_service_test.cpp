@@ -4,6 +4,7 @@
 // Optional end-to-end check of gsdebug + the real lldb-dap adapter, through the Debugger page
 // selection path (no gusu/debug/adapter key). Skips when lldb-dap is unavailable.
 
+#include "TestPluginPaths.h"
 #include "SuDebugService.h"
 #include "SuDebugSession.h"
 #include "SuDebuggerEntry.h"
@@ -70,7 +71,7 @@ int main(int argc, char** argv)
     }
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsdebugservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsdebugservice")),
           QStringLiteral("the debug plugin loads"));
 
     QSettings settings = QcwSettings::get();

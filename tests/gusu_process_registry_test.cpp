@@ -6,6 +6,7 @@
 
 #include "SuProcessRegistry.h"
 #include "SuProcessRunner.h"
+#include "TestTools.h"
 
 #include <QCoreApplication>
 #include <QElapsedTimer>
@@ -47,6 +48,7 @@ int main(int argc, char** argv)
 {
     QCoreApplication app { argc, argv };
     auto* registry = SuProcessRegistry::instance();
+    const QString tool = gusuTestToolPath();
 
     SuProcessRunner runner;
     bool started = false;
@@ -59,8 +61,8 @@ int main(int argc, char** argv)
         started = true;
     });
     SuProcessRunner::Command command;
-    command.program = QStringLiteral("/bin/sh");
-    command.arguments = { QStringLiteral("-c"), QStringLiteral("sleep 5") };
+    command.program = tool;
+    command.arguments = { QStringLiteral("--sleep-ms"), QStringLiteral("5000") };
     command.processKind = SuProcessKind::Build;
     command.processLabel = QStringLiteral("Build demo");
     command.originWindowId = QStringLiteral("window-1");
@@ -94,9 +96,8 @@ int main(int argc, char** argv)
     if (!processes.isEmpty())
     {
         const SuProcessInfo& info = processes.constFirst();
-        check(info.kind == SuProcessKind::Build && info.label == QStringLiteral("Build demo") &&
-                  info.program == QStringLiteral("/bin/sh") && info.pid > 0 &&
-                  info.originWindowId == QStringLiteral("window-1"),
+        check(info.kind == SuProcessKind::Build && info.label == QStringLiteral("Build demo") && info.program == tool &&
+                  info.pid > 0 && info.originWindowId == QStringLiteral("window-1"),
               QStringLiteral("the registry carries the process metadata"));
         registry->requestStop(info.id, false);
         check(waitFor(

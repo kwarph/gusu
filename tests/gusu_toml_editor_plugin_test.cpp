@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Cheng Lei <kwarph@users.noreply.github.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "TestPluginPaths.h"
 #include "SuEditorActionIds.h"
 #include "SuEditorService.h"
 #include "SuEditorViewTypes.h"
@@ -51,9 +52,9 @@ int main(int argc, char** argv)
 {
     QApplication app { argc, argv };
     const QString dir = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgsgenericeditor.so")), QStringLiteral("generic editor loads"));
-    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgseditorservice.so")), QStringLiteral("editor service loads"));
-    check(QcwPluginLoader::loadPlugin(dir + QStringLiteral("/libgstomleditor.so")), QStringLiteral("toml plugin loads"));
+    check(loadGusuTestPlugin(dir + QStringLiteral("/gsgenericeditor")), QStringLiteral("generic editor loads"));
+    check(loadGusuTestPlugin(dir + QStringLiteral("/gseditorservice")), QStringLiteral("editor service loads"));
+    check(loadGusuTestPlugin(dir + QStringLiteral("/gstomleditor")), QStringLiteral("toml plugin loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("services start"));
     auto* registry = SuFileTypeRegistry::instance();

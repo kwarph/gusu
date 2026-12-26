@@ -4,6 +4,7 @@
 // The CMake editor plugin: file-type claims, the SuCmakeEditor view, highlighting, folding,
 // the Outline rows and the snapshot provider. No cmake process is involved.
 
+#include "TestPluginPaths.h"
 #include "SuEditor.h"
 #include "SuEditorActionIds.h"
 #include "SuEditorService.h"
@@ -115,11 +116,11 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgseditorservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gseditorservice")),
           QStringLiteral("the editor service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgscmakeeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gscmakeeditor")),
           QStringLiteral("the CMake plugin loads"));
 
     QString startError;

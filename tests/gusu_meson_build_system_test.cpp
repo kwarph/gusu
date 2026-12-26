@@ -6,6 +6,7 @@
 
 #include "SuCppMesonBuildSystem.h"
 #include "SuMesonOutputParser.h"
+#include "TestTools.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -37,17 +38,6 @@ bool writeFile(const QString& path, const QByteArray& bytes)
         return false;
     }
     return file.write(bytes) == bytes.size();
-}
-
-bool writeExecutable(const QString& path, const QByteArray& bytes)
-{
-    if (!writeFile(path, bytes))
-    {
-        return false;
-    }
-    return QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner |
-                                           QFileDevice::ReadGroup | QFileDevice::ExeGroup | QFileDevice::ReadOther |
-                                           QFileDevice::ExeOther);
 }
 
 QString joined(const QStringList& values)
@@ -245,9 +235,8 @@ int main(int argc, char** argv)
           QStringLiteral("an unchanged compiler keeps the Meson tree"));
 
     // Introspection metadata: executable targets, registered tests and target names.
-    const QString executable = QDir { buildDirectory }.filePath(QStringLiteral("app"));
-    check(writeExecutable(executable, QByteArray { "#!/bin/sh\n" }),
-          QStringLiteral("the executable fixture is written"));
+    const QString executable = gusuTestInstallTool(buildDirectory, QStringLiteral("app"));
+    check(!executable.isEmpty(), QStringLiteral("the executable fixture is written"));
     check(writeFile(QDir { infoDirectory }.filePath(QStringLiteral("intro-targets.json")),
                     QStringLiteral(R"([
                         {"name":"app","type":"executable","filename":["%1"],"defined_in":"meson.build"},

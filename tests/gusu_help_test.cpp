@@ -3,6 +3,7 @@
 
 // The Help menu and About dialog: User Manual, About and About Plugins.
 
+#include "TestPluginPaths.h"
 #include "SuAboutDialog.h"
 #include "SuHelp.h"
 #include "SuIconNames.h"
@@ -80,7 +81,7 @@ int main(int argc, char** argv)
           QStringLiteral("the project manager opens the workspace fixture"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(QDir { pluginDirectory }.filePath(QStringLiteral("libgsgenericeditor.so"))),
+    check(loadGusuTestPlugin(QDir { pluginDirectory }.filePath(QStringLiteral("gsgenericeditor"))),
           QStringLiteral("the generic editor plugin loads"));
     check(pluginManager->size() > 0, QStringLiteral("the loaded plugin is registered"));
 

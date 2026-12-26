@@ -6,6 +6,7 @@
 // validateAddition() from validateExisting(), which rejected every restored project with
 // "No workspace is open.".
 
+#include "TestPluginPaths.h"
 #include "SuProject.h"
 #include "SuProjectManager.h"
 #include "SuWorkspace.h"
@@ -38,8 +39,7 @@ int main(int argc, char** argv)
     QApplication app { argc, argv };
     QCoreApplication::setApplicationName(QStringLiteral("gusu-rust-project-restore-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
-    check(QcwPluginLoader::loadPlugin(QString { QStringLiteral(GUSU_PLUGIN_DIR) } +
-                                      QStringLiteral("/libgsrustproject.so")),
+    check(loadGusuTestPlugin(QString { QStringLiteral(GUSU_PLUGIN_DIR) } + QStringLiteral("/gsrustproject")),
           QStringLiteral("the Rust project plugin loads"));
 
     const QString workspaceName = QStringLiteral("rust-restore-%1").arg(QCoreApplication::applicationPid());

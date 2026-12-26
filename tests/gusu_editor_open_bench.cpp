@@ -132,9 +132,9 @@ int main(int argc, char** argv)
     QCoreApplication::setApplicationName(QStringLiteral("gusu-editor-open-bench"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
-    for (const QString& name : { QStringLiteral("libgseditorservice.so"), QStringLiteral("libgsgenericeditor.so"),
-                                 QStringLiteral("libgscppeditor.so"), QStringLiteral("libgscppsupport.so"),
-                                 QStringLiteral("libgsjsoneditor.so"), QStringLiteral("libgsyamleditor.so") })
+    for (const QString& name :
+         { QStringLiteral("gseditorservice"), QStringLiteral("gsgenericeditor"), QStringLiteral("gscppeditor"),
+           QStringLiteral("gscppsupport"), QStringLiteral("gsjsoneditor"), QStringLiteral("gsyamleditor") })
     {
         if (!loadGusuTestPlugin(name))
         {

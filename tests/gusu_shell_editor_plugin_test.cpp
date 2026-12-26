@@ -4,6 +4,7 @@
 // The shell editor plugin: file-type claims, shebang detection, the SuShellEditor view, folding,
 // `#` comments and snapshot highlighting.
 
+#include "TestPluginPaths.h"
 #include "SuEditor.h"
 #include "SuEditorService.h"
 #include "SuEditorViewTypes.h"
@@ -66,11 +67,11 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgseditorservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gseditorservice")),
           QStringLiteral("the editor service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsshelleditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsshelleditor")),
           QStringLiteral("the shell plugin loads"));
 
     QString error;

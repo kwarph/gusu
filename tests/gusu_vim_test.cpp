@@ -192,15 +192,17 @@ int main(int argc, char** argv)
     // The block covers the character under the caret; tabs and wide glyphs use their full cell.
     if (auto* plain = qobject_cast<SuPlainTextViewer*>(cursorViewer))
     {
-        setText(editor, QStringLiteral("a中\tb"));
+        setText(editor, QStringLiteral("a中b"));
         editor.revealPosition(0);
         const QRect ascii = plain->cursorCellRect();
         editor.revealPosition(1);
         const QRect wide = plain->cursorCellRect();
-        editor.revealPosition(2);
-        const QRect tab = plain->cursorCellRect();
         check(ascii.width() > 0 && ascii.height() > 0, QStringLiteral("the block cell has a visible size"));
         check(wide.width() >= ascii.width(), QStringLiteral("a wide glyph covers at least one ASCII cell"));
+
+        setText(editor, QStringLiteral("a\tb"));
+        editor.revealPosition(1);
+        const QRect tab = plain->cursorCellRect();
         check(tab.width() > ascii.width(), QStringLiteral("a tab covers its expanded cell"));
         setText(editor, QStringLiteral("ab"));
         editor.revealPosition(2);

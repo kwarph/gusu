@@ -251,10 +251,10 @@ int main(int argc, char** argv)
     QCoreApplication::setApplicationName(QStringLiteral("gusu-search-plugin-test"));
 
     SuServices::resetForTesting();
-    check(load(QStringLiteral("libgssearchservice.so")), QStringLiteral("the search service plugin loads"));
-    check(load(QStringLiteral("libgssearchresultsview.so")), QStringLiteral("the search results view plugin loads"));
-    check(load(QStringLiteral("libgseditorservice.so")), QStringLiteral("the editor service plugin loads"));
-    check(load(QStringLiteral("libgsgenericeditor.so")), QStringLiteral("the generic editor plugin loads"));
+    check(load(QStringLiteral("gssearchservice")), QStringLiteral("the search service plugin loads"));
+    check(load(QStringLiteral("gssearchresultsview")), QStringLiteral("the search results view plugin loads"));
+    check(load(QStringLiteral("gseditorservice")), QStringLiteral("the editor service plugin loads"));
+    check(load(QStringLiteral("gsgenericeditor")), QStringLiteral("the generic editor plugin loads"));
     check(SuServices::state<SuSearchResultsService>() == SuServiceState::Constructed,
           QStringLiteral("loading registers the search results service without starting it"));
 
@@ -335,14 +335,14 @@ int main(int argc, char** argv)
 
     // The C++ perspective pre-creates the panel in the bottom folder, next to Problems and the
     // console. The other view plugins are loaded so the layout builds the whole bottom folder.
-    check(load(QStringLiteral("libgscppprojectview.so")), QStringLiteral("the project view plugin loads"));
-    check(load(QStringLiteral("libgsoutline.so")), QStringLiteral("the outline plugin loads"));
-    check(load(QStringLiteral("libgsproblemsview.so")), QStringLiteral("the problems view plugin loads"));
-    check(load(QStringLiteral("libgsbuildconsole.so")), QStringLiteral("the build console plugin loads"));
-    check(load(QStringLiteral("libgsexecutablesview.so")), QStringLiteral("the executables view plugin loads"));
-    check(load(QStringLiteral("libgsrunconsole.so")), QStringLiteral("the run console plugin loads"));
-    check(load(QStringLiteral("libgscppperspective.so")), QStringLiteral("the C++ perspective plugin loads"));
-    check(load(QStringLiteral("libgscppwindow.so")), QStringLiteral("the C++ window plugin loads"));
+    check(load(QStringLiteral("gscppprojectview")), QStringLiteral("the project view plugin loads"));
+    check(load(QStringLiteral("gsoutline")), QStringLiteral("the outline plugin loads"));
+    check(load(QStringLiteral("gsproblemsview")), QStringLiteral("the problems view plugin loads"));
+    check(load(QStringLiteral("gsbuildconsole")), QStringLiteral("the build console plugin loads"));
+    check(load(QStringLiteral("gsexecutablesview")), QStringLiteral("the executables view plugin loads"));
+    check(load(QStringLiteral("gsrunconsole")), QStringLiteral("the run console plugin loads"));
+    check(load(QStringLiteral("gscppperspective")), QStringLiteral("the C++ perspective plugin loads"));
+    check(load(QStringLiteral("gscppwindow")), QStringLiteral("the C++ window plugin loads"));
 
     auto* perspectiveCreator =
         pluginManager->getPluginT<QcwPerspectiveCreator>(QStringLiteral("gusu.SuCppPerspective"));

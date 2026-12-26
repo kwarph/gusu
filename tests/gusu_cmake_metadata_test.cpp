@@ -5,6 +5,7 @@
 
 #include "SuCmakeFileApi.h"
 #include "SuCmakeTestRegistry.h"
+#include "TestTools.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -69,12 +70,21 @@ int main(int argc, char** argv)
     }
 
     const QDir build { temporary.path() };
-    const QByteArray elf = QByteArrayLiteral("\x7f"
-                                             "ELF");
-    const QString appPath = build.filePath(QStringLiteral("Debug/app"));
-    const QString libPath = build.filePath(QStringLiteral("Debug/liblib.so"));
-    check(writeFile(appPath, elf, true), QStringLiteral("app artifact is written"));
-    check(writeFile(libPath, elf, true), QStringLiteral("library artifact is written"));
+    const QString appPath = gusuTestInstallTool(build.filePath(QStringLiteral("Debug")), QStringLiteral("app"));
+    check(!appPath.isEmpty(), QStringLiteral("app artifact is written"));
+#if defined(Q_OS_WIN)
+    const QString libraryFile = QStringLiteral("Debug/lib.dll");
+#elif defined(Q_OS_MACOS)
+    const QString libraryFile = QStringLiteral("Debug/liblib.dylib");
+#else
+    const QString libraryFile = QStringLiteral("Debug/liblib.so");
+#endif
+    const QString libPath = build.filePath(libraryFile);
+    check(writeFile(libPath, QByteArrayLiteral("library")), QStringLiteral("library artifact is written"));
+    QString appRelative = QDir { build.absolutePath() }.relativeFilePath(appPath);
+    QString libRelative = QDir { build.absolutePath() }.relativeFilePath(libPath);
+    appRelative.replace(QLatin1Char('\\'), QLatin1Char('/'));
+    libRelative.replace(QLatin1Char('\\'), QLatin1Char('/'));
 
     QString error;
     check(SuCmakeFileApi::writeQuery(build.absolutePath(), &error),
@@ -100,19 +110,21 @@ int main(int argc, char** argv)
   ]
 })")),
           QStringLiteral("codemodel reply is written"));
-    check(writeFile(QDir { reply }.filePath(QStringLiteral("target-app-Debug-test.json")),
-                    QByteArrayLiteral(R"({
+    check(writeFile(QDir { reply }.filePath(QStringLiteral("target-app-Debug-test.json")), QStringLiteral(R"({
   "name": "app",
   "type": "EXECUTABLE",
-  "artifacts": [ { "path": "Debug/app" } ]
-})")),
+  "artifacts": [ { "path": "%1" } ]
+})")
+                                                                                               .arg(appRelative)
+                                                                                               .toUtf8()),
           QStringLiteral("app target reply is written"));
-    check(writeFile(QDir { reply }.filePath(QStringLiteral("target-lib-Debug-test.json")),
-                    QByteArrayLiteral(R"({
+    check(writeFile(QDir { reply }.filePath(QStringLiteral("target-lib-Debug-test.json")), QStringLiteral(R"({
   "name": "lib",
   "type": "SHARED_LIBRARY",
-  "artifacts": [ { "path": "Debug/liblib.so" } ]
-})")),
+  "artifacts": [ { "path": "%1" } ]
+})")
+                                                                                               .arg(libRelative)
+                                                                                               .toUtf8()),
           QStringLiteral("library target reply is written"));
 
     SuBuildRequest request;

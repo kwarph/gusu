@@ -6,6 +6,7 @@
 #include "SuGitStatusParser.h"
 
 #include <QByteArray>
+#include <QDir>
 #include <QString>
 #include <QTextStream>
 
@@ -52,9 +53,10 @@ void branchHeaders()
     appendRecord(&output, "1 .M N... 100644 100644 100644 aaa bbb a.cpp");
     appendRecord(&output, "? b.txt");
 
-    const SuVcsRepositoryStatus status = SuGitStatusParser::parse(output, QStringLiteral("/tmp/gusu-vcs/parse"));
+    const QString root = QDir::temp().filePath(QStringLiteral("gusu-vcs/parse"));
+    const SuVcsRepositoryStatus status = SuGitStatusParser::parse(output, root);
 
-    check(status.root == QStringLiteral("/tmp/gusu-vcs/parse"), QStringLiteral("root is absolute and clean"));
+    check(status.root == QDir::cleanPath(root), QStringLiteral("root is absolute and clean"));
     check(status.name == QStringLiteral("parse"), QStringLiteral("name is the root basename"));
     check(status.branch == QStringLiteral("main"), QStringLiteral("branch head is parsed"));
     check(status.head == QStringLiteral("abc123"), QStringLiteral("branch oid is parsed"));
@@ -342,10 +344,12 @@ void summaryPrecedence()
 
 void emptyAndNormalizedRoot()
 {
-    const SuVcsRepositoryStatus empty = SuGitStatusParser::parse({}, QStringLiteral("/tmp/repo/../repo"));
+    const SuVcsRepositoryStatus empty =
+        SuGitStatusParser::parse({}, QDir::temp().filePath(QStringLiteral("repo/../repo")));
     check(empty.files.isEmpty(), QStringLiteral("empty output has no files"));
     check(!empty.truncated, QStringLiteral("empty output is not truncated"));
-    check(empty.root == QStringLiteral("/tmp/repo"), QStringLiteral("the root is cleaned"));
+    check(empty.root == QDir::cleanPath(QDir::temp().filePath(QStringLiteral("repo"))),
+          QStringLiteral("the root is cleaned"));
     check(empty.name == QStringLiteral("repo"), QStringLiteral("the name is the cleaned root basename"));
     check(empty.branch.isEmpty() && empty.head.isEmpty(), QStringLiteral("no headers means no branch fields"));
 }

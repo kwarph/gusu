@@ -110,20 +110,20 @@ int main(int argc, char** argv)
 
     // Deliberately no libgsvcsservice.so and no libgsvcsdiffview.so: only the VCS UI plugins are
     // present, as if a service plugin were removed from the deployment.
-    check(load(QStringLiteral("libgsvcschangesview.so")), QStringLiteral("the Changes view plugin loads"));
-    check(load(QStringLiteral("libgsvcshistoryview.so")), QStringLiteral("the History view plugin loads"));
-    check(load(QStringLiteral("libgsvcsconsole.so")), QStringLiteral("the VCS console plugin loads"));
-    check(load(QStringLiteral("libgseditorservice.so")), QStringLiteral("the editor service plugin loads"));
-    check(load(QStringLiteral("libgsgenericeditor.so")), QStringLiteral("the generic editor plugin loads"));
-    check(load(QStringLiteral("libgscppeditor.so")), QStringLiteral("the C++ editor plugin loads"));
-    check(load(QStringLiteral("libgscppprojectview.so")), QStringLiteral("the project view plugin loads"));
-    check(load(QStringLiteral("libgsoutline.so")), QStringLiteral("the outline plugin loads"));
-    check(load(QStringLiteral("libgsproblemsview.so")), QStringLiteral("the problems view plugin loads"));
-    check(load(QStringLiteral("libgsbuildconsole.so")), QStringLiteral("the build console plugin loads"));
-    check(load(QStringLiteral("libgsexecutablesview.so")), QStringLiteral("the executables view plugin loads"));
-    check(load(QStringLiteral("libgsrunconsole.so")), QStringLiteral("the run console plugin loads"));
-    check(load(QStringLiteral("libgscppperspective.so")), QStringLiteral("the C++ perspective plugin loads"));
-    check(load(QStringLiteral("libgscppwindow.so")), QStringLiteral("the C++ window plugin loads"));
+    check(load(QStringLiteral("gsvcschangesview")), QStringLiteral("the Changes view plugin loads"));
+    check(load(QStringLiteral("gsvcshistoryview")), QStringLiteral("the History view plugin loads"));
+    check(load(QStringLiteral("gsvcsconsole")), QStringLiteral("the VCS console plugin loads"));
+    check(load(QStringLiteral("gseditorservice")), QStringLiteral("the editor service plugin loads"));
+    check(load(QStringLiteral("gsgenericeditor")), QStringLiteral("the generic editor plugin loads"));
+    check(load(QStringLiteral("gscppeditor")), QStringLiteral("the C++ editor plugin loads"));
+    check(load(QStringLiteral("gscppprojectview")), QStringLiteral("the project view plugin loads"));
+    check(load(QStringLiteral("gsoutline")), QStringLiteral("the outline plugin loads"));
+    check(load(QStringLiteral("gsproblemsview")), QStringLiteral("the problems view plugin loads"));
+    check(load(QStringLiteral("gsbuildconsole")), QStringLiteral("the build console plugin loads"));
+    check(load(QStringLiteral("gsexecutablesview")), QStringLiteral("the executables view plugin loads"));
+    check(load(QStringLiteral("gsrunconsole")), QStringLiteral("the run console plugin loads"));
+    check(load(QStringLiteral("gscppperspective")), QStringLiteral("the C++ perspective plugin loads"));
+    check(load(QStringLiteral("gscppwindow")), QStringLiteral("the C++ window plugin loads"));
 
     check(SuServices::startEager(&error), QStringLiteral("the host starts the eager services: %1").arg(error));
     check(SuServices::get<SuVcsService>() == nullptr, QStringLiteral("no VCS service is registered"));

@@ -4,6 +4,7 @@
 // The Markdown editor plugin: file-type claim, source highlighting, heading Outline, live
 // rendered preview (md4c -> SuHtmlView), link routing, find and the three view modes.
 
+#include "TestPluginPaths.h"
 #include "SuEditor.h"
 #include "SuEditorService.h"
 #include "SuEditorThemeManager.h"
@@ -149,11 +150,11 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgseditorservice.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gseditorservice")),
           QStringLiteral("the editor service plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsmarkdowneditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsmarkdowneditor")),
           QStringLiteral("the Markdown editor plugin loads"));
 
     QString error;

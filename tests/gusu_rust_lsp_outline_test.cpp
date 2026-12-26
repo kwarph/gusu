@@ -4,6 +4,7 @@
 // Rust Outline prefers rust-analyzer document symbols: the semantic answer must arrive and keep
 // the ordinary function. Skipped (77) when rust-analyzer or cargo is missing.
 
+#include "TestPluginPaths.h"
 #include "SuDocument.h"
 #include "SuEditorService.h"
 #include "SuLspOutlineModel.h"
@@ -45,7 +46,7 @@ void check(bool condition, const QString& message)
 
 bool load(const QString& fileName)
 {
-    return QcwPluginLoader::loadPlugin(QDir { QStringLiteral(GUSU_PLUGIN_DIR) }.filePath(fileName));
+    return loadGusuTestPlugin(QDir { QStringLiteral(GUSU_PLUGIN_DIR) }.filePath(fileName));
 }
 
 bool waitFor(const std::function<bool()>& condition, int timeoutMs)
@@ -105,10 +106,10 @@ int main(int argc, char** argv)
         return 77;
     }
 
-    check(load(QStringLiteral("libgsgenericeditor.so")), QStringLiteral("the generic editor loads"));
-    check(load(QStringLiteral("libgseditorservice.so")), QStringLiteral("the editor service loads"));
-    check(load(QStringLiteral("libgsrusteditor.so")), QStringLiteral("the Rust editor loads"));
-    check(load(QStringLiteral("libgsrustanalyzer.so")), QStringLiteral("rust-analyzer loads"));
+    check(load(QStringLiteral("gsgenericeditor")), QStringLiteral("the generic editor loads"));
+    check(load(QStringLiteral("gseditorservice")), QStringLiteral("the editor service loads"));
+    check(load(QStringLiteral("gsrusteditor")), QStringLiteral("the Rust editor loads"));
+    check(load(QStringLiteral("gsrustanalyzer")), QStringLiteral("rust-analyzer loads"));
     QString error;
     check(SuServices::startEager(&error), QStringLiteral("services start: %1").arg(error));
 

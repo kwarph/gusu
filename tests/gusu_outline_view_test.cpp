@@ -5,6 +5,7 @@
 // editor's model, maps the cursor onto a row, navigates through the editor and falls back to
 // its empty model when the model goes away.
 
+#include "TestPluginPaths.h"
 #include "SuEditorService.h"
 #include "SuOutlineEntry.h"
 #include "SuOutlineFilterItem.h"
@@ -108,7 +109,7 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsoutline.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsoutline")),
           QStringLiteral("the outline plugin loads"));
 
     auto* creator = QcwPluginManager::instance()->getPluginT<QcwViewCreator>(QStringLiteral("gusu.SuOutlineView"));

@@ -105,22 +105,22 @@ int main(int argc, char** argv)
     check(SuProjectManager::instance()->initialize(workspaceName, &error),
           QStringLiteral("the project manager opens the title workspace: %1").arg(error));
 
-    check(load(QStringLiteral("libgsgenericeditor.so")), QStringLiteral("the generic editor loads"));
-    check(load(QStringLiteral("libgseditorservice.so")), QStringLiteral("the editor service loads"));
-    check(load(QStringLiteral("libgsrusteditor.so")), QStringLiteral("the Rust editor loads"));
-    check(load(QStringLiteral("libgsoutline.so")), QStringLiteral("the Outline view loads"));
-    check(load(QStringLiteral("libgstypehierarchyview.so")), QStringLiteral("the Type Hierarchy view loads"));
-    check(load(QStringLiteral("libgsproblemsview.so")), QStringLiteral("the Problems view loads"));
-    check(load(QStringLiteral("libgssearchresultsview.so")), QStringLiteral("the Search Results view loads"));
-    check(load(QStringLiteral("libgsvcschangesview.so")), QStringLiteral("the Changes view loads"));
-    check(load(QStringLiteral("libgsvcshistoryview.so")), QStringLiteral("the History view loads"));
-    check(load(QStringLiteral("libgsbuildconsole.so")), QStringLiteral("the Build console loads"));
-    check(load(QStringLiteral("libgsbuildservice.so")), QStringLiteral("the build service loads"));
-    check(load(QStringLiteral("libgsrunconsole.so")), QStringLiteral("the Run console loads"));
-    check(load(QStringLiteral("libgsexecutablesview.so")), QStringLiteral("the Executables view loads"));
-    check(load(QStringLiteral("libgsrustperspective.so")), QStringLiteral("the Rust perspective loads"));
-    check(load(QStringLiteral("libgsrustprojectview.so")), QStringLiteral("the Rust project view loads"));
-    check(load(QStringLiteral("libgsrustwindow.so")), QStringLiteral("the Rust window loads"));
+    check(load(QStringLiteral("gsgenericeditor")), QStringLiteral("the generic editor loads"));
+    check(load(QStringLiteral("gseditorservice")), QStringLiteral("the editor service loads"));
+    check(load(QStringLiteral("gsrusteditor")), QStringLiteral("the Rust editor loads"));
+    check(load(QStringLiteral("gsoutline")), QStringLiteral("the Outline view loads"));
+    check(load(QStringLiteral("gstypehierarchyview")), QStringLiteral("the Type Hierarchy view loads"));
+    check(load(QStringLiteral("gsproblemsview")), QStringLiteral("the Problems view loads"));
+    check(load(QStringLiteral("gssearchresultsview")), QStringLiteral("the Search Results view loads"));
+    check(load(QStringLiteral("gsvcschangesview")), QStringLiteral("the Changes view loads"));
+    check(load(QStringLiteral("gsvcshistoryview")), QStringLiteral("the History view loads"));
+    check(load(QStringLiteral("gsbuildconsole")), QStringLiteral("the Build console loads"));
+    check(load(QStringLiteral("gsbuildservice")), QStringLiteral("the build service loads"));
+    check(load(QStringLiteral("gsrunconsole")), QStringLiteral("the Run console loads"));
+    check(load(QStringLiteral("gsexecutablesview")), QStringLiteral("the Executables view loads"));
+    check(load(QStringLiteral("gsrustperspective")), QStringLiteral("the Rust perspective loads"));
+    check(load(QStringLiteral("gsrustprojectview")), QStringLiteral("the Rust project view loads"));
+    check(load(QStringLiteral("gsrustwindow")), QStringLiteral("the Rust window loads"));
 
     check(SuServices::startEager(&error), QStringLiteral("services start: %1").arg(error));
 

@@ -4,6 +4,7 @@
 // Project view hard filters: the per-view filter state, the proxy's isRowExcluded() gate, the
 // view-state round trip and the dialog that edits the configuration.
 
+#include "TestPluginPaths.h"
 #include "SuProjectFilterDialog.h"
 #include "SuProjectFilters.h"
 #include "SuProjectManager.h"
@@ -82,9 +83,9 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationDomain(QStringLiteral("gusu.dev"));
 
     const QString pluginDirectory = QStringLiteral(GUSU_PLUGIN_DIR);
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsgenericeditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsgenericeditor")),
           QStringLiteral("the generic editor plugin loads"));
-    check(QcwPluginLoader::loadPlugin(pluginDirectory + QStringLiteral("/libgsyamleditor.so")),
+    check(loadGusuTestPlugin(pluginDirectory + QStringLiteral("/gsyamleditor")),
           QStringLiteral("the YAML editor plugin loads"));
 
     const QString workspaceName = QStringLiteral("filter-test-%1").arg(QCoreApplication::applicationPid());
