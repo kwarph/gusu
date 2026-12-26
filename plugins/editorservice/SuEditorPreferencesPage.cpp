@@ -139,6 +139,10 @@ SuEditorPreferencesPage::SuEditorPreferencesPage(QWidget* parent) :
     mWordWrap->setObjectName(QStringLiteral("mWordWrap"));
     displayLayout->addWidget(mWordWrap);
 
+    mShowWhitespace = new QCheckBox { tr("Show whitespace characters"), mDisplayGroupBox };
+    mShowWhitespace->setObjectName(QStringLiteral("mShowWhitespace"));
+    displayLayout->addWidget(mShowWhitespace);
+
     mLineNumbers = new QCheckBox { tr("Show line numbers"), mDisplayGroupBox };
     mLineNumbers->setObjectName(QStringLiteral("mLineNumbers"));
     mLineNumbers->setChecked(true);
@@ -189,6 +193,10 @@ SuEditorPreferencesPage::SuEditorPreferencesPage(QWidget* parent) :
     {
         writeSettings();
     });
+    connect(mShowWhitespace, &QCheckBox::toggled, this, [this](bool)
+    {
+        writeSettings();
+    });
     connect(mLineNumbers, &QCheckBox::toggled, this, [this](bool)
     {
         writeSettings();
@@ -235,6 +243,7 @@ void SuEditorPreferencesPage::retranslateUi()
 
     mDisplayGroupBox->setTitle(tr("Display"));
     mWordWrap->setText(tr("Wrap long lines"));
+    mShowWhitespace->setText(tr("Show whitespace characters"));
     mLineNumbers->setText(tr("Show line numbers"));
     mOverviewRuler->setText(tr("Show the overview ruler"));
     mProblemsInline->setText(tr("Show problems in the editor"));
@@ -265,6 +274,7 @@ bool SuEditorPreferencesPage::matchesFilter(const QString& filterText) const
                          mEnableVim->text(),
                          mInsertSpaces->text(),
                          mWordWrap->text(),
+                         mShowWhitespace->text(),
                          mLineNumbers->text(),
                          mOverviewRuler->text(),
                          mAutoCompletion->text(),
@@ -289,6 +299,7 @@ void SuEditorPreferencesPage::restoreDefaults()
     const QSignalBlocker tabBlocker { mTabWidth };
     const QSignalBlocker spacesBlocker { mInsertSpaces };
     const QSignalBlocker wrapBlocker { mWordWrap };
+    const QSignalBlocker whitespaceBlocker { mShowWhitespace };
     const QSignalBlocker lineBlocker { mLineNumbers };
     const QSignalBlocker overviewBlocker { mOverviewRuler };
     const QSignalBlocker autoCompletionBlocker { mAutoCompletion };
@@ -303,6 +314,7 @@ void SuEditorPreferencesPage::restoreDefaults()
     mTabWidth->setValue(defaults.tabWidth);
     mInsertSpaces->setChecked(defaults.insertSpaces);
     mWordWrap->setChecked(defaults.wordWrap);
+    mShowWhitespace->setChecked(defaults.showWhitespace);
     mLineNumbers->setChecked(defaults.lineNumbers);
     mOverviewRuler->setChecked(defaults.overviewRuler);
     mAutoCompletion->setChecked(defaults.autoCompletion);
@@ -327,6 +339,7 @@ void SuEditorPreferencesPage::loadSettings()
     const QSignalBlocker tabBlocker { mTabWidth };
     const QSignalBlocker spacesBlocker { mInsertSpaces };
     const QSignalBlocker wrapBlocker { mWordWrap };
+    const QSignalBlocker whitespaceBlocker { mShowWhitespace };
     const QSignalBlocker lineBlocker { mLineNumbers };
     const QSignalBlocker overviewBlocker { mOverviewRuler };
     const QSignalBlocker autoCompletionBlocker { mAutoCompletion };
@@ -341,6 +354,7 @@ void SuEditorPreferencesPage::loadSettings()
     mTabWidth->setValue(settings.tabWidth);
     mInsertSpaces->setChecked(settings.insertSpaces);
     mWordWrap->setChecked(settings.wordWrap);
+    mShowWhitespace->setChecked(settings.showWhitespace);
     mLineNumbers->setChecked(settings.lineNumbers);
     mOverviewRuler->setChecked(settings.overviewRuler);
     mAutoCompletion->setChecked(settings.autoCompletion);
@@ -416,6 +430,7 @@ void SuEditorPreferencesPage::writeSettings()
     settings.tabWidth = mTabWidth->value();
     settings.insertSpaces = mInsertSpaces->isChecked();
     settings.wordWrap = mWordWrap->isChecked();
+    settings.showWhitespace = mShowWhitespace->isChecked();
     settings.lineNumbers = mLineNumbers->isChecked();
     settings.overviewRuler = mOverviewRuler->isChecked();
     settings.autoCompletion = mAutoCompletion->isChecked();

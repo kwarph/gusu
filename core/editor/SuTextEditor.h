@@ -21,6 +21,7 @@ class QHideEvent;
 class QKeyEvent;
 class QMenu;
 class QTextDocument;
+class QToolButton;
 class QcwCommandHandler;
 class SuDocument;
 class SuDocumentSyntax;
@@ -110,6 +111,13 @@ public:
 
     /// Replaces the semantic occurrence ranges drawn with the occurrence owner.
     void setSemanticOccurrences(const QList<SuDocumentHighlight>& highlights);
+
+    /// Per-editor text zoom, in percent of the configured editor font (100 is normal).
+    /// Ctrl++/Ctrl+=, Ctrl+- and Ctrl+0 step it; Ctrl+wheel does the same from the text area.
+    int zoomPercent() const;
+    void zoomIn();
+    void zoomOut();
+    void resetZoom();
 
     /// Marks the 1-based line the debugger is stopped at; 0 clears the marker.
     /// The marker is a separate decoration/gutter owner from problems and breakpoints.

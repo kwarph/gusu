@@ -107,6 +107,9 @@ public:
     void centerCursor() override;
 
     void setWordWrap(bool wrap) override;
+    bool wordWrap() const override;
+    void setWhitespaceVisible(bool visible) override;
+    bool whitespaceVisible() const override;
     void scrollToBottom() override;
     bool isScrolledToBottom() const override;
     QPair<int, int> visibleBlockRange() const override;

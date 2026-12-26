@@ -69,6 +69,12 @@ struct SuEditorActionIds
 
     /// Checkable Vim-mode switch; writes `gusu/editor/vim` and republishes the editor settings.
     static constexpr QLatin1String ToggleVimMode { "gusu/Edit/vimMode" };
+
+    /// Checkable soft-wrap switch; writes `gusu/editor/wordWrap`.
+    static constexpr QLatin1String ToggleWordWrap { "gusu/Edit/wordWrap" };
+
+    /// Checkable whitespace-visibility switch; writes `gusu/editor/showWhitespace`.
+    static constexpr QLatin1String ToggleWhitespace { "gusu/Edit/whitespace" };
 };
 
 QT_END_NAMESPACE

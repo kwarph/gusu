@@ -28,6 +28,7 @@ SuEditorSettings SuEditorSettings::load()
     result.insertSpaces = settings.value(InsertSpacesKey, result.insertSpaces).toBool();
     result.vim = settings.value(VimKey, result.vim).toBool();
     result.wordWrap = settings.value(WordWrapKey, result.wordWrap).toBool();
+    result.showWhitespace = settings.value(ShowWhitespaceKey, result.showWhitespace).toBool();
     result.lineNumbers = settings.value(LineNumbersKey, result.lineNumbers).toBool();
     result.overviewRuler = settings.value(OverviewRulerKey, result.overviewRuler).toBool();
     result.autoCompletion = settings.value(AutoCompletionKey, result.autoCompletion).toBool();
@@ -48,6 +49,7 @@ void SuEditorSettings::save(const SuEditorSettings& settings)
     store.setValue(InsertSpacesKey, settings.insertSpaces);
     store.setValue(VimKey, settings.vim);
     store.setValue(WordWrapKey, settings.wordWrap);
+    store.setValue(ShowWhitespaceKey, settings.showWhitespace);
     store.setValue(LineNumbersKey, settings.lineNumbers);
     store.setValue(OverviewRulerKey, settings.overviewRuler);
     store.setValue(AutoCompletionKey, settings.autoCompletion);
@@ -77,14 +79,26 @@ QFont SuEditorSettings::systemFont()
     return QFontDatabase::systemFont(QFontDatabase::FixedFont);
 }
 
-void SuEditorSettings::applyTo(SuTextViewer* viewer) const
+void SuEditorSettings::applyTo(SuTextViewer* viewer, int zoomPercent) const
 {
     if (!viewer)
     {
         return;
     }
 
-    const QFont viewerFont = resolvedFont();
+    QFont viewerFont = resolvedFont();
+    const int percent = qBound(MinZoomPercent, zoomPercent, MaxZoomPercent);
+    if (percent != 100)
+    {
+        if (viewerFont.pixelSize() > 0)
+        {
+            viewerFont.setPixelSize(qMax(1, qRound(viewerFont.pixelSize() * percent / 100.0)));
+        }
+        else if (viewerFont.pointSizeF() > 0.0)
+        {
+            viewerFont.setPointSizeF(qMax(1.0, viewerFont.pointSizeF() * percent / 100.0));
+        }
+    }
     viewer->setFont(viewerFont);
     viewer->setTabStopDistance(QFontMetricsF { viewerFont }.horizontalAdvance(QLatin1Char { ' ' }) *
                                qMax(1, tabWidth));

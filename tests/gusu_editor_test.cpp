@@ -6,16 +6,19 @@
 #include "SuDocument.h"
 #include "SuEditorActionIds.h"
 #include "SuEditorProblems.h"
+#include "SuEditorSettings.h"
 #include "SuFindBar.h"
 #include "SuFindController.h"
 #include "SuProblemManager.h"
 #include "SuTextEditor.h"
 #include "SuTextViewer.h"
 
+#include <QAction>
 #include <QApplication>
 #include <QFile>
 #include <QFontDatabase>
 #include <QFrame>
+#include <QImage>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPlainTextEdit>
@@ -28,6 +31,7 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QToolButton>
+#include <QWheelEvent>
 
 #include <QcwCommandHandler.h>
 #include <QcwWindowActionIds.h>
@@ -100,6 +104,94 @@ int main(int argc, char** argv)
     check(editor.filePath().isEmpty(), QStringLiteral("a new editor has no file"));
     check(editor.windowTitle() == QStringLiteral("Untitled"), QStringLiteral("a new editor is titled Untitled"));
     check(editor.statusBarWidget() != nullptr, QStringLiteral("the editor contributes a status widget"));
+
+    // --- Zoom: shortcuts, Ctrl+wheel, status-bar percentage and reset ----------------------
+    {
+        auto* zoomButton = editor.statusBarWidget() ?
+                               editor.statusBarWidget()->findChild<QToolButton*>(QStringLiteral("editorZoomButton")) :
+                               nullptr;
+        check(zoomButton != nullptr && zoomButton->text() == QStringLiteral("100%"),
+              QStringLiteral("the status bar shows the current zoom"));
+
+        auto* zoomInAction = editor.findChild<QAction*>(QStringLiteral("editorZoomInAction"));
+        auto* zoomOutAction = editor.findChild<QAction*>(QStringLiteral("editorZoomOutAction"));
+        auto* zoomResetAction = editor.findChild<QAction*>(QStringLiteral("editorZoomResetAction"));
+        check(zoomInAction && zoomInAction->shortcuts().contains(QKeySequence { Qt::CTRL | Qt::Key_Plus }) &&
+                  zoomInAction->shortcuts().contains(QKeySequence { Qt::CTRL | Qt::Key_Equal }),
+              QStringLiteral("Ctrl++ and Ctrl+= zoom in"));
+        check(zoomOutAction && zoomOutAction->shortcuts().contains(QKeySequence { Qt::CTRL | Qt::Key_Minus }) &&
+                  zoomResetAction && zoomResetAction->shortcuts().contains(QKeySequence { Qt::CTRL | Qt::Key_0 }),
+              QStringLiteral("Ctrl+- zooms out and Ctrl+0 resets"));
+
+        const QFont baseFont = textViewer ? textViewer->font() : QFont {};
+        editor.zoomIn();
+        check(editor.zoomPercent() == 110 && textViewer && textViewer->font() != baseFont,
+              QStringLiteral("zoomIn scales the editor font"));
+        check(zoomButton && zoomButton->text() == QStringLiteral("110%"),
+              QStringLiteral("the status bar follows the zoom percentage"));
+
+        if (textViewer)
+        {
+            const QPointF viewportPos { 20, 20 };
+            QWheelEvent wheel { viewportPos,
+                                textViewer->viewportWidget()->mapToGlobal(viewportPos.toPoint()),
+                                QPoint {},
+                                QPoint { 0, 120 },
+                                Qt::NoButton,
+                                Qt::ControlModifier,
+                                Qt::NoScrollPhase,
+                                false };
+            QApplication::sendEvent(textViewer->viewportWidget(), &wheel);
+        }
+        check(editor.zoomPercent() == 120, QStringLiteral("Ctrl+wheel zooms the editor"));
+
+        editor.zoomOut();
+        check(editor.zoomPercent() == 110, QStringLiteral("zoomOut scales down by one step"));
+        if (zoomButton)
+        {
+            zoomButton->click();
+        }
+        check(editor.zoomPercent() == 100 && textViewer && textViewer->font() == baseFont,
+              QStringLiteral("clicking the status-bar percentage resets the zoom to 100%"));
+
+        for (int i = 0; i < 40; ++i)
+        {
+            editor.zoomOut();
+        }
+        check(editor.zoomPercent() == SuEditorSettings::MinZoomPercent,
+              QStringLiteral("zoomOut stops at the minimum percentage"));
+        editor.resetZoom();
+        check(editor.zoomPercent() == 100, QStringLiteral("resetZoom returns to 100%"));
+    }
+
+    // --- Word wrap shows a continuation glyph in the line-number gutter ---------------------
+    {
+        SuTextEditor wrapEditor;
+        wrapEditor.resize(360, 240);
+        wrapEditor.show();
+        auto* wrapViewer = wrapEditor.findChild<SuTextViewer*>();
+        auto* wrapEdit = wrapViewer ? qobject_cast<QPlainTextEdit*>(wrapViewer->inputWidget()) : nullptr;
+        auto* gutter = wrapEditor.findChild<QWidget*>(QStringLiteral("suLineNumberArea"));
+        check(wrapViewer && wrapEdit && gutter, QStringLiteral("the wrap fixture has a line-number gutter"));
+        if (wrapViewer && wrapEdit && gutter)
+        {
+            // Keep the viewport height independent of the horizontal scrollbar so the two grabs
+            // differ only in the wrap glyph rather than in their geometry.
+            wrapEdit->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+            QTextCursor cursor { wrapEditor.document() };
+            cursor.select(QTextCursor::Document);
+            cursor.insertText(QString(600, QLatin1Char { 'x' }));
+            wrapViewer->setWordWrap(false);
+            QCoreApplication::processEvents();
+            const QImage unwrapped = gutter->grab().toImage();
+            wrapViewer->setWordWrap(true);
+            QCoreApplication::processEvents();
+            const QImage wrapped = gutter->grab().toImage();
+            check(wrapViewer->wordWrap() && unwrapped.size() == wrapped.size() && unwrapped != wrapped,
+                  QStringLiteral("wrapping paints a continuation glyph in the line-number gutter"));
+        }
+        wrapEditor.hide();
+    }
 
     editor.openPath(path);
     check(editor.filePath() == path, QStringLiteral("openPath sets the file path"));

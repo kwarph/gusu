@@ -1279,6 +1279,8 @@ int main(int argc, char** argv)
                       QStringLiteral("the main tool bar has Find References"));
                 check(hasCommand(QString(SuEditorActionIds::ToggleVimMode)),
                       QStringLiteral("the main tool bar has Vim Mode"));
+                check(hasCommand(QString(SuEditorActionIds::ToggleWhitespace)),
+                      QStringLiteral("the main tool bar has Show Whitespace"));
                 check(hasCommand(QString(SuNavigateActionIds::Back)),
                       QStringLiteral("the main tool bar has Navigate Back"));
                 QAction* buildSettings = menuWindow->commandAction(QString(SuBuildActionIds::Settings));
@@ -1355,6 +1357,66 @@ int main(int argc, char** argv)
                     QCoreApplication::processEvents();
                     check(vimAction->isChecked() == oldVim,
                           QStringLiteral("Vim Mode follows the settings change back"));
+                }
+
+                QAction* whitespaceAction =
+                    menuWindow->commandAction(QString(SuEditorActionIds::ToggleWhitespace));
+                check(whitespaceAction != nullptr && whitespaceAction->isCheckable(),
+                      QStringLiteral("Show Whitespace is a checkable action"));
+                check(whitespaceAction != nullptr && !whitespaceAction->icon().isNull() &&
+                          !whitespaceAction->icon().pixmap(16, 16).isNull(),
+                      QStringLiteral("Show Whitespace has a rendered icon"));
+                check(editMenu != nullptr && whitespaceAction != nullptr &&
+                          editMenu->actions().contains(whitespaceAction),
+                      QStringLiteral("Show Whitespace is in the Edit menu"));
+                if (whitespaceAction)
+                {
+                    const bool oldWhitespace = SuEditorSettings::load().showWhitespace;
+                    check(whitespaceAction->isChecked() == oldWhitespace,
+                          QStringLiteral("Show Whitespace starts in sync with the setting"));
+                    whitespaceAction->trigger();
+                    check(SuEditorSettings::load().showWhitespace != oldWhitespace &&
+                              whitespaceAction->isChecked() == !oldWhitespace,
+                          QStringLiteral("Show Whitespace toggles the editor setting"));
+                    whitespaceAction->trigger();
+                    check(SuEditorSettings::load().showWhitespace == oldWhitespace &&
+                              whitespaceAction->isChecked() == oldWhitespace,
+                          QStringLiteral("Show Whitespace toggles the setting back"));
+                    SuEditorSettings external = SuEditorSettings::load();
+                    external.showWhitespace = !oldWhitespace;
+                    SuEditorSettings::save(external);
+                    SuEditorSettings::publishChanged();
+                    QCoreApplication::processEvents();
+                    check(whitespaceAction->isChecked() == !oldWhitespace,
+                          QStringLiteral("Show Whitespace follows a Preferences/settings change"));
+                    external.showWhitespace = oldWhitespace;
+                    SuEditorSettings::save(external);
+                    SuEditorSettings::publishChanged();
+                    QCoreApplication::processEvents();
+                    check(whitespaceAction->isChecked() == oldWhitespace,
+                          QStringLiteral("Show Whitespace follows the settings change back"));
+                }
+
+                QAction* wordWrapAction =
+                    menuWindow->commandAction(QString(SuEditorActionIds::ToggleWordWrap));
+                check(wordWrapAction != nullptr && wordWrapAction->isCheckable(),
+                      QStringLiteral("Word Wrap is a checkable action"));
+                check(editMenu != nullptr && wordWrapAction != nullptr &&
+                          editMenu->actions().contains(wordWrapAction),
+                      QStringLiteral("Word Wrap is in the Edit menu"));
+                if (wordWrapAction)
+                {
+                    const bool oldWrap = SuEditorSettings::load().wordWrap;
+                    check(wordWrapAction->isChecked() == oldWrap,
+                          QStringLiteral("Word Wrap starts in sync with the setting"));
+                    wordWrapAction->trigger();
+                    check(SuEditorSettings::load().wordWrap != oldWrap &&
+                              wordWrapAction->isChecked() == !oldWrap,
+                          QStringLiteral("Word Wrap toggles the editor setting"));
+                    wordWrapAction->trigger();
+                    check(SuEditorSettings::load().wordWrap == oldWrap &&
+                              wordWrapAction->isChecked() == oldWrap,
+                          QStringLiteral("Word Wrap toggles the setting back"));
                 }
             }
 

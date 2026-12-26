@@ -65,7 +65,9 @@
 #include <QTextCursor>
 #include <QTextDocument>
 #include <QTimer>
+#include <QToolButton>
 #include <QVBoxLayout>
+#include <QWheelEvent>
 
 QT_BEGIN_NAMESPACE
 
@@ -109,6 +111,8 @@ public:
     void updateTitle();
     void updateTabDirty(bool dirty);
     void updateStatus();
+    void setZoomPercent(int percent);
+    void updateZoomButton();
     void updateFileDecorationLabel();
     void updateActionStates();
     void applySettings();
@@ -238,6 +242,7 @@ public:
     QLabel* stateLabel { nullptr };
     QLabel* fileDecorationLabel { nullptr };
     QLabel* problemsLabel { nullptr };
+    QToolButton* zoomButton { nullptr };
 
     QAction* saveAction { nullptr };
     QAction* saveAsAction { nullptr };
@@ -264,6 +269,9 @@ public:
     QAction* findPreviousAction { nullptr };
     QAction* nextProblemAction { nullptr };
     QAction* previousProblemAction { nullptr };
+    QAction* zoomInAction { nullptr };
+    QAction* zoomOutAction { nullptr };
+    QAction* zoomResetAction { nullptr };
     SuEditorProblems* problems { nullptr };
     QTimer* occurrenceTimer { nullptr };
     SuTextEditor::SuOccurrenceMode occurrenceMode { SuTextEditor::SuOccurrenceMode::Lexical };
@@ -273,6 +281,7 @@ public:
     QHash<QString, QcwCommandHandler*> commandHandlers;
     QPointer<SuOutlineProxyModel> outlineModel;
     SuEditorSettings settings;
+    int zoomPercent { 100 };
     std::unique_ptr<SuVimMode> vim;
     QList<QTextCursor> selectionStack;
     bool applyingSelection { false };
@@ -1648,6 +1657,9 @@ void SuTextEditor::retranslateUi()
     setActionText(impl->foldCommentsAction, tr("Fold All &Comments"));
     setActionText(impl->unfoldCommentsAction, tr("Unfold All C&omments"));
     setActionText(impl->selectAllAction, tr("Select &All"));
+    setActionText(impl->zoomInAction, tr("Zoom &In"));
+    setActionText(impl->zoomOutAction, tr("Zoom &Out"));
+    setActionText(impl->zoomResetAction, tr("&Reset Zoom"));
     setActionText(impl->expandSelectionAction, tr("E&xpand Selection"));
     setActionText(impl->shrinkSelectionAction, tr("S&hrink Selection"));
     setActionText(impl->findAction, tr("&Find..."));
@@ -1662,6 +1674,7 @@ void SuTextEditor::retranslateUi()
     impl->updateProblemsStatus();
     impl->updateFileDecorationLabel();
     impl->updateVimLabel();
+    impl->updateZoomButton();
     impl->updateBreakpointMarks();
     impl->applyDebugExecutionLine();
 }
@@ -1675,6 +1688,27 @@ bool SuTextEditor::eventFilter(QObject* watched, QEvent* event)
             impl->selectPairAt(mouse->position().toPoint()))
         {
             return true;
+        }
+    }
+
+    if (event->type() == QEvent::Wheel && impl->viewer && watched == impl->viewer->viewportWidget())
+    {
+        auto* wheel = static_cast<QWheelEvent*>(event);
+        if (wheel->modifiers().testFlag(Qt::ControlModifier))
+        {
+            int delta = wheel->angleDelta().y();
+            if (delta == 0)
+            {
+                delta = wheel->pixelDelta().y();
+            }
+            if (delta != 0)
+            {
+                impl->setZoomPercent(impl->zoomPercent +
+                                     (delta > 0 ? SuEditorSettings::ZoomStepPercent :
+                                                  -SuEditorSettings::ZoomStepPercent));
+                wheel->accept();
+                return true;
+            }
         }
     }
 
@@ -1917,12 +1951,23 @@ SuTextEditorPrivate::SuTextEditorPrivate(SuTextEditor* owner) :
     problemsLabel = new QLabel { statusWidget };
     problemsLabel->setObjectName(QStringLiteral("editorProblemsLabel"));
     problemsLabel->hide();
+    zoomButton = new QToolButton { statusWidget };
+    zoomButton->setObjectName(QStringLiteral("editorZoomButton"));
+    zoomButton->setAutoRaise(true);
+    zoomButton->setFocusPolicy(Qt::NoFocus);
+    zoomButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    zoomButton->setCursor(Qt::PointingHandCursor);
+    QObject::connect(zoomButton, &QToolButton::clicked, owner, [this]()
+    {
+        setZoomPercent(100);
+    });
     statusLayout->addWidget(vimLabel);
     statusLayout->addWidget(positionLabel);
     statusLayout->addWidget(formatLabel);
     statusLayout->addWidget(stateLabel);
     statusLayout->addWidget(fileDecorationLabel);
     statusLayout->addWidget(problemsLabel);
+    statusLayout->addWidget(zoomButton);
     statusLayout->addStretch(1);
 
     createActions();
@@ -2160,6 +2205,7 @@ SuTextEditorPrivate::SuTextEditorPrivate(SuTextEditor* owner) :
     updateTitle();
     updateStatus();
     updateActionStates();
+    updateZoomButton();
 }
 
 void SuTextEditor::setOccurrenceMode(SuOccurrenceMode mode)
@@ -2201,6 +2247,35 @@ void SuTextEditor::setSemanticOccurrences(const QList<SuDocumentHighlight>& high
 
     impl->semanticOccurrences = highlights;
     impl->applyOccurrenceDecorations(highlights);
+}
+
+int SuTextEditor::zoomPercent() const
+{
+    return impl ? impl->zoomPercent : 100;
+}
+
+void SuTextEditor::zoomIn()
+{
+    if (impl)
+    {
+        impl->setZoomPercent(impl->zoomPercent + SuEditorSettings::ZoomStepPercent);
+    }
+}
+
+void SuTextEditor::zoomOut()
+{
+    if (impl)
+    {
+        impl->setZoomPercent(impl->zoomPercent - SuEditorSettings::ZoomStepPercent);
+    }
+}
+
+void SuTextEditor::resetZoom()
+{
+    if (impl)
+    {
+        impl->setZoomPercent(100);
+    }
 }
 
 void SuTextEditorPrivate::applyOccurrenceDecorations(const QList<SuDocumentHighlight>& highlights)
@@ -2958,6 +3033,30 @@ void SuTextEditorPrivate::createActions()
     selectAllAction->setShortcut(QKeySequence { QKeySequence::SelectAll });
     QObject::connect(selectAllAction, &QAction::triggered, viewer, &SuTextViewer::selectAll);
 
+    // Zoom is per editor. The shortcuts are editor-local so they do not change the font of a
+    // console or diff pane that happens to be the current view.
+    zoomInAction = new QAction { tr("Zoom &In"), owner };
+    zoomInAction->setObjectName(QStringLiteral("editorZoomInAction"));
+    zoomInAction->setShortcuts({ QKeySequence { Qt::CTRL | Qt::Key_Plus },
+                                 QKeySequence { Qt::CTRL | Qt::Key_Equal } });
+    zoomInAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    QObject::connect(zoomInAction, &QAction::triggered, owner, &SuTextEditor::zoomIn);
+    owner->addAction(zoomInAction);
+
+    zoomOutAction = new QAction { tr("Zoom &Out"), owner };
+    zoomOutAction->setObjectName(QStringLiteral("editorZoomOutAction"));
+    zoomOutAction->setShortcut(QKeySequence { Qt::CTRL | Qt::Key_Minus });
+    zoomOutAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    QObject::connect(zoomOutAction, &QAction::triggered, owner, &SuTextEditor::zoomOut);
+    owner->addAction(zoomOutAction);
+
+    zoomResetAction = new QAction { tr("&Reset Zoom"), owner };
+    zoomResetAction->setObjectName(QStringLiteral("editorZoomResetAction"));
+    zoomResetAction->setShortcut(QKeySequence { Qt::CTRL | Qt::Key_0 });
+    zoomResetAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    QObject::connect(zoomResetAction, &QAction::triggered, owner, &SuTextEditor::resetZoom);
+    owner->addAction(zoomResetAction);
+
     expandSelectionAction = new QAction { tr("E&xpand Selection"), owner };
     QObject::connect(expandSelectionAction, &QAction::triggered, owner, &SuTextEditor::expandSelection);
     shrinkSelectionAction = new QAction { tr("S&hrink Selection"), owner };
@@ -3217,6 +3316,34 @@ void SuTextEditorPrivate::updateStatus()
     stateLabel->setToolTip(document->isReadOnly() ? document->readOnlyReason() : QString {});
 }
 
+void SuTextEditorPrivate::setZoomPercent(int percent)
+{
+    const int next = qBound(SuEditorSettings::MinZoomPercent, percent, SuEditorSettings::MaxZoomPercent);
+    if (next == zoomPercent)
+    {
+        return;
+    }
+
+    zoomPercent = next;
+    if (viewer)
+    {
+        settings.applyTo(viewer, zoomPercent);
+    }
+    updateZoomButton();
+}
+
+void SuTextEditorPrivate::updateZoomButton()
+{
+    if (!zoomButton)
+    {
+        return;
+    }
+    zoomButton->setText(QStringLiteral("%1%").arg(zoomPercent));
+    zoomButton->setToolTip(tr("Zoom %1%. Click to reset to 100%.").arg(zoomPercent));
+    zoomButton->setAccessibleName(tr("Editor zoom"));
+    zoomButton->setAccessibleDescription(tr("Click to reset zoom to 100 percent."));
+}
+
 void SuTextEditorPrivate::updateProblemsStatus()
 {
     if (!problemsLabel)
@@ -3383,9 +3510,10 @@ void SuTextEditorPrivate::applySettings()
         return;
     }
 
-    settings.applyTo(viewer);
+    settings.applyTo(viewer, zoomPercent);
     applyEditorTheme();
     viewer->setWordWrap(settings.wordWrap);
+    viewer->setWhitespaceVisible(settings.showWhitespace);
     viewer->setLineNumbersVisible(settings.lineNumbers);
     viewer->setOverviewRulerVisible(settings.overviewRuler);
     if (problems)

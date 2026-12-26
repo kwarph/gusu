@@ -87,6 +87,10 @@ intercepts the editor's shortcuts; all other keys go to the QPlainTextEdit.
 | Ctrl+/ | Toggle the line comment on the selected/current lines. The token is the editor's: `//` by default, `#` in the CMake, Meson, Make, TOML, YAML and Shell editors, and `--` in the SQL editor (`SuTextEditor::toggleLineComment()` is virtual and each language overrides it, reusing `toggleSelectedLines()`). JSON and Markdown have no line-comment action. |
 | Ctrl+Shift+/ | Add Block Comment: wrap the selected text, or the current line's content, in `/* ... */`. One undo step; an already block-commented range is left alone. |
 | Ctrl+Shift+\ | Remove Block Comment: remove the `/*` and `*/` delimiters of the block comment containing the selection or caret. One undo step; outside a block comment it is a no-op. |
+| Ctrl++ / Ctrl+= | Zoom In by 10% (range 50-300%). The status-bar percentage follows the zoom; clicking it resets to 100%. |
+| Ctrl+- | Zoom Out by 10%. |
+| Ctrl+0 | Reset the editor zoom to 100%. |
+| Ctrl+wheel | Zoom In/Out from the text area, one step per wheel event. |
 | Tab / Shift+Tab | Indent/outdent selected lines by one indentation unit; with no selection, insert/remove indentation at the cursor. |
 | Right-click | The text surface's standard context menu uses codicon icons (undo/redo, cut/copy/paste, delete, select all) and adds the editor's own entries: **Toggle Comment**, **Toggle End-of-Line Comment**, **Add Block Comment** and **Remove Block Comment** (plus the find/problem commands). The block entries are omitted when `supportsBlockComments()` is false: the `#`-comment editors (CMake, Meson, Make, TOML, YAML, Shell) and the JSON and Markdown editors. XML and HTML use `<!-- -->`; CSS uses `/* */`. Editors add their own entries through `SuTextEditor::populateContextMenu()`; plain viewers announce theirs through `SuTextViewer::contextMenuAboutToShow()`. |
 | (automatic) | The bracket or quote at/just before the caret and its partner are highlighted through the viewer's owner-keyed `pairMatch` decoration; an unmatched symbol is tinted with the shared error color. The matched fill keeps the theme's selection hue but pulls it away from the editor background (darker in the light theme, lighter in the dark theme) and uses a high alpha, so a two-character marker is visible in both themes instead of disappearing into the selection wash. Strings and character literals match within their line, and a selection clears the highlight. |
@@ -267,7 +271,8 @@ Workspace-level editor settings live under `gusu/editor/*`:
 | `tabWidth` | 4 | Tab stop and indentation-unit width. |
 | `insertSpaces` | true | Tab/indent inserts spaces instead of `\t`. |
 | `vim` | false | Modal Vim editing: the editor starts in NORMAL, `Esc` returns from INSERT, and the status bar shows the mode. Also toggled by the checkable Edit > Vim Mode action and its main-tool-bar button. Off by default. See [`vim-mode-design.md`](vim-mode-design.md). |
-| `wordWrap` | false | Viewer wraps long lines. |
+| `wordWrap` | false | Viewer wraps long lines at the viewport width; continuation rows show the `word-wrap` glyph in the line-number gutter. Also toggled by Edit > Word Wrap. |
+| `showWhitespace` | false | Paint spaces and tabs as visible glyphs in the editor viewer. Also toggled by Edit > Show Whitespace and the main-tool-bar button. |
 | `lineNumbers` | true | Line-number gutter. |
 | `overviewRuler` | true | Right-side overview rail with Problems, search-match and occurrence marks. |
 | `completion/auto` | true | Show completion automatically on member access and after the word threshold. Manual Completion always works. |
@@ -288,7 +293,10 @@ Every `SuTextEditor` loads the values and subscribes to
 `app/gusu/editor/settingsChanged`, so open editors update immediately. The font and tab width
 also reach the other code surfaces: `SuConsole` (Build/Run/Debugger consoles) and both
 `SuDiffView` panes call `SuEditorSettings::applyTo()` and subscribe to the same topic, while
-the editor-only switches (wrap, line numbers, ruler, Problems display) stay with the editors.
+the editor-only switches (wrap, whitespace, line numbers, ruler, Problems display) stay with the
+editors. Zoom is per editor and not persisted: it starts at 100%, is clamped to 50-300%, and
+only the editor's own status widget shows the percentage (a console or diff pane, which
+contributes no status widget, has no zoom label and keeps the normal font).
 Formatting style remains the project's `.clang-format`; these settings do not override
 clang-format. When clang-format finds no `.clang-format`, clangd uses the fallback preset
 selected on the clangd language-service page (`LLVM` by default).

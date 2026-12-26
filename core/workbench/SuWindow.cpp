@@ -333,6 +333,8 @@ public:
     bool navigationActivationPending { false };
     QcwLambdaCommandHandler* backHandler { nullptr };
     QcwLambdaCommandHandler* vimModeHandler { nullptr };
+    QcwLambdaCommandHandler* wordWrapHandler { nullptr };
+    QcwLambdaCommandHandler* whitespaceHandler { nullptr };
     QcwLambdaCommandHandler* forwardHandler { nullptr };
     QcwLambdaCommandHandler* previousEditHandler { nullptr };
     QcwLambdaCommandHandler* nextEditHandler { nullptr };
@@ -1167,6 +1169,88 @@ void SuWindowPrivate::registerEditorCommands()
         });
         owner->registerHandler(QString(SuEditorActionIds::ToggleVimMode), vimModeHandler);
     }
+
+    // Word wrap and whitespace visibility are also editor settings. Their checkable commands
+    // keep the Edit menu, the command palette and the main-tool-bar whitespace button in step
+    // with Preferences > Editor > Display.
+    QcwCommandInfo wordWrapInfo;
+    wordWrapInfo.id = QString(SuEditorActionIds::ToggleWordWrap);
+    wordWrapInfo.category = QString(QcwWindowActionIds::MenuEdit);
+    wordWrapInfo.label = SuWindow::tr("Word &Wrap");
+    wordWrapInfo.description = SuWindow::tr("Wrap long lines at the editor width");
+    wordWrapInfo.icon = SuIcons::icon(SuIconNames::WordWrap);
+    wordWrapInfo.checkable = true;
+    registerCommandKeepingIcon(commandRegistry, wordWrapInfo);
+
+    QcwContribution wordWrapContribution;
+    wordWrapContribution.id = QString(SuEditorActionIds::ToggleWordWrap);
+    wordWrapContribution.target = QString(QcwWindowActionIds::MenuEdit);
+    wordWrapContribution.commandId = QString(SuEditorActionIds::ToggleWordWrap);
+    wordWrapContribution.groupId = QStringLiteral("settings");
+    wordWrapContribution.after = QString(SuEditorActionIds::ToggleVimMode);
+    contributionRegistry->registerContribution(wordWrapContribution);
+
+    QcwCommandInfo whitespaceInfo;
+    whitespaceInfo.id = QString(SuEditorActionIds::ToggleWhitespace);
+    whitespaceInfo.category = QString(QcwWindowActionIds::MenuEdit);
+    whitespaceInfo.label = SuWindow::tr("Show W&hitespace");
+    whitespaceInfo.description = SuWindow::tr("Show spaces and tabs as visible glyphs");
+    whitespaceInfo.icon = SuIcons::icon(SuIconNames::Whitespace);
+    whitespaceInfo.checkable = true;
+    registerCommandKeepingIcon(commandRegistry, whitespaceInfo);
+
+    QcwContribution whitespaceContribution;
+    whitespaceContribution.id = QString(SuEditorActionIds::ToggleWhitespace);
+    whitespaceContribution.target = QString(QcwWindowActionIds::MenuEdit);
+    whitespaceContribution.commandId = QString(SuEditorActionIds::ToggleWhitespace);
+    whitespaceContribution.groupId = QStringLiteral("settings");
+    whitespaceContribution.after = QString(SuEditorActionIds::ToggleWordWrap);
+    contributionRegistry->registerContribution(whitespaceContribution);
+
+    if (!metadataOnly)
+    {
+        wordWrapHandler = new QcwLambdaCommandHandler { owner };
+        wordWrapHandler->onChecked([]()
+        {
+            return SuEditorSettings::load().wordWrap;
+        });
+        wordWrapHandler->onSetChecked([](bool checked)
+        {
+            SuEditorSettings settings = SuEditorSettings::load();
+            if (settings.wordWrap == checked)
+            {
+                return;
+            }
+            settings.wordWrap = checked;
+            SuEditorSettings::save(settings);
+            SuEditorSettings::publishChanged();
+        });
+        wordWrapHandler->onExecute([](const QVariantMap&)
+        {
+        });
+        owner->registerHandler(QString(SuEditorActionIds::ToggleWordWrap), wordWrapHandler);
+
+        whitespaceHandler = new QcwLambdaCommandHandler { owner };
+        whitespaceHandler->onChecked([]()
+        {
+            return SuEditorSettings::load().showWhitespace;
+        });
+        whitespaceHandler->onSetChecked([](bool checked)
+        {
+            SuEditorSettings settings = SuEditorSettings::load();
+            if (settings.showWhitespace == checked)
+            {
+                return;
+            }
+            settings.showWhitespace = checked;
+            SuEditorSettings::save(settings);
+            SuEditorSettings::publishChanged();
+        });
+        whitespaceHandler->onExecute([](const QVariantMap&)
+        {
+        });
+        owner->registerHandler(QString(SuEditorActionIds::ToggleWhitespace), whitespaceHandler);
+    }
 }
 
 void SuWindowPrivate::registerFindInFilesCommand()
@@ -1744,9 +1828,12 @@ void SuWindowPrivate::connectNavigationHistory()
     {
         topics->subscribe(QString(SuEditorSettings::ChangedTopic), owner, [this](const QVariantMap&)
         {
-            if (vimModeHandler)
+            for (auto* handler : { vimModeHandler, wordWrapHandler, whitespaceHandler })
             {
-                vimModeHandler->notifyStateChanged();
+                if (handler)
+                {
+                    handler->notifyStateChanged();
+                }
             }
         });
     }

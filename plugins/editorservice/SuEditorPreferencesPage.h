@@ -59,6 +59,7 @@ private:
     QSpinBox* mTabWidth { nullptr };
     QCheckBox* mInsertSpaces { nullptr };
     QCheckBox* mWordWrap { nullptr };
+    QCheckBox* mShowWhitespace { nullptr };
     QCheckBox* mLineNumbers { nullptr };
     QCheckBox* mOverviewRuler { nullptr };
     QCheckBox* mAutoCompletion { nullptr };

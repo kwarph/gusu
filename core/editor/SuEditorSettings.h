@@ -32,6 +32,7 @@ struct GUSU_EXPORT SuEditorSettings
     /// Modal Vim editing; off by default (see docs/vim-mode-design.md).
     static constexpr QLatin1String VimKey { "gusu/editor/vim" };
     static constexpr QLatin1String WordWrapKey { "gusu/editor/wordWrap" };
+    static constexpr QLatin1String ShowWhitespaceKey { "gusu/editor/showWhitespace" };
     static constexpr QLatin1String LineNumbersKey { "gusu/editor/lineNumbers" };
     /// The right-side overview ruler that maps problems, search hits and occurrences.
     static constexpr QLatin1String OverviewRulerKey { "gusu/editor/overviewRuler" };
@@ -45,6 +46,11 @@ struct GUSU_EXPORT SuEditorSettings
     /// The application topic published after a page changes the values.
     static constexpr QLatin1String ChangedTopic { "app/gusu/editor/settingsChanged" };
 
+    /// Per-editor zoom range and step (percent of the configured editor font).
+    static constexpr int MinZoomPercent = 50;
+    static constexpr int MaxZoomPercent = 300;
+    static constexpr int ZoomStepPercent = 10;
+
     /// The serialized font chosen on the Editor page; empty keeps the system fixed font.
     QString font;
     /// The Select Font dialog shows only monospaced families while this is set.
@@ -54,6 +60,8 @@ struct GUSU_EXPORT SuEditorSettings
     /// Starts the editor in Vim's Normal mode and routes keys through the modal layer.
     bool vim { false };
     bool wordWrap { false };
+    /// Paint spaces and tabs as visible glyphs in the editor viewer.
+    bool showWhitespace { false };
     bool lineNumbers { true };
     /// The right-side overview ruler (problems, search hits, occurrences).
     bool overviewRuler { true };
@@ -81,12 +89,13 @@ struct GUSU_EXPORT SuEditorSettings
     static QFont systemFont();
 
     /**
-     * @brief Applies the font and tab width to @p viewer.
+     * @brief Applies the font, tab width and editor zoom to @p viewer.
      * @details Editors, consoles and diff panes all present code in a SuTextViewer but only the
      * editor owns the settings page; this is the one place that turns the values into a viewer
-     * font plus tab stop so every such surface stays in step.
+     * font plus tab stop so every such surface stays in step. @p zoomPercent scales the
+     * configured font only; callers without zoom pass 100.
      */
-    void applyTo(SuTextViewer* viewer) const;
+    void applyTo(SuTextViewer* viewer, int zoomPercent = 100) const;
 
     /// Publishes ChangedTopic so every open editor reloads the values.
     static void publishChanged();

@@ -37,6 +37,8 @@
 #include <QTextDocument>
 #include <QTextEdit>
 #include <QTextFormat>
+#include <QTextLayout>
+#include <QTextOption>
 #include <QTimer>
 #include <QToolTip>
 #include <QVBoxLayout>
@@ -63,6 +65,7 @@ constexpr int GutterIconSide = 12;
 constexpr int DiagnosticsColumnWidth = GutterIconSide + 8;
 constexpr int MinInlineAnnotationColumnWidth = 260;
 constexpr int MaxInlineAnnotationColumnWidth = 560;
+constexpr int WrapGutterGlyphAlpha = 170;
 
 /// The codicon for a QPlainTextEdit standard-context-menu action. Qt sets stable object names
 /// on those actions; unknown entries keep whatever icon Qt gave them.
@@ -232,6 +235,7 @@ public:
     void setLineNumberLabelProvider(std::function<QString(int)> provider);
     QString lineNumberLabel(int blockNumber) const;
     void setLineNumberWidthHint(int characters);
+    void refreshGutter();
 
     using FoldPreviewHighlighter = std::function<SuTextHighlightSpans(const QString& text)>;
 
@@ -1328,6 +1332,40 @@ void SuPlainTextEdit::lineNumberAreaPaintEvent(QPaintEvent* event)
                     painter.drawText(annotationsWidth + diagnosticsWidth, top, qMax(0, numbersWidth - 6),
                                      fontMetrics().height(), Qt::AlignRight, label);
                 }
+
+                // A logical line with more than one visual line shows a wrap glyph on each
+                // continuation row of the number column. The block's line number stays on the
+                // first row, so the glyph is both the continuation marker and the empty-row
+                // placeholder for wrapped text.
+                const QTextLayout* layout = block.layout();
+                if (mViewer && mViewer->wordWrap() && layout && layout->lineCount() > 1 && numbersWidth > 0)
+                {
+                    constexpr int WrapGlyphSide = 12;
+                    const int side = qMin(WrapGlyphSide, qMax(1, numbersWidth - 4));
+                    const int iconX = annotationsWidth + diagnosticsWidth +
+                                      qMax(0, (numbersWidth - side) / 2);
+                    QColor color = palette().color(QPalette::PlaceholderText);
+                    color.setAlpha(qMin(color.alpha(), WrapGutterGlyphAlpha));
+                    const qreal dpr = painter.device() ? painter.device()->devicePixelRatioF() : 1.0;
+                    const QPixmap icon =
+                        SuIcons::pixmap(SuIconNames::WordWrap, color, QSize(side, side), dpr);
+                    for (int lineIndex = 1; lineIndex < layout->lineCount(); ++lineIndex)
+                    {
+                        const QTextLine textLine = layout->lineAt(lineIndex);
+                        const int lineTop = top + qRound(textLine.y());
+                        const int lineHeight = qRound(textLine.height());
+                        if (lineTop > event->rect().bottom())
+                        {
+                            break;
+                        }
+                        if (lineTop + lineHeight < event->rect().top())
+                        {
+                            continue;
+                        }
+                        const int iconY = lineTop + qMax(0, (lineHeight - side) / 2);
+                        painter.drawPixmap(QRect { iconX, iconY, side, side }, icon);
+                    }
+                }
             }
 
             // The severity column is leftmost, so it never moves when the fold column appears.
@@ -1538,6 +1576,16 @@ void SuPlainTextEdit::updateLineNumberAreaWidth()
     {
         const QRect contents = contentsRect();
         mLineNumberArea->setGeometry(QRect { contents.left(), contents.top(), width, contents.height() });
+    }
+}
+
+void SuPlainTextEdit::refreshGutter()
+{
+    updateLineNumberAreaWidth();
+    if (mLineNumberArea)
+    {
+        mLineNumberArea->raise();
+        mLineNumberArea->update();
     }
 }
 
@@ -2131,6 +2179,7 @@ void SuPlainTextViewer::setFont(const QFont& font)
     }
     // The fold previews bake this font into their tooltip HTML and their box geometry.
     impl->edit->refreshFoldPreviewLayout();
+    impl->edit->refreshGutter();
 }
 
 QFont SuPlainTextViewer::font() const
@@ -2593,6 +2642,44 @@ void SuPlainTextViewer::showEvent(QShowEvent* event)
 void SuPlainTextViewer::setWordWrap(bool wrap)
 {
     impl->edit->setLineWrapMode(wrap ? QPlainTextEdit::WidgetWidth : QPlainTextEdit::NoWrap);
+    impl->edit->refreshGutter();
+}
+
+bool SuPlainTextViewer::wordWrap() const
+{
+    return impl && impl->edit && impl->edit->lineWrapMode() != QPlainTextEdit::NoWrap;
+}
+
+void SuPlainTextViewer::setWhitespaceVisible(bool visible)
+{
+    if (!impl || !impl->edit)
+    {
+        return;
+    }
+    QTextDocument* document = impl->edit->document();
+    if (!document)
+    {
+        return;
+    }
+
+    QTextOption option = document->defaultTextOption();
+    const bool current = option.flags().testFlag(QTextOption::ShowTabsAndSpaces);
+    if (current == visible)
+    {
+        return;
+    }
+    option.setFlags(visible ? (option.flags() | QTextOption::ShowTabsAndSpaces) :
+                              (option.flags() & ~QTextOption::ShowTabsAndSpaces));
+    document->setDefaultTextOption(option);
+}
+
+bool SuPlainTextViewer::whitespaceVisible() const
+{
+    if (!impl || !impl->edit || !impl->edit->document())
+    {
+        return false;
+    }
+    return impl->edit->document()->defaultTextOption().flags().testFlag(QTextOption::ShowTabsAndSpaces);
 }
 
 void SuPlainTextViewer::scrollToBottom()

@@ -475,6 +475,27 @@ public:
     /// Wraps long lines at the viewport width; off keeps one line per row (console output).
     virtual void setWordWrap(bool wrap) = 0;
 
+    /// True when lines wrap at the viewport width.
+    virtual bool wordWrap() const
+    {
+        return false;
+    }
+
+    /**
+     * @brief Paints spaces and tabs as visible glyphs instead of blank cells.
+     * @details The viewer keeps the text itself unchanged; only its rendering of whitespace is
+     * toggled. A viewer that cannot show whitespace keeps the default no-op.
+     */
+    virtual void setWhitespaceVisible(bool visible)
+    {
+        Q_UNUSED(visible)
+    }
+
+    virtual bool whitespaceVisible() const
+    {
+        return false;
+    }
+
     /// Scrolls the viewport to the last line without moving the text cursor.
     virtual void scrollToBottom() = 0;
 

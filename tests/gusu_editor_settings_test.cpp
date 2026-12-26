@@ -220,7 +220,7 @@ int main(int argc, char** argv)
 
     const SuEditorSettings defaults = SuEditorSettings::defaults();
     check(defaults.font.isEmpty() && defaults.onlyMonospacedFonts && !defaults.vim && defaults.tabWidth == 4 &&
-              defaults.insertSpaces && !defaults.wordWrap &&
+              defaults.insertSpaces && !defaults.wordWrap && !defaults.showWhitespace &&
               defaults.lineNumbers && defaults.overviewRuler && defaults.autoCompletion &&
               defaults.completionMinChars == 3 && defaults.problemsInline && defaults.problemGutter &&
               !defaults.problemLines && !defaults.informationProblems,
@@ -235,6 +235,7 @@ int main(int argc, char** argv)
     custom.tabWidth = 3;
     custom.insertSpaces = false;
     custom.wordWrap = true;
+    custom.showWhitespace = true;
     custom.lineNumbers = false;
     custom.overviewRuler = false;
     custom.autoCompletion = false;
@@ -246,7 +247,7 @@ int main(int argc, char** argv)
     SuEditorSettings::save(custom);
     const SuEditorSettings loaded = SuEditorSettings::load();
     check(loaded.font == custom.font && !loaded.onlyMonospacedFonts && loaded.tabWidth == 3 &&
-              !loaded.insertSpaces && loaded.wordWrap &&
+              !loaded.insertSpaces && loaded.wordWrap && loaded.showWhitespace &&
               !loaded.lineNumbers && !loaded.overviewRuler && !loaded.autoCompletion &&
               loaded.completionMinChars == 5 && !loaded.problemsInline && !loaded.problemGutter &&
               loaded.problemLines && loaded.informationProblems,
@@ -273,6 +274,7 @@ int main(int argc, char** argv)
     check(!viewer->lineNumbersVisible(), QStringLiteral("the line-number setting is applied"));
     check(!viewer->isOverviewRulerVisible(), QStringLiteral("the overview-ruler setting is applied"));
     check(plainEdit->lineWrapMode() == QPlainTextEdit::WidgetWidth, QStringLiteral("the word-wrap setting is applied"));
+    check(viewer->whitespaceVisible(), QStringLiteral("the whitespace setting is applied"));
 
     setText(editor, QStringLiteral("int x;\n"));
     editor.revealPosition(0);
@@ -310,7 +312,7 @@ int main(int argc, char** argv)
             hasFormatOnSave = true;
         }
     }
-    check(boxes.size() == 11 && !hasFormatOnSave,
+    check(boxes.size() == 12 && !hasFormatOnSave,
           QStringLiteral("the generic Editor page has presentation, completion, Vim and Problems controls"));
     check(fontEdit && fontEdit->text().contains(QStringLiteral("20")),
           QStringLiteral("the page shows the configured font family and size: %1")
@@ -319,12 +321,24 @@ int main(int argc, char** argv)
           QStringLiteral("the page loads the monospaced-only filter"));
     auto* vimBox = page.findChild<QCheckBox*>(QStringLiteral("enableVimMode"));
     check(vimBox && !vimBox->isChecked(), QStringLiteral("the page starts with Vim mode off"));
+    auto* whitespaceBox = page.findChild<QCheckBox*>(QStringLiteral("mShowWhitespace"));
+    check(whitespaceBox && whitespaceBox->isChecked(),
+          QStringLiteral("the page loads the show-whitespace setting"));
     if (vimBox)
     {
         vimBox->setChecked(true);
         check(SuEditorSettings::load().vim, QStringLiteral("turning Vim mode on writes gusu/editor/vim"));
         vimBox->setChecked(false);
         check(!SuEditorSettings::load().vim, QStringLiteral("turning Vim mode off writes gusu/editor/vim"));
+    }
+    if (whitespaceBox)
+    {
+        whitespaceBox->setChecked(false);
+        check(!SuEditorSettings::load().showWhitespace,
+              QStringLiteral("turning whitespace display off writes gusu/editor/showWhitespace"));
+        whitespaceBox->setChecked(true);
+        check(SuEditorSettings::load().showWhitespace,
+              QStringLiteral("turning whitespace display on writes gusu/editor/showWhitespace"));
     }
     if (spins.size() == 2)
     {
@@ -378,7 +392,7 @@ int main(int argc, char** argv)
     page.restoreDefaults();
     const SuEditorSettings restored = SuEditorSettings::load();
     check(restored.tabWidth == 4 && restored.font.isEmpty() && restored.onlyMonospacedFonts && !restored.vim &&
-              restored.autoCompletion &&
+              restored.autoCompletion && !restored.showWhitespace &&
               restored.completionMinChars == 3 && restored.problemsInline && restored.problemGutter &&
               !restored.problemLines && !restored.informationProblems,
           QStringLiteral("Restore Defaults writes the defaults back"));

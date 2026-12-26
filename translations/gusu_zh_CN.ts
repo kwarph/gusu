@@ -2520,45 +2520,45 @@
 <context>
     <name>SuDapClient</name>
     <message>
-        <location filename="../core/run/SuDapClient.cpp" line="+139"/>
+        <location filename="../core/run/SuDapClient.cpp" line="+150"/>
         <source>The adapter sent invalid JSON: %1</source>
         <translation>适配器发送了无效的 JSON：%1</translation>
     </message>
     <message>
         <location line="+75"/>
-        <location line="+98"/>
+        <location line="+108"/>
         <source>The adapter rejected initialize.</source>
         <translation>适配器拒绝了 initialize。</translation>
     </message>
     <message>
-        <location line="-91"/>
-        <location line="+178"/>
+        <location line="-101"/>
+        <location line="+268"/>
         <source>The adapter rejected the debug request.</source>
         <translation>适配器拒绝了调试请求。</translation>
     </message>
     <message>
-        <location line="-73"/>
+        <location line="-153"/>
         <source>The initialize request could not be written to the adapter.</source>
         <translation>无法将 initialize 请求写入适配器。</translation>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+392"/>
+        <location line="+496"/>
         <source>The adapter rejected configurationDone.</source>
         <translation>适配器拒绝了 configurationDone。</translation>
     </message>
     <message>
-        <location line="-384"/>
+        <location line="-488"/>
         <source>The configurationDone request could not be written to the adapter.</source>
         <translation>无法将 configurationDone 请求写入适配器。</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+131"/>
         <source>The launch request could not be written to the adapter.</source>
         <translation>无法将 launch 请求写入适配器。</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+74"/>
         <source>The debug adapter exited.</source>
         <translation>调试适配器已退出。</translation>
     </message>
@@ -2583,7 +2583,7 @@
         <translation>调试适配器命令为空。</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+36"/>
         <source>Debug adapter: %1</source>
         <translation>调试适配器：%1</translation>
     </message>
@@ -2816,12 +2816,12 @@
         <translation>所选调试器不支持 DAP：%1</translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+119"/>
         <source>The debug adapter could not be started.</source>
         <translation>无法启动调试适配器。</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+40"/>
         <source>There is no previous launch configuration to relaunch.</source>
         <translation>没有可重新启动的上一次启动配置。</translation>
     </message>
@@ -2839,6 +2839,11 @@
         <location line="+23"/>
         <source>The adapter rejected a breakpoint.</source>
         <translation>适配器拒绝了一个断点。</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>The debug adapter is not ready for the launch request.</source>
+        <translation>调试适配器尚未准备好处理启动请求。</translation>
     </message>
 </context>
 <context>
@@ -3633,146 +3638,152 @@
     <name>SuEditorPreferencesPage</name>
     <message>
         <location filename="../plugins/editorservice/SuEditorPreferencesPage.cpp" line="+40"/>
-        <location line="+175"/>
-        <location line="+60"/>
+        <location line="+183"/>
+        <location line="+62"/>
         <source>Font</source>
         <translation>字体</translation>
     </message>
     <message>
-        <location line="-225"/>
-        <location line="+166"/>
+        <location line="-235"/>
+        <location line="+174"/>
         <source>Select &amp;Font...</source>
         <translation>选择字体(&amp;F)...</translation>
     </message>
     <message>
-        <location line="-162"/>
-        <location line="+163"/>
+        <location line="-170"/>
+        <location line="+171"/>
         <source>System Default</source>
         <translation>系统默认</translation>
     </message>
     <message>
-        <location line="-161"/>
-        <location line="+162"/>
+        <location line="-169"/>
+        <location line="+170"/>
         <source>Reset to the system fixed-pitch font.</source>
         <translation>重置为系统等宽字体。</translation>
     </message>
     <message>
-        <location line="-157"/>
-        <location line="+158"/>
+        <location line="-165"/>
+        <location line="+166"/>
         <source>Only use monospaced fonts</source>
         <translation>仅使用等宽字体</translation>
     </message>
     <message>
-        <location line="-156"/>
-        <location line="+157"/>
+        <location line="-164"/>
+        <location line="+165"/>
         <source>Show only fixed-pitch families in the font dialog.</source>
         <translation>在字体对话框中仅显示等宽字体族。</translation>
     </message>
     <message>
-        <location line="-151"/>
-        <location line="+153"/>
+        <location line="-159"/>
+        <location line="+161"/>
         <source>Insertion</source>
         <translation>插入</translation>
     </message>
     <message>
-        <location line="-149"/>
-        <location line="+150"/>
+        <location line="-157"/>
+        <location line="+158"/>
         <source>Insert spaces instead of tabs</source>
         <translation>使用空格代替制表符</translation>
     </message>
     <message>
-        <location line="-137"/>
-        <location line="+138"/>
+        <location line="-145"/>
+        <location line="+146"/>
         <source>Tab width:</source>
         <translation>制表符宽度：</translation>
     </message>
     <message>
-        <location line="-131"/>
-        <location line="+133"/>
+        <location line="-139"/>
+        <location line="+141"/>
         <source>Completion</source>
         <translation>补全</translation>
     </message>
     <message>
-        <location line="-129"/>
-        <location line="+130"/>
+        <location line="-137"/>
+        <location line="+138"/>
         <source>Show completion suggestions while typing</source>
         <translation>键入时显示补全建议</translation>
     </message>
     <message>
-        <location line="-118"/>
-        <location line="+119"/>
+        <location line="-126"/>
+        <location line="+127"/>
         <source>Characters before suggesting a word:</source>
         <translation>建议单词前的最少字符数：</translation>
     </message>
     <message>
-        <location line="-112"/>
-        <location line="+114"/>
+        <location line="-120"/>
+        <location line="+122"/>
         <source>Vim</source>
         <translation>Vim</translation>
     </message>
     <message>
-        <location line="-110"/>
-        <location line="+111"/>
+        <location line="-118"/>
+        <location line="+119"/>
         <source>Enable Vim mode</source>
         <translation>启用 Vim 模式</translation>
     </message>
     <message>
-        <location line="-109"/>
-        <location line="+110"/>
+        <location line="-117"/>
+        <location line="+118"/>
         <source>Modal editing: the editor starts in NORMAL mode; Esc returns from INSERT.</source>
         <translation>模态编辑：编辑器以 NORMAL 模式启动；按 Esc 从 INSERT 返回。</translation>
     </message>
     <message>
-        <location line="-107"/>
-        <location line="+108"/>
+        <location line="-115"/>
+        <location line="+116"/>
         <source>Off by default. Switching it on applies to every open editor from the next key press; switching it off returns the editor to the normal typing mode.</source>
         <translation>默认关闭。开启后从下一次按键起对每个已打开的编辑器生效；关闭后编辑器返回普通输入模式。</translation>
     </message>
     <message>
-        <location line="-99"/>
-        <location line="+102"/>
+        <location line="-107"/>
+        <location line="+110"/>
         <source>Display</source>
         <translation>显示</translation>
     </message>
     <message>
-        <location line="-98"/>
-        <location line="+99"/>
+        <location line="-106"/>
+        <location line="+107"/>
         <source>Wrap long lines</source>
         <translation>自动换行</translation>
     </message>
     <message>
-        <location line="-95"/>
-        <location line="+96"/>
+        <location line="-103"/>
+        <location line="+104"/>
+        <source>Show whitespace characters</source>
+        <translation>显示空白字符</translation>
+    </message>
+    <message>
+        <location line="-100"/>
+        <location line="+101"/>
         <source>Show line numbers</source>
         <translation>显示行号</translation>
     </message>
     <message>
-        <location line="-91"/>
-        <location line="+92"/>
+        <location line="-96"/>
+        <location line="+97"/>
         <source>Show the overview ruler</source>
         <translation>显示概览标尺</translation>
     </message>
     <message>
-        <location line="-87"/>
-        <location line="+88"/>
+        <location line="-92"/>
+        <location line="+93"/>
         <source>Show problems in the editor</source>
         <translation>在编辑器中显示问题</translation>
     </message>
     <message>
-        <location line="-83"/>
-        <location line="+84"/>
+        <location line="-88"/>
+        <location line="+89"/>
         <source>Show problem markers in the gutter</source>
         <translation>在装订线中显示问题标记</translation>
     </message>
     <message>
-        <location line="-79"/>
-        <location line="+80"/>
+        <location line="-84"/>
+        <location line="+85"/>
         <source>Highlight error lines</source>
         <translation>高亮错误行</translation>
     </message>
     <message>
-        <location line="-76"/>
-        <location line="+77"/>
+        <location line="-81"/>
+        <location line="+82"/>
         <source>Underline information and notes</source>
         <translation>为信息和备注添加下划线</translation>
     </message>
@@ -3782,7 +3793,7 @@
         <translation>编辑器</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+20"/>
         <source>Select font</source>
         <translation>选择字体</translation>
     </message>
@@ -3802,7 +3813,7 @@
         <translation>建议单词前的最少字符数</translation>
     </message>
     <message>
-        <location line="+90"/>
+        <location line="+94"/>
         <source>Select Editor Font</source>
         <translation>选择编辑器字体</translation>
     </message>
@@ -4702,7 +4713,7 @@ This version is read-only.</source>
 <context>
     <name>SuHtmlView</name>
     <message>
-        <location filename="../htmlview/SuHtmlView.cpp" line="+1053"/>
+        <location filename="../htmlview/SuHtmlView.cpp" line="+1059"/>
         <source>Copy</source>
         <translation>复制</translation>
     </message>
@@ -4721,30 +4732,30 @@ This version is read-only.</source>
     </message>
     <message>
         <location line="+14"/>
-        <location line="+568"/>
+        <location line="+569"/>
         <source>Main</source>
         <translation>主工具栏</translation>
     </message>
     <message>
-        <location line="-514"/>
-        <location line="+518"/>
+        <location line="-515"/>
+        <location line="+519"/>
         <source>New</source>
         <translation>新建</translation>
     </message>
     <message>
-        <location line="-515"/>
-        <location line="+519"/>
+        <location line="-516"/>
+        <location line="+520"/>
         <source>Open Recent Files</source>
         <translation>打开最近文件</translation>
     </message>
     <message>
-        <location line="-506"/>
-        <location line="+510"/>
+        <location line="-507"/>
+        <location line="+511"/>
         <source>Active build configuration</source>
         <translation>活动构建配置</translation>
     </message>
     <message>
-        <location line="-497"/>
+        <location line="-498"/>
         <source>The build configuration could not be saved.</source>
         <translation>无法保存构建配置。</translation>
     </message>
@@ -4754,7 +4765,7 @@ This version is read-only.</source>
         <translation>构建配置：%1</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+18"/>
         <location line="+476"/>
         <source>Back History</source>
         <translation>后退历史</translation>
@@ -4938,7 +4949,7 @@ This version is read-only.</source>
 <context>
     <name>SuLspEditorSupport</name>
     <message>
-        <location filename="../core/lsp/SuLspEditorSupport.cpp" line="+1855"/>
+        <location filename="../core/lsp/SuLspEditorSupport.cpp" line="+1866"/>
         <location line="+29"/>
         <location line="+14"/>
         <source>Format</source>
@@ -5007,7 +5018,7 @@ This version is read-only.</source>
         <translation>搜索结果视图不可用。</translation>
     </message>
     <message>
-        <location line="+466"/>
+        <location line="+465"/>
         <source>Rename Symbol</source>
         <translation>重命名符号</translation>
     </message>
@@ -5329,7 +5340,7 @@ This version is read-only.</source>
 <context>
     <name>SuPlainTextViewer</name>
     <message>
-        <location filename="../core/editor/SuPlainTextViewer.cpp" line="+1871"/>
+        <location filename="../core/editor/SuPlainTextViewer.cpp" line="+1913"/>
         <source>Line %1</source>
         <translation>第 %1 行</translation>
     </message>
@@ -7479,7 +7490,7 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuTextEditor</name>
     <message>
-        <location filename="../core/editor/SuTextEditor.cpp" line="+650"/>
+        <location filename="../core/editor/SuTextEditor.cpp" line="+659"/>
         <source>File Changed</source>
         <translation>文件已更改</translation>
     </message>
@@ -7512,18 +7523,18 @@ Size: %1 bytes, Last modified: %2</source>
         <location line="+20"/>
         <location line="+19"/>
         <location line="+689"/>
-        <location line="+2843"/>
+        <location line="+2962"/>
         <source>Save File</source>
         <translation>保存文件</translation>
     </message>
     <message>
-        <location line="-3542"/>
-        <location line="+3532"/>
+        <location line="-3661"/>
+        <location line="+3651"/>
         <source>Save As</source>
         <translation>另存为</translation>
     </message>
     <message>
-        <location line="-3262"/>
+        <location line="-3381"/>
         <source>A historical version cannot be reloaded.</source>
         <translation>无法重新加载历史版本。</translation>
     </message>
@@ -7548,7 +7559,7 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>是否删除 %1？其未保存的更改将被丢弃。</translation>
     </message>
     <message>
-        <location line="+877"/>
+        <location line="+943"/>
         <source>1 occurrence</source>
         <translation>1 处</translation>
     </message>
@@ -7588,157 +7599,175 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>%1 个搜索命中：%2</translation>
     </message>
     <message>
-        <location line="-786"/>
-        <location line="+1213"/>
+        <location line="-852"/>
+        <location line="+1279"/>
         <source>&amp;Save</source>
         <translation>保存(&amp;S)</translation>
     </message>
     <message>
-        <location line="-1212"/>
-        <location line="+1219"/>
+        <location line="-1278"/>
+        <location line="+1285"/>
         <source>Save &amp;As...</source>
         <translation>另存为(&amp;A)...</translation>
     </message>
     <message>
-        <location line="-1218"/>
-        <location line="+1236"/>
+        <location line="-1284"/>
+        <location line="+1302"/>
         <source>&amp;Undo</source>
         <translation>撤销(&amp;U)</translation>
     </message>
     <message>
-        <location line="-1235"/>
-        <location line="+1239"/>
+        <location line="-1301"/>
+        <location line="+1305"/>
         <source>&amp;Redo</source>
         <translation>重做(&amp;R)</translation>
     </message>
     <message>
-        <location line="-1238"/>
-        <location line="+1242"/>
+        <location line="-1304"/>
+        <location line="+1308"/>
         <source>Cu&amp;t</source>
         <translation>剪切(&amp;T)</translation>
     </message>
     <message>
-        <location line="-1241"/>
-        <location line="+1245"/>
+        <location line="-1307"/>
+        <location line="+1311"/>
         <source>&amp;Copy</source>
         <translation>复制(&amp;C)</translation>
     </message>
     <message>
-        <location line="-1244"/>
-        <location line="+1248"/>
+        <location line="-1310"/>
+        <location line="+1314"/>
         <source>&amp;Paste</source>
         <translation>粘贴(&amp;P)</translation>
     </message>
     <message>
-        <location line="-1247"/>
-        <location line="+1251"/>
+        <location line="-1313"/>
+        <location line="+1317"/>
         <source>&amp;Delete</source>
         <translation>删除(&amp;D)</translation>
     </message>
     <message>
-        <location line="-1250"/>
-        <location line="+1254"/>
+        <location line="-1316"/>
+        <location line="+1320"/>
         <source>Toggle Co&amp;mment</source>
         <translation>切换注释(&amp;M)</translation>
     </message>
     <message>
-        <location line="-1253"/>
-        <location line="+1255"/>
+        <location line="-1319"/>
+        <location line="+1321"/>
         <source>Toggle End-of-Line Comment</source>
         <translation>切换行尾注释</translation>
     </message>
     <message>
-        <location line="-1254"/>
-        <location line="+1256"/>
+        <location line="-1320"/>
+        <location line="+1322"/>
         <source>Add Block Co&amp;mment</source>
         <translation>添加块注释(&amp;M)</translation>
     </message>
     <message>
-        <location line="-1255"/>
-        <location line="+1257"/>
+        <location line="-1321"/>
+        <location line="+1323"/>
         <source>Remove Block Co&amp;mment</source>
         <translation>移除块注释(&amp;M)</translation>
     </message>
     <message>
-        <location line="-1256"/>
-        <location line="+1261"/>
+        <location line="-1322"/>
+        <location line="+1327"/>
         <source>Fold &amp;All</source>
         <translation>全部折叠(&amp;A)</translation>
     </message>
     <message>
-        <location line="-1260"/>
-        <location line="+1273"/>
+        <location line="-1326"/>
+        <location line="+1339"/>
         <source>&amp;Unfold All</source>
         <translation>全部展开(&amp;U)</translation>
     </message>
     <message>
-        <location line="-1272"/>
-        <location line="+1284"/>
+        <location line="-1338"/>
+        <location line="+1350"/>
         <source>Fold All &amp;Comments</source>
         <translation>折叠所有注释(&amp;C)</translation>
     </message>
     <message>
-        <location line="-1283"/>
-        <location line="+1296"/>
+        <location line="-1349"/>
+        <location line="+1362"/>
         <source>Unfold All C&amp;omments</source>
         <translation>展开所有注释(&amp;O)</translation>
     </message>
     <message>
-        <location line="-1295"/>
-        <location line="+1307"/>
+        <location line="-1361"/>
+        <location line="+1373"/>
         <source>Select &amp;All</source>
         <translation>全选(&amp;A)</translation>
     </message>
     <message>
-        <location line="-1306"/>
-        <location line="+1310"/>
+        <location line="-1369"/>
+        <location line="+1397"/>
         <source>E&amp;xpand Selection</source>
         <translation>扩展选区(&amp;X)</translation>
     </message>
     <message>
-        <location line="-1309"/>
-        <location line="+1311"/>
+        <location line="-1396"/>
+        <location line="+1398"/>
         <source>S&amp;hrink Selection</source>
         <translation>缩小选区(&amp;H)</translation>
     </message>
     <message>
-        <location line="-1310"/>
-        <location line="+1313"/>
+        <location line="-1397"/>
+        <location line="+1400"/>
         <source>&amp;Find...</source>
         <translation>查找(&amp;F)...</translation>
     </message>
     <message>
-        <location line="-1312"/>
-        <location line="+1321"/>
+        <location line="-1399"/>
+        <location line="+1408"/>
         <source>&amp;Replace...</source>
         <translation>替换(&amp;R)...</translation>
     </message>
     <message>
-        <location line="-1320"/>
-        <location line="+1329"/>
+        <location line="-1407"/>
+        <location line="+1416"/>
         <source>Find &amp;Next</source>
         <translation>查找下一个(&amp;N)</translation>
     </message>
     <message>
-        <location line="-1328"/>
-        <location line="+1337"/>
+        <location line="-1415"/>
+        <location line="+1424"/>
         <source>Find &amp;Previous</source>
         <translation>查找上一个(&amp;P)</translation>
     </message>
     <message>
-        <location line="-1336"/>
-        <location line="+1347"/>
+        <location line="-1423"/>
+        <location line="+1434"/>
         <source>&amp;Next Problem</source>
         <translation>下一个问题(&amp;N)</translation>
     </message>
     <message>
-        <location line="-1346"/>
-        <location line="+1354"/>
+        <location line="-1433"/>
+        <location line="+1441"/>
         <source>Previous &amp;Problem</source>
         <translation>上一个问题(&amp;P)</translation>
     </message>
     <message>
-        <location line="+76"/>
+        <location line="-1451"/>
+        <location line="+1378"/>
+        <source>Zoom &amp;In</source>
+        <translation>放大(&amp;I)</translation>
+    </message>
+    <message>
+        <location line="-1377"/>
+        <location line="+1385"/>
+        <source>Zoom &amp;Out</source>
+        <translation>缩小(&amp;O)</translation>
+    </message>
+    <message>
+        <location line="-1384"/>
+        <location line="+1391"/>
+        <source>&amp;Reset Zoom</source>
+        <translation>重置缩放(&amp;R)</translation>
+    </message>
+    <message>
+        <location line="+134"/>
         <source>Untitled</source>
         <translation>无标题</translation>
     </message>
@@ -7773,7 +7802,22 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>已修改</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+27"/>
+        <source>Zoom %1%. Click to reset to 100%.</source>
+        <translation>缩放 %1%。单击可重置为 100%。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Editor zoom</source>
+        <translation>编辑器缩放</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Click to reset zoom to 100 percent.</source>
+        <translation>单击可将缩放重置为 100%。</translation>
+    </message>
+    <message>
+        <location line="+29"/>
         <source>1 error</source>
         <translation>1 个错误</translation>
     </message>
@@ -7828,7 +7872,7 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>F8 / Shift+F8：下一个 / 上一个问题</translation>
     </message>
     <message>
-        <location line="+528"/>
+        <location line="+529"/>
         <source>Vim mode: %1</source>
         <translation>Vim 模式：%1</translation>
     </message>
@@ -10447,7 +10491,7 @@ The commit itself is not changed.</source>
 <context>
     <name>SuWindow</name>
     <message>
-        <location filename="../core/workbench/SuWindow.cpp" line="+393"/>
+        <location filename="../core/workbench/SuWindow.cpp" line="+395"/>
         <location line="+157"/>
         <source>Workspace</source>
         <translation>工作区</translation>
@@ -10689,6 +10733,21 @@ The commit itself is not changed.</source>
     </message>
     <message>
         <location line="+43"/>
+        <source>Word &amp;Wrap</source>
+        <translation>自动换行(&amp;W)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Wrap long lines at the editor width</source>
+        <translation>当行长超出编辑器宽度时自动换行</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Show spaces and tabs as visible glyphs</source>
+        <translation>将空格和制表符显示为可见字符</translation>
+    </message>
+    <message>
+        <location line="+64"/>
         <source>Find in F&amp;iles...</source>
         <translation>在文件中查找(&amp;I)...</translation>
     </message>
@@ -10774,20 +10833,20 @@ The commit itself is not changed.</source>
         <translation>没有最近文件</translation>
     </message>
     <message>
-        <location line="-927"/>
-        <location line="+999"/>
+        <location line="-1009"/>
+        <location line="+1081"/>
         <source>&amp;Navigate</source>
         <translation>导航(&amp;N)</translation>
     </message>
     <message>
-        <location line="-995"/>
-        <location line="+1000"/>
+        <location line="-1077"/>
+        <location line="+1082"/>
         <source>Recently &amp;Visited</source>
         <translation>最近访问(&amp;V)</translation>
     </message>
     <message>
-        <location line="-996"/>
-        <location line="+997"/>
+        <location line="-1078"/>
+        <location line="+1079"/>
         <source>Recent &amp;Edits</source>
         <translation>最近编辑(&amp;E)</translation>
     </message>
@@ -10842,7 +10901,7 @@ The commit itself is not changed.</source>
         <translation>跳转到下一个编辑过的位置</translation>
     </message>
     <message>
-        <location line="+411"/>
+        <location line="+414"/>
         <location line="+32"/>
         <source>(empty)</source>
         <translation>（空）</translation>
@@ -10853,8 +10912,8 @@ The commit itself is not changed.</source>
         <translation>%1（%2 个位置）</translation>
     </message>
     <message>
-        <location line="-1511"/>
-        <location line="+1541"/>
+        <location line="-1596"/>
+        <location line="+1626"/>
         <source>&amp;Vcs</source>
         <translation>版本控制(&amp;V)</translation>
     </message>
@@ -10999,37 +11058,42 @@ The commit itself is not changed.</source>
         <translation>仅快进</translation>
     </message>
     <message>
-        <location line="-1715"/>
-        <location line="+1722"/>
+        <location line="-1800"/>
+        <location line="+1807"/>
         <source>Pull &amp;Mode</source>
         <translation>拉取模式(&amp;M)</translation>
     </message>
     <message>
-        <location line="-1710"/>
-        <location line="+1738"/>
+        <location line="-1795"/>
+        <location line="+1823"/>
         <source>&amp;Fast-Forward Only</source>
         <translation>仅快进(&amp;F)</translation>
     </message>
     <message>
-        <location line="-1737"/>
-        <location line="+1739"/>
+        <location line="-1822"/>
+        <location line="+1824"/>
         <source>&amp;Merge</source>
         <translation>合并(&amp;M)</translation>
     </message>
     <message>
-        <location line="-1738"/>
-        <location line="+1739"/>
+        <location line="-1823"/>
+        <location line="+1824"/>
         <source>&amp;Rebase</source>
         <translation>变基(&amp;R)</translation>
     </message>
     <message>
-        <location line="-1738"/>
-        <location line="+1744"/>
+        <location line="-1823"/>
+        <location line="+1829"/>
         <source>Use &amp;Workspace Default</source>
         <translation>使用工作区默认值(&amp;W)</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="-1220"/>
+        <source>Show W&amp;hitespace</source>
+        <translation>显示空白字符(&amp;H)</translation>
+    </message>
+    <message>
+        <location line="+1267"/>
         <source>Pull strategy for project %1: %2 (project setting).</source>
         <translation>项目 %1 的拉取策略：%2（项目设置）。</translation>
     </message>

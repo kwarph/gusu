@@ -25,6 +25,7 @@ perspective tool bar 之前。窗口级、每次窗口创建一次；perspective
 | Edit | Find in Files | `SuWindowActionIds::FindInFiles` |
 | Edit | Format | `SuEditorActionIds::Format` |
 | Edit | Vim Mode（checkable） | `SuEditorActionIds::ToggleVimMode` |
+| Edit | Show Whitespace（checkable） | `SuEditorActionIds::ToggleWhitespace`（Edit 菜单也有一项；写入 `gusu/editor/showWhitespace`） |
 | Navigate | Back / Forward（带访问列表下拉） | `SuNavigateActionIds::Back/Forward` |
 | Navigate | Previous / Next Edit Location（普通按钮，无下拉） | `SuNavigateActionIds::PreviousEdit/NextEdit` |
 
@@ -37,12 +38,15 @@ perspective tool bar 之前。窗口级、每次窗口创建一次；perspective
   相邻同文件条目折叠为 `<路径> (N locations)`）。Previous/Next Edit Location 是普通命令按钮，
   没有下拉：Eclipse 的 `GotoLastEditPositionAction`/`GotoNextEditPositionAction` 本身就没有历史
   列表。Navigate 菜单里的 "Recently Visited"/"Recent Edits" 子菜单保留，作为完整列表的便捷入口。
-- Vim Mode 按钮与 Edit 菜单共享同一个 checkable action，checked 状态来自 `gusu/editor/vim`。
+- Vim Mode 与 Show Whitespace 按钮分别和 Edit 菜单共享同一个 checkable action，checked 状态
+  来自 `gusu/editor/vim` 与 `gusu/editor/showWhitespace`。Word Wrap 也在 Edit 菜单里，但不在
+  主工具栏。
 
 ## 3. 图标
 
 全部走 `SuIcons::icon()` + `SuIconNames` 的契约：条目使用 `NewFile`、`GoToFile`、`History`、
-`References`、`Wand`、`Vim` 等名字；导航四项用 `ArrowLeft`/`ArrowRight` 与
+`References`、`Wand`、`Vim`、`Whitespace` 等名字（Edit 菜单里的 Word Wrap 用同一契约的
+`WordWrap`）；导航四项用 `ArrowLeft`/`ArrowRight` 与
 `ChevronLeft`/`ChevronRight`，文件历史是完整箭头、编辑位置是 chevron；`gear`（Build Settings）
 来自 `Gear`。不依赖桌面图标主题。
 
@@ -68,5 +72,6 @@ Vim Mode 使用 vendored Teenyicons `vim.svg`（MIT，线框风格，与 codicon
 `gusu_vcs_plugin_test` 创建真实 C++ 窗口后断言：`mainToolBar` 存在且位于 top area；Save、Save All、
 Build、Find References、Vim Mode 的 action 在工具栏上；Navigate Back 在某个 QToolButton 的
 defaultAction 上；Build Settings 是真实命令（有项目时启用）且在工具栏上；工具栏上有
-`mainToolBarBuildConfiguration` combobox。该测试也覆盖 Vim Mode：它是工具栏和 Edit 菜单共用的
-checkable action，checked 状态与 `gusu/editor/vim` 设置同步，点击可切换设置。
+`mainToolBarBuildConfiguration` combobox。该测试也覆盖 Vim Mode 和 Show Whitespace：它们是工具栏
+和 Edit 菜单共用的 checkable action，checked 状态分别与 `gusu/editor/vim`、
+`gusu/editor/showWhitespace` 设置同步，点击可切换设置。
