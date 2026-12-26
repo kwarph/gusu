@@ -352,10 +352,14 @@ SuSearchResultApplier::apply(const QList<SuSearchMatch>& matches, const QString&
         }
 
         QByteArray original;
-        QFile source { plan.path };
-        if (source.open(QIODevice::ReadOnly))
         {
-            original = source.readAll();
+            // Close the source before SuDocument::save() replaces the file. Windows refuses
+            // the atomic replacement while another handle is still open on the target.
+            QFile source { plan.path };
+            if (source.open(QIODevice::ReadOnly))
+            {
+                original = source.readAll();
+            }
         }
 
         const int applied = plan.document->applyTextEdits(plan.edits);
