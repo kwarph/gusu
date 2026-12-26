@@ -49,6 +49,38 @@ QString normalizedExecutable(const QString& path)
     return info.absoluteFilePath();
 }
 
+/// Versioned debugger executables on Windows carry ".exe"; the version parser wants just the
+/// tool name or the numeric suffix after the last dash.
+QString withoutExecutableSuffix(const QString& fileName)
+{
+#if defined(Q_OS_WIN)
+    if (fileName.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive))
+    {
+        return fileName.left(fileName.size() - 4);
+    }
+#endif
+    return fileName;
+}
+
+QString normalizedExecutableInDirectory(const QString& directory, const QString& name)
+{
+    if (directory.isEmpty())
+    {
+        return {};
+    }
+    const QDir root { directory };
+    const QString direct = normalizedExecutable(root.filePath(name));
+    if (!direct.isEmpty())
+    {
+        return direct;
+    }
+#if defined(Q_OS_WIN)
+    return normalizedExecutable(root.filePath(name + QStringLiteral(".exe")));
+#else
+    return {};
+#endif
+}
+
 QStringList searchDirectories()
 {
     QStringList directories = qEnvironmentVariable("PATH").split(QDir::listSeparator(), Qt::SkipEmptyParts);
@@ -82,7 +114,7 @@ QString findVersionedInDirectory(const QString& directory, const QString& name, 
     int bestMajor = -1;
     for (const QString& candidate : candidates)
     {
-        const QString suffix = candidate.mid(name.size() + 1);
+        const QString suffix = withoutExecutableSuffix(candidate.mid(name.size() + 1));
         if (!hasNumericVersionSuffix(suffix))
         {
             continue;
@@ -142,7 +174,7 @@ QString findAdapterProgram(const SuDebuggerKind& kind, const QString& debuggerPa
     {
         if (info.fileName().startsWith(executable + QLatin1Char('-')))
         {
-            debuggerVersion = info.fileName().mid(executable.size() + 1);
+            debuggerVersion = withoutExecutableSuffix(info.fileName().mid(executable.size() + 1));
             break;
         }
     }
@@ -155,7 +187,7 @@ QString findAdapterProgram(const SuDebuggerKind& kind, const QString& debuggerPa
         }
 
         // A versioned debugger can be its own adapter: gdb-15 speaks -i=dap just like gdb.
-        QString debuggerStem = info.fileName();
+        QString debuggerStem = withoutExecutableSuffix(info.fileName());
         const int dash = debuggerStem.indexOf(QLatin1Char('-'));
         if (dash > 0)
         {
@@ -168,7 +200,7 @@ QString findAdapterProgram(const SuDebuggerKind& kind, const QString& debuggerPa
 
         const auto sameDirectoryExact = [&]() -> QString
         {
-            return directory.isEmpty() ? QString {} : normalizedExecutable(QDir { directory }.filePath(name));
+            return normalizedExecutableInDirectory(directory, name);
         };
         const auto pathExact = [&]() -> QString
         {
@@ -300,7 +332,7 @@ QStringList SuDebuggerScanner::findDebuggers(const SuDebuggerKind& kind)
                 QDir { directory }.entryList({ name + QStringLiteral("-*") }, QDir::Files | QDir::Executable);
             for (const QString& candidate : versioned)
             {
-                const QString suffix = candidate.mid(name.size() + 1);
+                const QString suffix = withoutExecutableSuffix(candidate.mid(name.size() + 1));
                 bool numeric = !suffix.isEmpty();
                 for (const QChar character : suffix)
                 {
