@@ -53,6 +53,29 @@ SuBuildArtifactKind kindForType(const QString& type)
     return SuBuildArtifactKind::Other;
 }
 
+/// Executables and shared libraries are the runnable/loadable artifacts the IDE cares about.
+/// QFileInfo::isExecutable() covers the former on every platform, but on Windows .dll files do
+/// not have an executable bit; accept the shared-library file names explicitly while keeping
+/// static libraries, import libraries and object files out of the artifact list.
+bool isRunnableArtifact(const QFileInfo& info, SuBuildArtifactKind kind)
+{
+    if (!info.isFile())
+    {
+        return false;
+    }
+    if (info.isExecutable())
+    {
+        return true;
+    }
+    if (kind != SuBuildArtifactKind::SharedLibrary)
+    {
+        return false;
+    }
+    const QString name = info.fileName().toLower();
+    return name.endsWith(QStringLiteral(".dll")) || name.endsWith(QStringLiteral(".so")) ||
+           name.contains(QStringLiteral(".so.")) || name.endsWith(QStringLiteral(".dylib"));
+}
+
 QString newestReply(const QDir& replyDirectory, const QString& pattern)
 {
     const QFileInfoList entries = replyDirectory.entryInfoList({ pattern }, QDir::Files, QDir::Time);
@@ -98,7 +121,7 @@ void appendArtifacts(const SuBuildRequest& request,
 
         const QString path = QDir { buildDirectory }.absoluteFilePath(relativePath);
         const QFileInfo info { path };
-        if (!info.isFile() || !info.isExecutable())
+        if (!isRunnableArtifact(info, kind))
         {
             continue;
         }
