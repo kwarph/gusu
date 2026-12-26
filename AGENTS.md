@@ -53,8 +53,12 @@ QT_QPA_PLATFORM=offscreen \
   ./build/debug/bin/<test-name>
 ```
 
-- 测试默认 `QT_QPA_PLATFORM=offscreen`；每个测试使用独立的 `XDG_CONFIG_HOME`，避免 workspace
-  状态互相污染。
+- 测试默认 `QT_QPA_PLATFORM=offscreen`；每个测试使用独立的配置根。CTest 在 Linux 设置
+  `XDG_CONFIG_HOME`，在 Windows 设置 `APPDATA`/`LOCALAPPDATA`，`tests/TestBootstrap.cpp` 还把
+  `QSettings` 固定到进程级临时 INI 目录，避免 workspace 状态和注册表状态互相污染。
+- 测试用 `tests/TestPluginPaths.h` 按插件目标名（如 `gsomething`）查找平台库，不写死 `libgs*.so`；
+  `tests/TestTool.cpp`（`gusu_test_tool`）既是 native executable fixture，也用于替代测试里的
+  `/bin/sh` 假工具。新增测试不要写 shell 脚本或硬编码 `.so`/`.dll`/`.exe`。
 - 涉及真实 Git 的测试使用临时仓库；涉及 clangd/gdb 的测试在工具缺失时返回 77（ctest skip）。
 - 默认使用源码子模块的 QCW。若要用已安装的 QCW：
   `cmake -S . -B build/debug -DGUSU_USE_SYSTEM_QCW=ON -DQCW_PREFIX="$HOME/Libs"`。
@@ -319,8 +323,9 @@ views、editor/highlight/folding/diff、search/run/debug/VCS、语言编辑器�
 Makefile、TOML、JSON、YAML、XML、HTML、CSS、Shell、Markdown、SQL）、Type Hierarchy、Rust/SQL 语言服务、
 app smoke/restore、Help 菜单与 About dialog。测试要点：
 
-- 测试必须 hermetic：临时 workspace/仓库、独立 `XDG_CONFIG_HOME`、`QT_QPA_PLATFORM=offscreen`；
-  涉及 Git 的测试设置 `GIT_CONFIG_GLOBAL`/`GIT_CONFIG_SYSTEM` 与本地 bare remote。
+- 测试必须 hermetic：临时 workspace/仓库、独立配置根、`QT_QPA_PLATFORM=offscreen`；涉及 Git 的
+  测试设置 `GIT_CONFIG_GLOBAL`/`GIT_CONFIG_SYSTEM` 与本地 bare remote。Windows 也使用同一套
+  ctest 注册；测试夹具不依赖 `#!` 脚本，需要宿主工具的测试在缺失时返回 77。
 - VCS 可选性由 `gusu_vcs_absence_test` 守护；新增 VCS 消费者必须保留无服务降级。
 - 翻译目录由 `gusu_translations_test` 守护：QCW 能发现 `gusu_zh_CN.qm`/`gusu_zh_TW.qm`，切换后
   `SuTextEditor`/`SuBuildSettingsPage` 等 context 能解析出中文，真实 `SuGlobalPreferencesPage` 收到

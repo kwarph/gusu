@@ -30,6 +30,9 @@ history.
 
 - [ ] `cmake --build build/release -j6` completes.
 - [ ] The Linux test suite (`ctest --test-dir build/release -j6 --output-on-failure`) passes.
+- [ ] On Windows 10 with the same MSVC/Qt toolchain as the package, the test suite
+  (`ctest --test-dir build/release -j6 --output-on-failure`) passes; only documented
+  tool-dependent tests may return the skip code.
 - [ ] `scripts/package-linux.sh --build-dir build/release` produces a tarball in `dist/` and
   its packaged smoke tests pass.
 - [ ] `scripts/package-windows.ps1 -BuildDir build/release` produces a zip in `dist/` and its
