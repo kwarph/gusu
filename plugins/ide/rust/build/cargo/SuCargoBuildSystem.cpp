@@ -33,12 +33,20 @@ namespace
 QString dispatchProgram(const QString& configured, const QString& expectedName)
 {
     const QFileInfo info { configured };
-    if (info.fileName() != QStringLiteral("rustup"))
+    if (info.completeBaseName().compare(QStringLiteral("rustup"), Qt::CaseInsensitive) != 0)
     {
         return configured;
     }
 
-    const QString sibling = info.absolutePath() + QLatin1Char('/') + expectedName;
+    // Keep the configured tool's executable suffix: on Windows the sibling is cargo.exe,
+    // not the extensionless cargo name that happens to be correct on Unix.
+    QString siblingName = expectedName;
+    const QString suffix = info.suffix();
+    if (!suffix.isEmpty())
+    {
+        siblingName += QLatin1Char('.') + suffix;
+    }
+    const QString sibling = info.absolutePath() + QLatin1Char('/') + siblingName;
     if (QFileInfo { sibling }.isExecutable())
     {
         return sibling;
