@@ -1177,7 +1177,7 @@ void SuWindowPrivate::registerEditorCommands()
     wordWrapInfo.id = QString(SuEditorActionIds::ToggleWordWrap);
     wordWrapInfo.category = QString(QcwWindowActionIds::MenuEdit);
     wordWrapInfo.label = SuWindow::tr("Word &Wrap");
-    wordWrapInfo.description = SuWindow::tr("Wrap long lines at the editor width");
+    wordWrapInfo.description = SuWindow::tr("Wrap long lines in editors, consoles and unified diffs");
     wordWrapInfo.icon = SuIcons::icon(SuIconNames::WordWrap);
     wordWrapInfo.checkable = true;
     registerCommandKeepingIcon(commandRegistry, wordWrapInfo);

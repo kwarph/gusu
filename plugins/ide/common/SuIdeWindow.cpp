@@ -307,6 +307,7 @@ void SuIdeWindow::setupMainToolBar()
     addCommand(SuWindowActionIds::FindInFiles, SuIconNames::Search);
     addCommand(SuEditorActionIds::Format, SuIconNames::Wand);
     addCommand(SuEditorActionIds::ToggleVimMode, SuIconNames::Vim);
+    addCommand(SuEditorActionIds::ToggleWordWrap, SuIconNames::WordWrap);
     addCommand(SuEditorActionIds::ToggleWhitespace, SuIconNames::Whitespace);
 
     mMainToolBar->addSeparator();

@@ -1281,6 +1281,8 @@ int main(int argc, char** argv)
                       QStringLiteral("the main tool bar has Vim Mode"));
                 check(hasCommand(QString(SuEditorActionIds::ToggleWhitespace)),
                       QStringLiteral("the main tool bar has Show Whitespace"));
+                check(hasCommand(QString(SuEditorActionIds::ToggleWordWrap)),
+                      QStringLiteral("the main tool bar has Word Wrap"));
                 check(hasCommand(QString(SuNavigateActionIds::Back)),
                       QStringLiteral("the main tool bar has Navigate Back"));
                 QAction* buildSettings = menuWindow->commandAction(QString(SuBuildActionIds::Settings));
@@ -1401,6 +1403,9 @@ int main(int argc, char** argv)
                     menuWindow->commandAction(QString(SuEditorActionIds::ToggleWordWrap));
                 check(wordWrapAction != nullptr && wordWrapAction->isCheckable(),
                       QStringLiteral("Word Wrap is a checkable action"));
+                check(wordWrapAction != nullptr && !wordWrapAction->icon().isNull() &&
+                          !wordWrapAction->icon().pixmap(16, 16).isNull(),
+                      QStringLiteral("Word Wrap has a rendered icon"));
                 check(editMenu != nullptr && wordWrapAction != nullptr &&
                           editMenu->actions().contains(wordWrapAction),
                       QStringLiteral("Word Wrap is in the Edit menu"));

@@ -6,6 +6,7 @@
 #include "SuBuildGate.h"
 #include "SuBuildService.h"
 #include "SuDebugService.h"
+#include "SuEditorSettings.h"
 #include "SuRunConsole.h"
 #include "SuRunService.h"
 
@@ -147,6 +148,11 @@ SuRunConsoleHost::SuRunConsoleHost(QWidget* parent) :
         closePage(currentTabIndex());
     });
     mToolBar->addAction(mClosePageAction);
+
+    mToolBar->addSeparator();
+    mWordWrapAction = SuEditorSettings::createWordWrapAction(this);
+    mWordWrapAction->setObjectName(QStringLiteral("runConsoleWordWrap"));
+    mToolBar->addAction(mWordWrapAction);
 
     connect(mTabs, &QcwTabFolder::tabCloseRequested, this, &SuRunConsoleHost::closePage);
     connect(mTabs, &QcwTabFolder::currentChanged, this, [this](int)
@@ -953,6 +959,12 @@ void SuRunConsoleHost::doRetranslateUi()
         mClosePageAction->setText(tr("Close Page"));
         mClosePageAction->setToolTip(tr("Close Page"));
         mClosePageAction->setStatusTip(tr("Close the selected run page"));
+    }
+    if (mWordWrapAction)
+    {
+        mWordWrapAction->setText(tr("Word Wrap"));
+        mWordWrapAction->setToolTip(tr("Wrap long lines at the viewport width"));
+        mWordWrapAction->setStatusTip(tr("Wrap run output in the current pages"));
     }
     if (mPlaceholder)
     {

@@ -863,7 +863,7 @@ whose stdin belongs to the DAP adapter. See `docs/process-management-design.md` 
 
 ```text
 +--------------------------------------------------+
-| [Run Again] [Stop] [Clear] [Close Page] (top-right)|
+| [Run Again] [Stop] [Clear] [Close Page] [Word Wrap] (top-right)|
 +--------------------------------------------------+
 | run A | run B | run C |                           |  QcwTabFolder
 +--------------------------------------------------+
@@ -880,7 +880,7 @@ host's ordered page bar, and an index in `mPages` always matches the tab index. 
 `docs/console-design.md`.
 
 `SuRunConsole : SuConsole` is one page. It is a `SuConsole` wired to one run id, constructed
-without its own top-right toolbar. The host owns Run Again/Stop/Clear/Close Page; the inner
+without its own top-right toolbar. The host owns Run Again/Stop/Clear/Close Page/Word Wrap; the inner
 pages keep the find bar, context menu and output policy. Run Again builds a `SuRunRequest` from
 the selected page's `SuRunInfo` (executable, arguments, working directory, environment and
 configuration), so it re-runs the page without going through the Executables view. Each tab
@@ -947,6 +947,7 @@ Host top-right toolbar (icon-only; the tab context menu also offers Run Again):
 | Stop | Red stop icon while the current page's run is active and enabled; gray and disabled otherwise. Calls `terminate(runId)`, or stops the debug session on a debug page, and disables immediately |
 | Clear | Clears only the current page's text; never stops the process |
 | Close Page | Same as the tab close button |
+| Word Wrap | Checkable; mirrors and writes `gusu/editor/wordWrap` for every run page |
 
 The tab context menu also offers Run Again.
 
@@ -1047,7 +1048,7 @@ the placement in one place.
 
 - `gusu_run_console_test`: page creation and reuse, tab folder features and status dot, Run
   Again through the build gate, result markers, and stdin input/echo with the input row enabled
-  only while running.
+  only while running; the host's Word Wrap toolbar action reaches its run pages.
 - `gusu_debug_view_test`: the debuggee page receives `stdout`, shows the `(Debug)` title, and
   Relaunch starts the session again.
 

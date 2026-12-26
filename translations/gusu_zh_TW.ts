@@ -1436,13 +1436,13 @@
 <context>
     <name>SuConsole</name>
     <message>
-        <location filename="../core/common/SuConsole.cpp" line="+209"/>
-        <location line="+31"/>
+        <location filename="../core/common/SuConsole.cpp" line="+212"/>
+        <location line="+37"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location line="-30"/>
+        <location line="-36"/>
         <source>Stop the running process</source>
         <translation>停止正在執行的程序</translation>
     </message>
@@ -1453,12 +1453,12 @@
     </message>
     <message>
         <location line="+4"/>
-        <location line="+35"/>
+        <location line="+41"/>
         <source>Clear</source>
         <translation>清除</translation>
     </message>
     <message>
-        <location line="-34"/>
+        <location line="-40"/>
         <source>Clear the console</source>
         <translation>清除控制台</translation>
     </message>
@@ -1469,12 +1469,27 @@
     </message>
     <message>
         <location line="+4"/>
+        <source>Word Wrap</source>
+        <translation>自動換行</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Wrap long lines at the viewport width</source>
+        <translation>依視口寬度自動換行</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Wrap console output in the current view</source>
+        <translation>在目前檢視中自動換行顯示控制台輸出</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <location line="+17"/>
         <source>Console toolbar</source>
         <translation>控制台工具欄</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+24"/>
         <source>&amp;Find...</source>
         <translation>查詢(&amp;F)...</translation>
     </message>
@@ -3360,65 +3375,65 @@
 <context>
     <name>SuDiffView</name>
     <message>
-        <location filename="../core/editor/SuDiffView.cpp" line="+390"/>
+        <location filename="../core/editor/SuDiffView.cpp" line="+391"/>
         <source>Click to expand this run of unchanged lines.</source>
         <translation>單擊以展開這段未更改的行。</translation>
     </message>
     <message>
         <location line="+26"/>
-        <location line="+153"/>
-        <location line="+831"/>
+        <location line="+177"/>
+        <location line="+836"/>
         <source>No diff loaded.</source>
         <translation>未載入差異。</translation>
     </message>
     <message>
-        <location line="-975"/>
-        <location line="+1166"/>
+        <location line="-1004"/>
+        <location line="+1195"/>
         <source>Previous Hunk</source>
         <translation>上一個區塊</translation>
     </message>
     <message>
-        <location line="-1157"/>
-        <location line="+1160"/>
+        <location line="-1186"/>
+        <location line="+1189"/>
         <source>Next Hunk</source>
         <translation>下一個區塊</translation>
     </message>
     <message>
-        <location line="-1150"/>
-        <location line="+1153"/>
+        <location line="-1179"/>
+        <location line="+1182"/>
         <source>Refresh</source>
         <translation>重新整理</translation>
     </message>
     <message>
-        <location line="-1145"/>
-        <location line="+1148"/>
+        <location line="-1174"/>
+        <location line="+1177"/>
         <source>Unified Diff</source>
         <translation>統一差異</translation>
     </message>
     <message>
-        <location line="-1137"/>
-        <location line="+1141"/>
+        <location line="-1166"/>
+        <location line="+1170"/>
         <source>Collapse Unchanged</source>
         <translation>摺疊未更改內容</translation>
     </message>
     <message>
-        <location line="-1116"/>
-        <location line="+953"/>
+        <location line="-1140"/>
+        <location line="+977"/>
         <location line="+54"/>
         <location line="+106"/>
         <source>Switch to side-by-side diff</source>
         <translation>切換到並排差異檢視</translation>
     </message>
     <message>
-        <location line="-1112"/>
-        <location line="+953"/>
+        <location line="-1136"/>
+        <location line="+977"/>
         <location line="+54"/>
         <location line="+106"/>
         <source>Switch to unified diff</source>
         <translation>切換到統一差異檢視</translation>
     </message>
     <message>
-        <location line="-1024"/>
+        <location line="-1029"/>
         <source>The inputs are too large to compare.</source>
         <translation>輸入過大，無法比較。</translation>
     </message>
@@ -3464,7 +3479,7 @@
         <translation> （近似）</translation>
     </message>
     <message>
-        <location line="+590"/>
+        <location line="+595"/>
         <source>Previous Hunk (Shift+F7)</source>
         <translation>上一個區塊（Shift+F7）</translation>
     </message>
@@ -3507,6 +3522,21 @@
         <location line="+2"/>
         <source>Collapse unchanged context between hunks; a clicked &apos;…&apos; row is expanded individually</source>
         <translation>摺疊區塊之間未更改的上下文；單擊的“…”行會單獨展開</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Word Wrap</source>
+        <translation>自動換行</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Wrap long lines in the unified diff layout</source>
+        <translation>在統一 diff 版面配置中自動換行</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Wrap long lines in the unified diff; side-by-side stays unwrapped</source>
+        <translation>在統一 diff 中自動換行；並排 diff 保持不換行</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -4732,30 +4762,30 @@ This version is read-only.</source>
     </message>
     <message>
         <location line="+14"/>
-        <location line="+569"/>
+        <location line="+570"/>
         <source>Main</source>
         <translation>主工具欄</translation>
     </message>
     <message>
-        <location line="-515"/>
-        <location line="+519"/>
+        <location line="-516"/>
+        <location line="+520"/>
         <source>New</source>
         <translation>新建</translation>
     </message>
     <message>
-        <location line="-516"/>
-        <location line="+520"/>
+        <location line="-517"/>
+        <location line="+521"/>
         <source>Open Recent Files</source>
         <translation>開啟最近檔案</translation>
     </message>
     <message>
-        <location line="-507"/>
-        <location line="+511"/>
+        <location line="-508"/>
+        <location line="+512"/>
         <source>Active build configuration</source>
         <translation>活動構建配置</translation>
     </message>
     <message>
-        <location line="-498"/>
+        <location line="-499"/>
         <source>The build configuration could not be saved.</source>
         <translation>無法儲存構建配置。</translation>
     </message>
@@ -4765,7 +4795,7 @@ This version is read-only.</source>
         <translation>構建配置：%1</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <location line="+476"/>
         <source>Back History</source>
         <translation>後退歷史</translation>
@@ -6698,7 +6728,7 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuRunConsoleHost</name>
     <message>
-        <location filename="../plugins/console/runconsole/SuRunConsoleHost.cpp" line="+55"/>
+        <location filename="../plugins/console/runconsole/SuRunConsoleHost.cpp" line="+56"/>
         <location line="+1"/>
         <source>Run</source>
         <translation>執行</translation>
@@ -6710,32 +6740,32 @@ Size: %1 bytes, Last modified: %2</source>
     </message>
     <message>
         <location line="+21"/>
-        <location line="+885"/>
+        <location line="+896"/>
         <source>Run pages</source>
         <translation>執行頁面</translation>
     </message>
     <message>
-        <location line="-868"/>
-        <location line="+840"/>
+        <location line="-879"/>
+        <location line="+845"/>
         <location line="+1"/>
         <source>Run Again</source>
         <translation>再次執行</translation>
     </message>
     <message>
-        <location line="-834"/>
-        <location line="+839"/>
+        <location line="-839"/>
+        <location line="+844"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location line="-811"/>
-        <location line="+817"/>
+        <location line="-816"/>
+        <location line="+822"/>
         <source>Clear</source>
         <translation>清除</translation>
     </message>
     <message>
-        <location line="-805"/>
-        <location line="+811"/>
+        <location line="-810"/>
+        <location line="+816"/>
         <location line="+1"/>
         <source>Close Page</source>
         <translation>關閉頁面</translation>
@@ -6844,6 +6874,21 @@ Size: %1 bytes, Last modified: %2</source>
         <location line="+6"/>
         <source>Close the selected run page</source>
         <translation>關閉所選執行頁面</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Word Wrap</source>
+        <translation>自動換行</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Wrap long lines at the viewport width</source>
+        <translation>依視口寬度自動換行</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Wrap run output in the current pages</source>
+        <translation>在目前頁面中自動換行顯示執行輸出</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -10737,12 +10782,7 @@ The commit itself is not changed.</source>
         <translation>自動換行(&amp;W)</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Wrap long lines at the editor width</source>
-        <translation>當行長超出編輯器寬度時自動換行</translation>
-    </message>
-    <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>Show W&amp;hitespace</source>
         <translation>顯示空白字元(&amp;H)</translation>
     </message>
@@ -11093,7 +11133,12 @@ The commit itself is not changed.</source>
         <translation>使用工作區預設值(&amp;W)</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="-1236"/>
+        <source>Wrap long lines in editors, consoles and unified diffs</source>
+        <translation>在編輯器、控制台和統一 diff 中自動換行</translation>
+    </message>
+    <message>
+        <location line="+1283"/>
         <source>Pull strategy for project %1: %2 (project setting).</source>
         <translation>專案 %1 的拉取策略：%2（專案設定）。</translation>
     </message>

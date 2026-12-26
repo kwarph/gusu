@@ -2641,6 +2641,10 @@ void SuPlainTextViewer::showEvent(QShowEvent* event)
 
 void SuPlainTextViewer::setWordWrap(bool wrap)
 {
+    if (wordWrap() == wrap)
+    {
+        return;
+    }
     impl->edit->setLineWrapMode(wrap ? QPlainTextEdit::WidgetWidth : QPlainTextEdit::NoWrap);
     impl->edit->refreshGutter();
 }

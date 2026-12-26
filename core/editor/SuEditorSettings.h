@@ -10,6 +10,8 @@
 
 QT_BEGIN_NAMESPACE
 
+class QAction;
+class QObject;
 class SuTextViewer;
 
 /**
@@ -96,6 +98,13 @@ struct GUSU_EXPORT SuEditorSettings
      * configured font only; callers without zoom pass 100.
      */
     void applyTo(SuTextViewer* viewer, int zoomPercent = 100) const;
+
+    /**
+     * @brief Creates a checkable action that mirrors and writes the workspace word-wrap setting.
+     * @details The caller sets the action text, object name and tooltip in its own translation
+     * context. The action stays in sync with changes made from another view or the main tool bar.
+     */
+    static QAction* createWordWrapAction(QObject* parent);
 
     /// Publishes ChangedTopic so every open editor reloads the values.
     static void publishChanged();

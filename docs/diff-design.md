@@ -193,7 +193,9 @@ is a pairing of one removed and one added line and is reported separately in the
 The unified layout uses one read-only viewer (the right pane is hidden) whose display text
 carries the prefix marker (` `, `+`, `-`); a `Changed` row is expanded into a removed and an
 added display row. Its gutter shows two line-number columns (old/new) in the same line-number
-label. Word-level emphasis and collapsed unchanged runs work here too.
+label. Word-level emphasis and collapsed unchanged runs work here too. Because only one pane is
+visible, unified follows the Word Wrap setting; side-by-side keeps wrapping off so its rows stay
+aligned.
 
 ### 5.3 Large files
 
@@ -211,7 +213,7 @@ too-large message. The VCS consumer shows its own scenario message for those sta
 | Behavior | Detail |
 |---|---|
 | Header | Two side labels and optional scenario text; updated by `setSideLabels()` / subclass hooks. |
-| Toolbar | Previous hunk, next hunk, refresh (emits `refreshRequested()`), Unified Diff and Collapse Unchanged toggles. Built with a plain `QToolBar`; no dependency on `core/views`. |
+| Toolbar | Previous hunk, next hunk, refresh (emits `refreshRequested()`), Unified Diff, Collapse Unchanged and Word Wrap toggles. Word Wrap is enabled in unified layout and disabled in side-by-side; it mirrors `gusu/editor/wordWrap`. Built with a plain `QToolBar`; no dependency on `core/views`. |
 | Shortcuts | `F7` next hunk, `Shift+F7` previous hunk, scoped to the view (`WidgetWithChildrenShortcut`); they do not collide with Problems (F8). |
 | Status | `statusBarWidget()` shows `Hunk n/m · +A -R ~C`, with `(approximate)` for a coarse comparison and a click/F7 hint when no hunk is selected. |
 | Navigation | `nextHunk()` / `previousHunk()` wrap around; the target row is centered and selected in the visible pane(s) without taking focus from the window. |
@@ -334,7 +336,8 @@ public:
   uses `+A -R ~C`.
 - Both panes apply the editor settings font and tab width through
   `SuEditorSettings::applyTo()` and follow `app/gusu/editor/settingsChanged`, so a live font
-  change reaches an open diff; word wrap stays off in side-by-side.
+  change reaches an open diff. Word wrap stays off in side-by-side; the unified layout follows
+  the setting in its visible pane.
 - Hunk actions have text, tooltips and status tips even when the toolbar shows icons only.
 
 ## 11. Tests
@@ -347,7 +350,8 @@ public:
   labels; original numbers on real rows; scroll sync (both panes end at the same row); added/
   removed/changed full-width decorations per row; hunk navigation wraps and centers; read-only
   (typing does nothing); Copy still works; model replacement and empty/too-large placeholders;
-  labels/status; `refreshRequested` on the action.
+  labels/status; `refreshRequested` on the action; the Word Wrap toolbar action is enabled in
+  unified layout and disabled in side-by-side.
 - `gusu_diffview_plugin_test`: the service starts, opens snapshot and real-file comparisons,
   normalizes CRLF, creates multi-instance views in the shared folder, re-reads file sides on
   Refresh, refuses a missing file, colours a `.cpp` comparison through the editor provider, and

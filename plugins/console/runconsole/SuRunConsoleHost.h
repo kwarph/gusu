@@ -106,6 +106,7 @@ private:
     QAction* mStopAction { nullptr };
     QAction* mClearAction { nullptr };
     QAction* mClosePageAction { nullptr };
+    QAction* mWordWrapAction { nullptr };
     QPointer<SuRunService> mService;
     QPointer<SuDebugService> mDebug;
     SuBuildGate* mLaunchGate { nullptr };

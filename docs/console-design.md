@@ -11,7 +11,7 @@ The console is a view over an in-memory document, not an editor:
 
 | Piece | Where | Role |
 |---|---|---|
-| `SuConsole : QcwView` | `core/common` | Read-only, append-only output view: `append()`, `clear()`, `text()`, find actions and the optional top-right Stop/Clear toolbar. |
+| `SuConsole : QcwView` | `core/common` | Read-only, append-only output view: `append()`, `clear()`, `text()`, find actions and the optional top-right Stop/Clear/Word Wrap toolbar. |
 | `SuPlainTextViewer` | `core/editor` | The text surface over a `QTextDocument` (via the `SuTextViewer` interface). |
 | `SuFindBar` | `core/editor` | The find strip; the console shows it in find mode only. |
 | `SuFindController` | `core/editor` | Matching, next/previous and the status line for one viewer + bar. |
@@ -44,7 +44,7 @@ The full run design, including executable collection, `SuRunService` and page li
 The run feature does not create one top-level Bottom tab per process. It adds one **Run
 host** view (`SuRunConsoleHost : QcwView`) whose content is a local `QcwTabFolder`; each page
 is a `SuRunConsole` (a `SuConsole` wired to one run id). The host owns the top-right
-Run Again/Stop/Clear/Close Page toolbar and applies it to the selected page; the inner consoles
+Run Again/Stop/Clear/Close Page/Word Wrap toolbar and applies it to the selected page; the inner consoles
 do not contribute their own top-right toolbar. The folder is deliberately not used for docking: the
 host disables MRU order, tab movement, tab detaching and dropped tabs, so the folder is only a
 tab bar for the host's ordered page history. The tab icon is a status dot: green while the
@@ -88,7 +88,8 @@ Closing semantics are the same shape as closing an editor:
   starts with no pages.
 
 The view puts the find bar above the viewer, gives the viewer the editor font and tab width
-(through `SuEditorSettings::applyTo()`) and `NoWrap`, and owns a plain `QTextDocument`. It does
+(through `SuEditorSettings::applyTo()`) and follows the editor Word Wrap setting, and owns a
+plain `QTextDocument`. It does
 not use `SuDocument` or `SuTextEditor`: those carry file semantics (path, encoding, save/save-as,
 dirty state, external-change watch, tab actions, close prompts, session restore, language hooks),
 none of which an output pane has.
@@ -119,13 +120,14 @@ console instead of an unbounded session log.
 
 ## 3. Top-right toolbar
 
-When created with its own toolbar, `SuConsole::topRightToolBar()` contributes two icon-only
+When created with its own toolbar, `SuConsole::topRightToolBar()` contributes three icon-only
 actions (tooltips carry the labels):
 
 | Action | Object name | Behavior |
 |---|---|---|
 | Stop | `consoleStop` | Starts disabled; a producer enables it with `setStopEnabled(true)` while it has a process to terminate. Triggering emits `stopRequested()`; the producer decides what that means. |
 | Clear | `consoleClear` | Calls `clear()` immediately. It never stops a running process; a producer that keeps writing after the clear simply appends again. |
+| Word Wrap | `consoleWordWrap` | Checkable; mirrors and writes `gusu/editor/wordWrap`, so every open console follows it immediately. Toolbar-less run pages get the equivalent action from their host. |
 
 `SuBuildConsole` tracks the `buildId` of the active state from
 `SuBuildService::stateChanged` (Queued/Preparing/Configuring/Building/Cleaning/Installing),
@@ -175,7 +177,7 @@ invalid pattern reports `Invalid regular expression`. Two details matter:
 
 ## 6. Viewer additions
 
-The console uses three viewer primitives: word wrap off, scrolling to the end without moving the
+The console uses three viewer primitives: word wrap, scrolling to the end without moving the
 text cursor, and a "was the reader at the bottom?" test. They are part of
 `SuTextViewer` (`setWordWrap()`, `scrollToBottom()`, `isScrolledToBottom()`) rather than
 `QPlainTextEdit` casts, so another presentation can implement them.
@@ -183,17 +185,17 @@ text cursor, and a "was the reader at the bottom?" test. They are part of
 The viewer supplies two defaults: one that is never given a font starts on
 `QFontDatabase::systemFont(QFontDatabase::FixedFont)`, and the current-line highlight
 (`setCurrentLineHighlighted()`) is off until a consumer asks for it.
-`setupUi()` then applies `SuEditorSettings` (font + tab width) on top and subscribes to
+`setupUi()` then applies `SuEditorSettings` (font + tab width + word wrap) on top and subscribes to
 `app/gusu/editor/settingsChanged`, so a console opened after the setting change, or already
-open, keeps the same code font as the editors. It does not apply the editor-only switches (word
-wrap, line numbers, overview ruler).
+open, keeps the same code font and wrap choice as the editors. Line numbers and the overview
+ruler remain editor-only.
 
 ## 7. Tests
 
-`gusu_console_test` covers append/clear/text, the Stop/Clear toolbar (initial Stop state,
+`gusu_console_test` covers append/clear/text, the Stop/Clear/Word Wrap toolbar (initial Stop state,
 producer enablement, the `stopRequested` signal and Clear), the hidden find bar, selection
 seeding, match count and status, next/previous including wrap-around, case-sensitive and
 whole-word matching, that finding does not modify the output, and that the console follows the
-editor font and tab width (including a live settings change).
+editor font, tab width and word wrap (including live settings changes).
 `gusu_search_plugin_test` covers the real Build console: a running build enables Stop, Stop
 cancels the active `buildId`, the action disables itself, and Clear empties the output.

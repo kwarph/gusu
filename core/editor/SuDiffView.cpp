@@ -218,7 +218,8 @@ public:
     explicit SuDiffViewPrivate(SuDiffView* owner);
 
     void buildUi();
-    void applyEditorFonts();
+    void applyEditorSettings();
+    void applyWordWrap();
     void connectViewer(SuPlainTextViewer* viewer);
     void buildSideRows();
     void buildUnifiedRows();
@@ -287,6 +288,7 @@ public:
     QAction* refreshAction { nullptr };
     QAction* layoutAction { nullptr };
     QAction* compactAction { nullptr };
+    QAction* wordWrapAction { nullptr };
     bool extrasInstalled { false };
 
     QWidget* statusWidget { nullptr };
@@ -356,12 +358,12 @@ void SuDiffViewPrivate::buildUi()
 
     // Diff panes are code surfaces: they share the editor font and tab width, and follow later
     // changes through the same app-level topic the editors listen to.
-    applyEditorFonts();
+    applyEditorSettings();
     if (auto* topics = QcwTopicService::forApplication())
     {
         topics->subscribe(QString(SuEditorSettings::ChangedTopic), owner, [this](const QVariantMap&)
         {
-            applyEditorFonts();
+            applyEditorSettings();
         });
     }
 
@@ -374,7 +376,6 @@ void SuDiffViewPrivate::buildUi()
     {
         viewer->setReadOnly(true);
         viewer->setLineNumbersVisible(true);
-        viewer->setWordWrap(false);
         viewer->setCurrentLineHighlighted(false);
         connectViewer(viewer);
         viewer->addToolTipHandler(QStringLiteral("diffGap"), 0,
@@ -475,6 +476,11 @@ void SuDiffViewPrivate::buildUi()
     toolBar->addAction(compactAction);
     owner->addAction(compactAction);
 
+    wordWrapAction = SuEditorSettings::createWordWrapAction(owner);
+    wordWrapAction->setObjectName(QStringLiteral("diffWordWrap"));
+    toolBar->addAction(wordWrapAction);
+    owner->addAction(wordWrapAction);
+
     // Apply the remembered presentation without writing it back: a programmatic setChecked
     // would otherwise persist the value it is reading.
     const QSettings settings = QcwSettings::get();
@@ -507,11 +513,29 @@ void SuDiffViewPrivate::buildUi()
     statusLayout->addStretch(1);
 }
 
-void SuDiffViewPrivate::applyEditorFonts()
+void SuDiffViewPrivate::applyEditorSettings()
 {
     const SuEditorSettings settings = SuEditorSettings::load();
     settings.applyTo(leftViewer);
     settings.applyTo(rightViewer);
+    applyWordWrap();
+}
+
+void SuDiffViewPrivate::applyWordWrap()
+{
+    // Side-by-side diff pads both panes to one display row per source row and synchronizes the
+    // scrollbars by pixel value; wrapping either pane would break that alignment. The unified
+    // layout shows a single pane, so it can follow the editor's Word Wrap choice.
+    const SuEditorSettings settings = SuEditorSettings::load();
+    const bool unifiedWrap = layout == SuDiffView::Layout::Unified && settings.wordWrap;
+    if (leftViewer)
+    {
+        leftViewer->setWordWrap(unifiedWrap);
+    }
+    if (rightViewer)
+    {
+        rightViewer->setWordWrap(false);
+    }
 }
 
 void SuDiffViewPrivate::connectViewer(SuPlainTextViewer* viewer)
@@ -563,6 +587,7 @@ void SuDiffViewPrivate::connectViewer(SuPlainTextViewer* viewer)
 
 void SuDiffViewPrivate::rebuild()
 {
+    applyWordWrap();
     hunkIndex = -1;
     if (!model)
     {
@@ -1017,6 +1042,11 @@ void SuDiffViewPrivate::updateActions()
     if (compactAction)
     {
         compactAction->setEnabled(model != nullptr && !model->rows().isEmpty());
+    }
+    if (wordWrapAction)
+    {
+        wordWrapAction->setEnabled(model != nullptr && !model->rows().isEmpty() &&
+                                   layout == SuDiffView::Layout::Unified);
     }
 }
 
@@ -1605,6 +1635,9 @@ void SuDiffView::retranslateUi()
     impl->compactAction->setToolTip(tr("Hide long runs of unchanged lines; click a collapsed row to expand that run"));
     impl->compactAction->setStatusTip(
         tr("Collapse unchanged context between hunks; a clicked '…' row is expanded individually"));
+    impl->wordWrapAction->setText(tr("Word Wrap"));
+    impl->wordWrapAction->setToolTip(tr("Wrap long lines in the unified diff layout"));
+    impl->wordWrapAction->setStatusTip(tr("Wrap long lines in the unified diff; side-by-side stays unwrapped"));
     impl->toolBar->setAccessibleName(tr("Diff toolbar"));
 }
 

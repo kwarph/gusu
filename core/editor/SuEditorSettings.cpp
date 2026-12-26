@@ -3,11 +3,14 @@
 
 #include "SuEditorSettings.h"
 
+#include "SuIconNames.h"
+#include "SuIcons.h"
 #include "SuTextViewer.h"
 
 #include <QcwSettings.h>
 #include <QcwTopicService.h>
 
+#include <QAction>
 #include <QFontDatabase>
 #include <QFontMetricsF>
 
@@ -102,6 +105,34 @@ void SuEditorSettings::applyTo(SuTextViewer* viewer, int zoomPercent) const
     viewer->setFont(viewerFont);
     viewer->setTabStopDistance(QFontMetricsF { viewerFont }.horizontalAdvance(QLatin1Char { ' ' }) *
                                qMax(1, tabWidth));
+}
+
+QAction* SuEditorSettings::createWordWrapAction(QObject* parent)
+{
+    auto* action = new QAction { parent };
+    action->setCheckable(true);
+    action->setChecked(load().wordWrap);
+    action->setIcon(SuIcons::icon(SuIconNames::WordWrap));
+    QObject::connect(action, &QAction::toggled, action, [](bool checked)
+    {
+        SuEditorSettings settings = load();
+        if (settings.wordWrap == checked)
+        {
+            return;
+        }
+        settings.wordWrap = checked;
+        save(settings);
+        publishChanged();
+    });
+    if (auto* topics = QcwTopicService::forApplication())
+    {
+        topics->subscribe(QString { ChangedTopic }, action, [action](const QVariantMap&)
+        {
+            const QSignalBlocker blocker { action };
+            action->setChecked(load().wordWrap);
+        });
+    }
+    return action;
 }
 
 void SuEditorSettings::publishChanged()

@@ -271,7 +271,7 @@ Workspace-level editor settings live under `gusu/editor/*`:
 | `tabWidth` | 4 | Tab stop and indentation-unit width. |
 | `insertSpaces` | true | Tab/indent inserts spaces instead of `\t`. |
 | `vim` | false | Modal Vim editing: the editor starts in NORMAL, `Esc` returns from INSERT, and the status bar shows the mode. Also toggled by the checkable Edit > Vim Mode action and its main-tool-bar button. Off by default. See [`vim-mode-design.md`](vim-mode-design.md). |
-| `wordWrap` | false | Viewer wraps long lines at the viewport width; continuation rows show the `word-wrap` glyph in the line-number gutter. Also toggled by Edit > Word Wrap. |
+| `wordWrap` | false | Viewer wraps long lines at the viewport width; continuation rows show the `word-wrap` glyph in the line-number gutter. Also toggled by Edit > Word Wrap, the main-tool-bar button, and each `SuTextViewer` view's top-right Word Wrap button; followed by consoles and the unified diff pane (side-by-side diff stays unwrapped for row alignment). |
 | `showWhitespace` | false | Paint spaces and tabs as visible glyphs in the editor viewer. Also toggled by Edit > Show Whitespace and the main-tool-bar button. |
 | `lineNumbers` | true | Line-number gutter. |
 | `overviewRuler` | true | Right-side overview rail with Problems, search-match and occurrence marks. |
@@ -293,8 +293,10 @@ Every `SuTextEditor` loads the values and subscribes to
 `app/gusu/editor/settingsChanged`, so open editors update immediately. The font and tab width
 also reach the other code surfaces: `SuConsole` (Build/Run/Debugger consoles) and both
 `SuDiffView` panes call `SuEditorSettings::applyTo()` and subscribe to the same topic, while
-the editor-only switches (wrap, whitespace, line numbers, ruler, Problems display) stay with the
-editors. Zoom is per editor and not persisted: it starts at 100%, is clamped to 50-300%, and
+the editor-only switches (whitespace, line numbers, ruler, Problems display) stay with the
+editors; word wrap also reaches consoles and the visible pane of a unified diff, while
+side-by-side diff keeps it off for alignment. Zoom is per editor and not persisted: it starts
+at 100%, is clamped to 50-300%, and
 only the editor's own status widget shows the percentage (a console or diff pane, which
 contributes no status widget, has no zoom label and keeps the normal font).
 Formatting style remains the project's `.clang-format`; these settings do not override

@@ -71,8 +71,12 @@ int main(int argc, char** argv)
     QToolBar* consoleToolBar = console.topRightToolBar();
     QAction* stopAction = console.findChild<QAction*>(QStringLiteral("consoleStop"));
     QAction* clearAction = console.findChild<QAction*>(QStringLiteral("consoleClear"));
+    QAction* wordWrapAction = console.findChild<QAction*>(QStringLiteral("consoleWordWrap"));
     check(consoleToolBar && stopAction && clearAction,
           QStringLiteral("the console exposes its Stop and Clear toolbar actions"));
+    check(consoleToolBar && wordWrapAction && wordWrapAction->isCheckable() &&
+              consoleToolBar->actions().contains(wordWrapAction),
+          QStringLiteral("the console toolbar has a Word Wrap toggle"));
     check(consoleToolBar && consoleToolBar->iconSize() == QSize(SuToolBar::IconSize, SuToolBar::IconSize),
           QStringLiteral("the console toolbar uses the shared view icon size"));
     check(!console.isStopEnabled() && stopAction && !stopAction->isEnabled(),
@@ -254,6 +258,7 @@ int main(int argc, char** argv)
     consoleFont.setPointSize(17);
     surface.font = consoleFont.toString();
     surface.tabWidth = 6;
+    surface.wordWrap = true;
     SuEditorSettings::save(surface);
     SuEditorSettings::publishChanged();
     QCoreApplication::processEvents();
@@ -264,6 +269,25 @@ int main(int argc, char** argv)
               qAbs(consoleEdit->tabStopDistance() -
                    QFontMetricsF { viewer->font() }.horizontalAdvance(QLatin1Char { ' ' }) * 6) < 0.5,
           QStringLiteral("the console follows the editor tab width"));
+    check(viewer->wordWrap(), QStringLiteral("the console follows the editor word-wrap setting"));
+    check(wordWrapAction && wordWrapAction->isChecked(),
+          QStringLiteral("the console Word Wrap action follows the setting"));
+    surface.wordWrap = false;
+    SuEditorSettings::save(surface);
+    SuEditorSettings::publishChanged();
+    QCoreApplication::processEvents();
+    check(!viewer->wordWrap(), QStringLiteral("the console turns word wrap off with the setting"));
+    if (wordWrapAction)
+    {
+        wordWrapAction->trigger();
+        QCoreApplication::processEvents();
+        check(SuEditorSettings::load().wordWrap && viewer->wordWrap(),
+              QStringLiteral("the console Word Wrap action toggles wrapping on"));
+        wordWrapAction->trigger();
+        QCoreApplication::processEvents();
+        check(!SuEditorSettings::load().wordWrap && !viewer->wordWrap(),
+              QStringLiteral("the console Word Wrap action toggles wrapping off"));
+    }
     SuEditorSettings::save(SuEditorSettings::defaults());
     SuEditorSettings::publishChanged();
 

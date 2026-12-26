@@ -48,6 +48,7 @@ struct SuConsolePrivate
     QAction* findAction { nullptr };
     QAction* stopAction { nullptr };
     QAction* clearAction { nullptr };
+    QAction* wordWrapAction { nullptr };
     bool withToolBar { true };
 };
 
@@ -80,7 +81,6 @@ void SuConsole::setupUi(bool withToolBar)
 
     impl->viewer = new SuPlainTextViewer { this };
     impl->viewer->setReadOnly(true);
-    impl->viewer->setWordWrap(false);
     layout->addWidget(impl->viewer, 1);
 
     impl->findController = new SuFindController { impl->viewer, impl->findBar, this };
@@ -90,15 +90,15 @@ void SuConsole::setupUi(bool withToolBar)
     impl->document = new QTextDocument { this };
     impl->viewer->setDocument(impl->document);
 
-    // The console is an output surface, not an editor: it follows the editor font and tab width
-    // (not wrap, line numbers or the overview ruler) so output aligns with code, and it follows
-    // later changes through the same app-level topic the editors listen to.
-    applyEditorFont();
+    // The console is an output surface, not an editor: it follows the editor font, tab width and
+    // word-wrap choice (not line numbers or the overview ruler) so output aligns with code, and
+    // it follows later changes through the same app-level topic the editors listen to.
+    applyViewerSettings();
     if (auto* topics = QcwTopicService::forApplication())
     {
         topics->subscribe(QString(SuEditorSettings::ChangedTopic), this, [this](const QVariantMap&)
         {
-            applyEditorFont();
+            applyViewerSettings();
         });
     }
 
@@ -109,12 +109,15 @@ void SuConsole::setupUi(bool withToolBar)
     retranslateUi();
 }
 
-void SuConsole::applyEditorFont()
+void SuConsole::applyViewerSettings()
 {
-    if (impl->viewer)
+    if (!impl->viewer)
     {
-        SuEditorSettings::load().applyTo(impl->viewer);
+        return;
     }
+    const SuEditorSettings settings = SuEditorSettings::load();
+    settings.applyTo(impl->viewer);
+    impl->viewer->setWordWrap(settings.wordWrap);
 }
 
 void SuConsole::append(const QString& text)
@@ -216,6 +219,12 @@ void SuConsole::retranslateUi()
         impl->clearAction->setToolTip(tr("Clear the console"));
         impl->clearAction->setStatusTip(tr("Remove all text from this console; a running process keeps running"));
     }
+    if (impl->wordWrapAction)
+    {
+        impl->wordWrapAction->setText(tr("Word Wrap"));
+        impl->wordWrapAction->setToolTip(tr("Wrap long lines at the viewport width"));
+        impl->wordWrapAction->setStatusTip(tr("Wrap console output in the current view"));
+    }
     if (impl->toolBar)
     {
         impl->toolBar->setAccessibleName(tr("Console toolbar"));
@@ -252,6 +261,11 @@ void SuConsole::createActions()
         impl->clearAction->setIcon(SuIcons::icon(SuIconNames::Clear));
         connect(impl->clearAction, &QAction::triggered, this, &SuConsole::clear);
         impl->toolBar->addAction(impl->clearAction);
+
+        impl->toolBar->addSeparator();
+        impl->wordWrapAction = SuEditorSettings::createWordWrapAction(this);
+        impl->wordWrapAction->setObjectName(QStringLiteral("consoleWordWrap"));
+        impl->toolBar->addAction(impl->wordWrapAction);
     }
 
     impl->findAction = new QAction { tr("&Find..."), this };

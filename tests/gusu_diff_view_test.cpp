@@ -81,7 +81,8 @@ int main(int argc, char** argv)
     auto* next = view.findChild<QAction*>(QStringLiteral("diffNextHunk"));
     auto* refresh = view.findChild<QAction*>(QStringLiteral("diffRefresh"));
     auto* layoutAction = view.findChild<QAction*>(QStringLiteral("diffUnifiedLayout"));
-    check(left && right && message && status && previous && next && refresh && layoutAction,
+    auto* wordWrapAction = view.findChild<QAction*>(QStringLiteral("diffWordWrap"));
+    check(left && right && message && status && previous && next && refresh && layoutAction && wordWrapAction,
           QStringLiteral("the view exposes its panes, message, status and actions"));
 
     model.setTexts(QStringLiteral("alpha\nbeta\n"), QStringLiteral("alpha\nbeta\n"));
@@ -89,6 +90,8 @@ int main(int argc, char** argv)
     QCoreApplication::processEvents();
     check(model.rows().size() == 2 && model.hunks().isEmpty(),
           QStringLiteral("an identical comparison has context rows only"));
+    check(!wordWrapAction->isEnabled(),
+          QStringLiteral("the diff Word Wrap action is disabled in side-by-side layout"));
     check(left->document()->blockCount() == 2 && right->document()->blockCount() == 2,
           QStringLiteral("the panes have the same block count"));
     check(!previous->isEnabled() && !next->isEnabled(), QStringLiteral("hunk navigation is disabled without hunks"));
@@ -121,6 +124,8 @@ int main(int argc, char** argv)
     layoutAction->trigger();
     QCoreApplication::processEvents();
     check(view.layout() == SuDiffView::Layout::Unified, QStringLiteral("the layout action switches to unified"));
+    check(wordWrapAction->isEnabled(),
+          QStringLiteral("the diff Word Wrap action is available in unified layout"));
     check(right->isHidden() && !left->isHidden(), QStringLiteral("unified hides the right pane"));
     check(left->document()->blockCount() == 4, QStringLiteral("the changed line becomes a removed and an added row"));
     check(left->lineNumberLabel(0) == QStringLiteral("1 1"),
@@ -135,10 +140,30 @@ int main(int argc, char** argv)
     QCoreApplication::processEvents();
     check(left->textCursor().hasSelection() && left->textCursor().blockNumber() == 1,
           QStringLiteral("unified hunk navigation selects the removed row"));
+
+    const SuEditorSettings previousSettings = SuEditorSettings::load();
+    SuEditorSettings wrapSettings = previousSettings;
+    wrapSettings.wordWrap = true;
+    SuEditorSettings::save(wrapSettings);
+    SuEditorSettings::publishChanged();
+    QCoreApplication::processEvents();
+    check(left->wordWrap() && !right->wordWrap(),
+          QStringLiteral("a unified diff follows the word-wrap setting in its visible pane"));
+    check(wordWrapAction->isChecked(), QStringLiteral("the diff Word Wrap action follows the setting"));
+
     layoutAction->trigger();
     QCoreApplication::processEvents();
     check(view.layout() == SuDiffView::Layout::SideBySide && !right->isHidden(),
           QStringLiteral("the layout action returns to side-by-side"));
+    check(!left->wordWrap() && !right->wordWrap(),
+          QStringLiteral("side-by-side diff stays unwrapped to keep its row alignment"));
+    check(!wordWrapAction->isEnabled(),
+          QStringLiteral("returning to side-by-side disables the diff Word Wrap action"));
+    SuEditorSettings::save(previousSettings);
+    SuEditorSettings::publishChanged();
+    QCoreApplication::processEvents();
+    check(wordWrapAction->isChecked() == previousSettings.wordWrap,
+          QStringLiteral("the diff Word Wrap action follows the restored setting"));
 
     // Hunk navigation wraps and selects the changed block in both panes.
     QStringList payload;

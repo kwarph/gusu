@@ -95,7 +95,7 @@ protected:
 
 private:
     void createActions();
-    void applyEditorFont();
+    void applyViewerSettings();
 
 private:
     SuConsolePrivate* impl;

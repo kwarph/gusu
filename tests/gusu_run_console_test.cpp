@@ -5,6 +5,8 @@
 
 #include "SuBuildService.h"
 #include "SuBuildTypes.h"
+#include "SuEditorSettings.h"
+#include "SuPlainTextViewer.h"
 #include "SuRunConsole.h"
 #include "SuRunConsoleHost.h"
 #include "SuRunServiceImpl.h"
@@ -185,6 +187,9 @@ int main(int argc, char** argv)
         auto* host = new SuRunConsoleHost;
         window.sharedFolder()->addTab(host, QStringLiteral("Run"), QIcon());
         check(host->pageCount() == 0, QStringLiteral("the host starts with no pages"));
+        auto* hostWordWrap = host->findChild<QAction*>(QStringLiteral("runConsoleWordWrap"));
+        check(hostWordWrap && hostWordWrap->isCheckable(),
+              QStringLiteral("the run console toolbar has a Word Wrap toggle"));
 
         auto* service = SuServices::get<SuRunService>();
         check(service != nullptr, QStringLiteral("run service is reachable"));
@@ -246,6 +251,23 @@ int main(int argc, char** argv)
         if (stopAction)
         {
             check(!stopAction->isEnabled(), QStringLiteral("Stop is disabled after the command finished"));
+        }
+        if (hostWordWrap)
+        {
+            const bool oldWrap = SuEditorSettings::load().wordWrap;
+            hostWordWrap->trigger();
+            QCoreApplication::processEvents();
+            check(SuEditorSettings::load().wordWrap != oldWrap,
+                  QStringLiteral("the run console Word Wrap action toggles the setting"));
+            if (auto* page = host->findChild<SuRunConsole*>())
+            {
+                check(page->viewer() && page->viewer()->wordWrap() == !oldWrap,
+                      QStringLiteral("the run console page follows the toolbar Word Wrap action"));
+            }
+            hostWordWrap->trigger();
+            QCoreApplication::processEvents();
+            check(SuEditorSettings::load().wordWrap == oldWrap,
+                  QStringLiteral("the run console Word Wrap action toggles back"));
         }
 
         run(counterScript);
