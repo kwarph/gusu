@@ -41,7 +41,7 @@ bool writeFile(const QString& path, const QByteArray& bytes)
 bool touchFuture(const QString& path)
 {
     QFile file { path };
-    if (!file.open(QIODevice::ReadOnly))
+    if (!file.open(QIODevice::ReadWrite))
     {
         return false;
     }

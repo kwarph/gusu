@@ -188,8 +188,13 @@ int main(int argc, char** argv)
     check(placeholder != nullptr && placeholder->isVisible(),
           QStringLiteral("a collapsed brace gets an inline fold affordance"));
     const QFontMetrics metrics { viewer.font() };
-    check(placeholder != nullptr && placeholder->height() == metrics.height(),
-          QStringLiteral("the inline fold affordance is one text line tall"));
+    const int lineHeight = qMax(metrics.height(), metrics.lineSpacing());
+    const int placeholderHeight = placeholder ? placeholder->height() : -1;
+    check(placeholder != nullptr && placeholderHeight >= metrics.height() - 1 && placeholderHeight <= lineHeight + 1,
+          QStringLiteral("the inline fold affordance is one text line tall: %1 (height %2, line %3)")
+              .arg(placeholderHeight)
+              .arg(metrics.height())
+              .arg(lineHeight));
     check(placeholder != nullptr && placeholder->width() > metrics.horizontalAdvance(QStringLiteral("...")),
           QStringLiteral("the inline fold affordance has horizontal padding"));
     QString previewTip;

@@ -12,6 +12,7 @@
 #include <QTextCursor>
 #include <QTextDocument>
 #include <QTextStream>
+#include <QThread>
 
 namespace
 {
@@ -61,6 +62,20 @@ bool waitFor(const std::function<bool()>& condition, int timeoutMs = 3000)
         QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
     }
     return condition();
+}
+
+// QFileSystemWatcher only starts watching once the event loop has serviced its platform
+// setup. On Windows the first change is otherwise sometimes written before the directory
+// notification is armed.
+void letWatcherArm(int durationMs = 100)
+{
+    QElapsedTimer timer;
+    timer.start();
+    while (timer.elapsed() < durationMs)
+    {
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+        QThread::msleep(5);
+    }
 }
 } // namespace
 
@@ -211,6 +226,7 @@ int main(int argc, char** argv)
 
     SuDocument watchedDocument;
     check(watchedDocument.load(watchedPath), QStringLiteral("the watched file loads"));
+    letWatcherArm();
     check(writeBytes(watchedPath, QByteArray { "second\n" }), QStringLiteral("the watched file changes on disk"));
     check(waitFor(
               [&watchedDocument]()

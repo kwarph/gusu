@@ -364,12 +364,15 @@ int main(int argc, char** argv)
 
     const SuTextHighlightSpans hlLeftSpans {
         SuTextHighlightSpan { 0, 3, SuHighlightRole::Type },
-        SuTextHighlightSpan { hlLeftText.indexOf(QStringLiteral("// note")), 7, SuHighlightRole::Comment },
+        SuTextHighlightSpan { static_cast<int>(hlLeftText.indexOf(QStringLiteral("// note"))), 7,
+                              SuHighlightRole::Comment },
     };
     const SuTextHighlightSpans hlRightSpans {
         SuTextHighlightSpan { 0, 3, SuHighlightRole::Type },
-        SuTextHighlightSpan { hlRightText.indexOf(QStringLiteral("// note")), 7, SuHighlightRole::Comment },
-        SuTextHighlightSpan { hlRightText.indexOf(QStringLiteral("int added")), 3, SuHighlightRole::Type },
+        SuTextHighlightSpan { static_cast<int>(hlRightText.indexOf(QStringLiteral("// note"))), 7,
+                              SuHighlightRole::Comment },
+        SuTextHighlightSpan { static_cast<int>(hlRightText.indexOf(QStringLiteral("int added"))), 3,
+                              SuHighlightRole::Type },
     };
     highlightView.setSourceHighlights(hlLeftSpans, hlRightSpans);
     QCoreApplication::processEvents();

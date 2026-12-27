@@ -7,6 +7,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QProcess>
 #include <QStandardPaths>
 #include <QString>
 
@@ -74,13 +75,34 @@ inline QString gusuTestNullDevice()
 }
 
 /// The Python 3 interpreter used by the fake DAP adapter. Windows installations commonly
-/// provide python.exe without a python3.exe alias.
+/// provide python.exe without a python3.exe alias; the executable may however be the Microsoft
+/// Store app execution alias, which exits with an error instead of running Python. Probe the
+/// candidate before handing it to a test.
+inline bool gusuTestPythonExecutableWorks(const QString& path)
+{
+    QProcess process;
+    process.setProcessChannelMode(QProcess::MergedChannels);
+    process.start(
+        path, { QStringLiteral("-c"), QStringLiteral("import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)") });
+    if (!process.waitForStarted(3000))
+    {
+        return false;
+    }
+    if (!process.waitForFinished(5000))
+    {
+        process.kill();
+        process.waitForFinished(1000);
+        return false;
+    }
+    return process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
+}
+
 inline QString gusuTestPythonExecutable()
 {
     for (const QString& name : { QStringLiteral("python3"), QStringLiteral("python") })
     {
         const QString path = QStandardPaths::findExecutable(name);
-        if (!path.isEmpty())
+        if (!path.isEmpty() && gusuTestPythonExecutableWorks(path))
         {
             return path;
         }

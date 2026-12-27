@@ -150,6 +150,12 @@ int main(int argc, char** argv)
         command.arguments = { QStringLiteral("--read-line"), QStringLiteral("got:") };
         command.stdinOpen = true;
 
+        QObject::connect(&runner, &SuProcessRunner::started, &runner, [&runner]()
+        {
+            QString error;
+            check(runner.write(QByteArrayLiteral("hello\n"), &error),
+                  QStringLiteral("the runner writes to the child's stdin: %1").arg(error));
+        });
         const bool started = runner.start(command,
                                           [&](SuProcessRunner::Channel channel, const QByteArray& data)
         {
@@ -165,12 +171,6 @@ int main(int argc, char** argv)
         check(started, QStringLiteral("the stdin fixture starts"));
         if (started)
         {
-            QObject::connect(&runner, &SuProcessRunner::started, &runner, [&runner]()
-            {
-                QString error;
-                check(runner.write(QByteArrayLiteral("hello\n"), &error),
-                      QStringLiteral("the runner writes to the child's stdin: %1").arg(error));
-            });
             loop.exec();
         }
         check(finished && standardOutput == QByteArrayLiteral("got:hello"),

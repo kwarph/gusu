@@ -306,6 +306,10 @@ int main(int argc, char** argv)
         QString inputRunId;
         bool inputWritten = false;
         QTimer::singleShot(5000, &inputLoop, &QEventLoop::quit);
+        QObject::connect(service, &SuRunService::started, &inputLoop, [&](const SuRunInfo& info)
+        {
+            inputRunId = info.runId;
+        });
         QObject::connect(service, &SuRunService::stateChanged, &inputLoop, [&](const QString& id, SuRunState state)
         {
             if (id != inputRunId || state != SuRunState::Running || inputWritten)

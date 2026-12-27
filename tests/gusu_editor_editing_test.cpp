@@ -332,7 +332,8 @@ int main(int argc, char** argv)
         starts.append(decoration.start);
     }
     std::sort(starts.begin(), starts.end());
-    check(starts == QList<int> { bracketText.indexOf(QLatin1Char { '(' }), bracketText.indexOf(QLatin1Char { ')' }) },
+    check(starts == QList<int> { static_cast<int>(bracketText.indexOf(QLatin1Char { '(' })),
+                                 static_cast<int>(bracketText.indexOf(QLatin1Char { ')' })) },
           QStringLiteral("parentheses match as well"));
 
     setText(editor, QStringLiteral("QString s = \"hello\";"));

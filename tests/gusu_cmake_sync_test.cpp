@@ -19,6 +19,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QStringList>
 #include <QTemporaryDir>
 #include <QTextStream>
 
@@ -64,6 +65,16 @@ QString readFile(const QString& path)
 int problemsFor(const QString& projectName)
 {
     return SuProblemManager::instance()->problemsForProject(projectName).size();
+}
+
+QString problemMessagesFor(const QString& projectName)
+{
+    QStringList messages;
+    for (const SuProblem& problem : SuProblemManager::instance()->problemsForProject(projectName))
+    {
+        messages.append(problem.message);
+    }
+    return messages.join(QStringLiteral("; "));
 }
 } // namespace
 
@@ -357,12 +368,17 @@ int main(int argc, char** argv)
                                              "\n"
                                              "    workbench/Window.cpp\n")),
           QStringLiteral("an added source stays in its directory block"));
-    check(layoutText.contains(QStringLiteral("            common/Model.h\n"
-                                             "            common/Utils.h\n"
-                                             "            common/SuAppLauncher.h\n"
-                                             ")\n")),
-          QStringLiteral("an added header goes to the matching FILE_SET"));
-    check(problemsFor(name) == 0, QStringLiteral("the layout edits report no Problems"));
+    const bool headerPlaced = layoutText.contains(QStringLiteral("            common/Model.h\n"
+                                                                 "            common/Utils.h\n"
+                                                                 "            common/SuAppLauncher.h\n"
+                                                                 ")\n"));
+    if (!headerPlaced)
+    {
+        QTextStream { stderr } << "layout CMakeLists.txt after the edit:\n" << layoutText << '\n';
+    }
+    check(headerPlaced, QStringLiteral("an added header goes to the matching FILE_SET"));
+    const QString layoutProblems = problemMessagesFor(name);
+    check(layoutProblems.isEmpty(), QStringLiteral("the layout edits report no Problems: %1").arg(layoutProblems));
 
     return failures == 0 ? 0 : 1;
 }

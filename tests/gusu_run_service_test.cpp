@@ -204,7 +204,14 @@ int main(int argc, char** argv)
 
         check(finished, QStringLiteral("terminated run finishes"));
         check(result.canceled, QStringLiteral("terminated run is marked canceled"));
-        check(elapsed.elapsed() < 3000, QStringLiteral("termination does not wait for the process"));
+#if defined(Q_OS_WIN)
+        // QProcess::terminate() cannot close a console child on Windows; the service falls back
+        // to a forced kill after its three-second grace period.
+        constexpr qint64 terminationBudgetMs = 4500;
+#else
+        constexpr qint64 terminationBudgetMs = 3000;
+#endif
+        check(elapsed.elapsed() < terminationBudgetMs, QStringLiteral("termination does not wait for the process"));
         check(!service.isRunning(id), QStringLiteral("terminated run is no longer running"));
     }
 
