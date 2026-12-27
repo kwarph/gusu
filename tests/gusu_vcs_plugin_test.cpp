@@ -2534,6 +2534,10 @@ int main(int argc, char** argv)
     check(gitOutput(repository, { QStringLiteral("diff"), QStringLiteral("--") }).trimmed().isEmpty(),
           QStringLiteral("Revert All leaves the repository clean"));
 
+    // Stop the services while the temporary repository still exists; otherwise the VCS
+    // watchers and any queued Git command keep the process alive during shutdown.
+    SuServices::resetForTesting();
+
     QTextStream { failures ? stderr : stdout } << (failures ? "FAILED" : "PASSED") << ": " << failures
                                                << " failure(s)\n";
     return failures == 0 ? 0 : 1;

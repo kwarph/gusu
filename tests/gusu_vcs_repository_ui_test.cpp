@@ -550,11 +550,30 @@ int main(int argc, char** argv)
     {
         QWidget dialogParent;
         SuVcsRepositoryController controller { &service };
+        QList<SuVcsIntegrationResult> integrationResults;
+        const QMetaObject::Connection integrationConnection =
+            QObject::connect(&service, &SuVcsService::integrationFinished, &service,
+                             [&integrationResults](const SuVcsIntegrationResult& result)
+        {
+            integrationResults.append(result);
+        });
         const bool seen = acceptBranchDialog(QStringLiteral("dialog-merge"), [&controller, &dialogParent, &path]()
         {
             controller.mergeBranch(&dialogParent, path(QStringLiteral("README.md")));
         });
         check(seen, QStringLiteral("Merge Branch... opens the branch dialog"));
+        check(waitUntil(
+                  [&integrationResults]()
+        {
+            return !integrationResults.isEmpty();
+        }),
+              QStringLiteral("the clean merge reports its result"));
+        if (!integrationResults.isEmpty())
+        {
+            check(integrationResults.last().success && !integrationResults.last().conflicts,
+                  QStringLiteral("the clean merge succeeds: %1").arg(integrationResults.last().error));
+        }
+        QObject::disconnect(integrationConnection);
         check(waitUntil(
                   [&path]()
         {
@@ -573,10 +592,32 @@ int main(int argc, char** argv)
     {
         QWidget dialogParent;
         SuVcsRepositoryController controller { &service };
+        QList<SuVcsIntegrationResult> integrationResults;
+        const QMetaObject::Connection integrationConnection =
+            QObject::connect(&service, &SuVcsService::integrationFinished, &service,
+                             [&integrationResults](const SuVcsIntegrationResult& result)
+        {
+            integrationResults.append(result);
+        });
         acceptBranchDialog(QStringLiteral("ui-conflict"), [&controller, &dialogParent, &path]()
         {
             controller.mergeBranch(&dialogParent, path(QStringLiteral("README.md")));
         });
+        // Wait for the merge process itself, not just the watcher-driven status that turns
+        // Abort Merge on. On Windows a status refresh can observe MERGE_HEAD before git exits;
+        // sending merge --abort into that window fails and leaves the repository stuck.
+        check(waitUntil(
+                  [&integrationResults]()
+        {
+            return !integrationResults.isEmpty();
+        }),
+              QStringLiteral("the conflicting merge reports its result"));
+        if (!integrationResults.isEmpty())
+        {
+            check(integrationResults.last().success && integrationResults.last().conflicts,
+                  QStringLiteral("the conflicting merge stops on conflicts: %1").arg(integrationResults.last().error));
+        }
+        QObject::disconnect(integrationConnection);
         check(waitUntil(
                   [&controller]()
         {
@@ -589,7 +630,25 @@ int main(int argc, char** argv)
             return controller.canContinueRebase(controller.repositoryRootFor({})) == false;
         }),
               QStringLiteral("Abort Merge does not enable the rebase actions"));
+        QList<SuVcsMultiStepResult> abortResults;
+        const QMetaObject::Connection abortConnection = QObject::connect(
+            &service, &SuVcsService::multiStepFinished, &service, [&abortResults](const SuVcsMultiStepResult& result)
+        {
+            abortResults.append(result);
+        });
         service.requestMultiStep({ root, SuVcsOperation::Merge, SuVcsMultiStepAction::Abort });
+        check(waitUntil(
+                  [&abortResults]()
+        {
+            return !abortResults.isEmpty();
+        }),
+              QStringLiteral("the abort reports its result"));
+        if (!abortResults.isEmpty())
+        {
+            check(abortResults.last().success,
+                  QStringLiteral("aborting the merge succeeds: %1").arg(abortResults.last().error));
+        }
+        QObject::disconnect(abortConnection);
         check(waitUntil(
                   [&controller]()
         {
