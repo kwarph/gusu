@@ -207,12 +207,19 @@ int main(int argc, char** argv)
     });
 
     service->ensureDocumentOpen(sourcePath, sourceText, 1);
-    check(waitFor(
-              [&]()
+    const bool diagnosticsArrived = waitFor([&]()
     {
         return diagnosticsEvents > 0;
-    }),
-          QStringLiteral("the first diagnostics arrive"));
+    });
+    check(diagnosticsArrived, QStringLiteral("the first diagnostics arrive"));
+    if (!diagnosticsArrived)
+    {
+        QTextStream { stderr } << "server status: " << service->statusText() << '\n'
+                               << "--- fake LSP transcript after startup ---\n"
+                               << readFile(transcriptPath) << "\n--- end transcript ---\n";
+        SuServices::shutdown();
+        return 1;
+    }
     check(lastPath == sourcePath, QStringLiteral("diagnostics carry the document path"));
     check(lastVersion == 1, QStringLiteral("the first diagnostics carry version 1"));
     check(lastDiagnostics.size() == 1, QStringLiteral("the fake diagnostic is parsed"));

@@ -130,12 +130,19 @@ int main(int argc, char** argv)
           QStringLiteral("the configured server is available"));
     service->ensureDocumentOpen(sourcePath, sourceText, 1);
 
-    check(waitFor(
-              [&]()
+    const bool restarted = waitFor([&]()
     {
         return occurrences(readFile(transcriptPath), QStringLiteral("start ")) >= 2;
-    }),
-          QStringLiteral("a crashed server is restarted once"));
+    });
+    check(restarted, QStringLiteral("a crashed server is restarted once"));
+    if (!restarted)
+    {
+        QTextStream { stderr } << "server status: " << service->statusText() << '\n'
+                               << "--- fake LSP transcript after startup ---\n"
+                               << readFile(transcriptPath) << "\n--- end transcript ---\n";
+        SuServices::shutdown();
+        return 1;
+    }
     check(waitFor(
               [&]()
     {
@@ -153,6 +160,11 @@ int main(int argc, char** argv)
     check(occurrences(readFile(transcriptPath), QStringLiteral("start ")) == starts,
           QStringLiteral("no further restart happens after the crash window is exhausted"));
 
+    if (failures != 0)
+    {
+        QTextStream { stderr } << "--- fake LSP transcript ---\n"
+                               << readFile(transcriptPath) << "\n--- end transcript ---\n";
+    }
     service->didClose(sourcePath);
     SuServices::shutdown();
     return failures == 0 ? 0 : 1;

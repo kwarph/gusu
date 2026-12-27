@@ -18,6 +18,21 @@
 #include <cstdio>
 #include <cstdlib>
 
+#if defined(Q_OS_WIN)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <fcntl.h>
+#include <io.h>
+#include <windows.h>
+#else
+#include <cerrno>
+#include <unistd.h>
+#endif
+
 namespace
 {
 QFile* g_transcript = nullptr;
@@ -50,6 +65,72 @@ void log(const QString& line)
     g_transcript->flush();
 }
 
+qsizetype readInput(char* data, qsizetype capacity)
+{
+#if defined(Q_OS_WIN)
+    DWORD read = 0;
+    if (!ReadFile(GetStdHandle(STD_INPUT_HANDLE), data, DWORD(capacity), &read, nullptr))
+    {
+        return 0;
+    }
+    return qsizetype(read);
+#else
+    for (;;)
+    {
+        const ssize_t read = ::read(STDIN_FILENO, data, size_t(capacity));
+        if (read < 0)
+        {
+            if (errno == EINTR)
+            {
+                continue;
+            }
+            return 0;
+        }
+        return qsizetype(read);
+    }
+#endif
+}
+
+bool writeOutput(const QByteArray& bytes)
+{
+    const char* data = bytes.constData();
+    qsizetype remaining = bytes.size();
+#if defined(Q_OS_WIN)
+    const HANDLE handle = GetStdHandle(STD_OUTPUT_HANDLE);
+    while (remaining > 0)
+    {
+        const DWORD chunk = DWORD(qMin<qsizetype>(remaining, 1024 * 1024));
+        DWORD written = 0;
+        if (!WriteFile(handle, data, chunk, &written, nullptr) || written == 0)
+        {
+            return false;
+        }
+        data += written;
+        remaining -= qsizetype(written);
+    }
+#else
+    while (remaining > 0)
+    {
+        const ssize_t written = ::write(STDOUT_FILENO, data, size_t(remaining));
+        if (written < 0)
+        {
+            if (errno == EINTR)
+            {
+                continue;
+            }
+            return false;
+        }
+        if (written == 0)
+        {
+            return false;
+        }
+        data += written;
+        remaining -= qsizetype(written);
+    }
+#endif
+    return true;
+}
+
 void send(const QJsonObject& message)
 {
     const QByteArray body = QJsonDocument { message }.toJson(QJsonDocument::Compact);
@@ -59,13 +140,7 @@ void send(const QJsonObject& message)
     frame.append("\r\n\r\n");
     frame.append(body);
 
-    QFile output;
-    if (!output.open(stdout, QIODevice::WriteOnly))
-    {
-        return;
-    }
-    output.write(frame);
-    output.flush();
+    writeOutput(frame);
 }
 
 void sendResult(const QJsonValue& id, const QJsonValue& result)
@@ -487,6 +562,15 @@ bool takeFrame(QByteArray& buffer, QByteArray* body)
 
 int main(int argc, char** argv)
 {
+    // LSP frames are binary even though they contain CRLF separators. The protocol uses the
+    // OS standard handles directly below; also switch the CRT streams to binary so any
+    // incidental stdio output cannot rewrite the frame headers on Windows.
+#if defined(Q_OS_WIN)
+    const int previousInputMode = _setmode(_fileno(stdin), _O_BINARY);
+    const int previousOutputMode = _setmode(_fileno(stdout), _O_BINARY);
+    const int previousErrorMode = _setmode(_fileno(stderr), _O_BINARY);
+#endif
+
     QCoreApplication app { argc, argv };
     const QStringList arguments = app.arguments();
     const QString transcriptPath = argumentValue(arguments, QStringLiteral("--transcript"));
@@ -509,23 +593,27 @@ int main(int argc, char** argv)
         log(QStringLiteral("arg %1").arg(argument));
     }
 
-    QFile input;
-    if (!input.open(stdin, QIODevice::ReadOnly))
-    {
-        return 2;
-    }
+    // A marker in the transcript tells a failing integration test which helper binary ran.
+#if defined(Q_OS_WIN)
+    log(QStringLiteral("fake-lsp binary stdio %1 %2 %3")
+            .arg(previousInputMode)
+            .arg(previousOutputMode)
+            .arg(previousErrorMode));
+#else
+    log(QStringLiteral("fake-lsp binary stdio"));
+#endif
 
     QByteArray buffer;
     char chunk[4096];
     for (;;)
     {
-        const qint64 read = input.read(chunk, sizeof(chunk));
-        if (read <= 0)
+        const qsizetype got = readInput(chunk, qsizetype(sizeof(chunk)));
+        if (got <= 0)
         {
             break;
         }
 
-        buffer.append(chunk, int(read));
+        buffer.append(chunk, int(got));
 
         QByteArray body;
         while (takeFrame(buffer, &body))
