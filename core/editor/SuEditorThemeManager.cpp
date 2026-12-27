@@ -174,6 +174,26 @@ QString settingsValue(QLatin1String key, QLatin1String fallback)
 {
     return migrateThemeName(QcwSettings::get().value(key, QString(fallback)).toString(), fallback);
 }
+
+/// The installation prefix containing @p applicationDirectory, or its parent for a layout
+/// without a bin directory. Multi-config builds put the executable in bin/<config>.
+QString prefixFromApplicationDirectory(const QString& applicationDirectory)
+{
+    QDir directory { applicationDirectory };
+    for (;;)
+    {
+        if (directory.dirName() == QStringLiteral("bin"))
+        {
+            return QDir { directory.absoluteFilePath(QStringLiteral("..")) }.absolutePath();
+        }
+        const QString path = directory.absolutePath();
+        if (!directory.cdUp() || directory.absolutePath() == path)
+        {
+            break;
+        }
+    }
+    return QDir { applicationDirectory }.absoluteFilePath(QStringLiteral(".."));
+}
 } // namespace
 
 SuEditorThemeManager& SuEditorThemeManager::instance()
@@ -221,7 +241,7 @@ void SuEditorThemeManager::scan() const
     const QString applicationDirectory = QCoreApplication::applicationDirPath();
     if (!applicationDirectory.isEmpty())
     {
-        const QString prefix = QDir { applicationDirectory }.absoluteFilePath(QStringLiteral(".."));
+        const QString prefix = prefixFromApplicationDirectory(applicationDirectory);
         scanRoot(QDir { prefix }.filePath(QStringLiteral("share/gusu/themes/editor")));
     }
 

@@ -198,6 +198,12 @@ endfunction()
 
 add_subdirectory(thirdparty)
 if(NOT GUSU_USE_SYSTEM_QCW)
+    if(WIN32)
+        # QCW is added before gusu's output-directory variables are set. Put its runtime
+        # libraries next to gusucore and the applications, as the Windows loader requires.
+        set_target_properties(qcommonworkbench qcwdocking PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+    endif()
     # The bundled QCW libraries have no build-tree dependencies of their own; give them a
     # non-empty build RPATH so the install step can rewrite it for the packaged layout.
     set_target_properties(qcommonworkbench qcwdocking PROPERTIES BUILD_RPATH "$ORIGIN")

@@ -9,6 +9,35 @@ add_library(gusu_test_bootstrap OBJECT TestBootstrap.cpp)
 target_link_libraries(gusu_test_bootstrap PRIVATE Qt6::Core)
 link_libraries(gusu_test_bootstrap)
 
+# CTest runs test executables from the build tree. On Windows the Qt runtime is an external
+# installation and QCW may come from a package, so prepend their DLL directories to PATH;
+# otherwise the loader fails before main with 0xC0000135. The Windows offscreen platform uses
+# Qt's FreeType font database, which needs a font directory because Qt 6.12 ships no fonts.
+set(GUSU_TEST_ENVIRONMENT_MODIFICATIONS "")
+if(WIN32)
+    set(GUSU_TEST_ENVIRONMENT_MODIFICATIONS
+        "PATH=path_list_prepend:$<TARGET_FILE_DIR:QCWDOCK::qcwdocking>"
+        "PATH=path_list_prepend:$<TARGET_FILE_DIR:QCW::qcw>"
+        "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Core>")
+    if(DEFINED ENV{WINDIR})
+        file(TO_CMAKE_PATH "$ENV{WINDIR}/Fonts" gusu_test_font_dir)
+    else()
+        set(gusu_test_font_dir "C:/Windows/Fonts")
+    endif()
+    if(EXISTS "${gusu_test_font_dir}")
+        list(APPEND GUSU_TEST_ENVIRONMENT_MODIFICATIONS
+            "QT_QPA_FONTDIR=set:${gusu_test_font_dir}")
+    endif()
+endif()
+
+# Multi-config generators add a configuration directory below each plugin bucket; the test
+# plugin finder must look there instead of directly in the bucket.
+if(CMAKE_CONFIGURATION_TYPES)
+    add_compile_definitions(GUSU_TEST_PLUGIN_CONFIG_DIR="$<CONFIG>")
+else()
+    add_compile_definitions(GUSU_TEST_PLUGIN_CONFIG_DIR="")
+endif()
+
 set(GUSU_COMMON_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucommon")
 set(GUSU_CPP_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucpp")
 set(GUSU_RUST_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusurust")
@@ -21,6 +50,7 @@ function(gusu_add_test target)
     set_tests_properties(${target} PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/${target};GIT_OPTIONAL_LOCKS=0;APPDATA=${CMAKE_BINARY_DIR}/test-config/${target}/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/${target}/localappdata"
         TIMEOUT 120
+        SKIP_RETURN_CODE 77
         LABELS "core"
     )
 endfunction()
@@ -797,11 +827,9 @@ gusu_add_test(gusu_rust_std_outline_test gusu_rust_std_outline_test.cpp)
     set_target_properties(gusu_cpp_tree_sitter_highlighter_test PROPERTIES AUTOMOC ON)
     target_compile_definitions(gusu_cpp_tree_sitter_highlighter_test PRIVATE
         GUSU_CPP_HIGHLIGHTS="${CMAKE_SOURCE_DIR}/plugins/languages/cpp/cppeditor/treesitter/cpp/highlights.scm")
-    gusu_add_test(gusu_debug_launch_dialog_test gusu_debug_launch_dialog_test.cpp
-    ${CMAKE_SOURCE_DIR}/core/run/SuDebugLaunchDialog.cpp)
+    gusu_add_test(gusu_debug_launch_dialog_test gusu_debug_launch_dialog_test.cpp)
 target_include_directories(gusu_debug_launch_dialog_test PRIVATE
     ${CMAKE_SOURCE_DIR}/core/run)
-set_target_properties(gusu_debug_launch_dialog_test PROPERTIES AUTOMOC ON)
 gusu_add_test(gusu_debug_execution_line_test gusu_debug_execution_line_test.cpp)
 gusu_add_test(gusu_debug_perspective_test gusu_debug_perspective_test.cpp)
 target_compile_definitions(gusu_debug_perspective_test PRIVATE
@@ -943,4 +971,12 @@ set_tests_properties(gusu_app_startup PROPERTIES
     TIMEOUT 30
     LABELS "app"
 )
+endif()
+
+if(GUSU_TEST_ENVIRONMENT_MODIFICATIONS)
+    get_property(gusu_test_names DIRECTORY PROPERTY TESTS)
+    if(gusu_test_names)
+        set_tests_properties(${gusu_test_names} PROPERTIES
+            ENVIRONMENT_MODIFICATION "${GUSU_TEST_ENVIRONMENT_MODIFICATIONS}")
+    endif()
 endif()

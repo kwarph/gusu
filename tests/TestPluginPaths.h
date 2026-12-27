@@ -16,9 +16,15 @@
  * The build tree keeps every bucket under one plugins root: gusucommon for profile-neutral
  * plugins and gusucpp/gusurust for the IDE profiles. GUSU_PLUGIN_DIR identifies that root
  * (conventionally through the gusucommon bucket); the helper searches every bucket that exists
- * next to it, so a test keeps working when a plugin moves between buckets. GUSU_APP_PLUGIN_DIR,
- * when defined, adds an explicit profile bucket for unusual layouts.
+ * next to it, so a test keeps working when a plugin moves between buckets. Multi-config
+ * generators put the library below a configuration subdirectory of the bucket;
+ * GUSU_TEST_PLUGIN_CONFIG_DIR names that subdirectory. GUSU_APP_PLUGIN_DIR, when defined, adds
+ * an explicit profile bucket for unusual layouts.
  */
+#ifndef GUSU_TEST_PLUGIN_CONFIG_DIR
+#define GUSU_TEST_PLUGIN_CONFIG_DIR ""
+#endif
+
 inline QStringList gusuTestPluginDirectories()
 {
     QStringList directories;
@@ -29,23 +35,46 @@ inline QStringList gusuTestPluginDirectories()
         QStringLiteral("gusucpp"),
         QStringLiteral("gusurust"),
     };
-    for (const QString& bucket : buckets)
+    const QString configDirectory = QStringLiteral(GUSU_TEST_PLUGIN_CONFIG_DIR);
+    const auto appendDirectory = [&directories](const QString& directory)
     {
-        const QString directory = pluginRoot.filePath(bucket);
-        if (QFileInfo::exists(directory) && !directories.contains(directory))
+        if (!directory.isEmpty() && !directories.contains(directory))
         {
             directories.append(directory);
         }
-    }
-    if (!directories.contains(configured))
+    };
+    for (const QString& bucket : buckets)
     {
-        directories.append(configured);
+        const QDir bucketDirectory { pluginRoot.filePath(bucket) };
+        if (!QFileInfo::exists(bucketDirectory.path()))
+        {
+            continue;
+        }
+        if (!configDirectory.isEmpty())
+        {
+            const QString configPath = bucketDirectory.filePath(configDirectory);
+            if (QFileInfo::exists(configPath))
+            {
+                appendDirectory(configPath);
+                continue;
+            }
+        }
+        appendDirectory(bucketDirectory.path());
     }
+    appendDirectory(configured);
 #ifdef GUSU_APP_PLUGIN_DIR
     const QString applicationDirectory = QStringLiteral(GUSU_APP_PLUGIN_DIR);
-    if (!applicationDirectory.isEmpty() && !directories.contains(applicationDirectory))
+    if (!applicationDirectory.isEmpty())
     {
-        directories.append(applicationDirectory);
+        if (!configDirectory.isEmpty())
+        {
+            const QString configPath = QDir { applicationDirectory }.filePath(configDirectory);
+            if (QFileInfo::exists(configPath))
+            {
+                appendDirectory(configPath);
+            }
+        }
+        appendDirectory(applicationDirectory);
     }
 #endif
     return directories;
