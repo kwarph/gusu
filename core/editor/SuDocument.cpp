@@ -14,6 +14,7 @@
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
+#include <QThread>
 #include <QTimer>
 
 QT_BEGIN_NAMESPACE
@@ -178,21 +179,39 @@ bool SuDocumentPrivate::writeFile(const QString& filePath, QString* error)
         bytes.prepend("\xEF\xBB\xBF", 3);
     }
 
-    QSaveFile file { filePath };
-    if (!file.open(QIODevice::WriteOnly))
+    QString writeError;
+    const auto writeOnce = [&]() -> bool
     {
-        if (error)
+        QSaveFile file { filePath };
+        if (!file.open(QIODevice::WriteOnly))
         {
-            *error = SuDocument::tr("Cannot write %1: %2").arg(filePath, file.errorString());
+            writeError = file.errorString();
+            return false;
         }
-        return false;
-    }
+        if (file.write(bytes) != bytes.size() || !file.commit())
+        {
+            writeError = file.errorString();
+            return false;
+        }
+        writeError.clear();
+        return true;
+    };
 
-    if (file.write(bytes) != bytes.size() || !file.commit())
+    bool saved = writeOnce();
+#if defined(Q_OS_WIN)
+    // Windows scanners and file watchers can briefly deny access to a just-replaced file.
+    // Retry the atomic replace with a short backoff instead of losing the user's save.
+    for (int attempt = 1; !saved && attempt < 5; ++attempt)
+    {
+        QThread::msleep(30 * (1 << (attempt - 1)));
+        saved = writeOnce();
+    }
+#endif
+    if (!saved)
     {
         if (error)
         {
-            *error = SuDocument::tr("Cannot write %1: %2").arg(filePath, file.errorString());
+            *error = SuDocument::tr("Cannot write %1: %2").arg(filePath, writeError);
         }
         return false;
     }
