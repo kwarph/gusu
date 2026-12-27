@@ -70,30 +70,36 @@ QString companionCCompiler(const QString& cxxCompiler, const SuCompilerKind& kin
     const QFileInfo info { cxxCompiler };
     const QString directory = info.absolutePath();
     QString base = info.fileName();
-    QString suffix;
+    QString extension;
+    if (base.endsWith(QStringLiteral(".exe"), Qt::CaseInsensitive))
+    {
+        extension = base.right(4);
+        base.chop(4);
+    }
+    QString versionSuffix;
     const int dash = base.indexOf(QLatin1Char('-'));
     if (dash > 0)
     {
-        suffix = base.mid(dash);
+        versionSuffix = base.mid(dash);
         base = base.left(dash);
     }
 
     QString companionName;
     if (base == QLatin1String("g++"))
     {
-        companionName = QStringLiteral("gcc") + suffix;
+        companionName = QStringLiteral("gcc") + versionSuffix + extension;
     }
     else if (base == QLatin1String("clang++"))
     {
-        companionName = QStringLiteral("clang") + suffix;
+        companionName = QStringLiteral("clang") + versionSuffix + extension;
     }
     else if (base == QLatin1String("c++"))
     {
-        companionName = QStringLiteral("cc");
+        companionName = QStringLiteral("cc") + extension;
     }
     else if (base.startsWith(QStringLiteral("clang++")))
     {
-        companionName = QStringLiteral("clang") + base.mid(7) + suffix;
+        companionName = QStringLiteral("clang") + base.mid(7) + versionSuffix + extension;
     }
 
     if (!companionName.isEmpty())
@@ -107,8 +113,7 @@ QString companionCCompiler(const QString& cxxCompiler, const SuCompilerKind& kin
 
     for (const QString& name : kind.cCompilerNames)
     {
-        const QString candidate =
-            normalizedExecutable(QDir { directory }.filePath(name + suffix));
+        const QString candidate = normalizedExecutable(QDir { directory }.filePath(name + versionSuffix + extension));
         if (!candidate.isEmpty())
         {
             return candidate;
