@@ -25,6 +25,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFont>
+#include <QFontDatabase>
 #include <QFontInfo>
 #include <QGroupBox>
 #include <QLabel>
@@ -227,8 +228,7 @@ int main(int argc, char** argv)
           QStringLiteral("the defaults preserve the previous editor behavior"));
 
     SuEditorSettings custom;
-    QFont chosenFont;
-    chosenFont.setFamily(QStringLiteral("Monospace"));
+    QFont chosenFont = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     chosenFont.setPointSize(20);
     custom.font = chosenFont.toString();
     custom.onlyMonospacedFonts = false;

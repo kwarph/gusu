@@ -16,7 +16,6 @@
 #include <QAction>
 #include <QApplication>
 #include <QFile>
-#include <QFontDatabase>
 #include <QFrame>
 #include <QImage>
 #include <QLabel>
@@ -99,7 +98,7 @@ int main(int argc, char** argv)
     check(textViewer != nullptr, QStringLiteral("the editor has a text viewer"));
     check(textViewer && textViewer->isCurrentLineHighlighted(),
           QStringLiteral("the editor highlights the current line by default"));
-    check(textViewer && textViewer->font().family() == QFontDatabase::systemFont(QFontDatabase::FixedFont).family(),
+    check(textViewer && textViewer->font().family() == SuEditorSettings::systemFont().family(),
           QStringLiteral("the editor uses the fixed font when no setting is applied"));
     check(editor.filePath().isEmpty(), QStringLiteral("a new editor has no file"));
     check(editor.windowTitle() == QStringLiteral("Untitled"), QStringLiteral("a new editor is titled Untitled"));

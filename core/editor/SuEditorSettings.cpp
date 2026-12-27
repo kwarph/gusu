@@ -12,6 +12,7 @@
 
 #include <QAction>
 #include <QFontDatabase>
+#include <QFontInfo>
 #include <QFontMetricsF>
 
 QT_BEGIN_NAMESPACE
@@ -79,7 +80,29 @@ QFont SuEditorSettings::resolvedFont() const
 
 QFont SuEditorSettings::systemFont()
 {
-    return QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    if (QFontInfo { font }.fixedPitch())
+    {
+        return font;
+    }
+
+    // Some platform themes (notably the offscreen theme without a fontconfig-style
+    // "monospace" alias) return a family name that the font database resolves to a
+    // proportional fallback. An editor needs a real fixed-pitch face for tabs and cells
+    // to line up, so pick the first installed fixed-pitch family instead.
+    for (const QString& family : QFontDatabase::families())
+    {
+        if (!QFontDatabase::isFixedPitch(family))
+        {
+            continue;
+        }
+        font.setFamily(family);
+        if (QFontInfo { font }.fixedPitch())
+        {
+            return font;
+        }
+    }
+    return font;
 }
 
 void SuEditorSettings::applyTo(SuTextViewer* viewer, int zoomPercent) const
