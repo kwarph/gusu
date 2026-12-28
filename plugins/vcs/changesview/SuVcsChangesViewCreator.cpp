@@ -178,6 +178,10 @@ QcwView* SuVcsChangesViewCreator::doCreate(QWidget* parent, const QList<QVariant
         {
             updateViewError(view);
         });
+        connect(mService.data(), &SuVcsService::lastErrorChanged, view, [this, view](const QString&)
+        {
+            updateViewError(view);
+        });
         connect(mService.data(), &SuVcsService::repositoryStatusChanged, view, [this, view](const auto&)
         {
             updateViewError(view);

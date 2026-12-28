@@ -21,6 +21,7 @@ class SuGitRepositoryDiscoveryPrivate
 public:
     enum class TaskKind
     {
+        Version,
         RevParse,
         Submodules
     };
@@ -46,6 +47,7 @@ public:
     void enqueue(Task task);
     void runNext();
     void handleFinished(const Task& task, const SuGitCommand::Result& result);
+    void handleVersion(const SuGitCommand::Result& result);
     void handleRevParse(const Task& task, const SuGitCommand::Result& result);
     void handleSubmodules(const Task& task, const SuGitCommand::Result& result);
     void scanNested(const QString& seed, const QStringList& projects);
@@ -129,9 +131,16 @@ void SuGitRepositoryDiscoveryPrivate::runNext()
 
     SuGitCommand::Request request;
     request.executable = gitExecutable;
-    request.workingDirectory = task.path;
+    if (!task.path.isEmpty())
+    {
+        request.workingDirectory = task.path;
+    }
     request.timeoutMs = 10000;
-    if (task.kind == TaskKind::RevParse)
+    if (task.kind == TaskKind::Version)
+    {
+        request.arguments = { QStringLiteral("--version") };
+    }
+    else if (task.kind == TaskKind::RevParse)
     {
         request.arguments = { QStringLiteral("rev-parse"), QStringLiteral("--show-toplevel"),
                               QStringLiteral("--absolute-git-dir"), QStringLiteral("--git-common-dir") };
@@ -167,13 +176,37 @@ void SuGitRepositoryDiscoveryPrivate::handleFinished(const Task& task, const SuG
         return;
     }
 
-    if (task.kind == TaskKind::RevParse)
+    if (task.kind == TaskKind::Version)
+    {
+        handleVersion(result);
+    }
+    else if (task.kind == TaskKind::RevParse)
     {
         handleRevParse(task, result);
     }
     else
     {
         handleSubmodules(task, result);
+    }
+}
+
+void SuGitRepositoryDiscoveryPrivate::handleVersion(const SuGitCommand::Result& result)
+{
+    if (result.exitCode != 0)
+    {
+        fail(errorText(result));
+        return;
+    }
+    if (result.standardOutput.trimmed().isEmpty())
+    {
+        // Git always prints its version. An exit-0/empty answer means the executable is a
+        // wrapper or launcher that returned before (or instead of) running Git, so every later
+        // command would also look like an empty success.
+        fail(QStringLiteral("The Git executable '%1' did not report a version. It may be a wrapper "
+                            "that returns success without running Git; check the Git executable in "
+                            "the version control settings.")
+                 .arg(gitExecutable));
+        return;
     }
 }
 
@@ -202,9 +235,28 @@ void SuGitRepositoryDiscoveryPrivate::handleRevParse(const Task& task, const SuG
         }
     }
 
-    if (values.size() < 2)
+    // The three requested values are paths. A launcher that drops Git's exit status and merges
+    // its diagnostics into stdout can return 0 with "not a git repository" text as output; that
+    // must not become a repository whose root is an error sentence.
+    const auto usableDirectory = [](const QString& value)
     {
-        noteError(QStringLiteral("git rev-parse did not return a worktree root."));
+        if (value.isEmpty() || !QDir::isAbsolutePath(value))
+        {
+            return false;
+        }
+        const QFileInfo info { value };
+        return info.exists() && info.isDir();
+    };
+    if (values.size() < 2 || !usableDirectory(values.at(0)) || !usableDirectory(values.at(1)))
+    {
+        const QString output = QString::fromUtf8(result.standardOutput + '\n' + result.standardError);
+        if (output.contains(QStringLiteral("not a git repository"), Qt::CaseInsensitive))
+        {
+            // The normal answer for a directory outside a worktree. Git exits 128 for it, but
+            // some wrappers return 0 and leave the text on stdout.
+            return;
+        }
+        noteError(QStringLiteral("git rev-parse did not return usable repository paths."));
         return;
     }
 
@@ -216,12 +268,6 @@ void SuGitRepositoryDiscoveryPrivate::handleRevParse(const Task& task, const SuG
         commonDir = QDir { task.path }.absoluteFilePath(commonDir);
     }
     commonDir = QDir::cleanPath(commonDir);
-    if (root.isEmpty() || root == QStringLiteral("."))
-    {
-        noteError(QStringLiteral("git rev-parse returned an empty worktree root."));
-        return;
-    }
-
     addRepository(root, metadataDir, commonDir, task.projects);
     if (task.fromSeed)
     {
@@ -546,6 +592,13 @@ bool SuGitRepositoryDiscovery::start(const QList<Seed>& seeds, const QString& gi
         });
         return true;
     }
+
+    // Every Git command below depends on the configured executable actually running Git. The
+    // version probe catches a missing/inert launcher before it can be mistaken for "not inside
+    // a repository", which is otherwise indistinguishable from an empty, successful command.
+    SuGitRepositoryDiscoveryPrivate::Task version;
+    version.kind = SuGitRepositoryDiscoveryPrivate::TaskKind::Version;
+    impl->tasks.prepend(version);
 
     impl->runNext();
     return true;

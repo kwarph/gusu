@@ -313,6 +313,72 @@ void missingGit()
     check(!result.error.isEmpty(), QStringLiteral("a missing Git is reported as an error"));
 }
 
+void silentGit()
+{
+    QTemporaryDir temp;
+    const QString plain = makeDirectory(temp.path(), QStringLiteral("plain"));
+    const QString fake = gusuTestInstallTool(temp.path(), QStringLiteral("silent-git"));
+    if (fake.isEmpty())
+    {
+        check(false, QStringLiteral("the silent git helper is available"));
+        return;
+    }
+
+    // A wrapper that exits 0 without running Git (and therefore without a version) must not
+    // look like "this directory is not a repository".
+    qputenv("GUSU_TEST_TOOL_EXIT", "0");
+    const auto result = discover({ { QStringLiteral("plain"), plain } }, fake);
+    qunsetenv("GUSU_TEST_TOOL_EXIT");
+    check(result.repositories.isEmpty(), QStringLiteral("a silent Git yields no repositories"));
+    check(result.error.contains(QStringLiteral("did not report a version")),
+          QStringLiteral("a silent Git is reported as an unusable executable"));
+}
+
+void notARepositoryWithoutExitCode()
+{
+    QTemporaryDir temp;
+    const QString plain = makeDirectory(temp.path(), QStringLiteral("plain"));
+    const QString fake = gusuTestInstallTool(temp.path(), QStringLiteral("fatal-git"));
+    if (fake.isEmpty())
+    {
+        check(false, QStringLiteral("the non-repository git helper is available"));
+        return;
+    }
+
+    // A wrapper can lose Git's 128 exit status and leave the fatal message on stdout. That is
+    // still an ordinary "not a repository" answer, not an error and not a repository.
+    qputenv("GUSU_TEST_TOOL_EXIT", "0");
+    qputenv("GUSU_TEST_TOOL_STDOUT",
+            "fatal: not a git repository (or any of the parent directories): .git\n");
+    const auto result = discover({ { QStringLiteral("plain"), plain } }, fake);
+    qunsetenv("GUSU_TEST_TOOL_EXIT");
+    qunsetenv("GUSU_TEST_TOOL_STDOUT");
+    check(result.repositories.isEmpty(), QStringLiteral("a not-a-repository answer creates no repository"));
+    check(result.error.isEmpty(),
+          QStringLiteral("a not-a-repository answer stays a non-error without an exit status"));
+}
+
+void unusableRevParseOutput()
+{
+    QTemporaryDir temp;
+    const QString plain = makeDirectory(temp.path(), QStringLiteral("plain"));
+    const QString fake = gusuTestInstallTool(temp.path(), QStringLiteral("garbage-git"));
+    if (fake.isEmpty())
+    {
+        check(false, QStringLiteral("the garbage git helper is available"));
+        return;
+    }
+
+    qputenv("GUSU_TEST_TOOL_EXIT", "0");
+    qputenv("GUSU_TEST_TOOL_STDOUT", "this is not a repository path\nnor is this one\n");
+    const auto result = discover({ { QStringLiteral("plain"), plain } }, fake);
+    qunsetenv("GUSU_TEST_TOOL_EXIT");
+    qunsetenv("GUSU_TEST_TOOL_STDOUT");
+    check(result.repositories.isEmpty(), QStringLiteral("unusable rev-parse output creates no repository"));
+    check(result.error.contains(QStringLiteral("usable repository paths")),
+          QStringLiteral("unusable rev-parse output is reported"));
+}
+
 void duplicateSeeds()
 {
     QTemporaryDir temp;
@@ -412,6 +478,9 @@ int main(int argc, char** argv)
     submodule();
     notARepository();
     missingGit();
+    silentGit();
+    notARepositoryWithoutExitCode();
+    unusableRevParseOutput();
     duplicateSeeds();
     cancelledDiscovery();
 

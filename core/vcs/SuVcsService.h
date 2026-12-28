@@ -200,6 +200,9 @@ signals:
     /// The repository set (roots, metadata, project mapping) changed.
     void repositoriesChanged();
 
+    /// The service-level error changed; consumers that show lastError() should refresh it.
+    void lastErrorChanged(const QString& error);
+
     /// One repository's complete status snapshot. Replaces the previous snapshot for root.
     void repositoryStatusChanged(const SuVcsRepositoryStatus& status);
 

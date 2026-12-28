@@ -232,6 +232,7 @@ int main(int argc, char** argv)
     SuVcsServiceImpl service;
     int statusSignals = 0;
     int removedSignals = 0;
+    int errorSignals = 0;
     QObject::connect(&service, &SuVcsService::repositoryStatusChanged, &app, [&statusSignals](const auto&)
     {
         ++statusSignals;
@@ -239,6 +240,10 @@ int main(int argc, char** argv)
     QObject::connect(&service, &SuVcsService::repositoryRemoved, &app, [&removedSignals](const QString&)
     {
         ++removedSignals;
+    });
+    QObject::connect(&service, &SuVcsService::lastErrorChanged, &app, [&errorSignals](const QString&)
+    {
+        ++errorSignals;
     });
 
     const QString realGit = QStandardPaths::findExecutable(QStringLiteral("git"));
@@ -384,6 +389,7 @@ int main(int argc, char** argv)
         }),
               QStringLiteral("a failed status is reported"));
         check(!service.lastError().isEmpty(), QStringLiteral("the service records the status error"));
+        check(errorSignals > 0, QStringLiteral("the service announces its error change"));
         check(hasFileStatus(&service, tracked), QStringLiteral("the last good status is retained"));
 
         qunsetenv("GUSU_TEST_TOOL_EXIT");

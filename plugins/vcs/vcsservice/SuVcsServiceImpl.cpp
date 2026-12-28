@@ -893,7 +893,12 @@ QString SuVcsServiceImplPrivate::repoKeyForPath(const QString& path) const
 
 void SuVcsServiceImplPrivate::setLastError(const QString& error)
 {
+    if (lastError == error)
+    {
+        return;
+    }
     lastError = error;
+    emit owner->lastErrorChanged(lastError);
 }
 
 void SuVcsServiceImplPrivate::scheduleDiscovery()

@@ -296,6 +296,10 @@ signals:
     /// repositories()/repositoryStatuses(); status signals follow per repository.
     void repositoriesChanged();
 
+    /// The service-level error changed. Consumers that display lastError() refresh it even
+    /// when the repository set did not change.
+    void lastErrorChanged(const QString& error);
+
     /// One repository's complete status snapshot. Replaces the previous snapshot for root.
     void repositoryStatusChanged(const SuVcsRepositoryStatus& status);
 
@@ -322,6 +326,7 @@ Protocol guarantees:
 | Thread | Everything runs on the GUI thread; `statusForPath()` is a cheap lookup. |
 | Snapshots | Queries return copies; a caller never receives a mutable internal list. |
 | Events | Synchronous, in service order. A status event is a full per-repository snapshot, not a delta. `repositoriesChanged` is emitted only when the repository set actually changes. |
+| Service errors | Discovery and refresh failures set `lastError()` and emit `lastErrorChanged`; the Changes view updates its empty/error state without waiting for a repository or status change. |
 | Revisions | `revision` increases only when a repository snapshot actually changes; a repeated identical refresh is silent. |
 | Coalescing | Requests may be dropped/merged; the latest state wins. There is no per-request completion signal. |
 | Failure | A failed refresh keeps the last good `files` and sets `error`; a repository that no longer exists is removed. |
@@ -394,6 +399,10 @@ pass groups seeds by canonical root and scans each distinct repository once.
 
 For each seed:
 
+0. Before any seed, probe `git --version`. Git always prints a version; an exit-0/empty answer
+   means the configured executable is a wrapper that returned without running Git, so the run
+   fails with an explicit "did not report a version" error instead of every seed looking like
+   "not a repository".
 1. Run `git rev-parse --show-toplevel --absolute-git-dir --git-common-dir` with the seed as
    working directory. Exit 0 gives the worktree root and metadata directories. A non-zero exit
    means "not a repository" only when it is Git's ordinary not-a-repository failure (exit 128
@@ -404,6 +413,10 @@ For each seed:
    `--git-common-dir` against the **seed** (or pass `--path-format=absolute`, Git >= 2.31),
    because `rev-parse` prints it relative to the current working directory, not the worktree
    root.
+   The exit-0 output must contain existing absolute worktree and metadata directories. A
+   launcher that drops Git's exit status and leaves the `not a git repository` text on stdout
+   is treated as the same non-repository answer, not turned into a repository named after the
+   error; any other unusable output is reported as a service error.
 2. Add initialized submodules: `git submodule status --recursive`, parsing the path column;
    entries prefixed with `-` (not initialized) are skipped. The line is
    `<status><sha> <path> (<describe>)`; strip the optional trailing ` (<describe>)` and the
