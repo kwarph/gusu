@@ -35,6 +35,32 @@ SuBuildCommand command(const SuBuildRequest& request, const QStringList& argumen
     return command;
 }
 
+/// One value from a CMake cache file; empty when the cache or the key is absent.
+QString cacheValue(const QString& cachePath, const QString& key)
+{
+    QFile cache { cachePath };
+    if (!cache.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        return {};
+    }
+
+    const QByteArray prefix = key.toUtf8() + ':';
+    while (!cache.atEnd())
+    {
+        const QByteArray line = cache.readLine();
+        if (!line.startsWith(prefix))
+        {
+            continue;
+        }
+        const int equals = line.indexOf('=');
+        if (equals >= 0)
+        {
+            return QString::fromUtf8(line.mid(equals + 1)).trimmed();
+        }
+    }
+    return {};
+}
+
 /// The -D arguments a compiler toolchain contributes. Shared by the adapter and the page
 /// preview so what the user sees is what configure receives.
 QStringList cmakeToolchainArguments(const QString& cCompiler,
@@ -231,31 +257,6 @@ bool SuCppCMakeBuildSystem::invalidateConfiguration(const SuBuildRequest& reques
         return false;
     }
 
-    const auto cacheValue = [&cachePath](const QString& key) -> QString
-    {
-        QFile cache { cachePath };
-        if (!cache.open(QIODevice::ReadOnly | QIODevice::Text))
-        {
-            return {};
-        }
-
-        const QByteArray prefix = key.toUtf8() + ':';
-        while (!cache.atEnd())
-        {
-            const QByteArray line = cache.readLine();
-            if (!line.startsWith(prefix))
-            {
-                continue;
-            }
-            const int equals = line.indexOf('=');
-            if (equals >= 0)
-            {
-                return QString::fromUtf8(line.mid(equals + 1)).trimmed();
-            }
-        }
-        return {};
-    };
-
     const auto samePath = [](const QString& left, const QString& right)
     {
         const QFileInfo leftInfo { left };
@@ -269,28 +270,28 @@ bool SuCppCMakeBuildSystem::invalidateConfiguration(const SuBuildRequest& reques
 
     QStringList changes;
     const QString generator = request.configuration.options.value(QStringLiteral("generator")).toString();
-    const QString cachedGenerator = cacheValue(QStringLiteral("CMAKE_GENERATOR"));
+    const QString cachedGenerator = cacheValue(cachePath, QStringLiteral("CMAKE_GENERATOR"));
     if (!generator.isEmpty() && !cachedGenerator.isEmpty() && cachedGenerator != generator)
     {
         changes.append(tr("generator '%1' -> '%2'").arg(cachedGenerator, generator));
     }
 
     const QString cCompiler = request.tools.value(QStringLiteral("cc"));
-    const QString cachedCCompiler = cacheValue(QStringLiteral("CMAKE_C_COMPILER"));
+    const QString cachedCCompiler = cacheValue(cachePath, QStringLiteral("CMAKE_C_COMPILER"));
     if (!cCompiler.isEmpty() && !cachedCCompiler.isEmpty() && !samePath(cachedCCompiler, cCompiler))
     {
         changes.append(tr("C compiler '%1' -> '%2'").arg(cachedCCompiler, cCompiler));
     }
 
     const QString cppCompiler = request.tools.value(QStringLiteral("c++"));
-    const QString cachedCppCompiler = cacheValue(QStringLiteral("CMAKE_CXX_COMPILER"));
+    const QString cachedCppCompiler = cacheValue(cachePath, QStringLiteral("CMAKE_CXX_COMPILER"));
     if (!cppCompiler.isEmpty() && !cachedCppCompiler.isEmpty() && !samePath(cachedCppCompiler, cppCompiler))
     {
         changes.append(tr("C++ compiler '%1' -> '%2'").arg(cachedCppCompiler, cppCompiler));
     }
 
     const QString toolchainFile = request.toolchainOptions.value(QStringLiteral("toolchainFile")).toString();
-    const QString cachedToolchainFile = cacheValue(QStringLiteral("CMAKE_TOOLCHAIN_FILE"));
+    const QString cachedToolchainFile = cacheValue(cachePath, QStringLiteral("CMAKE_TOOLCHAIN_FILE"));
     if (!toolchainFile.isEmpty() && !cachedToolchainFile.isEmpty() && !samePath(cachedToolchainFile, toolchainFile))
     {
         changes.append(tr("toolchain file '%1' -> '%2'").arg(cachedToolchainFile, toolchainFile));
@@ -380,24 +381,47 @@ QList<SuBuildCommand> SuCppCMakeBuildSystem::buildCommands(const SuBuildRequest&
 
 bool SuCppCMakeBuildSystem::isConfigured(const SuBuildRequest& request) const
 {
-    const QString cachePath = QDir { request.configuration.buildDirectory }.filePath(QStringLiteral("CMakeCache.txt"));
-    QFile cache { cachePath };
-    if (!cache.open(QIODevice::ReadOnly | QIODevice::Text))
+    const QDir buildDirectory { request.configuration.buildDirectory };
+    const QString cachePath = buildDirectory.filePath(QStringLiteral("CMakeCache.txt"));
+
+    // A failed/partial configure can leave a cache without the project name; invoking a
+    // clean target then produces CMake's "could not find CMAKE_PROJECT_NAME in Cache" error.
+    if (cacheValue(cachePath, QStringLiteral("CMAKE_PROJECT_NAME")).isEmpty())
     {
         return false;
     }
 
-    // A failed/partial configure can leave a cache without the project name; invoking a
-    // clean target then produces CMake's "could not find CMAKE_PROJECT_NAME in Cache" error.
-    while (!cache.atEnd())
+    // The cache alone can be left behind by a configure that never reached generation (or by a
+    // tool wrapper that returned success without running CMake). Require the generator's own
+    // entry point as well, so Clean and the post-configure check do not trust a half-written
+    // directory.
+    const QString generator = cacheValue(cachePath, QStringLiteral("CMAKE_GENERATOR"));
+    if (generator.isEmpty())
     {
-        const QByteArray line = cache.readLine();
-        if (line.startsWith("CMAKE_PROJECT_NAME:"))
-        {
-            return true;
-        }
+        return false;
     }
-    return false;
+    if (generator.contains(QStringLiteral("Ninja"), Qt::CaseInsensitive))
+    {
+        return QFileInfo::exists(buildDirectory.filePath(QStringLiteral("build.ninja")));
+    }
+    if (generator.contains(QStringLiteral("Makefiles"), Qt::CaseInsensitive))
+    {
+        return QFileInfo::exists(buildDirectory.filePath(QStringLiteral("Makefile")));
+    }
+    if (generator.contains(QStringLiteral("Visual Studio"), Qt::CaseInsensitive))
+    {
+        return !buildDirectory.entryList({ QStringLiteral("*.sln") }, QDir::Files).isEmpty();
+    }
+    if (generator.contains(QStringLiteral("Xcode"), Qt::CaseInsensitive))
+    {
+        return !buildDirectory
+                    .entryList({ QStringLiteral("*.xcodeproj") }, QDir::Dirs | QDir::Files | QDir::NoDotAndDotDot)
+                    .isEmpty();
+    }
+
+    // Other generators do not have a portable entry-point name; the project name in the cache
+    // is the best available signal.
+    return true;
 }
 
 QList<SuBuildCommand> SuCppCMakeBuildSystem::cleanCommands(const SuBuildRequest& request) const

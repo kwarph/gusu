@@ -109,6 +109,8 @@ public:
         QString buildId;
         QString projectName;
         QString projectDirectory;
+        /// The resolved request, kept for post-run checks that need the adapter and tools.
+        SuBuildRequest request;
         SuBuildConfiguration configuration;
         SuBuildAction action { SuBuildAction::Build };
         SuBuildState state { SuBuildState::Idle };
@@ -123,6 +125,9 @@ public:
         };
         QList<QueuedCommand> commands;
         int commandIndex { 0 };
+        /// Number of enabled System configure steps in this job. A Configure postcondition
+        /// only applies when at least one of them ran; user steps may not create a build tree.
+        int systemConfigureCommands { 0 };
         std::unique_ptr<SuBuildDiagnosticParser> parser;
         QElapsedTimer timer;
         qint64 sequence { 0 };
@@ -409,6 +414,36 @@ bool SuBuildServiceImplPrivate::runNextCommand()
         }
 
         ++job->commandIndex;
+
+        // A configure command that exits successfully can still have failed to produce a build
+        // tree: some tool wrappers launch the real program in the background and return 0
+        // without forwarding output or the child's status. Check the postcondition at the end
+        // of the configure phase so Configure does not report success and Build does not run
+        // against a half-written directory. User steps do not have this contract.
+        if (current.phase == SuBuildPhase::Configuring && job->systemConfigureCommands > 0)
+        {
+            const bool configureContinues =
+                job->commandIndex < job->commands.size() &&
+                job->commands.at(job->commandIndex).phase == SuBuildPhase::Configuring;
+            if (!configureContinues)
+            {
+                SuBuildSystem* buildSystem = buildSystemFor(job->request.configuration.buildSystemId);
+                if (buildSystem && buildSystem->descriptor().hasConfigureStep &&
+                    !buildSystem->isConfigured(job->request))
+                {
+                    const QString message = SuBuildServiceImpl::tr(
+                        "The configure step finished but the build directory is not usable: %1. "
+                        "The %2 tools may be wrappers that return success without running the real program; "
+                        "check the tool paths in the build settings.")
+                                                .arg(QDir::toNativeSeparators(job->configuration.buildDirectory),
+                                                     buildSystem->descriptor().displayName);
+                    emitOutput(SuBuildStream::System, SuBuildPhase::Configuring, message + QLatin1Char('\n'));
+                    finish(false, false, -1, message);
+                    return;
+                }
+            }
+        }
+
         runNextCommand();
     }, &startError);
     if (!started)
@@ -1092,6 +1127,7 @@ bool SuBuildServiceImpl::build(const SuBuildRequest& request, QString* error)
     job->buildId = resolved.buildId.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : resolved.buildId;
     job->projectName = project->name();
     job->projectDirectory = resolved.projectDirectory;
+    job->request = resolved;
     job->configuration = resolved.configuration;
     job->action = resolved.action;
     job->parser = buildSystem->createDiagnosticParser(resolved);
@@ -1197,6 +1233,10 @@ bool SuBuildServiceImpl::build(const SuBuildRequest& request, QString* error)
                 for (const SuBuildCommand& command : systemCommands)
                 {
                     job->commands.append({ command, phase, true, {} });
+                    if (phase == SuBuildPhase::Configuring)
+                    {
+                        ++job->systemConfigureCommands;
+                    }
                 }
                 continue;
             }

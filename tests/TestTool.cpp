@@ -368,6 +368,14 @@ int main(int argc, char** argv)
         QThread::msleep(static_cast<unsigned long>(sleepMs));
     }
 
+    // A wrapper that returns success but prints fixed text (the KARE shim shape) is a real
+    // failure mode of discovered tools. Tests that model it set the output explicitly.
+    const QString fixedOutput = qEnvironmentVariable("GUSU_TEST_TOOL_STDOUT");
+    if (!fixedOutput.isEmpty())
+    {
+        writeText(stdout, fixedOutput);
+    }
+
     if (qEnvironmentVariableIsSet("GUSU_TEST_TOOL_EXIT"))
     {
         return qEnvironmentVariableIntValue("GUSU_TEST_TOOL_EXIT");

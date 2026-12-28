@@ -475,6 +475,28 @@ int main(int argc, char** argv)
     check(output.contains("configure ok") && !output.contains("raw out"),
           QStringLiteral("configure runs only the configure command"));
 
+    // A configure command that exits successfully without producing a build tree must fail
+    // instead of reporting success; a wrapper that launches the real tool in the background
+    // produces exactly this exit-0/no-output shape.
+    buildSystem.reportsConfigured = false;
+    finished = false;
+    result = {};
+    output.clear();
+    lastState = SuBuildState::Idle;
+    check(manager.build(configureRequest, &error),
+          QStringLiteral("a configure that produces no build tree starts: %1").arg(error));
+    if (!finished)
+    {
+        loop.exec();
+    }
+    check(finished && !result.success && lastState == SuBuildState::Failed,
+          QStringLiteral("a configure without a usable build tree fails"));
+    check(result.message.contains(QStringLiteral("build directory is not usable")),
+          QStringLiteral("the configure postcondition explains the failure"));
+    check(output.contains("build directory is not usable"),
+          QStringLiteral("the configure postcondition reaches the Build Console"));
+    buildSystem.reportsConfigured = true;
+
     // Make/Cargo declare no configure step. The generic Configure command must finish
     // successfully with an explanation, not fail because its command list is empty.
     buildSystem.hasConfigureStep = false;

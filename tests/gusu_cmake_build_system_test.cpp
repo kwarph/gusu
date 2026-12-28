@@ -148,5 +148,32 @@ int main(int argc, char** argv)
               build.first().arguments.contains(QStringLiteral("--keep-going")),
           QStringLiteral("the build command passes the extra arguments"));
 
+    // A usable configuration needs the generator's entry point, not only a cache that a
+    // partial (or no-op wrapper) configure left behind.
+    QTemporaryDir configuredDirectory;
+    check(configuredDirectory.isValid(), QStringLiteral("a temporary build directory is available"));
+    SuBuildRequest configuredRequest;
+    configuredRequest.configuration.buildDirectory = configuredDirectory.path();
+    check(!adapter.isConfigured(configuredRequest), QStringLiteral("an empty build directory is not configured"));
+    const QString configuredCache = configuredDirectory.filePath(QStringLiteral("CMakeCache.txt"));
+    check(writeFile(configuredCache, QByteArray { "CMAKE_PROJECT_NAME:STATIC=demo\n"
+                                                  "CMAKE_GENERATOR:INTERNAL=Unix Makefiles\n" }),
+          QStringLiteral("the configured cache fixture is written"));
+    check(!adapter.isConfigured(configuredRequest),
+          QStringLiteral("a cache without the Makefile is not a usable configuration"));
+    check(writeFile(configuredDirectory.filePath(QStringLiteral("Makefile")), QByteArray { "all:\n" }),
+          QStringLiteral("the Makefile fixture is written"));
+    check(adapter.isConfigured(configuredRequest),
+          QStringLiteral("the cache with its Makefile is a usable configuration"));
+    check(writeFile(configuredCache, QByteArray { "CMAKE_PROJECT_NAME:STATIC=demo\n"
+                                                  "CMAKE_GENERATOR:INTERNAL=Ninja\n" }),
+          QStringLiteral("the Ninja cache fixture is written"));
+    check(!adapter.isConfigured(configuredRequest),
+          QStringLiteral("a Ninja cache without build.ninja is not a usable configuration"));
+    check(writeFile(configuredDirectory.filePath(QStringLiteral("build.ninja")), QByteArray {}),
+          QStringLiteral("the build.ninja fixture is written"));
+    check(adapter.isConfigured(configuredRequest),
+          QStringLiteral("the Ninja cache with build.ninja is a usable configuration"));
+
     return failures == 0 ? 0 : 1;
 }

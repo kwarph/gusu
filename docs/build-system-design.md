@@ -1021,6 +1021,12 @@ build state:
   first save modified editors under the project root. A build system with no configure command
   (Make or Cargo without custom Configure steps) finishes Configure successfully with
   "Nothing to configure.";
+- After a configure-phase System command exits successfully, the service asks the adapter's
+  `isConfigured()` and fails Configure/Rebuild (and Build before it starts compiling) when no
+  usable build tree exists. The reason is written to the Build Console. This keeps a wrapper
+  that launches the real tool in the background and exits 0 from being reported as a successful
+  configure. CMake's answer requires both the cache's project marker and the generator entry
+  point (`build.ninja`, `Makefile`, `.sln` or `.xcodeproj`), not just a partial cache.
 - missing tools, an invalid toolchain, an unwritable build directory or a failed save are not
   encoded in action enablement; they are reported when the command runs (§15).
 

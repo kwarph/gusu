@@ -37,6 +37,10 @@ public:
     /// returns nothing.
     bool hasConfigureStep { true };
 
+    /// False models a configure command that exits successfully without producing a usable
+    /// build tree (for example a launcher that runs the real tool in the background).
+    bool reportsConfigured { true };
+
     /// Non-empty makes the manager's adapter-validation step reject the request.
     QString validationError;
 
@@ -162,7 +166,7 @@ public:
 
     bool isConfigured(const SuBuildRequest&) const override
     {
-        return true;
+        return reportsConfigured;
     }
 
     QString defaultBuildDirectory(const QString&, const QString&) const override
