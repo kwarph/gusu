@@ -13,6 +13,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QElapsedTimer>
+#include <QEvent>
 #include <QFontMetricsF>
 #include <QKeyEvent>
 #include <QTextCursor>
@@ -20,6 +21,7 @@
 #include <QMenu>
 #include <QPlainTextEdit>
 #include <QTextStream>
+#include <QTranslator>
 #include <QToolBar>
 #include <QToolButton>
 
@@ -290,6 +292,38 @@ int main(int argc, char** argv)
     }
     SuEditorSettings::save(SuEditorSettings::defaults());
     SuEditorSettings::publishChanged();
+
+    // The console's Find actions are created once; a language switch must relabel them.
+    QAction* findAction = console.findChild<QAction*>(QStringLiteral("consoleFind"));
+    QAction* findNextAction = console.findChild<QAction*>(QStringLiteral("consoleFindNext"));
+    QAction* findPreviousAction = console.findChild<QAction*>(QStringLiteral("consoleFindPrevious"));
+    check(findAction && findNextAction && findPreviousAction,
+          QStringLiteral("the console exposes Find, Find Next and Find Previous actions"));
+
+    QTranslator chinese;
+    const bool chineseLoaded = chinese.load(QStringLiteral("gusu_zh_CN"), QStringLiteral(GUSU_TRANSLATIONS_DIR));
+    check(chineseLoaded, QStringLiteral("the Simplified Chinese catalog loads for the console"));
+    if (chineseLoaded)
+    {
+        QCoreApplication::installTranslator(&chinese);
+        QEvent languageChange { QEvent::LanguageChange };
+        QCoreApplication::sendEvent(&console, &languageChange);
+        QCoreApplication::processEvents();
+
+        check(findAction && findAction->text() == QCoreApplication::translate("SuConsole", "&Find...") &&
+                  QCoreApplication::translate("SuConsole", "&Find...") != QStringLiteral("&Find..."),
+              QStringLiteral("the console Find action follows a language change"));
+        check(findNextAction && findNextAction->text() == QCoreApplication::translate("SuConsole", "Find &Next") &&
+                  findPreviousAction &&
+                  findPreviousAction->text() == QCoreApplication::translate("SuConsole", "Find &Previous"),
+              QStringLiteral("the console Find Next and Find Previous actions follow a language change"));
+
+        QCoreApplication::removeTranslator(&chinese);
+        QCoreApplication::sendEvent(&console, &languageChange);
+        QCoreApplication::processEvents();
+        check(findAction && findAction->text() == QStringLiteral("&Find..."),
+              QStringLiteral("the console Find action returns to the source language"));
+    }
 
     return failures == 0 ? 0 : 1;
 }

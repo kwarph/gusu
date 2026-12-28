@@ -102,6 +102,7 @@ public:
 
     bool setupView();
     void setupActions();
+    void retranslateActions();
     void updateActionsState();
     bool eventFilter(QObject* watched, QEvent* event);
 
@@ -357,12 +358,9 @@ void SuProjectView::retranslateUi()
         filter->setStatusTip(tr("Choose which files, folders and closed projects the Project view hides"));
     }
 
-    if (QAction* link = namedActions().value(SuProjectView::LinkWithEditor))
-    {
-        link->setText(tr("Link with Editor"));
-        link->setToolTip(tr("Link with Editor"));
-        link->setStatusTip(tr("Select the current editor's file in the Project view"));
-    }
+    impl->retranslateActions();
+    // Some menu texts depend on the current selection (for example "Open Containing Folder").
+    impl->updateActionsState();
 
     populateToolBar();
 }
@@ -964,6 +962,62 @@ void SuProjectViewPrivate::setupActions()
     addCommandHandler(SuWindowActionIds::NewFolderCommand, actionNewFolder);
 
     updateActionsState();
+}
+
+void SuProjectViewPrivate::retranslateActions()
+{
+    // These QActions belong to the view rather than the window command registry, so the
+    // language switch has to update their text and tool tips in place.
+    const auto setText = [](QAction* action, const QString& text)
+    {
+        if (action)
+        {
+            action->setText(text);
+        }
+    };
+
+    setText(actionOpenFile, SuProjectView::tr("Open"));
+    if (openWithMenu)
+    {
+        openWithMenu->setTitle(SuProjectView::tr("Open With"));
+    }
+    setText(actionNewFile, SuProjectView::tr("New File..."));
+    setText(actionNewFolder, SuProjectView::tr("New Folder..."));
+    setText(actionNewProject, SuProjectView::tr("New Project..."));
+
+    if (actionAddExistingFiles)
+    {
+        actionAddExistingFiles->setText(SuProjectView::tr("Add Existing Files..."));
+        actionAddExistingFiles->setToolTip(
+            SuProjectView::tr("Add files that already exist on disk to the project's build file."));
+    }
+    if (actionManageProjectFiles)
+    {
+        actionManageProjectFiles->setText(SuProjectView::tr("Manage Project Files"));
+        actionManageProjectFiles->setToolTip(
+            SuProjectView::tr("Let gusu update the build file's source lists when project files are created, moved "
+                              "or removed. Stored in the project settings, default on."));
+    }
+
+    setText(actionOpenProject, SuProjectView::tr("Open Project"));
+    setText(actionCloseProject, SuProjectView::tr("Close Project"));
+    setText(actionRename, SuProjectView::tr("Rename..."));
+    setText(actionProperties, SuProjectView::tr("Project Info..."));
+    setText(actionProjectPreferences, SuProjectView::tr("Properties..."));
+    setText(actionRemoveProject, SuProjectView::tr("Remove Project from Workspace..."));
+    setText(actionCut, SuProjectView::tr("Cut"));
+    setText(actionCopy, SuProjectView::tr("Copy"));
+    setText(actionPaste, SuProjectView::tr("Paste"));
+    setText(actionDelete, SuProjectView::tr("Delete"));
+    setText(actionRefresh, SuProjectView::tr("Refresh"));
+
+    if (actionLinkWithEditor)
+    {
+        actionLinkWithEditor->setText(SuProjectView::tr("Link with Editor"));
+        actionLinkWithEditor->setToolTip(SuProjectView::tr("Link with Editor"));
+        actionLinkWithEditor->setStatusTip(
+            SuProjectView::tr("Select the current editor's file in the Project view"));
+    }
 }
 
 void SuProjectViewPrivate::setManagingProjectFiles(bool enabled)

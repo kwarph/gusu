@@ -18,6 +18,7 @@
 #include <QCoreApplication>
 #include <QcwPluginManager.h>
 #include <QDir>
+#include <QEvent>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
@@ -27,12 +28,14 @@
 #include <QItemSelectionModel>
 #include <QKeyEvent>
 #include <QMessageBox>
+#include <QMenu>
 #include <QSortFilterProxyModel>
 #include <QTreeView>
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QThread>
 #include <QTimer>
+#include <QTranslator>
 
 #include <chrono>
 #include <utility>
@@ -241,6 +244,81 @@ int main(int argc, char** argv)
           QStringLiteral("the view accepts the shared model and its own proxy"));
     check(projectView.internalView() != nullptr, QStringLiteral("project view is constructed"));
     check(!projectView.commandHandlers().isEmpty(), QStringLiteral("project view exposes command handlers"));
+
+    // The context-menu actions are created once with the view. Switching the language must
+    // relabel them in place; a stale label would otherwise survive until the view is recreated.
+    const auto directAction = [&projectView](const QString& text) -> QAction*
+    {
+        for (QAction* action : projectView.findChildren<QAction*>(QString(), Qt::FindDirectChildrenOnly))
+        {
+            if (action->text() == text)
+            {
+                return action;
+            }
+        }
+        return nullptr;
+    };
+    const char* const actionSources[] = {
+        "Add Existing Files...", "Manage Project Files", "Open Project", "Close Project", "Rename...",
+        "Project Info...", "Properties...",   "Remove Project from Workspace...", "Copy", "Cut", "Paste",
+        "Delete", "Refresh", "Open", "New File...", "New Folder...", "New Project...", "Open in File Manager",
+    };
+    struct ExpectedAction
+    {
+        const char* source { nullptr };
+        QAction* action { nullptr };
+    };
+    QList<ExpectedAction> expected;
+    for (const char* source : actionSources)
+    {
+        QAction* action = directAction(QString::fromLatin1(source));
+        check(action != nullptr,
+              QStringLiteral("the project view owns the '%1' action").arg(QString::fromLatin1(source)));
+        expected.append({ source, action });
+    }
+    QAction* copyAction = directAction(QStringLiteral("Copy"));
+    QMenu* openWith = nullptr;
+    for (QMenu* menu : projectView.findChildren<QMenu*>(QString(), Qt::FindDirectChildrenOnly))
+    {
+        if (menu->title() == QStringLiteral("Open With"))
+        {
+            openWith = menu;
+            break;
+        }
+    }
+    check(openWith != nullptr, QStringLiteral("the project view owns the Open With submenu"));
+
+    QTranslator chinese;
+    const bool chineseLoaded = chinese.load(QStringLiteral("gusu_zh_CN"), QStringLiteral(GUSU_TRANSLATIONS_DIR));
+    check(chineseLoaded, QStringLiteral("the Simplified Chinese catalog loads for the project view"));
+    if (chineseLoaded)
+    {
+        QCoreApplication::installTranslator(&chinese);
+        QEvent languageChange { QEvent::LanguageChange };
+        QCoreApplication::sendEvent(&projectView, &languageChange);
+        QCoreApplication::processEvents();
+
+        bool allRelabeled = true;
+        for (const ExpectedAction& item : std::as_const(expected))
+        {
+            if (!item.action ||
+                item.action->text() != QCoreApplication::translate("SuProjectView", item.source))
+            {
+                allRelabeled = false;
+            }
+        }
+        check(allRelabeled, QStringLiteral("the project view action texts follow a language change"));
+        check(openWith && openWith->title() == QCoreApplication::translate("SuProjectView", "Open With"),
+              QStringLiteral("the Open With submenu title follows a language change"));
+        check(QCoreApplication::translate("SuProjectView", "Copy") != QStringLiteral("Copy"),
+              QStringLiteral("the language change actually translates a source string"));
+
+        QCoreApplication::removeTranslator(&chinese);
+        QCoreApplication::sendEvent(&projectView, &languageChange);
+        QCoreApplication::processEvents();
+        check(copyAction && copyAction->text() == QStringLiteral("Copy"),
+              QStringLiteral("the project view returns to the source language"));
+    }
 
     // A directory refresh (e.g. saving a file below it) must not collapse the directories the
     // user had expanded.

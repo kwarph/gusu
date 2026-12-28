@@ -1014,6 +1014,10 @@ void SuVcsChangesView::retranslateUi()
         impl->revertAllAction->setToolTip(tr("Discard every tracked change of the repository"));
         impl->revertAllAction->setStatusTip(tr("Restore every tracked file of the repository from HEAD (asks first)"));
     }
+    if (impl->stashAction)
+    {
+        impl->stashAction->setText(tr("Stash Selected..."));
+    }
     if (impl->resolveAction)
     {
         impl->resolveAction->setText(tr("Mark Resolved"));

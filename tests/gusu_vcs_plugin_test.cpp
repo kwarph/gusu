@@ -54,6 +54,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QEvent>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
@@ -81,6 +82,7 @@
 #include <QToolBar>
 #include <QToolButton>
 #include <QTreeView>
+#include <QTranslator>
 
 #include <QcwTreeView.h>
 #include <QcwPerspectiveCreator.h>
@@ -2250,6 +2252,80 @@ int main(int argc, char** argv)
                         check(projectWithPullMode() == nullptr,
                               QStringLiteral("the project menu can drop the override again"));
                         repositoryMenu->hide();
+                    }
+
+                    // A live language switch must also relabel the Git submenus attached to the
+                    // project context menu. They are created once, so refresh them on menu show.
+                    if (shownProjectMenu && repositoryMenu)
+                    {
+                        QTranslator chinese;
+                        const bool chineseLoaded =
+                            chinese.load(QStringLiteral("gusu_zh_CN"), QStringLiteral(GUSU_TRANSLATIONS_DIR));
+                        check(chineseLoaded,
+                              QStringLiteral("the Simplified Chinese catalog loads for the VCS menus"));
+                        if (chineseLoaded)
+                        {
+                            QCoreApplication::installTranslator(&chinese);
+                            QEvent languageChange { QEvent::LanguageChange };
+                            QCoreApplication::sendEvent(menuWindow.get(), &languageChange);
+                            QCoreApplication::sendEvent(projectTree, &languageChange);
+                            shownProjectMenu->popup(QPoint(0, 0));
+                            QCoreApplication::processEvents();
+
+                            const auto translated = [](const char* text)
+                            {
+                                return QCoreApplication::translate("SuWindow", text);
+                            };
+                            check(repositoryMenu->title() == translated("Git Repository"),
+                                  QStringLiteral("the Git Repository submenu title follows the language change"));
+                            QStringList repositoryLabels;
+                            for (QAction* action : repositoryMenu->actions())
+                            {
+                                if (!action->isSeparator())
+                                {
+                                    repositoryLabels.append(action->text().remove(QLatin1Char('&')));
+                                }
+                            }
+                            check(repositoryLabels.contains(translated("Repository History")) &&
+                                      repositoryLabels.contains(translated("Fetch")),
+                                  QStringLiteral("the Git Repository actions follow the language change; got: %1")
+                                      .arg(repositoryLabels.join(QLatin1Char('|'))));
+
+                            QMenu* gitMenu = nullptr;
+                            for (QMenu* menu : projectTree->findChildren<QMenu*>())
+                            {
+                                if (menu && menu->title() == QStringLiteral("Git") &&
+                                    menu->actions().size() == 6)
+                                {
+                                    gitMenu = menu;
+                                    break;
+                                }
+                            }
+                            check(gitMenu != nullptr,
+                                  QStringLiteral("the project context menu has a file-level Git submenu"));
+                            if (gitMenu)
+                            {
+                                QStringList gitLabels;
+                                for (QAction* action : gitMenu->actions())
+                                {
+                                    gitLabels.append(action->text().remove(QLatin1Char('&')));
+                                }
+                                check(gitLabels.contains(translated("Diff")) &&
+                                          gitLabels.contains(translated("Revert...")),
+                                      QStringLiteral("the file-level Git actions follow the language change; got: %1")
+                                          .arg(gitLabels.join(QLatin1Char('|'))));
+                            }
+
+                            shownProjectMenu->hide();
+                            QCoreApplication::removeTranslator(&chinese);
+                            QCoreApplication::sendEvent(menuWindow.get(), &languageChange);
+                            QCoreApplication::sendEvent(projectTree, &languageChange);
+                            shownProjectMenu->popup(QPoint(0, 0));
+                            QCoreApplication::processEvents();
+                            shownProjectMenu->hide();
+                            check(repositoryMenu->title() == QStringLiteral("Git Repository"),
+                                  QStringLiteral("the Git Repository submenu returns to the source language"));
+                        }
                     }
 
                 }

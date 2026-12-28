@@ -46,6 +46,8 @@ struct SuConsolePrivate
     SuFindController* findController { nullptr };
     QToolBar* toolBar { nullptr };
     QAction* findAction { nullptr };
+    QAction* findNextAction { nullptr };
+    QAction* findPreviousAction { nullptr };
     QAction* stopAction { nullptr };
     QAction* clearAction { nullptr };
     QAction* wordWrapAction { nullptr };
@@ -225,6 +227,18 @@ void SuConsole::retranslateUi()
         impl->wordWrapAction->setToolTip(tr("Wrap long lines at the viewport width"));
         impl->wordWrapAction->setStatusTip(tr("Wrap console output in the current view"));
     }
+    if (impl->findAction)
+    {
+        impl->findAction->setText(tr("&Find..."));
+    }
+    if (impl->findNextAction)
+    {
+        impl->findNextAction->setText(tr("Find &Next"));
+    }
+    if (impl->findPreviousAction)
+    {
+        impl->findPreviousAction->setText(tr("Find &Previous"));
+    }
     if (impl->toolBar)
     {
         impl->toolBar->setAccessibleName(tr("Console toolbar"));
@@ -269,6 +283,7 @@ void SuConsole::createActions()
     }
 
     impl->findAction = new QAction { tr("&Find..."), this };
+    impl->findAction->setObjectName(QStringLiteral("consoleFind"));
     impl->findAction->setShortcut(QKeySequence::Find);
     impl->findAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
     connect(impl->findAction, &QAction::triggered, this, &SuConsole::showFind);
@@ -281,17 +296,19 @@ void SuConsole::createActions()
         contextMenu()->addAction(impl->clearAction);
     }
 
-    auto* findNextAction = new QAction { tr("Find &Next"), this };
-    findNextAction->setShortcut(QKeySequence::FindNext);
-    findNextAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
-    connect(findNextAction, &QAction::triggered, impl->findController, &SuFindController::findNext);
-    addAction(findNextAction);
+    impl->findNextAction = new QAction { tr("Find &Next"), this };
+    impl->findNextAction->setObjectName(QStringLiteral("consoleFindNext"));
+    impl->findNextAction->setShortcut(QKeySequence::FindNext);
+    impl->findNextAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    connect(impl->findNextAction, &QAction::triggered, impl->findController, &SuFindController::findNext);
+    addAction(impl->findNextAction);
 
-    auto* findPreviousAction = new QAction { tr("Find &Previous"), this };
-    findPreviousAction->setShortcut(QKeySequence::FindPrevious);
-    findPreviousAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
-    connect(findPreviousAction, &QAction::triggered, impl->findController, &SuFindController::findPrevious);
-    addAction(findPreviousAction);
+    impl->findPreviousAction = new QAction { tr("Find &Previous"), this };
+    impl->findPreviousAction->setObjectName(QStringLiteral("consoleFindPrevious"));
+    impl->findPreviousAction->setShortcut(QKeySequence::FindPrevious);
+    impl->findPreviousAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    connect(impl->findPreviousAction, &QAction::triggered, impl->findController, &SuFindController::findPrevious);
+    addAction(impl->findPreviousAction);
 
     // The text surface owns the standard right-click menu; the console injects its own
     // actions into it so right-clicking the output offers Find/Stop/Clear as well as the

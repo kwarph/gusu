@@ -226,6 +226,9 @@ gusu_add_test(gusu_project_proxy_test gusu_project_proxy_test.cpp)
 set_target_properties(gusu_project_test PROPERTIES AUTOMOC ON)
 gusu_add_test(gusu_project_manager_test gusu_project_manager_test.cpp TestProjectCreator.h)
 set_target_properties(gusu_project_manager_test PROPERTIES AUTOMOC ON)
+target_compile_definitions(gusu_project_manager_test PRIVATE
+    GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations"
+)
 gusu_add_test(gusu_project_filter_test gusu_project_filter_test.cpp TestProjectCreator.h)
 set_target_properties(gusu_project_filter_test PROPERTIES AUTOMOC ON)
 target_compile_definitions(gusu_project_filter_test PRIVATE
@@ -308,6 +311,9 @@ gusu_add_test(gusu_vcs_changes_view_test gusu_vcs_changes_view_test.cpp
     ${CMAKE_SOURCE_DIR}/plugins/vcs/changesview/SuVcsChangesView.cpp)
 target_include_directories(gusu_vcs_changes_view_test PRIVATE
     ${CMAKE_SOURCE_DIR}/plugins/vcs/changesview)
+target_compile_definitions(gusu_vcs_changes_view_test PRIVATE
+    GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations"
+)
 set_target_properties(gusu_vcs_changes_view_test PROPERTIES AUTOMOC ON)
 gusu_add_test(gusu_vcs_commit_dialog_test gusu_vcs_commit_dialog_test.cpp)
 gusu_add_test(gusu_vcs_diff_view_test gusu_vcs_diff_view_test.cpp)
@@ -473,6 +479,9 @@ target_include_directories(gusu_run_console_test PRIVATE
 target_link_libraries(gusu_run_console_test PRIVATE gusuplugincontracts)
 set_target_properties(gusu_run_console_test PROPERTIES AUTOMOC ON)
 gusu_add_test(gusu_console_test gusu_console_test.cpp)
+target_compile_definitions(gusu_console_test PRIVATE
+    GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations"
+)
 
 # The C++ Outline row text; its source lives in the editor plugin, so the test compiles it.
 gusu_add_test(gusu_cpp_outline_display_test gusu_cpp_outline_display_test.cpp
@@ -931,10 +940,12 @@ add_dependencies(gusu_diffview_plugin_test gsdiffview gscppeditor)
     gusu_add_test(gusu_vcs_plugin_test gusu_vcs_plugin_test.cpp TestProjectCreator.h)
     target_compile_definitions(gusu_vcs_plugin_test PRIVATE
         GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
+        GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations"
     )
     target_link_libraries(gusu_vcs_plugin_test PRIVATE gusuplugincontracts)
     add_dependencies(gusu_vcs_plugin_test
-        gsvcsservice gsvcschangesview gsvcsdiffview gsvcshistoryview gseditorservice gsgenericeditor gscppeditor
+        gsvcsservice gsvcsconsole gsvcschangesview gsvcsdiffview gsvcshistoryview gseditorservice gsgenericeditor
+        gscppeditor
         gscppprojectview gsoutline
         gsproblemsview gsbuildconsole gsexecutablesview gsrunconsole gscppperspective gscppwindow
     )

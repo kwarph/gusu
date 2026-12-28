@@ -260,6 +260,8 @@ public:
     /// again every time an entry is triggered.
     QMenu*
     createPullModeMenu(const QString& objectPrefix, QWidget* parent, const std::function<QString()>& contextPath);
+    /// Re-applies the current translations to @p menu's title and entries.
+    void relabelPullModeMenu(QMenu* menu);
     /// Re-reads the strategy for @p contextPath and shows it on @p menu: disabled without a
     /// repository, one checked entry otherwise.
     void refreshPullModeMenu(QMenu* menu, const QString& contextPath);
@@ -282,6 +284,9 @@ public:
     void connectVcsEditorService();
     QList<QAction*> createVcsContextActions(QMenu* menu, const QString& path);
     void updateVcsContextActions(const QList<QAction*>& actions, const QString& path);
+    void relabelVcsContextActions(const QList<QAction*>& actions);
+    QString repositoryContextLabel(RepositoryCommand command) const;
+    void relabelRepositoryContextMenu(QMenu* menu);
 
     void registerOpenFileCommand();
     void registerCompareFilesCommand();
@@ -569,22 +574,7 @@ void SuWindow::retranslateUi()
     }
     if (impl->vcsPullModeMenu)
     {
-        impl->vcsPullModeMenu->setTitle(tr("Pull &Mode"));
-        const auto relabel = [this](const QString& objectName, const QString& text)
-        {
-            for (QAction* action : impl->vcsPullModeMenu->actions())
-            {
-                if (action->objectName() == objectName)
-                {
-                    action->setText(text);
-                    return;
-                }
-            }
-        };
-        relabel(QStringLiteral("vcsPullModeFastForward"), tr("&Fast-Forward Only"));
-        relabel(QStringLiteral("vcsPullModeMerge"), tr("&Merge"));
-        relabel(QStringLiteral("vcsPullModeRebase"), tr("&Rebase"));
-        relabel(QStringLiteral("vcsPullModeDefault"), tr("Use &Workspace Default"));
+        impl->relabelPullModeMenu(impl->vcsPullModeMenu);
     }
 
     impl->retranslateCommands();
@@ -2372,6 +2362,36 @@ QString SuWindowPrivate::pullModeLabel(SuVcsPullMode mode)
     return SuWindow::tr("Fast-Forward Only");
 }
 
+void SuWindowPrivate::relabelPullModeMenu(QMenu* menu)
+{
+    if (!menu)
+    {
+        return;
+    }
+
+    menu->setTitle(SuWindow::tr("Pull &Mode"));
+    for (QAction* action : menu->actions())
+    {
+        const QString name = action->objectName();
+        if (name.endsWith(QStringLiteral("FastForward")))
+        {
+            action->setText(SuWindow::tr("&Fast-Forward Only"));
+        }
+        else if (name.endsWith(QStringLiteral("Default")))
+        {
+            action->setText(SuWindow::tr("Use &Workspace Default"));
+        }
+        else if (name.endsWith(QStringLiteral("Merge")))
+        {
+            action->setText(SuWindow::tr("&Merge"));
+        }
+        else if (name.endsWith(QStringLiteral("Rebase")))
+        {
+            action->setText(SuWindow::tr("&Rebase"));
+        }
+    }
+}
+
 QMenu* SuWindowPrivate::createPullModeMenu(const QString& objectPrefix,
                                            QWidget* parent,
                                            const std::function<QString()>& contextPath)
@@ -2425,6 +2445,8 @@ void SuWindowPrivate::refreshPullModeMenu(QMenu* menu, const QString& contextPat
     {
         return;
     }
+
+    relabelPullModeMenu(menu);
 
     auto* service = SuServices::get<SuVcsService>();
     const SuVcsPullModeState state = service ? service->pullMode(contextPath) : SuVcsPullModeState {};
@@ -2849,6 +2871,74 @@ void SuWindowPrivate::runRepositoryCommandOn(RepositoryCommand command, const QS
     }
 }
 
+void SuWindowPrivate::relabelVcsContextActions(const QList<QAction*>& actions)
+{
+    if (actions.size() != 6)
+    {
+        return;
+    }
+
+    actions[0]->setText(SuWindow::tr("Diff"));
+    actions[1]->setText(SuWindow::tr("Log"));
+    actions[2]->setText(SuWindow::tr("Annotate"));
+    actions[3]->setText(SuWindow::tr("Stage"));
+    actions[4]->setText(SuWindow::tr("Unstage"));
+    actions[5]->setText(SuWindow::tr("Revert..."));
+}
+
+QString SuWindowPrivate::repositoryContextLabel(RepositoryCommand command) const
+{
+    switch (command)
+    {
+    case RepositoryCommand::RepositoryHistory:
+        return SuWindow::tr("Repository History");
+    case RepositoryCommand::AmendCommit:
+        return SuWindow::tr("Amend Last Commit...");
+    case RepositoryCommand::SwitchBranch:
+        return SuWindow::tr("Switch Branch...");
+    case RepositoryCommand::NewBranch:
+        return SuWindow::tr("New Branch...");
+    case RepositoryCommand::Fetch:
+        return SuWindow::tr("Fetch");
+    case RepositoryCommand::Pull:
+        return SuWindow::tr("Pull");
+    case RepositoryCommand::Push:
+        return SuWindow::tr("Push");
+    case RepositoryCommand::MergeBranch:
+        return SuWindow::tr("Merge Branch...");
+    case RepositoryCommand::RebaseOnto:
+        return SuWindow::tr("Rebase onto Branch...");
+    case RepositoryCommand::ContinueOperation:
+        return SuWindow::tr("Continue Operation");
+    case RepositoryCommand::AbortOperation:
+        return SuWindow::tr("Abort Operation");
+    case RepositoryCommand::ManageStashes:
+        return SuWindow::tr("Stashes...");
+    case RepositoryCommand::ManageTags:
+        return SuWindow::tr("Tags...");
+    default:
+        return {};
+    }
+}
+
+void SuWindowPrivate::relabelRepositoryContextMenu(QMenu* menu)
+{
+    if (!menu)
+    {
+        return;
+    }
+
+    menu->setTitle(SuWindow::tr("Git Repository"));
+    for (QAction* action : menu->actions())
+    {
+        if (!action->data().isValid())
+        {
+            continue;
+        }
+        action->setText(repositoryContextLabel(static_cast<RepositoryCommand>(action->data().toInt())));
+    }
+}
+
 QList<QAction*> SuWindowPrivate::createVcsContextActions(QMenu* menu, const QString& path)
 {
     if (!menu)
@@ -2856,12 +2946,13 @@ QList<QAction*> SuWindowPrivate::createVcsContextActions(QMenu* menu, const QStr
         return {};
     }
     QList<QAction*> actions;
-    actions.append(menu->addAction(SuIcons::icon(SuIconNames::Diff), SuWindow::tr("Diff")));
-    actions.append(menu->addAction(SuIcons::icon(SuIconNames::History), SuWindow::tr("Log")));
-    actions.append(menu->addAction(SuIcons::icon(SuIconNames::Note), SuWindow::tr("Annotate")));
-    actions.append(menu->addAction(SuIcons::icon(SuIconNames::Add), SuWindow::tr("Stage")));
-    actions.append(menu->addAction(SuIcons::icon(SuIconNames::Remove), SuWindow::tr("Unstage")));
-    actions.append(menu->addAction(SuIcons::icon(SuIconNames::Undo), SuWindow::tr("Revert...")));
+    actions.append(menu->addAction(SuIcons::icon(SuIconNames::Diff), QString()));
+    actions.append(menu->addAction(SuIcons::icon(SuIconNames::History), QString()));
+    actions.append(menu->addAction(SuIcons::icon(SuIconNames::Note), QString()));
+    actions.append(menu->addAction(SuIcons::icon(SuIconNames::Add), QString()));
+    actions.append(menu->addAction(SuIcons::icon(SuIconNames::Remove), QString()));
+    actions.append(menu->addAction(SuIcons::icon(SuIconNames::Undo), QString()));
+    relabelVcsContextActions(actions);
     updateVcsContextActions(actions, path);
     return actions;
 }
@@ -2974,34 +3065,26 @@ void SuWindowPrivate::attachVcsContextMenus()
             const struct
             {
                 RepositoryCommand command;
-                QString label;
                 QIcon icon;
             } repositoryEntries[] = {
-                { RepositoryCommand::RepositoryHistory, SuWindow::tr("Repository History"),
-                  SuIcons::icon(SuIconNames::History) },
-                { RepositoryCommand::AmendCommit, SuWindow::tr("Amend Last Commit..."),
-                  SuIcons::icon(SuIconNames::GitCommit) },
-                { RepositoryCommand::SwitchBranch, SuWindow::tr("Switch Branch..."),
-                  SuIcons::icon(SuIconNames::GitBranch) },
-                { RepositoryCommand::NewBranch, SuWindow::tr("New Branch..."), SuIcons::icon(SuIconNames::GitBranch) },
-                { RepositoryCommand::Fetch, SuWindow::tr("Fetch"), SuIcons::icon(SuIconNames::GitFetch) },
-                { RepositoryCommand::Pull, SuWindow::tr("Pull"), SuIcons::icon(SuIconNames::RepoPull) },
-                { RepositoryCommand::Push, SuWindow::tr("Push"), SuIcons::icon(SuIconNames::RepoPush) },
-                { RepositoryCommand::MergeBranch, SuWindow::tr("Merge Branch..."),
-                  SuIcons::icon(SuIconNames::GitMerge) },
-                { RepositoryCommand::RebaseOnto, SuWindow::tr("Rebase onto Branch..."),
-                  SuIcons::icon(SuIconNames::GitBranch) },
-                { RepositoryCommand::ContinueOperation, SuWindow::tr("Continue Operation"),
-                  SuIcons::icon(SuIconNames::DebugContinue) },
-                { RepositoryCommand::AbortOperation, SuWindow::tr("Abort Operation"),
-                  SuIcons::icon(SuIconNames::Clear) },
-                { RepositoryCommand::ManageStashes, SuWindow::tr("Stashes..."), SuIcons::icon(SuIconNames::GitStash) },
-                { RepositoryCommand::ManageTags, SuWindow::tr("Tags..."), SuIcons::icon(SuIconNames::Tag) },
+                { RepositoryCommand::RepositoryHistory, SuIcons::icon(SuIconNames::History) },
+                { RepositoryCommand::AmendCommit, SuIcons::icon(SuIconNames::GitCommit) },
+                { RepositoryCommand::SwitchBranch, SuIcons::icon(SuIconNames::GitBranch) },
+                { RepositoryCommand::NewBranch, SuIcons::icon(SuIconNames::GitBranch) },
+                { RepositoryCommand::Fetch, SuIcons::icon(SuIconNames::GitFetch) },
+                { RepositoryCommand::Pull, SuIcons::icon(SuIconNames::RepoPull) },
+                { RepositoryCommand::Push, SuIcons::icon(SuIconNames::RepoPush) },
+                { RepositoryCommand::MergeBranch, SuIcons::icon(SuIconNames::GitMerge) },
+                { RepositoryCommand::RebaseOnto, SuIcons::icon(SuIconNames::GitBranch) },
+                { RepositoryCommand::ContinueOperation, SuIcons::icon(SuIconNames::DebugContinue) },
+                { RepositoryCommand::AbortOperation, SuIcons::icon(SuIconNames::Clear) },
+                { RepositoryCommand::ManageStashes, SuIcons::icon(SuIconNames::GitStash) },
+                { RepositoryCommand::ManageTags, SuIcons::icon(SuIconNames::Tag) },
             };
             QAction* pullEntry = nullptr;
             for (const auto& entry : repositoryEntries)
             {
-                QAction* action = repositoryMenu->addAction(entry.icon, entry.label);
+                QAction* action = repositoryMenu->addAction(entry.icon, repositoryContextLabel(entry.command));
                 action->setData(int(entry.command));
                 if (entry.command == RepositoryCommand::Pull)
                 {
@@ -3055,6 +3138,14 @@ void SuWindowPrivate::attachVcsContextMenus()
                 refreshPullModeMenu(projectPullMode, path);
             });
             project->addContextMenuSection(QString {}, { git->menuAction(), repositoryMenu->menuAction() });
+            QObject::connect(project, &SuProjectView::contextMenuAboutToShow, owner,
+                             [this, git, repositoryMenu, projectPullMode, actions](QMenu*, const QString&, bool)
+            {
+                git->setTitle(SuWindow::tr("Git"));
+                relabelVcsContextActions(actions);
+                relabelRepositoryContextMenu(repositoryMenu);
+                relabelPullModeMenu(projectPullMode);
+            });
             vcsAttached.append(view);
         }
         else if (auto* editor = qobject_cast<SuEditor*>(view))

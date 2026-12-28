@@ -11,6 +11,7 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QDir>
+#include <QEvent>
 #include <QLabel>
 #include <QLayout>
 #include <QItemSelectionModel>
@@ -19,6 +20,7 @@
 #include <QSplitter>
 #include <QSortFilterProxyModel>
 #include <QTextStream>
+#include <QTranslator>
 #include <QToolBar>
 #include <QTreeView>
 #include <QcwTreeProxyModel.h>
@@ -830,6 +832,31 @@ int main(int argc, char** argv)
           QStringLiteral("an error repository is reported in the status line"));
     check(statusLabel != nullptr && statusLabel->toolTip() == changesStatusText(view),
           QStringLiteral("the status tooltip falls back to the status text without an error"));
+
+    QAction* stash = changesStashAction(view);
+    check(stash != nullptr, QStringLiteral("the view has the Stash Selected action"));
+    QTranslator chinese;
+    const bool chineseLoaded = chinese.load(QStringLiteral("gusu_zh_CN"), QStringLiteral(GUSU_TRANSLATIONS_DIR));
+    check(chineseLoaded, QStringLiteral("the Simplified Chinese catalog loads for the changes view"));
+    if (chineseLoaded)
+    {
+        QCoreApplication::installTranslator(&chinese);
+        QEvent languageChange { QEvent::LanguageChange };
+        QCoreApplication::sendEvent(&view, &languageChange);
+        QCoreApplication::processEvents();
+
+        check(stash &&
+                  stash->text() == QCoreApplication::translate("SuVcsChangesView", "Stash Selected...") &&
+                  QCoreApplication::translate("SuVcsChangesView", "Stash Selected...") !=
+                      QStringLiteral("Stash Selected..."),
+              QStringLiteral("the Stash Selected action follows a language change"));
+
+        QCoreApplication::removeTranslator(&chinese);
+        QCoreApplication::sendEvent(&view, &languageChange);
+        QCoreApplication::processEvents();
+        check(stash && stash->text() == QStringLiteral("Stash Selected..."),
+              QStringLiteral("the Stash Selected action returns to the source language"));
+    }
 
     QTextStream { failures ? stderr : stdout } << (failures ? "FAILED" : "PASSED") << ": " << failures
                                                << " failure(s)\n";
