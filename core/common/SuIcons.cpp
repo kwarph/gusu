@@ -86,14 +86,14 @@ QPixmap fixedColorPixmap(const QString& name, const QColor& color, const QSize& 
     QSvgRenderer renderer(svg);
     if (renderer.isValid())
     {
-        renderer.render(&painter, QRectF(0, 0, width, height));
+        renderer.render(&painter, QRectF(0, 0, logicalSize.width(), logicalSize.height()));
     }
     else
     {
         // Keep a visible placeholder instead of silently returning an empty pixmap.
-        const qreal inset = 3.0 * scale;
-        painter.setPen(QPen(color, 1.5 * scale));
-        painter.drawRect(QRectF(inset, inset, width - inset * 2, height - inset * 2));
+        const QRectF box { 3.0, 3.0, logicalSize.width() - 6.0, logicalSize.height() - 6.0 };
+        painter.setPen(QPen(color, 1.5));
+        painter.drawRect(box);
     }
 
     painter.end();
@@ -245,14 +245,14 @@ private:
             svg.replace("currentColor", color.name(QColor::HexRgb).toLatin1());
 
             QSvgRenderer renderer(svg);
-            renderer.render(&painter, QRectF(0, 0, width, height));
+            renderer.render(&painter, QRectF(0, 0, size.width(), size.height()));
         }
         else
         {
             // Keep a visible placeholder instead of silently returning an empty icon.
-            const qreal inset = 3.0 * dpr;
-            painter.setPen(QPen(color, 1.5 * dpr));
-            painter.drawRect(QRectF(inset, inset, width - inset * 2, height - inset * 2));
+            const QRectF box { 3.0, 3.0, size.width() - 6.0, size.height() - 6.0 };
+            painter.setPen(QPen(color, 1.5));
+            painter.drawRect(box);
         }
 
         painter.end();

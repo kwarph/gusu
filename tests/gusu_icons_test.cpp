@@ -11,6 +11,7 @@
 #include <QColor>
 #include <QIcon>
 #include <QImage>
+#include <QPainter>
 #include <QPalette>
 #include <QPixmap>
 #include <QTextStream>
@@ -49,6 +50,32 @@ qreal paintedLightness(const QImage& image)
     }
 
     return count > 0 ? qreal(sum) / count : -1.0;
+}
+
+/// Average absolute difference per RGBA channel between two same-sized images.
+qreal averagePixelDifference(const QImage& left, const QImage& right)
+{
+    if (left.isNull() || right.isNull() || left.size() != right.size())
+    {
+        return 255.0;
+    }
+
+    const QImage first = left.convertToFormat(QImage::Format_ARGB32);
+    const QImage second = right.convertToFormat(QImage::Format_ARGB32);
+    qint64 total = 0;
+    for (int y = 0; y < first.height(); ++y)
+    {
+        for (int x = 0; x < first.width(); ++x)
+        {
+            const QRgb a = first.pixel(x, y);
+            const QRgb b = second.pixel(x, y);
+            total += qAbs(qRed(a) - qRed(b)) + qAbs(qGreen(a) - qGreen(b)) + qAbs(qBlue(a) - qBlue(b)) +
+                     qAbs(qAlpha(a) - qAlpha(b));
+        }
+    }
+
+    const int channels = first.width() * first.height() * 4;
+    return channels > 0 ? qreal(total) / channels : 255.0;
 }
 
 QPalette lightPalette()
@@ -127,6 +154,16 @@ int main(int argc, char** argv)
     check(errorLight == errorDark, QStringLiteral("a fixed-color severity pixmap ignores the palette"));
     check(errorDark != warningDark, QStringLiteral("different severities keep their requested colors"));
 
+    const QImage errorTwoX =
+        SuIcons::pixmap(SuIconNames::SeverityError, errorRed, QSize { 12, 12 }, 2.0).toImage();
+    check(errorTwoX.width() == 24 && errorTwoX.height() == 24,
+          QStringLiteral("a fixed-color 2x pixmap is 24x24"));
+    const QImage errorTwoXReduced =
+        errorTwoX.scaled(12, 12, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    const qreal errorDifference = averagePixelDifference(errorLight, errorTwoXReduced);
+    check(errorDifference < 20.0,
+          QStringLiteral("a fixed-color 2x pixmap matches the 1x rendering (difference %1)").arg(errorDifference));
+
     const QIcon fixedErrorIcon = SuIcons::icon(SuIconNames::SeverityError, errorRed);
     check(!fixedErrorIcon.isNull(), QStringLiteral("a fixed-color severity icon is usable"));
     QApplication::setPalette(lightPalette());
@@ -145,6 +182,24 @@ int main(int argc, char** argv)
 
     const QPixmap hidpi = build.pixmap(QSize { 16, 16 }, 2.0);
     check(hidpi.width() == 32 && hidpi.height() == 32, QStringLiteral("device pixel ratio 2 renders a 32x32 pixmap"));
+    const QImage oneX = build.pixmap(16, 16).toImage();
+    const QImage twoXReduced =
+        hidpi.toImage().scaled(16, 16, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    const qreal hidpiDifference = averagePixelDifference(oneX, twoXReduced);
+    check(hidpiDifference < 20.0,
+          QStringLiteral("a 2x icon matches the 1x rendering (difference %1)").arg(hidpiDifference));
+    QImage painted(32, 32, QImage::Format_ARGB32_Premultiplied);
+    painted.setDevicePixelRatio(2.0);
+    painted.fill(Qt::transparent);
+    {
+        QPainter painter(&painted);
+        build.paint(&painter, QRect { 0, 0, 16, 16 });
+    }
+    const QImage paintedReduced =
+        painted.scaled(16, 16, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    const qreal paintedDifference = averagePixelDifference(oneX, paintedReduced);
+    check(paintedDifference < 20.0,
+          QStringLiteral("a 2x QIcon::paint() matches the 1x rendering (difference %1)").arg(paintedDifference));
 
     // --- View tool bars share the icon size the codicons are drawn for -------------------
 
