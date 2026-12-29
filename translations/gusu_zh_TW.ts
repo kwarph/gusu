@@ -981,8 +981,8 @@
     <message>
         <location line="-93"/>
         <location line="+96"/>
-        <source>Formatting uses the project&apos;s .clang-format when one is found; the fallback style applies otherwise. Changes apply to new clangd sessions; restart the language server to apply them to an already-running session.</source>
-        <translation>格式化會使用找到的專案 .clang-format；否則應用回退樣式。更改僅對新的 clangd 會話生效；對已在執行的會話需重啟語言伺服器後生效。</translation>
+        <source>Formatting uses the project&apos;s .clang-format when one is found; the fallback style applies otherwise. Changing the fallback style or background index restarts running clangd sessions; executable and argument edits apply when the field is committed.</source>
+        <translation>格式化會使用找到的專案 .clang-format；否則套用回退樣式。變更回退樣式或背景索引會重新啟動執行中的 clangd 工作階段；可執行檔與參數的修改在提交輸入後生效。</translation>
     </message>
     <message>
         <location line="-17"/>

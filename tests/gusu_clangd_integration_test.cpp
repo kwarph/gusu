@@ -16,6 +16,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QComboBox>
 #include <QMenu>
 #include <QTimer>
 #include <QDir>
@@ -33,6 +34,8 @@
 #include <QThread>
 
 #include <QcwPluginLoader.h>
+#include <QcwPreferencesManager.h>
+#include <QcwPreferencesPage.h>
 
 #include <functional>
 
@@ -168,6 +171,7 @@ int main(int argc, char** argv)
         settings.setValue(QStringLiteral("gusu/lsp/clangd/executable"), clangd);
         // The companion test must not be able to pass through a warmed background index.
         settings.setValue(QStringLiteral("gusu/lsp/clangd/backgroundIndex"), false);
+        settings.setValue(QStringLiteral("gusu/lsp/clangd/fallbackStyle"), QStringLiteral("Google"));
         settings.sync();
     }
 
@@ -457,6 +461,45 @@ int main(int argc, char** argv)
           QStringLiteral("the applied formatting keeps the source"));
     formatSupport.documentClosed();
 
+    // The fallback preset must reach clangd for files without a .clang-format.
+    const QString fallbackPath = directory.path() + QStringLiteral("/fallback.cpp");
+    const QString fallbackSource =
+        QStringLiteral("int main() {\n    switch (0) {\n    case 1:\n        return 1;\n    }\n}\n");
+    check(writeFile(fallbackPath, fallbackSource.toUtf8()), QStringLiteral("the fallback fixture is written"));
+    SuDocument fallbackDocument;
+    check(fallbackDocument.load(fallbackPath), QStringLiteral("the fallback document loads"));
+    SuLspEditorSupport fallbackSupport { &fallbackDocument };
+    fallbackSupport.setLanguageService(service);
+    fallbackSupport.documentOpened();
+    fallbackSupport.formatDocument();
+    check(waitFor(
+              [&]()
+    {
+        return fallbackDocument.document()->toPlainText().contains(QStringLiteral("    case 1:"));
+    }, 30000),
+          QStringLiteral("the Google fallback indents switch labels"));
+    fallbackSupport.documentClosed();
+
+    // A project .clang-format must override the fallback preset.
+    check(writeFile(directory.path() + QStringLiteral("/.clang-format"), QByteArray { "BasedOnStyle: GNU\n" }),
+          QStringLiteral("the .clang-format file is written"));
+    const QString projectPath = directory.path() + QStringLiteral("/project.cpp");
+    const QString projectSource = QStringLiteral("int main(){return 0;}\n");
+    check(writeFile(projectPath, projectSource.toUtf8()), QStringLiteral("the .clang-format fixture is written"));
+    SuDocument projectDocument;
+    check(projectDocument.load(projectPath), QStringLiteral("the .clang-format document loads"));
+    SuLspEditorSupport projectSupport { &projectDocument };
+    projectSupport.setLanguageService(service);
+    projectSupport.documentOpened();
+    projectSupport.formatDocument();
+    check(waitFor(
+              [&]()
+    {
+        return projectDocument.document()->toPlainText().contains(QStringLiteral("main ()\n{\n  return 0;"));
+    }, 30000),
+          QStringLiteral("the project .clang-format overrides the fallback preset"));
+    projectSupport.documentClosed();
+
     check(waitFor(
               [&]()
     {
@@ -518,6 +561,48 @@ int main(int argc, char** argv)
     check(typoMenuTitle.contains(QStringLiteral("change 'MyClas' to 'MyClass'")),
           QStringLiteral("the support popup shows the clangd spelling suggestion"));
     typoSupport.documentClosed();
+
+    // Changing the stored fallback style and restarting live sessions must apply it: the new
+    // clangd process reloads the settings, while the open documents keep their current text.
+    check(QFile::remove(directory.path() + QStringLiteral("/.clang-format")),
+          QStringLiteral("the project .clang-format is removed"));
+    auto* clangdPage = preferencesManager->getPage(QStringLiteral("lsp/cpp/clangd"));
+    auto* fallbackStyle =
+        clangdPage ? clangdPage->findChild<QComboBox*>(QStringLiteral("clangdFallbackStyle")) : nullptr;
+    check(fallbackStyle != nullptr, QStringLiteral("the clangd page exposes the fallback style"));
+    if (fallbackStyle)
+    {
+        fallbackStyle->setCurrentText(QStringLiteral("GNU"));
+        quint64 readyToken = 0;
+        const bool restarted = waitFor([&]()
+        {
+            if (readyToken != 0)
+            {
+                return true;
+            }
+            readyToken = service->requestDocumentSymbols(sourcePath);
+            return readyToken != 0;
+        }, 30000);
+        check(restarted, QStringLiteral("clangd restarts after the settings change"));
+
+        const QString restartedPath = directory.path() + QStringLiteral("/restarted.cpp");
+        const QString restartedSource = QStringLiteral("int main(){return 0;}\n");
+        check(writeFile(restartedPath, restartedSource.toUtf8()),
+              QStringLiteral("the restarted-session fixture is written"));
+        SuDocument restartedDocument;
+        check(restartedDocument.load(restartedPath), QStringLiteral("the restarted-session document loads"));
+        SuLspEditorSupport restartedSupport { &restartedDocument };
+        restartedSupport.setLanguageService(service);
+        restartedSupport.documentOpened();
+        restartedSupport.formatDocument();
+        check(waitFor(
+                  [&]()
+        {
+            return restartedDocument.document()->toPlainText().contains(QStringLiteral("main ()\n{\n  return 0;"));
+        }, 30000),
+              QStringLiteral("the restarted session uses the new fallback style"));
+        restartedSupport.documentClosed();
+    }
 
     service->didClose(sourcePath);
     service->didClose(typoPath);

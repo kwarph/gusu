@@ -51,7 +51,8 @@ index. The formatting fallback dropdown offers **LLVM**, **Google**, **Chromium*
 **WebKit**, **Microsoft** and **GNU**; it applies only when the file and its parent directories
 have no `.clang-format`. Extra arguments are appended after the fixed clangd arguments; a
 `--fallback-style` there overrides the dropdown. The page also offers Browse and Detect for the
-executable. A running clangd session keeps its old arguments until it is restarted.
+executable. Changing the fallback style or background index restarts running clangd sessions;
+executable and extra-argument edits apply when the field is committed.
 
 The rust-analyzer page edits the executable, extra arguments, cargo check on save and the check
 command (`check` or `clippy`). Check on save is off by default because it can race the IDE's own

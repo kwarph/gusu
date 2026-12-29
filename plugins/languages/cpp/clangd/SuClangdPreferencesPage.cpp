@@ -4,6 +4,10 @@
 #include "SuClangdPreferencesPage.h"
 
 #include "SuClangdSettings.h"
+#include "SuLanguageIds.h"
+#include "SuLanguageService.h"
+#include "SuLspSessionService.h"
+#include "SuServices.h"
 #include "SuToolDiscovery.h"
 
 #include <QCheckBox>
@@ -92,9 +96,9 @@ SuClangdPreferencesPage::SuClangdPreferencesPage(QWidget* parent) :
     form->addRow(QString {}, mBackgroundIndex);
 
     mNote = new QLabel { tr("Formatting uses the project's .clang-format when one is found; the "
-                            "fallback style applies otherwise. Changes apply to new clangd "
-                            "sessions; restart the language server to apply them to an "
-                            "already-running session."),
+                            "fallback style applies otherwise. Changing the fallback style or "
+                            "background index restarts running clangd sessions; executable and "
+                            "argument edits apply when the field is committed."),
                          this };
     mNote->setWordWrap(true);
     QFont noteFont = mNote->font();
@@ -117,13 +121,23 @@ SuClangdPreferencesPage::SuClangdPreferencesPage(QWidget* parent) :
     {
         writeSettings();
     });
+    connect(mExecutable, &QLineEdit::editingFinished, this, [this]()
+    {
+        restartLanguageServers();
+    });
+    connect(mExtraArguments, &QLineEdit::editingFinished, this, [this]()
+    {
+        restartLanguageServers();
+    });
     connect(mFallbackStyle, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int)
     {
         writeSettings();
+        restartLanguageServers();
     });
     connect(mBackgroundIndex, &QCheckBox::toggled, this, [this](bool)
     {
         writeSettings();
+        restartLanguageServers();
     });
     connect(mBrowseButton, &QPushButton::clicked, this, [this]()
     {
@@ -131,6 +145,7 @@ SuClangdPreferencesPage::SuClangdPreferencesPage(QWidget* parent) :
         if (!chosen.isEmpty())
         {
             mExecutable->setText(chosen);
+            restartLanguageServers();
         }
     });
     connect(mDetectButton, &QPushButton::clicked, this, [this]()
@@ -150,6 +165,7 @@ SuClangdPreferencesPage::SuClangdPreferencesPage(QWidget* parent) :
         mDetectedPath = candidate.path;
         mExecutableStatusKind = ExecutableStatus::Detected;
         updateExecutableStatus();
+        restartLanguageServers();
     });
 
     loadSettings();
@@ -188,9 +204,9 @@ void SuClangdPreferencesPage::retranslateUi()
     mBackgroundIndex->setText(tr("Build a background index"));
     mBackgroundIndex->setToolTip(tr("Required for cross-file references; disable it for very large trees."));
     mNote->setText(tr("Formatting uses the project's .clang-format when one is found; the "
-                      "fallback style applies otherwise. Changes apply to new clangd "
-                      "sessions; restart the language server to apply them to an "
-                      "already-running session."));
+                      "fallback style applies otherwise. Changing the fallback style or "
+                      "background index restarts running clangd sessions; executable and "
+                      "argument edits apply when the field is committed."));
 }
 
 QString SuClangdPreferencesPage::settingsGroup() const
@@ -239,6 +255,21 @@ void SuClangdPreferencesPage::writeSettings()
     store.setValue(SuClangdSettings::BackgroundIndexKey, mBackgroundIndex->isChecked());
 }
 
+void SuClangdPreferencesPage::restartLanguageServers()
+{
+    if (SuServices::state<SuLanguageService>(QString { SuLanguageIds::Cpp }) != SuServiceState::Ready)
+    {
+        return;
+    }
+
+    auto* service =
+        dynamic_cast<SuLspSessionService*>(SuServices::get<SuLanguageService>(QString { SuLanguageIds::Cpp }));
+    if (service)
+    {
+        service->restartSessions();
+    }
+}
+
 void SuClangdPreferencesPage::restoreDefaults()
 {
     QSettings store = QcwSettings::get();
@@ -247,6 +278,7 @@ void SuClangdPreferencesPage::restoreDefaults()
     store.remove(SuClangdSettings::FallbackStyleKey);
     store.remove(SuClangdSettings::BackgroundIndexKey);
     loadSettings();
+    restartLanguageServers();
 }
 
 QT_END_NAMESPACE

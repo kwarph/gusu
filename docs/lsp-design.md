@@ -269,7 +269,7 @@ column)` to a service lookup:
 
 ## 9. Settings
 
-The service reads its keys at startup:
+The provider reads its keys when a session starts; a session restart reloads them:
 
 - `gusu/lsp/clangd/executable`: empty means `clangd` from `PATH`;
 - `gusu/lsp/clangd/extraArguments`: appended to the fixed arguments;
@@ -285,11 +285,15 @@ Fixed arguments: `--background-index=1|0 --clang-tidy=0 --log=error --header-ins
 directory, `--compile-commands-dir=<dir>` is added. `extraArguments` is appended after the fixed
 arguments, so an explicit `--fallback-style` there still overrides the preference. A project
 `.clang-format` always wins over the fallback preset.
+clangd rejects the whole `.clang-format` when it contains an option unknown to that clangd
+release. It then formats with LLVM and does not apply `--fallback-style`, so the fallback
+preference appears to have no effect. Keep project style files compatible with the oldest
+clangd the project supports; the repository's own file targets clang-format 17.
 The `lsp/cpp/clangd` preferences page (contributed by `gscppclangd`) edits these keys and offers
-the formatting fallback preset plus Browse/Detect for the executable. The service reads the keys
-when a session starts, so a change applies to new clangd sessions; a running session keeps its
-original arguments until it is restarted. A missing executable is not fatal: the editor opens
-and edits, and the service reports `clangd: executable not found`.
+the formatting fallback preset plus Browse/Detect for the executable. A change applies to new
+clangd sessions. The page restarts running sessions for the fallback style and background index;
+executable and extra-argument edits apply when the field is committed. A missing executable is
+not fatal: the editor opens and edits, and the service reports `clangd: executable not found`.
 
 ## 10. Tests
 
@@ -317,7 +321,8 @@ and edits, and the service reports `clangd: executable not found`.
   one-based line/column.
 - `gusu_clangd_integration_test`: real clangd, skipped (77) when it is absent; covers
   diagnostics, hover, definition, document symbols, completion, cross-file references (two
-  open files) and document highlights (the semantic file-local occurrences).
+  open files), document highlights (the semantic file-local occurrences), formatting with the
+  fallback preset and project `.clang-format`, and a live settings restart.
 - `gusu_rust_analyzer_root_discovery_test` / `gusu_rust_analyzer_integration_test` cover the Rust
   provider's root rules and a real rust-analyzer session (skipped when the tools are absent).
 - `gusu_lsp_client_integration_test` / the fake server also cover `textDocument/references`

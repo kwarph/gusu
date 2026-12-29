@@ -13,9 +13,9 @@ QT_BEGIN_NAMESPACE
  * @struct SuClangdSettings
  * @brief The clangd settings read from QcwSettings at session start.
  *
- * @details The keys are read with defaults once, when the service starts, so a change takes
- * effect after the language server restarts. The key prefix is `gusu/lsp/clangd/`; other
- * language servers use sibling namespaces.
+ * @details The keys are read with defaults when a clangd session starts, so a change applies to
+ * sessions started after it; an already-running server keeps its arguments until the session is
+ * restarted. The key prefix is `gusu/lsp/clangd/`; other language servers use sibling namespaces.
  */
 struct SuClangdSettings
 {

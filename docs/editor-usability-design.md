@@ -415,8 +415,9 @@ F8 / Shift+F8          next / previous problem
 - `gusu_lsp_conversions_test`: code-action conversion keeps only actions with edits, and
   clangd command actions convert into their workspace edits.
 - `gusu_clangd_integration_test`: real clangd answers code-action, rename and formatting
-  requests; its `clangd.applyFix` command becomes an applicable edit for a missing semicolon and
-  for an unknown-type spelling suggestion.
+  requests; formatting follows the fallback preset and a project `.clang-format` and survives a
+  settings restart; its `clangd.applyFix` command becomes an applicable edit for a missing
+  semicolon and for an unknown-type spelling suggestion.
 - `gusu_rust_editor_plugin_test`: the Rust editor covers the field/initializer/struct ladder,
   the struct-body and format-string pairs, and a Rust lifetime apostrophe.
 

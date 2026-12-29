@@ -11,7 +11,7 @@ QT_BEGIN_NAMESPACE
 
 /**
  * @struct SuRustAnalyzerSettings
- * @brief The rust-analyzer settings read when the service starts.
+ * @brief The rust-analyzer settings read when a session starts.
  *
  * @details Keys live under `gusu/lsp/rust-analyzer/` so the clangd namespace stays independent.
  * A change applies to new sessions; an already-running server keeps its arguments until it is

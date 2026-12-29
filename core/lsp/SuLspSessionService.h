@@ -48,6 +48,15 @@ public:
     bool start(QString* error = nullptr) override;
     void stop() override;
 
+    /**
+     * @brief Restarts every running session with freshly reloaded provider settings.
+     * @details Open documents stay open in the editors. The old server processes are shut
+     * down, and each new process receives the documents' current text after its initialize
+     * handshake. Providers reload their settings from startSession(), so a caller can change
+     * the stored preferences and then call this method to apply them to live sessions.
+     */
+    void restartSessions();
+
     bool isAvailable() const override;
     QString statusText() const override;
 
@@ -90,8 +99,9 @@ protected:
     virtual QProcessEnvironment serverEnvironment(const SuLspRoot& root) const;
 
     /**
-     * @brief Loads provider settings before the first session can start.
-     * @details Called once from start(), before project hooks are connected. A provider that
+     * @brief Loads provider settings before a session starts.
+     * @details Called once from start() and again at the start of every session (including an
+     * explicit restart), so a long-running service picks up changed preferences. A provider that
      * needs settings for serverExecutable() loads them here.
      */
     virtual bool prepare(QString* error = nullptr);

@@ -20,7 +20,7 @@ class QPushButton;
  * @class SuRustAnalyzerPreferencesPage
  * @brief The rust-analyzer language-service settings.
  *
- * @details Edits the keys SuRustAnalyzerSettings reads when the service starts: executable,
+ * @details Edits the keys SuRustAnalyzerSettings reads when a session starts: executable,
  * extra arguments, and the optional cargo check on save. Changes apply to new sessions; an
  * already-running server keeps its arguments until it is restarted.
  */

@@ -246,6 +246,68 @@ void SuLspSessionService::stop()
     mShuttingDown = false;
 }
 
+void SuLspSessionService::restartSessions()
+{
+    if (mShuttingDown)
+    {
+        return;
+    }
+
+    const QList<Session*> sessions = mSessions.values();
+    for (Session* session : sessions)
+    {
+        if (!session || session->stopping)
+        {
+            continue;
+        }
+
+        session->initializeTimer->stop();
+        session->changeTimer->stop();
+        session->restartTimer->stop();
+
+        const bool wasInitialized = session->initialized;
+        session->initialized = false;
+        session->initializeToken = 0;
+        session->serverCapabilities = {};
+        session->failedPermanently = false;
+        session->autoRestartBlocked = false;
+        session->crashedBefore = false;
+        session->lastCrashMs = 0;
+
+        rejectPending(session, tr("The language server is restarting."));
+
+        if (SuLspClient* client = session->client)
+        {
+            session->client = nullptr;
+            if (client->isRunning())
+            {
+                if (wasInitialized)
+                {
+                    client->sendRequest(QStringLiteral("shutdown"), {});
+                    if (!client->waitForFinished(ShutdownRequestWaitMs))
+                    {
+                        client->sendNotification(QStringLiteral("exit"), {});
+                        if (!client->waitForFinished(ExitWaitMs))
+                        {
+                            client->kill();
+                            client->waitForFinished(ExitWaitMs);
+                        }
+                    }
+                }
+                else
+                {
+                    client->kill();
+                    client->waitForFinished(ExitWaitMs);
+                }
+            }
+            client->deleteLater();
+        }
+
+        clearSessionDiagnostics(session);
+        startSession(session);
+    }
+}
+
 bool SuLspSessionService::isAvailable() const
 {
     return !serverExecutable().isEmpty();
@@ -736,6 +798,15 @@ void SuLspSessionService::startSession(Session* session)
         rejectPending(session, tr("The language server stopped."));
         session->client->deleteLater();
         session->client = nullptr;
+    }
+
+    // A session can outlive the service start that first read the provider settings. Reload
+    // them here so a new session (or an explicit restart) uses the current preference values.
+    if (!prepare(nullptr))
+    {
+        session->failedPermanently = true;
+        setStatus(tr("%1: settings unavailable").arg(serverId()));
+        return;
     }
 
     const QString executable = serverExecutable();

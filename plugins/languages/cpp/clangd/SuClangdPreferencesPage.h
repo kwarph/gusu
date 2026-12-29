@@ -21,9 +21,9 @@ class QPushButton;
  * @brief The clangd language-service settings.
  *
  * @details The page edits the keys SuClangdSettings reads when a clangd session starts:
- * executable, extra arguments, the formatting fallback style and background indexing. A change
- * takes effect for new sessions; an already-running server keeps its arguments until it is
- * restarted.
+ * executable, extra arguments, the formatting fallback style and background indexing. The
+ * fallback and background-index controls restart running clangd sessions immediately; the
+ * executable and extra-argument edits apply when the field is committed.
  */
 class SuClangdPreferencesPage : public SuPreferencesPage
 {
@@ -49,6 +49,7 @@ private:
     };
 
     void writeSettings();
+    void restartLanguageServers();
     void updateExecutableStatus();
 
     QGroupBox* mExecutableGroup { nullptr };
