@@ -18,7 +18,11 @@ QT_BEGIN_NAMESPACE
 class SuCppFilePair
 {
 public:
-    /// The existing counterpart of @p filePath, or an empty string.
+    /**
+     * @brief The existing counterpart of @p filePath, or an empty string.
+     * @details The result is absolute and clean but not canonicalized, so it keeps the
+     * caller's path (including a symlinked project prefix) and matches SuEditor::filePath().
+     */
     static QString counterpart(const QString& filePath);
 };
 

@@ -6,6 +6,7 @@
 
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QSettings>
 #include <QTemporaryDir>
 
@@ -29,6 +30,19 @@ struct TestSettingsBootstrap
         if (QCoreApplication::applicationName().isEmpty())
         {
             QCoreApplication::setApplicationName(QStringLiteral("gusu-test"));
+        }
+
+        // Tests share the product's "absolute and clean, not canonical" path contract. Kylin
+        // V11 links /tmp to /var/tmp, so an unresolved temp root makes Git's canonical worktree
+        // root and the test's caller paths disagree. Resolve it once for every QTemporaryDir.
+        const QString tempRoot = QDir::tempPath();
+        const QString canonicalTempRoot = QFileInfo { tempRoot }.canonicalFilePath();
+        if (!canonicalTempRoot.isEmpty() && canonicalTempRoot != tempRoot)
+        {
+            const QByteArray resolved = canonicalTempRoot.toLocal8Bit();
+            qputenv("TMPDIR", resolved);
+            qputenv("TMP", resolved);
+            qputenv("TEMP", resolved);
         }
 
         static QTemporaryDir settingsRoot;

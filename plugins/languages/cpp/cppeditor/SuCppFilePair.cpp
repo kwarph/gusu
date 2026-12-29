@@ -50,7 +50,7 @@ QString SuCppFilePair::counterpart(const QString& filePath)
             const QFileInfo candidateInfo { candidate };
             if (candidateInfo.isFile())
             {
-                return candidateInfo.canonicalFilePath();
+                return QDir::cleanPath(candidateInfo.absoluteFilePath());
             }
         }
 
@@ -63,7 +63,7 @@ QString SuCppFilePair::counterpart(const QString& filePath)
                 const QFileInfo candidateInfo { candidate };
                 if (candidateInfo.isFile())
                 {
-                    return candidateInfo.canonicalFilePath();
+                    return QDir::cleanPath(candidateInfo.absoluteFilePath());
                 }
             }
         }

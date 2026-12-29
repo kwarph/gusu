@@ -327,6 +327,17 @@ int main(int argc, char** argv)
     check(!completion.isEmpty(), QStringLiteral("the completion answer has items"));
 
     // `helper` is defined in main.cpp and used in other.cpp; both files are open.
+    // A documentSymbol is the same barrier the service uses for a temporary companion: it
+    // makes other.cpp part of clangd's dynamic index before the cross-file query.
+    const int otherSymbolEventsBefore = symbolEvents;
+    const quint64 otherSymbolsToken = service->requestDocumentSymbols(otherPath);
+    check(otherSymbolsToken != 0, QStringLiteral("real clangd accepts document symbols for the other file"));
+    check(waitFor(
+              [&]()
+    {
+        return symbolEvents > otherSymbolEventsBefore;
+    }, 30000),
+          QStringLiteral("real clangd finishes parsing the other file"));
     const quint64 referencesToken = service->requestReferences(sourcePath, SuTextPosition { 0, 4 }, true);
     check(referencesToken != 0, QStringLiteral("real clangd accepts a references request"));
     check(waitFor(

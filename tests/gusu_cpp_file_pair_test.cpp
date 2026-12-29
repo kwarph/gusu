@@ -8,7 +8,6 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
-#include <QFileInfo>
 #include <QTemporaryDir>
 #include <QTextStream>
 
@@ -52,17 +51,38 @@ int main(int argc, char** argv)
 
     const QString header = project + QStringLiteral("/include/Widget.h");
     const QString source = project + QStringLiteral("/src/Widget.cpp");
-    check(SuCppFilePair::counterpart(source) == QFileInfo { header }.canonicalFilePath(),
+    check(SuCppFilePair::counterpart(source) == QDir::cleanPath(header),
           QStringLiteral("a source finds its header in a sibling include directory"));
-    check(SuCppFilePair::counterpart(header) == QFileInfo { source }.canonicalFilePath(),
+    check(SuCppFilePair::counterpart(header) == QDir::cleanPath(source),
           QStringLiteral("a header finds its source in a sibling src directory"));
 
     const QString sameDirHeader = project + QStringLiteral("/src/Widget.hpp");
     check(writeFile(sameDirHeader), QStringLiteral("the same-directory header is written"));
-    check(SuCppFilePair::counterpart(source) == QFileInfo { sameDirHeader }.canonicalFilePath(),
+    check(SuCppFilePair::counterpart(source) == QDir::cleanPath(sameDirHeader),
           QStringLiteral("the same directory is preferred"));
     check(SuCppFilePair::counterpart(project + QStringLiteral("/src/Widget.c")).isEmpty(),
           QStringLiteral("a missing counterpart is empty"));
+
+#ifndef Q_OS_WIN
+    QTemporaryDir linkTarget;
+    const QString linkedProject = directory.filePath(QStringLiteral("linked-project"));
+    if (linkTarget.isValid() && QFile::link(linkTarget.path(), linkedProject))
+    {
+        QDir {}.mkpath(linkedProject + QStringLiteral("/include"));
+        QDir {}.mkpath(linkedProject + QStringLiteral("/src"));
+        check(writeFile(linkedProject + QStringLiteral("/include/Linked.h")),
+              QStringLiteral("the linked header is written"));
+        check(writeFile(linkedProject + QStringLiteral("/src/Linked.cpp")),
+              QStringLiteral("the linked source is written"));
+        check(SuCppFilePair::counterpart(linkedProject + QStringLiteral("/src/Linked.cpp")) ==
+                  QDir::cleanPath(linkedProject + QStringLiteral("/include/Linked.h")),
+              QStringLiteral("a symlinked project keeps the caller's path"));
+    }
+    else
+    {
+        QTextStream { stdout } << "skip: symbolic links are unavailable\n";
+    }
+#endif
 
     return failures == 0 ? 0 : 1;
 }
