@@ -33,6 +33,11 @@ tab. Find, Replace, Find Next and Find Previous route through the base editor's 
 hooks. In preview-only mode, or when the focus is inside the preview pane, they target the
 preview and show its own find strip; otherwise they target the source editor. The preview is
 read-only, so Replace degrades to Find there.
+The preview also exposes a Find... context-menu action and claims Ctrl+C, Ctrl+A and Ctrl+F
+while focused; these use the same preview actions as the menu.
+The preview has its own zoom, independent of the source editor: Ctrl++/Ctrl+=, Ctrl+-, Ctrl+0
+and Ctrl+wheel, plus the context-menu Zoom actions. The editor status-bar percentage continues to
+show only the source editor's zoom.
 
 ## 2. Live preview
 

@@ -41,7 +41,12 @@ offers **Editor Only**, **Editor and Preview** and **Preview Only**; **Preview O
 default. The chosen mode is stored with the tab. The preview is read-only and offline: it does
 not run JavaScript or fetch remote resources. Markdown uses md4c and a GitHub-like stylesheet;
 HTML renders the document's own HTML and embedded CSS through the same static HTML view. In Preview Only mode,
-or when the preview has focus, Find searches the rendered preview in its own find strip.
+or when the preview has focus, Find searches the rendered preview in its own find strip. When the
+preview has focus, Ctrl+C copies the preview selection, Ctrl+A selects the rendered preview and
+the preview context menu offers Copy, Select All and Find.... The preview has its own zoom,
+independent of the source editor: Ctrl++/Ctrl+=, Ctrl+-, Ctrl+0, Ctrl+wheel and the context-menu
+Zoom actions scale the rendered preview only. The status-bar percentage still shows the source
+editor's zoom.
 
 ### Comments
 

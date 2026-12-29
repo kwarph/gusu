@@ -29,6 +29,7 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QImage>
+#include <QKeyEvent>
 #include <QPalette>
 #include <QScrollBar>
 #include <QTextBlock>
@@ -590,6 +591,31 @@ int main(int argc, char** argv)
             check(previewFindBar->isHidden() && editorFindBar->isVisible(),
                   QStringLiteral("closing the preview find strip leaves the editor find strip open"));
         }
+    }
+    if (preview && previewFindBar)
+    {
+        auto* previewFindAction = preview->findChild<QAction*>(QStringLiteral("htmlViewFindAction"));
+        check(previewFindAction != nullptr, QStringLiteral("the Markdown preview exposes its Find action"));
+        if (previewFindAction)
+        {
+            previewFindBar->hide();
+            previewFindAction->trigger();
+            QCoreApplication::processEvents();
+            check(previewFindBar->isVisible(),
+                  QStringLiteral("the preview Find action opens the Markdown preview find strip"));
+        }
+    }
+    if (preview)
+    {
+        preview->setFocus(Qt::OtherFocusReason);
+        QCoreApplication::processEvents();
+        const int editorZoom = textEditor->zoomPercent();
+        QKeyEvent zoomEvent { QEvent::KeyPress, Qt::Key_Plus, Qt::ControlModifier };
+        QApplication::sendEvent(preview, &zoomEvent);
+        QCoreApplication::processEvents();
+        check(preview->zoomPercent() == 110 && textEditor->zoomPercent() == editorZoom,
+              QStringLiteral("the Markdown preview keeps its own zoom and leaves the editor zoom alone"));
+        preview->resetZoom();
     }
 
     return failures == 0 ? 0 : 1;

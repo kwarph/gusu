@@ -300,6 +300,31 @@ int main(int argc, char** argv)
                   QStringLiteral("the HTML preview Find highlights matches"));
         }
     }
+    if (preview && previewFindBar)
+    {
+        auto* previewFindAction = preview->findChild<QAction*>(QStringLiteral("htmlViewFindAction"));
+        check(previewFindAction != nullptr, QStringLiteral("the HTML preview exposes its Find action"));
+        if (previewFindAction)
+        {
+            previewFindBar->hide();
+            previewFindAction->trigger();
+            QCoreApplication::processEvents();
+            check(previewFindBar->isVisible(),
+                  QStringLiteral("the preview Find action opens the HTML preview find strip"));
+        }
+    }
+    if (preview)
+    {
+        preview->setFocus(Qt::OtherFocusReason);
+        QCoreApplication::processEvents();
+        const int editorZoom = textEditor->zoomPercent();
+        QKeyEvent zoomEvent { QEvent::KeyPress, Qt::Key_Plus, Qt::ControlModifier };
+        QApplication::sendEvent(preview, &zoomEvent);
+        QCoreApplication::processEvents();
+        check(preview->zoomPercent() == 110 && textEditor->zoomPercent() == editorZoom,
+              QStringLiteral("the HTML preview keeps its own zoom and leaves the editor zoom alone"));
+        preview->resetZoom();
+    }
 
     if (preview)
     {

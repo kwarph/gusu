@@ -77,6 +77,11 @@ void setDocumentStyleSheet(const QString& css); // user CSS after litehtml's mas
 void setDefaultFont(const QFont& font);
 bool scrollToAnchor(const QString& anchor); // matches id or name; returns false if missing
 QString title() const;                      // <title>, from litehtml's set_caption callback
+int zoomPercent() const;
+void setZoomPercent(int percent);           // 50-300, independent of the host editor
+void zoomIn();
+void zoomOut();
+void resetZoom();
 void selectAll();
 void clearSelection();
 QString selectedText() const;
@@ -93,14 +98,26 @@ signals:
 void linkClicked(const QUrl& url);          // resolved against the base URL
 void imageClicked(const QUrl& url);         // a click on an image, or Ctrl+click on a linked image
 void titleChanged(const QString& title);
+void findRequested();                       // the preview Find shortcut or context-menu action
 ```
 
 The widget owns scrolling (vertical; horizontal is off), paint/repaint, mouse/keyboard event
-forwarding, Ctrl+C/Ctrl+A, a Copy/Select All context menu, cursor changes, anchor scrolling and
-the find highlight overlay. Wheel scrolling follows `QScrollBar`'s rule: a 120-unit `angleDelta`
+forwarding, Ctrl+C/Ctrl+A/Ctrl+F, a Copy/Select All/Find.../Zoom context menu, cursor changes, anchor
+scrolling and the find highlight overlay. The three shortcuts are claimed through
+`ShortcutOverride` while the view has focus, so the window's Edit actions act on the rendered
+document instead of the source editor behind it. The context menu and keyboard shortcuts use
+the same three QActions. `Find...` only emits `findRequested()`; the preview host owns the find
+strip. Wheel scrolling follows `QScrollBar`'s rule: a 120-unit `angleDelta`
 detent scrolls `QApplication::wheelScrollLines() * singleStep` pixels, fractional detents
 accumulate, and `pixelDelta` is used only when `angleDelta` is zero. (On X11/Wayland smooth-scroll
 devices `pixelDelta` can be much smaller than `angleDelta`, so preferring it would under-scroll.)
+
+Zoom is per view: `setZoomPercent()` keeps a 50-300% scale independent of any host editor zoom.
+The layout uses `viewportWidth / zoom` as the litehtml width and painting scales `QPainter` by the
+zoom, so CSS pixels, images, spacing and borders scale together. Scrollbars remain in device
+pixels; mouse hit testing, selection repaint, anchor/find scrolling and inner wheel scrolling
+convert between device and CSS pixels. The view's context menu and its local Ctrl++/Ctrl+-/
+Ctrl+0 shortcuts call the same `zoomIn()`, `zoomOut()` and `resetZoom()` operations.
 
 Selection redraws expand litehtml's reported placement by a line-box margin vertically. A
 selected text fragment paints its background across the CSS line box, which is taller than the
@@ -237,8 +254,8 @@ derive from the same heading list.
 
 ## 6. Deliberate limits
 
-- No JavaScript, no form editing, no printing, no zoom, no animated images, no network resources,
-  no accessibility tree.
+- No JavaScript, no form editing, no printing, no animated images, no network resources, no
+  accessibility tree.
 - litehtml's CSS is a subset: no CSS custom properties and no browser-grade selector coverage.
 - Image decoding is synchronous on the GUI thread.
 - Find highlights are an overlay, not litehtml selection (see §4); a wrapped long token may have

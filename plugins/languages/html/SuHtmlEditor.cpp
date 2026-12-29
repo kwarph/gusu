@@ -104,6 +104,13 @@ SuHtmlEditor::SuHtmlEditor(QWidget* parent) :
         previewLayout->addWidget(mPreview, 1);
         mPreviewFind = new SuHtmlPreviewFind { mPreview, mPreviewFindBar, this };
         connect(mPreview, &SuHtmlView::linkClicked, this, &SuHtmlEditor::handlePreviewLink);
+        connect(mPreview, &SuHtmlView::findRequested, this, [this]()
+        {
+            if (mPreviewFind)
+            {
+                mPreviewFind->showFind();
+            }
+        });
         mSplitter->addWidget(mPreviewPane);
         mSplitter->setStretchFactor(0, 1);
         mSplitter->setStretchFactor(1, 1);

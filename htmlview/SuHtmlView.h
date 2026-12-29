@@ -31,9 +31,11 @@ class SuHtmlViewPrivate;
  * image loading. It renders static HTML only: there is no JavaScript, form editing or network
  * resource loading.
  *
- * `setHtml()` accepts a full document or a fragment. Text selection, Ctrl+C, Ctrl+A and the
- * context menu work out of the box; links are reported through linkClicked(). The caller owns
- * link policy (open a file, follow an external URL, or keep the current page).
+ * `setHtml()` accepts a full document or a fragment. Text selection, Ctrl+C, Ctrl+A, Ctrl+F,
+ * Ctrl++/Ctrl+-/Ctrl+0, the context menu and per-view zoom work out of the box; links are
+ * reported through linkClicked(). The zoom is independent of any host editor. The caller owns
+ * link policy (open a file, follow an external URL, or keep the current page) and the preview
+ * Find action (findRequested()).
  */
 class GUSUHTMLVIEW_EXPORT SuHtmlView : public QAbstractScrollArea
 {
@@ -65,6 +67,13 @@ public:
     /// The document title (`<title>`); empty when absent.
     QString title() const;
 
+    /// Per-view zoom in percent (50-300, default 100), independent of the host editor's zoom.
+    int zoomPercent() const;
+    void setZoomPercent(int percent);
+    void zoomIn();
+    void zoomOut();
+    void resetZoom();
+
     void selectAll();
     void clearSelection();
     QString selectedText() const;
@@ -89,8 +98,12 @@ signals:
     /// inside a link. The URL is resolved against the base URL.
     void imageClicked(const QUrl& url);
     void titleChanged(const QString& title);
+    /// Emitted when the preview's Find shortcut or context-menu Find... action is used.
+    void findRequested();
 
 protected:
+    bool event(QEvent* event) override;
+    void changeEvent(QEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;

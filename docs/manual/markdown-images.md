@@ -12,7 +12,11 @@ between:
 
 The mode is stored in the editor session and restored with the tab. Preview rendering is
 debounced while typing; the source and preview have independent Find bars. Find from the Edit
-menu targets the pane that has focus.
+menu targets the pane that has focus. When the preview has focus, Ctrl+C copies the preview
+selection, Ctrl+A selects the rendered preview and Ctrl+F opens its Find bar; the preview
+context menu offers Copy, Select All and Find.... The preview also has its own zoom, independent
+of the source editor: Ctrl++/Ctrl+=, Ctrl+-, Ctrl+0, Ctrl+wheel and the context-menu Zoom
+actions. The status-bar percentage still refers to the source editor.
 
 The rendered preview is GitHub-like: headings, tables, fenced code blocks, task lists,
 blockquotes, inline code and links are styled from the current editor theme. Heading ids are

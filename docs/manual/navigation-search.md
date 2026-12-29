@@ -38,6 +38,7 @@ edit-position history. History is per window and is not persisted across applica
 `Ctrl+F` opens the editor's find bar and `Ctrl+H` opens replace. `F3` and `Shift+F3` move through
 the matches. The find bar supports literal and regular-expression search, case matching, whole
 words, preserve-case replacement, match counts, and an invalid-regex message.
+In the Markdown and HTML previews, `Ctrl+F` searches the rendered preview when it has focus.
 
 ## Find in Files
 

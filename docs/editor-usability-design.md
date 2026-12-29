@@ -99,6 +99,11 @@ intercepts the editor's shortcuts; all other keys go to the QPlainTextEdit.
 | `(`, `[`, `{`, `"`, `'` | Insert the matching pair with the cursor inside, or wrap the selection. Typing the closing character over an existing auto-inserted one moves past it. |
 | `/*` | Complete the block comment to `/**/` with the caret between the delimiters; subsequent Enters continue the `*` alignment. |
 
+The zoom shortcuts and Ctrl+wheel act on the source editor by default. The Markdown and HTML
+previews have an independent zoom: when the preview has focus, the same gestures and the
+preview's context-menu Zoom actions change only the preview. The status-bar percentage always
+describes the source editor's zoom.
+
 The comment toggle has two forms behind the same seam. `toggleLineComment()` (Ctrl+/) puts the
 token at the first non-blank column of every selected line; `toggleEndOfLineComment()` (context
 menu) appends it after the line's code, skipping blank lines and lines that are already whole

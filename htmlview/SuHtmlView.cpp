@@ -33,6 +33,26 @@
 namespace
 {
 constexpr int kScrollStep = 40;
+constexpr int kMinZoomPercent = 50;
+constexpr int kMaxZoomPercent = 300;
+constexpr int kZoomStepPercent = 10;
+
+bool actionMatchesKey(const QAction* action, const QKeyEvent* event)
+{
+    if (!action)
+    {
+        return false;
+    }
+    const QKeySequence pressed { event->keyCombination() };
+    for (const QKeySequence& sequence : action->shortcuts())
+    {
+        if (sequence == pressed)
+        {
+            return true;
+        }
+    }
+    return false;
+}
 
 litehtml::mouse_modifiers modifierMask(Qt::KeyboardModifiers modifiers)
 {
@@ -221,10 +241,30 @@ public:
     {
     }
 
+    qreal zoomFactor() const
+    {
+        return zoomPercent / 100.0;
+    }
+
+    QPointF toView(const QPointF& viewPosition) const
+    {
+        return viewPosition / zoomFactor();
+    }
+
+    QPointF toDocument(const QPointF& viewPosition) const
+    {
+        const qreal zoom = zoomFactor();
+        return { viewPosition.x() / zoom + owner->horizontalScrollBar()->value() / zoom,
+                 viewPosition.y() / zoom + owner->verticalScrollBar()->value() / zoom };
+    }
+
     void updateViewport()
     {
-        container.setViewport(owner->horizontalScrollBar()->value(), owner->verticalScrollBar()->value(),
-                              owner->viewport()->width(), owner->viewport()->height());
+        const qreal zoom = zoomFactor();
+        container.setViewport(qRound(owner->horizontalScrollBar()->value() / zoom),
+                              qRound(owner->verticalScrollBar()->value() / zoom),
+                              qMax(1, qRound(owner->viewport()->width() / zoom)),
+                              qMax(1, qRound(owner->viewport()->height() / zoom)));
     }
 
     QUrl imageUrlAt(const QPointF& viewPosition) const
@@ -233,8 +273,7 @@ public:
         {
             return {};
         }
-        const QPointF documentPosition { viewPosition.x() + owner->horizontalScrollBar()->value(),
-                                         viewPosition.y() + owner->verticalScrollBar()->value() };
+        const QPointF documentPosition = toDocument(viewPosition);
         const litehtml::element::ptr element = findImageElementAt(document->root(), documentPosition);
         if (!element)
         {
@@ -255,8 +294,10 @@ public:
 
     void repaintDocumentRect(const litehtml::position& box)
     {
-        QRect rect { qRound(static_cast<float>(box.x)), qRound(static_cast<float>(box.y)),
-                     qRound(static_cast<float>(box.width)), qRound(static_cast<float>(box.height)) };
+        const qreal zoom = zoomFactor();
+        QRect rect { qRound(static_cast<float>(box.x) * zoom), qRound(static_cast<float>(box.y) * zoom),
+                     qRound(static_cast<float>(box.width) * zoom),
+                     qRound(static_cast<float>(box.height) * zoom) };
         // A selected text fragment paints its background across the line box, which is taller
         // than the fragment placement litehtml reports for the redraw. Repainting only that
         // placement leaves the top and bottom strips of the old selection behind until a full
@@ -269,7 +310,8 @@ public:
 
     void updateScrollBars()
     {
-        const int contentHeight = document ? static_cast<int>(document->height()) : 0;
+        const int contentHeight =
+            document ? static_cast<int>(std::ceil(static_cast<float>(document->height()) * zoomFactor())) : 0;
         const int viewportHeight = owner->viewport()->height();
         QScrollBar* bar = owner->verticalScrollBar();
         bar->setSingleStep(kScrollStep);
@@ -294,18 +336,21 @@ public:
             inLayout = false;
             return;
         }
-        if (force || width != renderedWidth || height != renderedHeight)
+        if (force || width != renderedWidth || height != renderedHeight || zoomPercent != renderedZoomPercent)
         {
+            const auto renderWidth =
+                static_cast<litehtml::pixel_t>(static_cast<float>(width) / static_cast<float>(zoomFactor()));
             if (force)
             {
-                document->render(width);
+                document->render(renderWidth);
             }
             else
             {
-                document->render_if_needed(width);
+                document->render_if_needed(renderWidth);
             }
             renderedWidth = width;
             renderedHeight = height;
+            renderedZoomPercent = zoomPercent;
         }
         updateScrollBars();
         if (!findRanges.isEmpty())
@@ -386,8 +431,9 @@ public:
         {
             return;
         }
-        const int scrollX = owner->horizontalScrollBar()->value();
-        const int scrollY = owner->verticalScrollBar()->value();
+        const qreal zoom = zoomFactor();
+        const qreal scrollX = owner->horizontalScrollBar()->value() / zoom;
+        const qreal scrollY = owner->verticalScrollBar()->value() / zoom;
         const QColor baseColor = owner->palette().color(QPalette::Highlight);
         for (int i = 0; i < findRects.size(); ++i)
         {
@@ -415,6 +461,7 @@ public:
         document.reset();
         renderedWidth = -1;
         renderedHeight = -1;
+        renderedZoomPercent = zoomPercent;
         if (html.trimmed().isEmpty())
         {
             updateScrollBars();
@@ -448,6 +495,14 @@ public:
     bool findIndexValid { false };
     qreal wheelOffset { 0.0 };
     bool ctrlImageClick { false };
+    int zoomPercent { 100 };
+    int renderedZoomPercent { 100 };
+    QAction* copyAction { nullptr };
+    QAction* selectAllAction { nullptr };
+    QAction* findAction { nullptr };
+    QAction* zoomInAction { nullptr };
+    QAction* zoomOutAction { nullptr };
+    QAction* zoomResetAction { nullptr };
 };
 
 SuHtmlView::SuHtmlView(QWidget* parent) :
@@ -459,6 +514,59 @@ SuHtmlView::SuHtmlView(QWidget* parent) :
     viewport()->setMouseTracking(true);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     verticalScrollBar()->setSingleStep(kScrollStep);
+
+    impl->copyAction = new QAction { tr("Copy"), this };
+    impl->copyAction->setObjectName(QStringLiteral("htmlViewCopyAction"));
+    impl->copyAction->setShortcut(QKeySequence::Copy);
+    impl->copyAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    QObject::connect(impl->copyAction, &QAction::triggered, this, [this]()
+    {
+        const QString text = selectedText();
+        if (!text.isEmpty())
+        {
+            QApplication::clipboard()->setText(text);
+        }
+    });
+    addAction(impl->copyAction);
+
+    impl->selectAllAction = new QAction { tr("Select All"), this };
+    impl->selectAllAction->setObjectName(QStringLiteral("htmlViewSelectAllAction"));
+    impl->selectAllAction->setShortcut(QKeySequence::SelectAll);
+    impl->selectAllAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    QObject::connect(impl->selectAllAction, &QAction::triggered, this, &SuHtmlView::selectAll);
+    addAction(impl->selectAllAction);
+
+    impl->findAction = new QAction { tr("Find..."), this };
+    impl->findAction->setObjectName(QStringLiteral("htmlViewFindAction"));
+    impl->findAction->setShortcut(QKeySequence::Find);
+    impl->findAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    QObject::connect(impl->findAction, &QAction::triggered, this, [this]()
+    {
+        emit findRequested();
+    });
+    addAction(impl->findAction);
+
+    impl->zoomInAction = new QAction { tr("Zoom &In"), this };
+    impl->zoomInAction->setObjectName(QStringLiteral("htmlViewZoomInAction"));
+    impl->zoomInAction->setShortcuts({ QKeySequence { Qt::CTRL | Qt::Key_Plus },
+                                       QKeySequence { Qt::CTRL | Qt::Key_Equal } });
+    impl->zoomInAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    QObject::connect(impl->zoomInAction, &QAction::triggered, this, &SuHtmlView::zoomIn);
+    addAction(impl->zoomInAction);
+
+    impl->zoomOutAction = new QAction { tr("Zoom &Out"), this };
+    impl->zoomOutAction->setObjectName(QStringLiteral("htmlViewZoomOutAction"));
+    impl->zoomOutAction->setShortcut(QKeySequence { Qt::CTRL | Qt::Key_Minus });
+    impl->zoomOutAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    QObject::connect(impl->zoomOutAction, &QAction::triggered, this, &SuHtmlView::zoomOut);
+    addAction(impl->zoomOutAction);
+
+    impl->zoomResetAction = new QAction { tr("&Reset Zoom"), this };
+    impl->zoomResetAction->setObjectName(QStringLiteral("htmlViewZoomResetAction"));
+    impl->zoomResetAction->setShortcut(QKeySequence { Qt::CTRL | Qt::Key_0 });
+    impl->zoomResetAction->setShortcutContext(Qt::WidgetWithChildrenShortcut);
+    QObject::connect(impl->zoomResetAction, &QAction::triggered, this, &SuHtmlView::resetZoom);
+    addAction(impl->zoomResetAction);
 
     impl->container.setDefaultFont(font());
 
@@ -491,7 +599,9 @@ SuHtmlView::SuHtmlView(QWidget* parent) :
     });
     impl->container.setRepaintCallback([this](const QRect& documentRect)
     {
-        QRect rect = documentRect;
+        const qreal zoom = impl->zoomFactor();
+        QRect rect { qRound(documentRect.x() * zoom), qRound(documentRect.y() * zoom),
+                     qRound(documentRect.width() * zoom), qRound(documentRect.height() * zoom) };
         rect.translate(-horizontalScrollBar()->value(), -verticalScrollBar()->value());
         viewport()->update(rect);
     });
@@ -605,13 +715,52 @@ bool SuHtmlView::scrollToAnchor(const QString& anchor)
     }
     element->ensure_visible();
     const litehtml::position placement = element->get_placement();
-    verticalScrollBar()->setValue(std::max(0, static_cast<int>(std::lround(static_cast<float>(placement.y)))));
+    verticalScrollBar()->setValue(
+        std::max(0, static_cast<int>(std::lround(static_cast<float>(placement.y) * impl->zoomFactor()))));
     return true;
 }
 
 QString SuHtmlView::title() const
 {
     return impl->title;
+}
+
+int SuHtmlView::zoomPercent() const
+{
+    return impl->zoomPercent;
+}
+
+void SuHtmlView::setZoomPercent(int percent)
+{
+    const int next = qBound(kMinZoomPercent, percent, kMaxZoomPercent);
+    if (next == impl->zoomPercent)
+    {
+        return;
+    }
+
+    // Keep the same document position at the top of the viewport. The scrollbar itself is in
+    // device pixels while litehtml lays out in CSS pixels, so convert through the old factor.
+    const qreal oldZoom = impl->zoomFactor();
+    const qreal documentTop = verticalScrollBar()->value() / oldZoom;
+    impl->zoomPercent = next;
+    impl->layout(true);
+    verticalScrollBar()->setValue(qRound(documentTop * impl->zoomFactor()));
+    viewport()->update();
+}
+
+void SuHtmlView::zoomIn()
+{
+    setZoomPercent(impl->zoomPercent + kZoomStepPercent);
+}
+
+void SuHtmlView::zoomOut()
+{
+    setZoomPercent(impl->zoomPercent - kZoomStepPercent);
+}
+
+void SuHtmlView::resetZoom()
+{
+    setZoomPercent(100);
 }
 
 void SuHtmlView::selectAll()
@@ -729,8 +878,9 @@ bool SuHtmlView::setCurrentFindMatch(int index)
     {
         QScrollBar* bar = verticalScrollBar();
         constexpr int margin = 16;
-        const int top = static_cast<int>(std::floor(target.top()));
-        const int bottom = static_cast<int>(std::ceil(target.bottom()));
+        const qreal zoom = impl->zoomFactor();
+        const int top = static_cast<int>(std::floor(target.top() * zoom));
+        const int bottom = static_cast<int>(std::ceil(target.bottom() * zoom));
         if (top < bar->value() + margin)
         {
             bar->setValue(std::max(bar->minimum(), top - margin));
@@ -768,11 +918,18 @@ void SuHtmlView::paintEvent(QPaintEvent* event)
     painter.setRenderHint(QPainter::Antialiasing, true);
     painter.setRenderHint(QPainter::TextAntialiasing, true);
     painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
+    const qreal zoom = impl->zoomFactor();
     const int scrollX = horizontalScrollBar()->value();
     const int scrollY = verticalScrollBar()->value();
-    const litehtml::position clip { event->rect().x(), event->rect().y(), event->rect().width(),
-                                    event->rect().height() };
-    impl->document->draw(reinterpret_cast<litehtml::uint_ptr>(&painter), -scrollX, -scrollY, &clip);
+    const qreal cssScrollX = scrollX / zoom;
+    const qreal cssScrollY = scrollY / zoom;
+    const litehtml::position clip { static_cast<float>(event->rect().x() / zoom),
+                                    static_cast<float>(event->rect().y() / zoom),
+                                    static_cast<float>(event->rect().width() / zoom),
+                                    static_cast<float>(event->rect().height() / zoom) };
+    painter.scale(zoom, zoom);
+    impl->document->draw(reinterpret_cast<litehtml::uint_ptr>(&painter), static_cast<float>(-cssScrollX),
+                         static_cast<float>(-cssScrollY), &clip);
     impl->paintFindHighlights(&painter);
 }
 
@@ -798,9 +955,8 @@ void SuHtmlView::mousePressEvent(QMouseEvent* event)
     }
     setFocus(Qt::MouseFocusReason);
     impl->updateViewport();
-    const QPointF viewPosition = event->position();
-    const QPointF documentPosition { viewPosition.x() + horizontalScrollBar()->value(),
-                                     viewPosition.y() + verticalScrollBar()->value() };
+    const QPointF viewPosition = impl->toView(event->position());
+    const QPointF documentPosition = impl->toDocument(event->position());
     impl->document->on_lbutton_down(static_cast<float>(documentPosition.x()), static_cast<float>(documentPosition.y()),
                                     static_cast<float>(viewPosition.x()), static_cast<float>(viewPosition.y()),
                                     modifierMask(event->modifiers()), [this](const litehtml::position& box)
@@ -818,9 +974,8 @@ void SuHtmlView::mouseMoveEvent(QMouseEvent* event)
         return;
     }
     impl->updateViewport();
-    const QPointF viewPosition = event->position();
-    const QPointF documentPosition { viewPosition.x() + horizontalScrollBar()->value(),
-                                     viewPosition.y() + verticalScrollBar()->value() };
+    const QPointF viewPosition = impl->toView(event->position());
+    const QPointF documentPosition = impl->toDocument(event->position());
     impl->document->on_mouse_over(static_cast<float>(documentPosition.x()), static_cast<float>(documentPosition.y()),
                                   static_cast<float>(viewPosition.x()), static_cast<float>(viewPosition.y()),
                                   modifierMask(event->modifiers()), [this](const litehtml::position& box)
@@ -852,9 +1007,8 @@ void SuHtmlView::mouseReleaseEvent(QMouseEvent* event)
         return;
     }
     impl->updateViewport();
-    const QPointF viewPosition = event->position();
-    const QPointF documentPosition { viewPosition.x() + horizontalScrollBar()->value(),
-                                     viewPosition.y() + verticalScrollBar()->value() };
+    const QPointF viewPosition = impl->toView(event->position());
+    const QPointF documentPosition = impl->toDocument(event->position());
     impl->document->on_lbutton_up(static_cast<float>(documentPosition.x()), static_cast<float>(documentPosition.y()),
                                   static_cast<float>(viewPosition.x()), static_cast<float>(viewPosition.y()),
                                   modifierMask(event->modifiers()), [this](const litehtml::position& box)
@@ -872,9 +1026,8 @@ void SuHtmlView::mouseDoubleClickEvent(QMouseEvent* event)
         return;
     }
     impl->updateViewport();
-    const QPointF viewPosition = event->position();
-    const QPointF documentPosition { viewPosition.x() + horizontalScrollBar()->value(),
-                                     viewPosition.y() + verticalScrollBar()->value() };
+    const QPointF viewPosition = impl->toView(event->position());
+    const QPointF documentPosition = impl->toDocument(event->position());
     impl->document->on_lbutton_double_click(static_cast<float>(documentPosition.x()),
                                             static_cast<float>(documentPosition.y()),
                                             static_cast<float>(viewPosition.x()), static_cast<float>(viewPosition.y()),
@@ -900,6 +1053,28 @@ void SuHtmlView::leaveEvent(QEvent* event)
 
 void SuHtmlView::wheelEvent(QWheelEvent* event)
 {
+    if (event->modifiers().testFlag(Qt::ControlModifier))
+    {
+        int delta = event->angleDelta().y();
+        if (delta == 0)
+        {
+            delta = event->pixelDelta().y();
+        }
+        if (delta != 0)
+        {
+            if (delta > 0)
+            {
+                zoomIn();
+            }
+            else
+            {
+                zoomOut();
+            }
+            event->accept();
+            return;
+        }
+    }
+
     QScrollBar* bar = verticalScrollBar();
     const int angleX = event->angleDelta().x();
     const int angleY = event->angleDelta().y();
@@ -930,13 +1105,13 @@ void SuHtmlView::wheelEvent(QWheelEvent* event)
 
     if (impl->document && (innerDx != 0.0 || innerDy != 0.0))
     {
-        const QPointF viewPosition = event->position();
-        const QPointF documentPosition { viewPosition.x() + horizontalScrollBar()->value(),
-                                         viewPosition.y() + verticalScrollBar()->value() };
+        const QPointF viewPosition = impl->toView(event->position());
+        const QPointF documentPosition = impl->toDocument(event->position());
+        const qreal zoom = impl->zoomFactor();
         const std::vector<litehtml::scroll_values> scrolled = impl->document->on_scroll(
-            static_cast<float>(innerDx), static_cast<float>(innerDy), static_cast<float>(documentPosition.x()),
-            static_cast<float>(documentPosition.y()), static_cast<float>(viewPosition.x()),
-            static_cast<float>(viewPosition.y()));
+            static_cast<float>(innerDx / zoom), static_cast<float>(innerDy / zoom),
+            static_cast<float>(documentPosition.x()), static_cast<float>(documentPosition.y()),
+            static_cast<float>(viewPosition.x()), static_cast<float>(viewPosition.y()));
         if (!scrolled.empty())
         {
             if (!impl->findRanges.isEmpty())
@@ -995,17 +1170,37 @@ void SuHtmlView::keyPressEvent(QKeyEvent* event)
 {
     if (event->matches(QKeySequence::Copy))
     {
-        const QString text = selectedText();
-        if (!text.isEmpty())
-        {
-            QApplication::clipboard()->setText(text);
-        }
+        impl->copyAction->trigger();
         event->accept();
         return;
     }
     if (event->matches(QKeySequence::SelectAll))
     {
-        selectAll();
+        impl->selectAllAction->trigger();
+        event->accept();
+        return;
+    }
+    if (event->matches(QKeySequence::Find))
+    {
+        impl->findAction->trigger();
+        event->accept();
+        return;
+    }
+    if (actionMatchesKey(impl->zoomInAction, event))
+    {
+        impl->zoomInAction->trigger();
+        event->accept();
+        return;
+    }
+    if (actionMatchesKey(impl->zoomOutAction, event))
+    {
+        impl->zoomOutAction->trigger();
+        event->accept();
+        return;
+    }
+    if (actionMatchesKey(impl->zoomResetAction, event))
+    {
+        impl->zoomResetAction->trigger();
         event->accept();
         return;
     }
@@ -1056,21 +1251,53 @@ void SuHtmlView::keyPressEvent(QKeyEvent* event)
 void SuHtmlView::contextMenuEvent(QContextMenuEvent* event)
 {
     QMenu menu { this };
-    QAction* copyAction = menu.addAction(tr("Copy"));
-    copyAction->setEnabled(!selectedText().isEmpty());
-    QAction* selectAllAction = menu.addAction(tr("Select All"));
-    QAction* chosen = menu.exec(event->globalPos());
-    if (chosen == copyAction)
+    menu.setObjectName(QStringLiteral("htmlViewContextMenu"));
+    impl->copyAction->setEnabled(!selectedText().isEmpty());
+    menu.addAction(impl->copyAction);
+    menu.addAction(impl->selectAllAction);
+    menu.addSeparator();
+    menu.addAction(impl->findAction);
+    menu.addSeparator();
+    menu.addAction(impl->zoomInAction);
+    menu.addAction(impl->zoomOutAction);
+    menu.addAction(impl->zoomResetAction);
+    menu.exec(event->globalPos());
+    // The copy action must stay usable for a later Ctrl+C even after a menu was opened with an
+    // empty selection.
+    impl->copyAction->setEnabled(true);
+    event->accept();
+}
+
+bool SuHtmlView::event(QEvent* event)
+{
+    if (event->type() == QEvent::ShortcutOverride)
     {
-        const QString text = selectedText();
-        if (!text.isEmpty())
+        auto* key = static_cast<QKeyEvent*>(event);
+        if (key->matches(QKeySequence::Copy) || key->matches(QKeySequence::SelectAll) ||
+            key->matches(QKeySequence::Find) || actionMatchesKey(impl->zoomInAction, key) ||
+            actionMatchesKey(impl->zoomOutAction, key) || actionMatchesKey(impl->zoomResetAction, key))
         {
-            QApplication::clipboard()->setText(text);
+            // The window-level Edit actions also own these shortcuts. Claim them while the
+            // preview has focus so Ctrl+C/Ctrl+A act on the rendered document, not the source
+            // editor behind it, Ctrl+F opens the preview Find strip, and the preview keeps its
+            // own zoom independent of the editor.
+            event->accept();
+            return true;
         }
     }
-    else if (chosen == selectAllAction)
+    return QAbstractScrollArea::event(event);
+}
+
+void SuHtmlView::changeEvent(QEvent* event)
+{
+    if (event->type() == QEvent::LanguageChange)
     {
-        selectAll();
+        impl->copyAction->setText(tr("Copy"));
+        impl->selectAllAction->setText(tr("Select All"));
+        impl->findAction->setText(tr("Find..."));
+        impl->zoomInAction->setText(tr("Zoom &In"));
+        impl->zoomOutAction->setText(tr("Zoom &Out"));
+        impl->zoomResetAction->setText(tr("&Reset Zoom"));
     }
-    event->accept();
+    QAbstractScrollArea::changeEvent(event);
 }

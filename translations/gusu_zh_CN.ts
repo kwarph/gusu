@@ -4752,6 +4752,27 @@ This version is read-only.</source>
         <source>Select All</source>
         <translation>全选</translation>
     </message>
+    <message>
+        <location filename="../htmlview/SuHtmlView.cpp" line="487"/>
+        <source>Find...</source>
+        <translation>查找...</translation>
+    </message>
+    <message>
+        <location filename="../htmlview/SuHtmlView.cpp" line="549"/>
+        <location line="+727"/>
+        <source>Zoom &amp;In</source>
+        <translation>放大(&amp;I)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Zoom &amp;Out</source>
+        <translation>缩小(&amp;O)</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>&amp;Reset Zoom</source>
+        <translation>重置缩放(&amp;R)</translation>
+    </message>
 </context>
 <context>
     <name>SuIdeWindow</name>

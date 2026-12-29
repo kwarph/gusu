@@ -7,8 +7,10 @@
 #include "SuHtmlView.h"
 #include "SuMarkdownRenderer.h"
 
+#include <QAction>
 #include <QApplication>
 #include <QClipboard>
+#include <QContextMenuEvent>
 #include <QDir>
 #include <QFileInfo>
 #include <QElapsedTimer>
@@ -17,6 +19,8 @@
 #include <QFontMetrics>
 #include <QImage>
 #include <QKeyEvent>
+#include <QKeySequence>
+#include <QMenu>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QRegularExpression>
@@ -27,6 +31,7 @@
 #include <QTextLayout>
 #include <QTextLine>
 #include <QThread>
+#include <QTimer>
 #include <QUrl>
 #include <QWheelEvent>
 
@@ -164,6 +169,127 @@ int main(int argc, char** argv)
     view.clearSelection();
     check(view.selectedText().isEmpty(), QStringLiteral("clearSelection empties the selection"));
 
+    QAction* copyAction = view.findChild<QAction*>(QStringLiteral("htmlViewCopyAction"));
+    QAction* selectAllAction = view.findChild<QAction*>(QStringLiteral("htmlViewSelectAllAction"));
+    QAction* findAction = view.findChild<QAction*>(QStringLiteral("htmlViewFindAction"));
+    QAction* zoomInAction = view.findChild<QAction*>(QStringLiteral("htmlViewZoomInAction"));
+    QAction* zoomOutAction = view.findChild<QAction*>(QStringLiteral("htmlViewZoomOutAction"));
+    QAction* zoomResetAction = view.findChild<QAction*>(QStringLiteral("htmlViewZoomResetAction"));
+    check(copyAction && selectAllAction && findAction && zoomInAction && zoomOutAction && zoomResetAction,
+          QStringLiteral("the preview owns its Copy, Select All, Find and Zoom actions"));
+    check(copyAction && copyAction->shortcut() == QKeySequence(QKeySequence::Copy),
+          QStringLiteral("the preview Copy action carries the Copy shortcut"));
+    check(selectAllAction && selectAllAction->shortcut() == QKeySequence(QKeySequence::SelectAll),
+          QStringLiteral("the preview Select All action carries the Select All shortcut"));
+    check(findAction && findAction->shortcut() == QKeySequence(QKeySequence::Find),
+          QStringLiteral("the preview Find action carries the Find shortcut"));
+    check(zoomInAction &&
+              zoomInAction->shortcuts().contains(QKeySequence { Qt::CTRL | Qt::Key_Plus }) &&
+              zoomInAction->shortcuts().contains(QKeySequence { Qt::CTRL | Qt::Key_Equal }),
+          QStringLiteral("the preview Zoom In action carries both zoom-in shortcuts"));
+    check(zoomOutAction && zoomOutAction->shortcut() == QKeySequence { Qt::CTRL | Qt::Key_Minus },
+          QStringLiteral("the preview Zoom Out action carries the zoom-out shortcut"));
+    check(zoomResetAction && zoomResetAction->shortcut() == QKeySequence { Qt::CTRL | Qt::Key_0 },
+          QStringLiteral("the preview Reset Zoom action carries the reset shortcut"));
+
+    view.setFocus();
+    QKeyEvent selectAllOverride { QEvent::ShortcutOverride, Qt::Key_A, Qt::ControlModifier };
+    selectAllOverride.ignore();
+    QApplication::sendEvent(&view, &selectAllOverride);
+    check(selectAllOverride.isAccepted(),
+          QStringLiteral("Ctrl+A is claimed by the preview instead of the source editor"));
+    QKeyEvent selectAllKey { QEvent::KeyPress, Qt::Key_A, Qt::ControlModifier };
+    QApplication::sendEvent(&view, &selectAllKey);
+    check(view.selectedText().contains(QStringLiteral("中文段落")),
+          QStringLiteral("Ctrl+A selects the rendered preview text"));
+    view.clearSelection();
+
+    bool findRequested = false;
+    QObject::connect(&view, &SuHtmlView::findRequested, &view, [&findRequested]()
+    {
+        findRequested = true;
+    });
+    QKeyEvent findOverride { QEvent::ShortcutOverride, Qt::Key_F, Qt::ControlModifier };
+    findOverride.ignore();
+    QApplication::sendEvent(&view, &findOverride);
+    check(findOverride.isAccepted(), QStringLiteral("Ctrl+F is claimed by the preview"));
+    QKeyEvent findKey { QEvent::KeyPress, Qt::Key_F, Qt::ControlModifier };
+    QApplication::sendEvent(&view, &findKey);
+    check(findRequested, QStringLiteral("Ctrl+F asks the preview to show its Find action"));
+    findRequested = false;
+    if (findAction)
+    {
+        findAction->trigger();
+    }
+    check(findRequested, QStringLiteral("the preview Find action is wired to findRequested"));
+
+    bool menuHasCopy = false;
+    bool menuHasSelectAll = false;
+    bool menuHasFind = false;
+    bool menuHasZoomIn = false;
+    bool menuHasZoomOut = false;
+    bool menuHasZoomReset = false;
+    QTimer::singleShot(50, &view, [&]()
+    {
+        auto* menu = qobject_cast<QMenu*>(QApplication::activePopupWidget());
+        if (!menu)
+        {
+            return;
+        }
+        for (QAction* action : menu->actions())
+        {
+            menuHasCopy = menuHasCopy || action == copyAction;
+            menuHasSelectAll = menuHasSelectAll || action == selectAllAction;
+            menuHasFind = menuHasFind || action == findAction;
+            menuHasZoomIn = menuHasZoomIn || action == zoomInAction;
+            menuHasZoomOut = menuHasZoomOut || action == zoomOutAction;
+            menuHasZoomReset = menuHasZoomReset || action == zoomResetAction;
+        }
+        menu->close();
+    });
+    QContextMenuEvent contextMenu { QContextMenuEvent::Mouse, QPoint(2, 2),
+                                    view.viewport()->mapToGlobal(QPoint(2, 2)) };
+    QApplication::sendEvent(view.viewport(), &contextMenu);
+    check(menuHasCopy && menuHasSelectAll && menuHasFind && menuHasZoomIn && menuHasZoomOut && menuHasZoomReset,
+          QStringLiteral("the preview context menu uses the shared text and zoom actions"));
+
+    view.setZoomPercent(100);
+    QKeyEvent zoomInOverride { QEvent::ShortcutOverride, Qt::Key_Plus, Qt::ControlModifier };
+    zoomInOverride.ignore();
+    QApplication::sendEvent(&view, &zoomInOverride);
+    check(zoomInOverride.isAccepted(), QStringLiteral("Ctrl++ is claimed by the preview"));
+    QKeyEvent zoomInKey { QEvent::KeyPress, Qt::Key_Plus, Qt::ControlModifier };
+    QApplication::sendEvent(&view, &zoomInKey);
+    check(view.zoomPercent() == 110, QStringLiteral("Ctrl++ zooms the preview in"));
+    QKeyEvent zoomOutKey { QEvent::KeyPress, Qt::Key_Minus, Qt::ControlModifier };
+    QApplication::sendEvent(&view, &zoomOutKey);
+    check(view.zoomPercent() == 100, QStringLiteral("Ctrl+- zooms the preview out"));
+    view.setZoomPercent(150);
+    QKeyEvent zoomResetKey { QEvent::KeyPress, Qt::Key_0, Qt::ControlModifier };
+    QApplication::sendEvent(&view, &zoomResetKey);
+    check(view.zoomPercent() == 100, QStringLiteral("Ctrl+0 resets the preview zoom"));
+    QWheelEvent zoomInWheel { QPointF { 20, 20 }, QPointF { 20, 20 }, QPoint { 0, 0 },   QPoint { 0, 120 },
+                              Qt::NoButton,       Qt::ControlModifier, Qt::NoScrollPhase, false };
+    QApplication::sendEvent(view.viewport(), &zoomInWheel);
+    check(view.zoomPercent() == 110, QStringLiteral("Ctrl+wheel zooms the preview in"));
+    QWheelEvent zoomOutWheel { QPointF { 20, 20 }, QPointF { 20, 20 }, QPoint { 0, 0 },   QPoint { 0, -120 },
+                               Qt::NoButton,       Qt::ControlModifier, Qt::NoScrollPhase, false };
+    QApplication::sendEvent(view.viewport(), &zoomOutWheel);
+    check(view.zoomPercent() == 100, QStringLiteral("Ctrl+wheel zooms the preview out"));
+    view.setZoomPercent(1000);
+    check(view.zoomPercent() == 300, QStringLiteral("preview zoom clamps to its maximum"));
+    view.setZoomPercent(1);
+    check(view.zoomPercent() == 50, QStringLiteral("preview zoom clamps to its minimum"));
+    view.setZoomPercent(100);
+
+    view.verticalScrollBar()->setValue(0);
+    const int maximumAtNormalZoom = view.verticalScrollBar()->maximum();
+    view.setZoomPercent(200);
+    QCoreApplication::processEvents();
+    check(view.zoomPercent() == 200 && view.verticalScrollBar()->maximum() > maximumAtNormalZoom,
+          QStringLiteral("preview zoom scales the rendered layout and scroll range"));
+    view.setZoomPercent(100);
+
     const QString plain = view.plainText();
     check(plain.contains(QStringLiteral("中文段落")) && plain.contains(QStringLiteral("目标 Target")),
           QStringLiteral("plainText exposes the rendered document text"));
@@ -198,6 +324,12 @@ int main(int argc, char** argv)
     check(view.scrollToAnchor(QStringLiteral("target")), QStringLiteral("an id anchor is found"));
     QCoreApplication::processEvents();
     check(view.verticalScrollBar()->value() > 0, QStringLiteral("scrollToAnchor scrolls the view"));
+    const int anchorAtNormalZoom = view.verticalScrollBar()->value();
+    view.setZoomPercent(200);
+    check(view.scrollToAnchor(QStringLiteral("target")), QStringLiteral("an id anchor is found at zoom"));
+    check(view.verticalScrollBar()->value() > anchorAtNormalZoom,
+          QStringLiteral("scrollToAnchor scales with preview zoom"));
+    view.setZoomPercent(100);
     view.verticalScrollBar()->setValue(0);
     QCoreApplication::processEvents();
 
@@ -332,6 +464,29 @@ int main(int argc, char** argv)
     });
     check(activated.contains(QStringLiteral("example.com/page")),
           QStringLiteral("clicking an anchor emits linkClicked with the resolved URL"));
+
+    // Hit testing uses the zoomed document geometry: at 200% this point is inside the link in
+    // CSS pixels, while the same device point would be outside it at 100%.
+    SuHtmlView zoomLinkView;
+    zoomLinkView.resize(500, 200);
+    zoomLinkView.show();
+    QString zoomedActivated;
+    QObject::connect(&zoomLinkView, &SuHtmlView::linkClicked, &zoomLinkView, [&zoomedActivated](const QUrl& url)
+    {
+        zoomedActivated = url.toString();
+    });
+    zoomLinkView.setHtml(QStringLiteral("<html><body style=\"margin:0\"><a href=\"https://example.com/zoomed\" "
+                                        "style=\"display:block;width:200px;height:40px\">link</a></body></html>"));
+    QCoreApplication::processEvents();
+    zoomLinkView.setZoomPercent(200);
+    QCoreApplication::processEvents();
+    clickAt(zoomLinkView.viewport(), QPointF { 220, 60 });
+    waitFor([&zoomedActivated]()
+    {
+        return !zoomedActivated.isEmpty();
+    });
+    check(zoomedActivated.contains(QStringLiteral("example.com/zoomed")),
+          QStringLiteral("clicking a zoomed link uses the scaled hit-test geometry"));
 
     // Whole-word search is evaluated on the rendered text index.
     SuHtmlView wordView;

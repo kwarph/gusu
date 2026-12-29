@@ -108,6 +108,13 @@ SuMarkdownEditor::SuMarkdownEditor(QWidget* parent) :
         mPreviewFind = new SuMarkdownPreviewFind { mPreview, mPreviewFindBar, this };
         connect(mPreview, &SuHtmlView::linkClicked, this, &SuMarkdownEditor::handlePreviewLink);
         connect(mPreview, &SuHtmlView::imageClicked, this, &SuMarkdownEditor::showPreviewImage);
+        connect(mPreview, &SuHtmlView::findRequested, this, [this]()
+        {
+            if (mPreviewFind)
+            {
+                mPreviewFind->showFind();
+            }
+        });
         mSplitter->addWidget(mPreviewPane);
         mSplitter->setStretchFactor(0, 1);
         mSplitter->setStretchFactor(1, 1);
