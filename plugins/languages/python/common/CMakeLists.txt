@@ -4,6 +4,8 @@ set(TARGET gusuPythonCommon)
 
 add_library(${TARGET} STATIC
     SuPythonInterpreterScanner.h SuPythonInterpreterScanner.cpp
+    SuPythonExecution.h SuPythonExecution.cpp
+    SuPythonRunConfiguration.h SuPythonRunConfiguration.cpp
     SuPythonTool.h SuPythonTool.cpp
 )
 

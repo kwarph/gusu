@@ -4,15 +4,23 @@
 // The Python IDE profile: its window opens the Python perspective/project view and a .py file
 // opens in the Python editor.
 
+#include "SuBuildActionIds.h"
+#include "SuConsoleTypes.h"
 #include "SuEditorService.h"
+#include "SuIdeWindowActionIds.h"
 #include "SuProject.h"
 #include "SuProjectCreator.h"
+#include "SuProjectFilters.h"
 #include "SuProjectManager.h"
+#include "SuProjectProxyModel.h"
 #include "SuProjectView.h"
 #include "SuPythonPerspectiveTypes.h"
+#include "SuPythonRunConfiguration.h"
 #include "SuPythonViewTypes.h"
 #include "SuPythonWindowTypes.h"
 #include "SuServices.h"
+#include "SuRunActionIds.h"
+#include "SuRunViewTypes.h"
 #include "SuTextEditor.h"
 #include "SuTypeHierarchyTypes.h"
 #include "SuWindow.h"
@@ -21,15 +29,22 @@
 #include "TestPluginPaths.h"
 
 #include <QApplication>
+#include <QAction>
+#include <QComboBox>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QMenu>
+#include <QPoint>
 #include <QTemporaryDir>
 #include <QTextStream>
+#include <QToolBar>
+#include <QTreeWidget>
 
 #include <QcwPluginLoader.h>
 #include <QcwPluginManager.h>
 #include <QcwTabFolder.h>
+#include <QcwView.h>
 #include <QcwViewCreator.h>
 
 #include <memory>
@@ -90,6 +105,7 @@ int main(int argc, char** argv)
     check(load(QStringLiteral("gsrunconsole")), QStringLiteral("the Run console loads"));
     check(load(QStringLiteral("gsexecutablesview")), QStringLiteral("the Executables view loads"));
     check(load(QStringLiteral("gspythonperspective")), QStringLiteral("the Python perspective loads"));
+    check(load(QStringLiteral("gspythonrun")), QStringLiteral("the Python run-configurations view loads"));
     check(load(QStringLiteral("gspythonprojectview")), QStringLiteral("the Python project view loads"));
     check(load(QStringLiteral("gspythonwindow")), QStringLiteral("the Python window loads"));
     check(SuServices::startEager(&error), QStringLiteral("services start: %1").arg(error));
@@ -115,6 +131,24 @@ int main(int argc, char** argv)
           QStringLiteral("the Python perspective installs the Python project view"));
     check(window->viewOfType(QString(SuTypeHierarchyTypes::View)) != nullptr,
           QStringLiteral("the Python perspective installs the Type Hierarchy view"));
+    check(window->menu(QString(SuIdeWindowActionIds::BuildMenu)) == nullptr,
+          QStringLiteral("the Python window has no Build menu"));
+    check(window->commandAction(QString(SuBuildActionIds::Build)) == nullptr,
+          QStringLiteral("the Python window registers no Build command"));
+    check(window->viewOfType(QString(SuRunViewTypes::Executables)) == nullptr,
+          QStringLiteral("the Python perspective does not install Executables"));
+    check(window->viewOfType(QString(SuPythonViewTypes::RunConfigurations)) != nullptr,
+          QStringLiteral("the Python perspective installs the Run Configurations view"));
+    check(window->viewOfType(QString(SuConsoleTypes::BuildConsole)) == nullptr,
+          QStringLiteral("the Python perspective does not install the Build console"));
+    QAction* runAction = window->commandAction(QString(SuRunActionIds::Run));
+    check(runAction && runAction->text().contains(QStringLiteral("Run Current")) &&
+              runAction->text().contains(QStringLiteral("File")),
+          QStringLiteral("the Python Run command names the current file"));
+    check(window->commandAction(QString(SuRunActionIds::DebugCurrentFile)) != nullptr,
+          QStringLiteral("the Python window registers Debug Current File"));
+    check(window->commandAction(QString(SuRunActionIds::RunConfigurations)) != nullptr,
+          QStringLiteral("the Python window registers Run Configurations"));
 
     SuProjectCreator* projectCreator = nullptr;
     for (QcwPlugin* plugin : QcwPluginManager::instance()->getPluginsByCategory(QStringLiteral("Project")))
@@ -140,6 +174,57 @@ int main(int argc, char** argv)
             QCoreApplication::processEvents();
             check(window->windowTitle() == QStringLiteral("pyapp - Gusu Python IDE"),
                   QStringLiteral("the title names the current project"));
+
+            auto* selector = window->findChild<QComboBox*>(QStringLiteral("pythonInterpreterSelector"));
+            check(selector != nullptr && selector->isEnabled() && selector->count() > 0,
+                  QStringLiteral("the status bar exposes the project interpreter selector"));
+
+            auto* projectView =
+                qobject_cast<SuProjectView*>(window->viewOfType(QString(SuPythonViewTypes::ProjectView)));
+            auto* proxy = projectView ? projectView->findChild<SuProjectProxyModel*>() : nullptr;
+            SuProjectFilterState* filters = proxy ? proxy->filterState() : nullptr;
+            check(filters && filters->isEnabled(QStringLiteral("pythonCaches")),
+                  QStringLiteral("the Python project view enables the Python cache filter by default"));
+            check(filters &&
+                      filters->matchesPath(QStringLiteral("pkg/__pycache__"), QStringLiteral("__pycache__"), false) &&
+                      filters->matchesPath(QStringLiteral("pkg/main.pyc"), QStringLiteral("main.pyc"), true) &&
+                      filters->matchesPath(QStringLiteral(".venv"), QStringLiteral(".venv"), false),
+                  QStringLiteral("Python bytecode caches and virtual environments are hidden"));
+
+            SuPythonRunConfiguration savedRun;
+            savedRun.name = QStringLiteral("Menu run");
+            savedRun.scriptPath = project->location() + QStringLiteral("/main.py");
+            check(SuPythonRunConfigurationStore::put(project, &savedRun),
+                  QStringLiteral("a saved run configuration is stored in the project"));
+            if (QMenu* runMenu = window->menu(QString(SuIdeWindowActionIds::RunMenu)))
+            {
+                runMenu->popup(QPoint(0, 0));
+                QCoreApplication::processEvents();
+                bool listed = false;
+                for (QAction* action : runMenu->actions())
+                {
+                    listed = listed || action->text().contains(QStringLiteral("Menu run"));
+                }
+                check(listed, QStringLiteral("the Run menu lists the saved configuration"));
+                runMenu->hide();
+            }
+
+            auto* runViewCreator =
+                QcwPluginManager::instance()->getPluginT<QcwViewCreator>(QString(SuPythonViewTypes::RunConfigurations));
+            std::unique_ptr<QcwView> runView { runViewCreator ? runViewCreator->create(nullptr, true) : nullptr };
+            check(runView != nullptr, QStringLiteral("the Run Configurations view can be created"));
+            if (runView)
+            {
+                runView->show();
+                QCoreApplication::processEvents();
+                auto* tree = runView->findChild<QTreeWidget*>(QStringLiteral("pythonRunConfigurationsTree"));
+                auto* toolBar = runView->findChild<QToolBar*>(QStringLiteral("pythonRunConfigurationsToolBar"));
+                check(tree && tree->topLevelItemCount() == 1 &&
+                          tree->topLevelItem(0)->text(0) == QStringLiteral("Menu run"),
+                      QStringLiteral("the Run Configurations view lists the active project's configurations"));
+                check(toolBar && toolBar->actions().size() >= 7,
+                      QStringLiteral("the Run Configurations view offers its run, debug and edit actions"));
+            }
         }
     }
 
@@ -153,6 +238,9 @@ int main(int argc, char** argv)
     {
         check(QString::fromLatin1(textEditor->metaObject()->className()) == QStringLiteral("SuPythonEditor"),
               QStringLiteral("the .py file opens in SuPythonEditor"));
+        auto* runToolBar = textEditor->findChild<QToolBar*>(QStringLiteral("pythonEditorRunToolBar"));
+        check(runToolBar && runToolBar->actions().size() == 2,
+              QStringLiteral("the Python editor offers Run and Debug Current File"));
     }
 
     return failures == 0 ? 0 : 1;

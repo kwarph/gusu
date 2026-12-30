@@ -13,6 +13,7 @@ QT_BEGIN_NAMESPACE
 
 class QAction;
 class QMenu;
+class QToolBar;
 class QcwCommandHandler;
 class SuHighlighter;
 class SuLspEditorSupport;
@@ -40,6 +41,9 @@ public:
 
     QHash<QString, QcwCommandHandler*> commandHandlers() const override;
 
+    /// The Run/Debug Current File toolbar shown at the top right of an editor tab.
+    QToolBar* topRightToolBar() const override;
+
     /**
      * @brief Sets the document whose language context this editor inherits.
      * @details The editor service passes the navigation source as the creator's second
@@ -47,6 +51,9 @@ public:
      * language support opens the document.
      */
     void setLanguageContextPath(const QString& path);
+
+    /// Runs or debugs the editor's file through the project's selected interpreter.
+    bool runCurrentFile(bool debug = false);
 
 protected:
     void documentOpened(const QString& path) override;
@@ -87,6 +94,9 @@ private:
     QAction* mRenameAction { nullptr };
     QAction* mCodeActionsAction { nullptr };
     QAction* mFormatAction { nullptr };
+    QAction* mRunAction { nullptr };
+    QAction* mDebugAction { nullptr };
+    QToolBar* mRunToolBar { nullptr };
 };
 
 QT_END_NAMESPACE

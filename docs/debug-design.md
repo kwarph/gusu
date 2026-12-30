@@ -160,6 +160,7 @@ process is running.
 enum class Mode { Launch, Attach };
 Mode mode;
 QString program;
+QString moduleName;    // interpreted languages: DAP launch's `module` field (debugpy)
 QStringList arguments;
 QString workingDirectory;
 QMap<QString, QString> environment;
@@ -173,13 +174,17 @@ QString adapterProgram; // direct DAP adapter (wins over the debugger store)
 QStringList adapterArguments;
 ```
 
-DAP `launch` arguments map directly to `program`, `args`, `cwd`, `env`, `stopOnEntry` and
-(when set) `python`;
+DAP `launch` arguments map directly to `program` (or `module` when `moduleName` is set),
+`args`, `cwd`, `env`, `stopOnEntry` and (when set) `python`;
 `attach` sends both `pid` and `processId`. DAP does not standardize attach arguments, and
 GDB's DAP (also `cdt-gdb-adapter`) rejects a request that only carries VS Code's `processId`
 (`attach requires either 'pid', 'target', or 'coreFile'`), so the client sends both and each
 adapter ignores the key it does not know. Environment is merged over the adapter process
 environment by the adapter, not by a shell. No command string is ever passed through `/bin/sh`.
+
+The Python product builds these requests from `SuPythonRunConfiguration` (see
+`docs/run-design.md` §5.11): scripts use `program`, modules use `moduleName`, and both set the
+interpreter and the direct `debugpy.adapter` command. Relaunch accepts either form.
 
 `stopAtMain` is a DAP function breakpoint (`setFunctionBreakpoints` with `main`) sent before
 `configurationDone`, not `stopOnEntry`. A normal launch therefore stops on the first line of

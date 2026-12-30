@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Cheng Lei <kwarph@users.noreply.github.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Python project/profile plugins: creator skeleton, page filtering, interpreter toolchain and
-// script artifacts.
+// Python project/profile plugins: creator skeleton, page filtering, interpreter toolchain,
+// internal script artifacts and the removal of the build-configuration pages.
 
 #include "SuBuildSystem.h"
 #include "SuProject.h"
@@ -70,9 +70,10 @@ int main(int argc, char** argv)
     check(loadGusuTestPlugin(QStringLiteral("gspythonanalyzer")),
           QStringLiteral("Python language service plugin loads"));
     check(loadGusuTestPlugin(QStringLiteral("gscppcmakebuild")), QStringLiteral("CMake build-system plugin loads"));
-    check(preferencesManager->getPage(QStringLiteral("python/build/systems/python")) != nullptr &&
-              preferencesManager->getPage(QStringLiteral("python/toolchains")) != nullptr,
-          QStringLiteral("the Python plugins register their pages"));
+    check(preferencesManager->getPage(QStringLiteral("python/toolchains")) != nullptr,
+          QStringLiteral("the Python plugins register the Interpreter page"));
+    check(preferencesManager->getPage(QStringLiteral("python/build/systems/python")) == nullptr,
+          QStringLiteral("Python contributes no build-configuration preference page"));
     if (auto* page = preferencesManager->getPage(QStringLiteral("python/toolchains")))
     {
         check(page->findChild<QTreeWidget*>(QStringLiteral("pythonInterpreterTree")) != nullptr,
@@ -129,18 +130,12 @@ int main(int argc, char** argv)
               QStringLiteral("main.py is generated"));
 
         QMap<QString, QcwPreferencesPage*> pages = SuProjectPreferences::createPages(project);
-        check(pages.contains(QStringLiteral("python/build/systems/python")),
-              QStringLiteral("the Python project gets the Python build page"));
-        check(pages.contains(QStringLiteral("python/build/systems/python/steps")),
-              QStringLiteral("the Python project gets the Build Steps page"));
+        check(!pages.contains(QStringLiteral("python/build/systems/python")) &&
+                  !pages.contains(QStringLiteral("python/build/systems/python/steps")),
+              QStringLiteral("the Python project exposes no Build/Debug/Release pages"));
         check(!pages.contains(QStringLiteral("cpp/build/systems/cmake")) &&
                   !pages.contains(QStringLiteral("rust/build/systems/cargo")),
               QStringLiteral("the Python project does not get C++/Rust pages"));
-        if (auto* page = pages.value(QStringLiteral("python/build/systems/python")))
-        {
-            check(page->findChild<QComboBox*>(QStringLiteral("buildOption_build_python_defaultToolchain")) != nullptr,
-                  QStringLiteral("the Python page selects an interpreter"));
-        }
         qDeleteAll(pages);
     }
 

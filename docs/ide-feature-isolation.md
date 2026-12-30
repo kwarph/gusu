@@ -163,6 +163,16 @@ The same rule applies to command IDs:
 - `core/contracts/`: commands that every IDE profile genuinely shares;
 - `plugins/contracts/`: language- or IDE-specific command, perspective and view-type IDs.
 
+`SuIdeWindow` takes the Build UI capability as a constructor argument. C++ and Rust pass the
+default (`true`); the Python profile passes `false`, so it creates no Build menu, build
+configuration combo, Build Settings command or Refresh Executables entry and keeps the Build
+service internal. The primary Run action is a protected virtual policy
+(`runActionLabel()`, `canRunDefault()`, `runDefault()`): Python labels it
+**Run Current File** and runs the active editor, while compiled products keep the
+build-then-run artifact path. Python-specific commands and views stay in `gusupython`; the
+language plugin does not claim the window's `Run` command, so opening a `.py` file in the
+C/C++/Rust products does not change their Run behavior.
+
 ## 8. Projects and workspaces
 
 - Each product uses its own application identity (`gusu_cpp`, `gusu_rust`, `gusu_python`). This keeps

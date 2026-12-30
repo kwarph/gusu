@@ -47,6 +47,10 @@ QString endedSessionLabel(const SuDebugLaunchRequest& request)
     {
         return QFileInfo { request.program }.fileName();
     }
+    if (!request.moduleName.isEmpty())
+    {
+        return request.moduleName;
+    }
     return {};
 }
 
@@ -60,6 +64,10 @@ QString endedSessionDetails(const SuDebugLaunchRequest& request)
     else if (!request.program.isEmpty())
     {
         lines.append(SuDebugView::tr("Program: %1").arg(request.program));
+    }
+    else if (!request.moduleName.isEmpty())
+    {
+        lines.append(SuDebugView::tr("Module: %1").arg(request.moduleName));
     }
     if (!request.arguments.isEmpty())
     {
@@ -409,7 +417,8 @@ void SuDebugViewPrivate::updateActions()
 {
     const bool active = service && service->isActive();
     const bool stopped = active && session && session->isStopped();
-    const bool hasConfiguration = service && !service->lastRequest().program.trimmed().isEmpty();
+    const bool hasConfiguration = service && (!service->lastRequest().program.trimmed().isEmpty() ||
+                                              !service->lastRequest().moduleName.trimmed().isEmpty());
 
     relaunchAction->setEnabled(hasConfiguration && !starting);
     stopAction->setEnabled(active || starting);
@@ -428,8 +437,8 @@ void SuDebugViewPrivate::updateStatus()
     if (starting)
     {
         statusLabel->setText(SuDebugView::tr("Starting debugger..."));
-        statusLabel->setToolTip(SuDebugView::tr(
-            "Waiting for the debug adapter to initialize. LLDB may load symbols for a few seconds before the first stop."));
+        statusLabel->setToolTip(SuDebugView::tr("Waiting for the debug adapter to initialize. LLDB may load symbols "
+                                                "for a few seconds before the first stop."));
         return;
     }
     if (!service || !service->isActive())

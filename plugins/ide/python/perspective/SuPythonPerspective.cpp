@@ -4,7 +4,6 @@
 #include "SuPythonPerspective.h"
 
 #include "SuPythonViewTypes.h"
-#include "SuConsoleTypes.h"
 #include "SuOutlineTypes.h"
 #include "SuProblemsTypes.h"
 #include "SuProcessViewTypes.h"
@@ -43,14 +42,15 @@ void SuPythonPerspective::createInitialLayout()
     {
         leftFolder->addTab(view, view->windowTitle(), icon);
 
-        // The Executables pane is a separate view in its own splitter folder below the
-        // ProjectView, not a second tab of the project folder.
-        if (auto* executablesFolder = createNamedFolder(SuNamedFolders::LeftBottom, leftFolder, qcw::BottomDockArea))
+        // Saved Python run configurations are a separate view in their own splitter folder
+        // below the ProjectView, not a second tab of the project folder. Python has no
+        // Debug/Release executables list.
+        if (auto* runsFolder = createNamedFolder(SuNamedFolders::LeftBottom, leftFolder, qcw::BottomDockArea))
         {
-            const auto [executablesView, executablesIcon] = getOrCreateView(QString(SuRunViewTypes::Executables));
-            if (executablesView)
+            const auto [runsView, runsIcon] = getOrCreateView(QString(SuPythonViewTypes::RunConfigurations));
+            if (runsView)
             {
-                executablesFolder->addTab(executablesView, executablesView->windowTitle(), executablesIcon);
+                runsFolder->addTab(runsView, runsView->windowTitle(), runsIcon);
             }
         }
     }
@@ -112,15 +112,6 @@ void SuPythonPerspective::createInitialLayout()
         }
     }
 
-    const auto [consoleView, consoleIcon] = getOrCreateView(QString(SuConsoleTypes::BuildConsole));
-    if (consoleView)
-    {
-        if (auto* bottomFolder = getFolder(SuNamedFolders::Bottom))
-        {
-            bottomFolder->addTab(consoleView, consoleView->windowTitle(), consoleIcon);
-        }
-    }
-
     const auto [vcsConsoleView, vcsConsoleIcon] = getOrCreateView(QString(SuVcsViewTypes::Console));
     if (vcsConsoleView)
     {
@@ -167,8 +158,9 @@ void SuPythonPerspective::applyInitialSizes()
     constexpr int SideWidth = 360;
     constexpr int BottomHeight = 300;
 
-    // Left column: ProjectView above Executables, 2:1. The folder minimum keeps the column at
-    // 360 px; QcwTabFolder only raises that minimum from the tab bar and never lowers a host's.
+    // Left column: ProjectView above saved run configurations, 2:1. The folder minimum keeps
+    // the column at 360 px; QcwTabFolder only raises that minimum from the tab bar and never
+    // lowers a host's.
     if (auto* leftFolder = getFolder(SuNamedFolders::Left))
     {
         auto* leftColumn = container->parentSplitter(leftFolder);

@@ -97,7 +97,11 @@ cmake --build build/release
 - [ ] Exercise the non-language editors (Markdown, XML, HTML, CSS, Shell, JSON, YAML, SQL, TOML)
   and confirm their documented limitations.
 - [ ] Start `gusu_rust`, create a Cargo project, edit, build and debug it.
-- [ ] Start `gusu_python`, create a Python project, select an interpreter, edit and run/debug a script.
+- [ ] Start `gusu_python`, create a Python project, select an interpreter in the status bar, edit
+  and run/debug the current file; save a script and module run configuration and run/debug both
+  from the Run Configurations view. Confirm there is no Build menu, configuration selector,
+  Debug/Release page, Executables view or Build console, and that `__pycache__`/`.venv` are
+  hidden by default in the Project view.
 - [ ] Check **Help > User Manual**, **Help > About** and **Help > About Plugins** in both products;
   the About dialog shows the version, Qt, platform and loaded plugins.
 - [ ] Check that each extracted release package works without the build tree and without a

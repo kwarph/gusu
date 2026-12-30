@@ -41,8 +41,9 @@ language changes. A modal dialog picks up the new language the next time it is o
 - **Rust > Build & Run > Build Systems** configures Cargo; **Rust > Build & Run > Debugger**
   configures lldb-dap.
 - **Python > Interpreter** discovers System, Virtualenv, Conda, Pipenv, Poetry, uv and Hatch
-  interpreters and lets you add an interpreter path manually; **Python > Build Systems > Python**
-  selects the project interpreter and has no compile phase.
+  interpreters and lets you add an interpreter path manually. The project interpreter is chosen
+  in the Python status-bar selector; Python has no Build Systems page, build configuration or
+  Debug/Release choice.
 
 Project-level pages repeat the build and debugger settings that can vary by project. The
 machine-level toolchain and debugger lists are shared; a project selects one entry from them.

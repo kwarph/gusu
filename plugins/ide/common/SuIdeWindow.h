@@ -43,7 +43,28 @@ class SuIdeWindow : public SuWindow
 public:
     explicit SuIdeWindow(QWidget* parent = nullptr);
 
+    /**
+     * @brief The current editor, or the last editor that was current while it still exists.
+     * @details Product profiles use this for actions that target "the current file" even while a
+     *          non-editor view (for example a run-configuration list or the project tree) has
+     *          focus. A destroyed editor is cleared by the window's destroyed connection.
+     */
+    SuEditor* activeEditor() const;
+
+signals:
+    /// The project chosen by the current view or project-tree selection changed. A profile
+    /// updates project-scoped controls (interpreter selector, run configurations) from this.
+    void activeProjectChanged(const QString& projectName);
+
 protected:
+    /**
+     * @brief Builds a profile window with or without the Build menu and its toolbar controls.
+     * @details A product without a build phase (Python today, other interpreted languages later)
+     *          passes @c false and omits the entire Build surface; the Build service can still
+     *          exist internally for language services that consult it.
+     */
+    SuIdeWindow(bool enableBuildUi, QWidget* parent);
+
     void postSetupUi() override;
     void retranslateUi() override;
 
@@ -55,6 +76,23 @@ protected:
 
     /// Page group the Build Settings dialog lists (for example `cpp/build/systems/`).
     virtual QString buildSettingsPagePrefix() const = 0;
+
+    /// Whether this product exposes the Build menu, toolbar group and settings.
+    bool buildUiEnabled() const;
+
+    /// Label of the Run menu's primary action. A product that runs a source file can override it.
+    virtual QString runActionLabel() const;
+
+    /// Whether the primary Run action has a target. Python checks for an active editor; the
+    /// default requires an active project.
+    virtual bool canRunDefault() const;
+
+    /**
+     * @brief Runs the primary Run action.
+     * @details The default builds the active project and runs its first executable artifact.
+     *          A product without build artifacts overrides this to run the current source file.
+     */
+    virtual void runDefault();
 
     /// Title used for a fresh window; the application display name by default.
     virtual QString windowTitleText() const;
@@ -89,7 +127,6 @@ private:
     void registerRunCommands();
     void attachRunService();
     void updateRunActions();
-    void runDefault();
     void startDefaultRun(const SuBuildArtifact& artifact);
     SuBuildGate* launchGate();
     void stopRuns();
@@ -99,6 +136,8 @@ private:
     void showDebugPerspective();
 
     bool mRetranslating { false };
+    bool mBuildUiEnabled { true };
+    QString mLastActiveProjectName;
     QToolBar* mMainToolBar { nullptr };
     QToolButton* mNewMenuButton { nullptr };
     QToolButton* mRecentMenuButton { nullptr };

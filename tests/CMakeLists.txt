@@ -195,15 +195,30 @@ target_compile_definitions(gusu_python_editor_plugin_test PRIVATE
     GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
 add_dependencies(gusu_python_editor_plugin_test gspythoneditor gsgenericeditor gseditorservice)
 gusu_add_test(gusu_python_window_test gusu_python_window_test.cpp)
-target_link_libraries(gusu_python_window_test PRIVATE QCW::qcw gusuplugincontracts)
+target_link_libraries(gusu_python_window_test PRIVATE QCW::qcw gusuplugincontracts gusuPythonCommon)
 target_compile_definitions(gusu_python_window_test PRIVATE
     GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
     GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations")
 add_dependencies(gusu_python_window_test
     gsgenericeditor gseditorservice gspythoneditor gspythonproject gspythonbuild gspythontoolchain
     gsoutline gsproblemsview gssearchresultsview gsvcschangesview gsvcshistoryview gsbuildconsole
-    gsrunconsole gsexecutablesview gsbuildservice gspythonperspective gspythonprojectview gspythonwindow
+    gsrunconsole gsexecutablesview gsbuildservice gspythonperspective gspythonrun gspythonprojectview gspythonwindow
     gstypehierarchyview)
+gusu_add_test(gusu_python_run_config_test gusu_python_run_config_test.cpp TestProjectCreator.h
+    ${CMAKE_SOURCE_DIR}/plugins/ide/python/run/SuPythonRunConfigurationDialog.cpp)
+target_include_directories(gusu_python_run_config_test PRIVATE
+    ${CMAKE_SOURCE_DIR}/plugins/ide/python/run
+)
+target_link_libraries(gusu_python_run_config_test PRIVATE
+    QCW::qcw
+    gusuplugincontracts
+    gusuPythonCommon
+)
+target_compile_definitions(gusu_python_run_config_test PRIVATE
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
+)
+set_target_properties(gusu_python_run_config_test PROPERTIES AUTOMOC ON)
+add_dependencies(gusu_python_run_config_test gsrunservice)
 gusu_add_test(gusu_build_preferences_test gusu_build_preferences_test.cpp TestProjectCreator.h FakeBuildSystem.h)
 set_target_properties(gusu_build_preferences_test PROPERTIES AUTOMOC ON)
 gusu_add_test(gusu_build_steps_page_test gusu_build_steps_page_test.cpp TestProjectCreator.h)

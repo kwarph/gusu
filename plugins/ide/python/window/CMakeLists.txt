@@ -16,6 +16,7 @@ target_link_libraries(${TARGET} PRIVATE
     QCWDOCK::qcwdocking
     gusucore
     gusuplugincontracts
+    gusuPythonCommon
     gusuidewindow
     Qt6::Widgets
 )

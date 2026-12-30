@@ -15,6 +15,7 @@ constexpr QLatin1String DotFoldersId { "dotFolders" };
 constexpr QLatin1String DotFilesId { "dotFiles" };
 constexpr QLatin1String BuildOutputId { "buildOutput" };
 constexpr QLatin1String CompiledArtifactsId { "compiledArtifacts" };
+constexpr QLatin1String PythonCachesId { "pythonCaches" };
 
 /// Case-insensitive whole-name wildcard match (`*` any sequence, `?` one character); the
 /// generic fallback when a pattern cannot be reduced to a prefix/suffix/contains test.
@@ -114,6 +115,15 @@ QList<SuProjectFilterItem> SuProjectFilterState::items()
                  QStringLiteral("*.exe"), QStringLiteral("*.pdb"), QStringLiteral("*.ilk"), QStringLiteral("*.gch"),
                  QStringLiteral("*.pch") },
                SuProjectFilterTarget::Files,
+               false },
+             { PythonCachesId,
+               tr("Python caches and environments"),
+               tr("Python bytecode caches and virtual environments, such as __pycache__, *.pyc, "
+                  ".venv and .pytest_cache."),
+               { QStringLiteral("__pycache__"), QStringLiteral("*.pyc"), QStringLiteral("*.pyo"),
+                 QStringLiteral(".venv"), QStringLiteral("venv"), QStringLiteral(".mypy_cache"),
+                 QStringLiteral(".ruff_cache"), QStringLiteral(".pytest_cache") },
+               SuProjectFilterTarget::Both,
                false } };
 }
 

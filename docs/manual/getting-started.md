@@ -106,13 +106,15 @@ not installed.
 4. The project appears in the **Project** view. Double-click a file (or select it and press
    Enter) to open it.
 5. Use **Edit > Find**, the editor Find bar, or **Search** views to inspect the project.
-6. Use **Build**, **Run** and **Debug** from the menus or the main toolbar once a configuration
-   is selected.
+6. For C/C++ and Rust, use **Build**, **Run** and **Debug** from the menus or the main toolbar
+   once a configuration is selected. For Python, choose the project interpreter in the status
+   bar and use **Run Current File** / **Debug Current File** from the editor or the Run menu.
 
 The Project view's **Link with Editor** mode (toolbar toggle, on by default) expands and selects
 the active editor's file. The view's filter bar and **Project Filters...** can hide dotfiles,
-build output, compiled artifacts or custom glob patterns; all built-in filters are off by
-default.
+build output, compiled artifacts, Python caches/environments or custom glob patterns. Built-in
+filters start off in the C/C++ and Rust views; the Python view starts with Python caches and
+environments hidden.
 
 ## Where to go next
 
@@ -120,7 +122,7 @@ default.
   Outline: see [Editors](editors.md).
 - Open a Rust project and use rust-analyzer completion, navigation, automatic imports and
   Outline: see [Editors](editors.md).
-- Open a Python project, select an interpreter and run/debug a script with the selected
-  basedpyright/pyright-compatible language server and debugpy: see [Editors](editors.md).
+- Open a Python project, choose its interpreter in the status bar and run/debug the current file
+  or a saved run configuration: see [Build, run and debug](build-run-debug.md#python-projects).
 - Configure toolchains, compilers and debuggers under **Preferences**: see
   [Preferences and key bindings](preferences-keybindings.md).

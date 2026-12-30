@@ -140,7 +140,8 @@ bool SuDebugServiceImpl::startSession(QWidget* origin, const SuDebugLaunchReques
         reportError(tr("A debug session is already active."));
         return false;
     }
-    if (request.mode == SuDebugLaunchRequest::Mode::Launch && request.program.trimmed().isEmpty())
+    if (request.mode == SuDebugLaunchRequest::Mode::Launch && request.program.trimmed().isEmpty() &&
+        request.moduleName.trimmed().isEmpty())
     {
         reportError(tr("The program to debug is empty."));
         return false;
@@ -347,7 +348,8 @@ SuDebugLaunchRequest SuDebugServiceImpl::lastRequest() const
 
 bool SuDebugServiceImpl::relaunch(QWidget* origin)
 {
-    if (mLastRequest.mode != SuDebugLaunchRequest::Mode::Launch || mLastRequest.program.trimmed().isEmpty())
+    if (mLastRequest.mode != SuDebugLaunchRequest::Mode::Launch ||
+        (mLastRequest.program.trimmed().isEmpty() && mLastRequest.moduleName.trimmed().isEmpty()))
     {
         reportError(tr("There is no previous launch configuration to relaunch."));
         return false;

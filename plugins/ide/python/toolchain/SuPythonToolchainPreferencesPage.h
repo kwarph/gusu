@@ -20,9 +20,9 @@ class QTreeWidget;
  * @brief Python's "Interpreters" page, following PyCharm's environment model.
  *
  * @details Lists System, Virtualenv, Conda, Pipenv, Poetry, uv and Hatch interpreters. The list
- * is machine-wide in `gusu/toolchain/python/interpreters`; the project's Python Build page
- * selects one. The first version discovers and probes environments; creating environments and
- * package management are later phases.
+ * is machine-wide in `gusu/toolchain/python/interpreters`; each project selects one in the
+ * Python profile's status bar. The first version discovers and probes environments; creating
+ * environments and package management are later phases.
  */
 class SuPythonToolchainPreferencesPage : public SuPreferencesPage
 {

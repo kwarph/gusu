@@ -30,9 +30,10 @@ Supported project families are:
 - Cargo (Rust);
 - Python (`pyproject.toml`, `requirements.txt` or existing Python files).
 
-Each family has its own build-system preferences and project-level settings. For example, a
-CMake project can choose a generator, compiler toolchain and build directory; a Cargo project
-uses the selected Rust toolchain and Cargo profile.
+Each compiled family has its own build-system preferences and project-level settings. For
+example, a CMake project can choose a generator, compiler toolchain and build directory; a
+Cargo project uses the selected Rust toolchain and Cargo profile. A Python project chooses its
+interpreter in the status bar and exposes no build-configuration settings.
 
 ## The Project view
 
@@ -48,12 +49,15 @@ built-in filters are:
 - dot files (`.gitignore`, `.clang-format`, `.clangd`, and similar files);
 - build output under a project root;
 - compiled artifacts;
+- Python caches and environments (`__pycache__`, `*.pyc`, `*.pyo`, `.venv`, `venv`,
+  `.mypy_cache`, `.ruff_cache`, `.pytest_cache`);
 - custom glob patterns.
 
-All built-in filters start **off**. The filter state is per Project view, so two views in the
-same window can show different trees. A case-insensitive custom glob such as `*.log` hides
-matching files; a single leading or trailing `*` and `?` are supported without expensive
-regular-expression matching.
+All built-in filters start **off** in the C/C++ and Rust project views; the Python project view
+enables **Python caches and environments** by default. The filter state is per Project view, so
+two views in the same window can show different trees. A case-insensitive custom glob such as
+`*.log` hides matching files; a single leading or trailing `*` and `?` are supported without
+expensive regular-expression matching.
 
 ## Project actions
 

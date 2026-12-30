@@ -58,9 +58,6 @@ void registerGusuPreferenceCategories()
     category("rust/build/systems/cargo", QT_TRANSLATE_NOOP("SuPreferences", "Cargo"), 10);
     category("rust/build/debugger", QT_TRANSLATE_NOOP("SuPreferences", "Debugger"), 30);
 
-    category("python/build", QT_TRANSLATE_NOOP("SuPreferences", "Build & Run"), 10);
-    category("python/build/systems", QT_TRANSLATE_NOOP("SuPreferences", "Build Systems"), 20);
-    category("python/build/systems/python", QT_TRANSLATE_NOOP("SuPreferences", "Python"), 10);
     category("python/toolchains", QT_TRANSLATE_NOOP("SuPreferences", "Interpreter"), 10);
 
     category("editor/cpp", QT_TRANSLATE_NOOP("SuPreferences", "C/C++"), 10);
@@ -130,10 +127,7 @@ QString preferenceOverviewDescription(const QString& group)
         { QStringLiteral("rust/build/systems"),
           QT_TRANSLATE_NOOP("SuPreferences", "Configure the Cargo build system.") },
         { QStringLiteral("python"),
-          QT_TRANSLATE_NOOP("SuPreferences",
-                            "Configure Python projects: interpreter, build system and language tools.") },
-        { QStringLiteral("python/build"),
-          QT_TRANSLATE_NOOP("SuPreferences", "Configure Python build and run settings.") },
+          QT_TRANSLATE_NOOP("SuPreferences", "Configure Python interpreters and language tools.") },
         { QStringLiteral("lsp/python"),
           QT_TRANSLATE_NOOP("SuPreferences", "Configure the Python language server and tool lookup.") },
         { QStringLiteral("lsp"),

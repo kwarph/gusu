@@ -8,11 +8,14 @@
 #include "SuEditorActionIds.h"
 #include "SuEditorThemeManager.h"
 #include "SuHighlighter.h"
+#include "SuIconNames.h"
+#include "SuIcons.h"
 #include "SuLanguageIds.h"
 #include "SuLanguageService.h"
 #include "SuLspEditorSupport.h"
 #include "SuLspConversions.h"
 #include "SuPythonHighlighter.h"
+#include "SuPythonExecution.h"
 #include "SuPythonOutlineModel.h"
 #include "SuPythonOutlineProxyModel.h"
 #include "SuPythonSnapshotHighlighter.h"
@@ -31,6 +34,8 @@
 #include <QApplication>
 #include <QEvent>
 #include <QMenu>
+#include <QStatusBar>
+#include <QToolBar>
 
 #include <functional>
 #include <memory>
@@ -121,6 +126,33 @@ SuPythonEditor::SuPythonEditor(QWidget* parent) :
     mRenameAction = makeAction(mRenameHandler, tr("Rename Symbol..."));
     mCodeActionsAction = makeAction(mCodeActionsHandler, tr("Code Actions..."));
     mFormatAction = makeAction(mFormatHandler, tr("Format"));
+
+    mRunAction = new QAction { tr("Run Current File"), this };
+    mRunAction->setObjectName(QStringLiteral("pythonEditorRun"));
+    mRunAction->setIcon(SuIcons::icon(SuIconNames::Play));
+    mRunAction->setStatusTip(tr("Run the current Python file with the selected interpreter"));
+    mDebugAction = new QAction { tr("Debug Current File"), this };
+    mDebugAction->setObjectName(QStringLiteral("pythonEditorDebug"));
+    mDebugAction->setIcon(SuIcons::icon(SuIconNames::Debug));
+    mDebugAction->setStatusTip(tr("Debug the current Python file with the selected interpreter"));
+    QObject::connect(mRunAction, &QAction::triggered, this, [this]()
+    {
+        runCurrentFile(false);
+    });
+    QObject::connect(mDebugAction, &QAction::triggered, this, [this]()
+    {
+        runCurrentFile(true);
+    });
+
+    mRunToolBar = new QToolBar { this };
+    mRunToolBar->setObjectName(QStringLiteral("pythonEditorRunToolBar"));
+    mRunToolBar->setIconSize(QSize(16, 16));
+    mRunToolBar->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    mRunToolBar->setMovable(false);
+    mRunToolBar->setFloatable(false);
+    mRunToolBar->addAction(mRunAction);
+    mRunToolBar->addAction(mDebugAction);
+    mRunToolBar->setVisible(false);
 }
 
 SuPythonEditor::~SuPythonEditor()
@@ -137,6 +169,33 @@ SuPythonEditor::~SuPythonEditor()
     mHighlighter = nullptr;
 }
 
+QToolBar* SuPythonEditor::topRightToolBar() const
+{
+    return mRunToolBar;
+}
+
+bool SuPythonEditor::runCurrentFile(bool debug)
+{
+    QString error;
+    const bool started = SuPythonExecution::runEditorFile(this, this, debug, &error);
+    if (!started && !error.isEmpty())
+    {
+        if (QcwWindow* window = owningWindow())
+        {
+            window->statusBar()->showMessage(error, 5000);
+        }
+        return false;
+    }
+    if (started && debug)
+    {
+        if (QcwWindow* window = owningWindow())
+        {
+            window->statusBar()->showMessage(tr("Starting debugger..."), 5000);
+        }
+    }
+    return started;
+}
+
 void SuPythonEditor::setLanguageContextPath(const QString& path)
 {
     mLanguageContextPath = path;
@@ -145,6 +204,8 @@ void SuPythonEditor::setLanguageContextPath(const QString& path)
 void SuPythonEditor::documentOpened(const QString& path)
 {
     Q_UNUSED(path)
+    mRunAction->setEnabled(!isSnapshot());
+    mDebugAction->setEnabled(!isSnapshot());
 
     if (!mSupport)
     {
@@ -168,6 +229,8 @@ void SuPythonEditor::documentOpened(const QString& path)
 void SuPythonEditor::documentSnapshotOpened(const QString& path)
 {
     Q_UNUSED(path)
+    mRunAction->setEnabled(false);
+    mDebugAction->setEnabled(false);
 
     // A historical snapshot is read-only and deliberately not attached to a language service.
     setOccurrenceMode(SuTextEditor::SuOccurrenceMode::Lexical);
@@ -292,6 +355,21 @@ void SuPythonEditor::populateContextMenu(QMenu* menu)
         return;
     }
 
+    mRunAction->setEnabled(!isSnapshot());
+    mDebugAction->setEnabled(!isSnapshot());
+    if (!menu->actions().isEmpty())
+    {
+        QAction* first = menu->actions().constFirst();
+        menu->insertAction(first, mDebugAction);
+        menu->insertAction(mDebugAction, mRunAction);
+        menu->insertSeparator(first);
+    }
+    else
+    {
+        menu->addAction(mRunAction);
+        menu->addAction(mDebugAction);
+    }
+
     const auto effectiveShortcut = [this](const QString& commandId, const QKeySequence& fallback)
     {
         QcwWindow* window = owningWindow();
@@ -363,6 +441,16 @@ void SuPythonEditor::retranslateUi()
     if (mFormatAction)
     {
         mFormatAction->setText(tr("Format"));
+    }
+    if (mRunAction)
+    {
+        mRunAction->setText(tr("Run Current File"));
+        mRunAction->setStatusTip(tr("Run the current Python file with the selected interpreter"));
+    }
+    if (mDebugAction)
+    {
+        mDebugAction->setText(tr("Debug Current File"));
+        mDebugAction->setStatusTip(tr("Debug the current Python file with the selected interpreter"));
     }
 }
 

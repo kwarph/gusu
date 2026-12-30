@@ -424,8 +424,11 @@ Python is the first interpreted project adapter (`SuPythonBuildSystem`, id `pyth
 commands finish successfully with "Nothing to ..." instead of failing. Its artifacts are
 `SuBuildArtifactKind::Script` entries; `runnerProgram`/`runnerArguments` name the interpreter
 that starts the script and `debugAdapterProgram`/`debugAdapterArguments` name the DAP adapter
-(Python: `<interpreter> -m debugpy.adapter`). Other interpreted languages are expected to reuse
-this shape rather than adding a second run path. The interpreter list lives in
+(Python: `<interpreter> -m debugpy.adapter`). This adapter is kept internal in the Python
+product, which exposes no Build menu, build settings page or Debug/Release selector; the profile
+uses Python run configurations and the status-bar interpreter selector instead (see
+`docs/run-design.md` §5.11). Other interpreted languages are expected to reuse this shape rather
+than adding a second run path. The interpreter list lives in
 `SuInterpreterStore` (`gusu/toolchain/<provider>/interpreters`); a toolchain provider with
 `entriesAreInterpreters = true` makes the selected entry available as
 `request.tools[<providerId>]` and `toolchainOptions["interpreter"]`.

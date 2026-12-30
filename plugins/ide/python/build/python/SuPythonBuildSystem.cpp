@@ -4,12 +4,6 @@
 #include "SuPythonBuildSystem.h"
 
 #include "PluginInfo.h"
-#include "SuBuildSettingsPage.h"
-#include "SuBuildStepsPage.h"
-#include "SuProject.h"
-#include "SuProjectCreator.h"
-#include "SuProjectPreferences.h"
-#include "SuPythonInterpreterScanner.h"
 
 #include <QDir>
 #include <QDirIterator>
@@ -17,9 +11,6 @@
 #include <QSet>
 
 #include <algorithm>
-
-#include <QcwPluginManager.h>
-#include <QcwPreferencesManager.h>
 
 QT_BEGIN_NAMESPACE
 
@@ -69,7 +60,7 @@ SuBuildSystemDescriptor SuPythonBuildSystem::descriptor() const
     SuBuildToolSpec python;
     python.id = QStringLiteral("python");
     python.label = tr("Python interpreter:");
-    python.description = tr("Used when no interpreter is selected on the project Build page.");
+    python.description = tr("The Python interpreter used when the project has no selected interpreter.");
     python.executableNames = { QStringLiteral("python3"), QStringLiteral("python") };
     python.environmentVariable = QStringLiteral("PYTHON");
     python.versionArgument = QStringLiteral("--version");
@@ -78,8 +69,7 @@ SuBuildSystemDescriptor SuPythonBuildSystem::descriptor() const
     SuBuildSettingField defaultInterpreter;
     defaultInterpreter.key = QStringLiteral("defaultToolchain");
     defaultInterpreter.label = tr("Python interpreter:");
-    defaultInterpreter.toolTip =
-        tr("Selects an interpreter from Python | Interpreter. Empty uses the first interpreter found on PATH.");
+    defaultInterpreter.toolTip = tr("Selected in the Python status bar. Empty uses automatic detection.");
     defaultInterpreter.kind = SuBuildSettingKind::InterpreterChoice;
     defaultInterpreter.toolchainProviderId = QStringLiteral("python");
 
@@ -90,44 +80,9 @@ SuBuildSystemDescriptor SuPythonBuildSystem::descriptor() const
 
 void SuPythonBuildSystem::doRegisterContributions()
 {
-    const SuBuildSystemDescriptor systemDescriptor = descriptor();
-    SuBuildSettingsPage::Descriptor pageDescriptor { QStringLiteral("python/build/systems/python"),
-                                                     systemDescriptor.displayName,
-                                                     systemDescriptor.id,
-                                                     false,
-                                                     systemDescriptor.tools,
-                                                     systemDescriptor.options };
-
-    if (!preferencesManager->getPage(pageDescriptor.group))
-    {
-        auto* page = new SuBuildSettingsPage { pageDescriptor };
-        if (!preferencesManager->registerPage(page))
-        {
-            delete page;
-        }
-    }
-
-    SuProjectPreferences::registerPage(
-        pageDescriptor.group, [this, pageDescriptor](SuProject* project, QWidget* parent) -> QcwPreferencesPage*
-    {
-        auto* creator = pluginManager->getPluginT<SuProjectCreator>(project->type());
-        if (!creator || creator->buildSystemId() != QStringLiteral("python"))
-        {
-            return nullptr;
-        }
-        return new SuBuildSettingsPage { pageDescriptor, project, parent };
-    });
-
-    SuProjectPreferences::registerPage(QStringLiteral("python/build/systems/python/steps"),
-                                       [this](SuProject* project, QWidget* parent) -> QcwPreferencesPage*
-    {
-        auto* creator = pluginManager->getPluginT<SuProjectCreator>(project->type());
-        if (!creator || creator->buildSystemId() != QStringLiteral("python"))
-        {
-            return nullptr;
-        }
-        return new SuBuildStepsPage { QStringLiteral("python/build/systems/python/steps"), project, parent };
-    });
+    // Python has no configure/build/install steps and no Debug/Release configuration UI. The
+    // adapter stays internal for interpreted run targets; the interpreter is chosen in the
+    // profile's status bar and configured from Python > Interpreter.
 }
 
 QList<SuBuildCommand> SuPythonBuildSystem::configureCommands(const SuBuildRequest&) const

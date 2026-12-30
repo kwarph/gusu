@@ -440,8 +440,7 @@ void SuDapClientPrivate::requestGdbPreload()
     QJsonObject arguments;
     arguments.insert(QStringLiteral("expression"), QStringLiteral("file \"%1\"").arg(escaped));
     arguments.insert(QStringLiteral("context"), QStringLiteral("repl"));
-    if (!sendRequest(QStringLiteral("evaluate"), arguments,
-                     [this](bool, const QJsonObject&, const QString&)
+    if (!sendRequest(QStringLiteral("evaluate"), arguments, [this](bool, const QJsonObject&, const QString&)
     {
         preloadPending = false;
         maybeEmitInitialized();
@@ -476,7 +475,16 @@ void SuDapClientPrivate::requestLaunch()
     }
     else
     {
-        arguments.insert(QStringLiteral("program"), launchRequest.program);
+        if (!launchRequest.moduleName.isEmpty())
+        {
+            // debugpy accepts a module target instead of a program; the other DAP adapters
+            // never set this field.
+            arguments.insert(QStringLiteral("module"), launchRequest.moduleName);
+        }
+        else
+        {
+            arguments.insert(QStringLiteral("program"), launchRequest.program);
+        }
         if (!launchRequest.interpreter.isEmpty())
         {
             // debugpy reads the runtime from `python`; gdb/lldb adapters ignore unknown keys.

@@ -92,6 +92,15 @@ C/C++ has an optional **format on save** switch under **Preferences > Editor > C
 by default. SQL has a built-in project-local DDL index for keyword/function/table/column
 completion, hover and Definition jumps on `.sql` files. It does not connect to a database.
 
+### Python
+
+A Python editor shows **Run Current File** and **Debug Current File** at the top right and in its
+context menu. They use the interpreter selected in the product's status bar and the same Run
+console as the rest of the IDE; a modified buffer is saved first. Saved configurations (script
+or module, arguments, working directory, environment) live in the **Run Configurations** view and
+are listed in the Run menu. Python has no Build menu or Debug/Release configuration. See
+[Build, run and debug](build-run-debug.md#python-projects).
+
 ### Open With
 
 The Project view's **Open With** menu is the escape hatch when the default editor is not what

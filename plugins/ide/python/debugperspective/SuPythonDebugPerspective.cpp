@@ -3,7 +3,6 @@
 
 #include "SuPythonDebugPerspective.h"
 
-#include "SuConsoleTypes.h"
 #include "SuPythonViewTypes.h"
 #include "SuDebugViewTypes.h"
 #include "SuNamedFolders.h"
@@ -39,18 +38,17 @@ void SuPythonDebugPerspective::createInitialLayout()
         return;
     }
 
-    // Left column: the project tree on top, the executable list below (2:1). The Executables
-    // view is the regular debug entry point, so it must be on screen in this perspective.
+    // Left column: the project tree on top, the saved Python run configurations below (2:1).
     if (auto* leftFolder = getFolder(SuNamedFolders::Left))
     {
         leftFolder->addTab(projectView, projectView->windowTitle(), projectIcon);
 
-        if (auto* executablesFolder = createNamedFolder(SuNamedFolders::LeftBottom, leftFolder, qcw::BottomDockArea))
+        if (auto* runsFolder = createNamedFolder(SuNamedFolders::LeftBottom, leftFolder, qcw::BottomDockArea))
         {
-            const auto [executablesView, executablesIcon] = getOrCreateView(QString(SuRunViewTypes::Executables));
-            if (executablesView)
+            const auto [runsView, runsIcon] = getOrCreateView(QString(SuPythonViewTypes::RunConfigurations));
+            if (runsView)
             {
-                executablesFolder->addTab(executablesView, executablesView->windowTitle(), executablesIcon);
+                runsFolder->addTab(runsView, runsView->windowTitle(), runsIcon);
             }
         }
     }
@@ -150,12 +148,6 @@ void SuPythonDebugPerspective::createInitialLayout()
             if (processesView)
             {
                 toolsFolder->addTab(processesView, processesView->windowTitle(), processesIcon);
-            }
-
-            const auto [buildConsole, buildConsoleIcon] = getOrCreateView(QString(SuConsoleTypes::BuildConsole));
-            if (buildConsole)
-            {
-                toolsFolder->addTab(buildConsole, buildConsole->windowTitle(), buildConsoleIcon);
             }
 
             // Adding a tab makes it current, so the default tab is chosen after every view is

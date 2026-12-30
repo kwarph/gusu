@@ -98,11 +98,16 @@ int main(int argc, char** argv)
     file.close();
 
     bool started = false;
+    bool ended = false;
     QStringList output;
     QStringList errors;
     QObject::connect(service, &SuDebugService::sessionStarted, &app, [&started]()
     {
         started = true;
+    });
+    QObject::connect(service, &SuDebugService::sessionEnded, &app, [&ended]()
+    {
+        ended = true;
     });
     QObject::connect(service, &SuDebugService::output, &app, [&output](const QString&, const QString& text)
     {
@@ -137,6 +142,42 @@ int main(int argc, char** argv)
           QStringLiteral("Python does not get the native stop-at-main function breakpoint"));
     check(errors.isEmpty(),
           QStringLiteral("the debug session reports no error: %1").arg(errors.join(QStringLiteral(" | "))));
+
+    service->stopSession();
+    check(waitFor(
+              [&ended]()
+    {
+        return ended;
+    }),
+          QStringLiteral("the debug session ends"));
+
+    // Module launches use DAP's module field instead of program; the interpreter still travels
+    // in the python field and the same direct debugpy adapter is selected.
+    started = false;
+    error.clear();
+    output.clear();
+    errors.clear();
+    SuDebugLaunchRequest moduleRequest;
+    moduleRequest.mode = SuDebugLaunchRequest::Mode::Launch;
+    moduleRequest.moduleName = QStringLiteral("pkg.mod");
+    moduleRequest.interpreter = python;
+    moduleRequest.workingDirectory = directory.path();
+    moduleRequest.stopAtMain = false;
+    moduleRequest.adapterProgram = python;
+    moduleRequest.adapterArguments = { adapterScript, QStringLiteral("--log-launch") };
+    check(service->startSession(nullptr, moduleRequest),
+          QStringLiteral("the service accepts an interpreted module launch"));
+    check(waitFor(
+              [&started]()
+    {
+        return started;
+    }),
+          QStringLiteral("the module debug session starts"));
+    const QString moduleJoined = output.join(QString());
+    check(moduleJoined.contains(QStringLiteral("launch program= module=pkg.mod python=%1").arg(python)),
+          QStringLiteral("the DAP launch carries the module and the python interpreter: %1").arg(moduleJoined));
+    check(errors.isEmpty(),
+          QStringLiteral("the module debug session reports no error: %1").arg(errors.join(QStringLiteral(" | "))));
 
     service->stopSession();
     SuServices::shutdown();

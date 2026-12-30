@@ -31,6 +31,7 @@ target_link_libraries(${TARGET} PRIVATE
     QCWDOCK::qcwdocking
     gusucore
     gusuplugincontracts
+    gusuPythonCommon
     treesitterruntime
     treesitterpython
     Qt6::Widgets

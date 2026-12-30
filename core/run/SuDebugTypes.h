@@ -68,6 +68,9 @@ struct SuDebugLaunchRequest
 
     Mode mode { Mode::Launch };
     QString program;
+    /// Interpreted languages: a module target launched instead of @c program
+    /// (debugpy's DAP `module` field). Empty uses @c program.
+    QString moduleName;
     QStringList arguments;
     QString workingDirectory;
     QMap<QString, QString> environment;

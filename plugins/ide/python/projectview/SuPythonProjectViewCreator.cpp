@@ -45,6 +45,9 @@ QcwView* SuPythonProjectViewCreator::doCreate(QWidget* parent, const QList<QVari
     // filter state belong to this view alone, so each window filters independently and keeps
     // the configuration in its own saved view state.
     auto* filterState = new SuProjectFilterState { view };
+    QHash<QString, bool> enabledFilters = filterState->enabledItems();
+    enabledFilters.insert(QStringLiteral("pythonCaches"), true);
+    filterState->apply(enabledFilters, {});
     if (!view->setupUi(mModel, new SuProjectProxyModel { filterState, view }, false, true, true))
     {
         view->deleteLater();

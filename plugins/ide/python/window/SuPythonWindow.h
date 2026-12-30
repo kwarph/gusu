@@ -5,15 +5,24 @@
 
 #include "SuIdeWindow.h"
 
+#include <QList>
+#include <QPointer>
+
 QT_BEGIN_NAMESPACE
+
+class QAction;
+class QComboBox;
+class QLabel;
+class SuEditor;
 
 /**
  * @class SuPythonWindow
  * @brief The Python IDE profile window: SuIdeWindow with the Python perspectives.
  *
- * @details Python uses the shared Build/Run/Debug menus and main toolbar; only the perspective
- * ids and the `python/build/systems/` Build Settings group differ. Python-specific commands can be
- * added here without touching the C++ product.
+ * @details Python has no build phase, so the window omits the Build menu and its toolbar
+ * controls. The Run menu's primary action runs the current Python file; saved run configurations
+ * are available from the menu and from the Python Run Configurations view. The status bar
+ * selector writes the active project's interpreter.
  */
 class SuPythonWindow : public SuIdeWindow
 {
@@ -23,9 +32,31 @@ public:
     explicit SuPythonWindow(QWidget* parent = nullptr);
 
 protected:
+    void postSetupUi() override;
+    void retranslateUi() override;
     QLatin1String defaultPerspectiveType() const override;
     QLatin1String debugPerspectiveType() const override;
     QString buildSettingsPagePrefix() const override;
+    QString runActionLabel() const override;
+    bool canRunDefault() const override;
+    void runDefault() override;
+
+private:
+    void registerPythonCommands();
+    void registerRunConfigurationMenu();
+    void fillRunConfigurationMenu();
+    void buildInterpreterSelector();
+    void updateInterpreterSelector();
+    void interpreterSelected(int index);
+    void showExecutionError(const QString& error);
+    void showStatus(const QString& message);
+    SuEditor* activePythonEditor() const;
+
+    QComboBox* mInterpreterCombo { nullptr };
+    QLabel* mInterpreterLabel { nullptr };
+    QList<QPointer<QAction>> mSavedConfigurationActions;
+    bool mPythonCommandsRegistered { false };
+    QString mScannedProjectDirectory;
 };
 
 QT_END_NAMESPACE

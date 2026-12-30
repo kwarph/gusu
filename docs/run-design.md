@@ -16,6 +16,10 @@ This document covers two features that are deliberately kept separate:
 Build produces the files and owns the process path for builds. Run is a consumer of build
 results, not a second build system and not a debugger.
 
+The Python profile is the exception in the user interface: it has no build phase and starts
+source scripts or modules from saved run configurations instead of build artifacts. The shared
+Run service and Run console still own the process and its output; see §5.11.
+
 ## 1. Goals and non-goals
 
 ### Goals
@@ -665,6 +669,48 @@ never starts the process itself.
   existing binary.
 - Before a build, the build service saves the project's dirty editors itself, subject to
   `gusu/build/saveBeforeBuild` (see `docs/build-system-design.md`).
+
+### 5.11 Interpreted run configurations (Python)
+
+The Python profile bypasses the artifact/Executables surface entirely. `SuPythonWindow` is
+constructed with the profile's Build UI disabled, so it creates no Build menu, no toolbar
+configuration selector and no Build Settings entry point. The Build service still exists
+internally for language services that consult it, but Python Run and Debug do not pass through
+`SuBuildGate`.
+
+The interpreter is chosen in the status bar. The selector lists the machine-wide
+`SuInterpreterStore` entries plus **Auto (project environment)** and writes the active project's
+`build/python/defaultToolchain`. Python has no Debug/Release build configurations.
+
+`SuPythonRunConfiguration` (in `gusuPythonCommon`) is the PyCharm-style target model:
+
+- script path or module name;
+- arguments, working directory and KEY=VALUE environment;
+- optional interpreter id override (empty uses the project selection).
+
+`SuPythonRunConfigurationStore` keeps the list in the project INI under
+`run/python/configurations` (JSON). `SuPythonExecution` is the single launcher:
+`runRequest()` and `debugRequest()` turn a configuration into a `SuRunRequest` or
+`SuDebugLaunchRequest`, and `runEditorFile()` saves a modified editor, resolves its owning
+project and runs or debugs that file. A module run passes `-m <module>`;
+`SuDebugLaunchRequest::moduleName` becomes the DAP `module` field. Python debugging always uses
+`<selected interpreter> -m debugpy.adapter`, sends the interpreter as DAP `python`, and disables
+`stopAtMain`.
+
+The UI surfaces are:
+
+- the Python editor's top-right **Run Current File** / **Debug Current File** actions and the
+  same two context-menu entries;
+- the Run menu's primary action (`Run Current File`, `Ctrl+F5`), `Debug Current File`
+  (`Shift+F9`), `Run Configurations...`, and the saved configurations listed under a separator;
+- the **Run Configurations** view in both Python perspectives, with Run, Debug, Run Current
+  File, Debug Current File, Add, Edit and Remove; the Add/Edit dialog edits every field above.
+
+The Python perspective replaces the Executables view with Run Configurations and does not install
+the Build console. Run configurations have no before-launch build step. `gusu_python_run_config_test`
+covers project storage, interpreter resolution, script/module requests, real script and module
+runs and editor save-before-run; `gusu_python_window_test` checks the profile surfaces and Run
+menu entries.
 
 ## 6. Run service
 

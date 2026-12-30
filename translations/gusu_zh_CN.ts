@@ -2577,28 +2577,28 @@
     </message>
     <message>
         <location line="-101"/>
-        <location line="+273"/>
+        <location line="+281"/>
         <source>The adapter rejected the debug request.</source>
         <translation>适配器拒绝了调试请求。</translation>
     </message>
     <message>
-        <location line="-158"/>
+        <location line="-166"/>
         <source>The initialize request could not be written to the adapter.</source>
         <translation>无法将 initialize 请求写入适配器。</translation>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+501"/>
+        <location line="+509"/>
         <source>The adapter rejected configurationDone.</source>
         <translation>适配器拒绝了 configurationDone。</translation>
     </message>
     <message>
-        <location line="-493"/>
+        <location line="-501"/>
         <source>The configurationDone request could not be written to the adapter.</source>
         <translation>无法将 configurationDone 请求写入适配器。</translation>
     </message>
     <message>
-        <location line="+136"/>
+        <location line="+144"/>
         <source>The launch request could not be written to the adapter.</source>
         <translation>无法将 launch 请求写入适配器。</translation>
     </message>
@@ -2846,7 +2846,7 @@
         <translation>已有调试会话处于活动状态。</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>The program to debug is empty.</source>
         <translation>要调试的程序为空。</translation>
     </message>
@@ -2866,7 +2866,7 @@
         <translation>无法启动调试适配器。</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+41"/>
         <source>There is no previous launch configuration to relaunch.</source>
         <translation>没有可重新启动的上一次启动配置。</translation>
     </message>
@@ -2907,7 +2907,7 @@
         <translation>PID %1</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+18"/>
         <source>Attached to process %1</source>
         <translation>已附加到进程 %1</translation>
     </message>
@@ -2915,6 +2915,11 @@
         <location line="+4"/>
         <source>Program: %1</source>
         <translation>程序：%1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Module: %1</source>
+        <translation>模块：%1</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -2928,60 +2933,60 @@
     </message>
     <message>
         <location line="+63"/>
-        <location line="+313"/>
+        <location line="+314"/>
         <source>No debug session</source>
         <translation>无调试会话</translation>
     </message>
     <message>
-        <location line="-299"/>
-        <location line="+601"/>
+        <location line="-300"/>
+        <location line="+602"/>
         <source>Relaunch</source>
         <translation>重新启动</translation>
     </message>
     <message>
-        <location line="-598"/>
-        <location line="+600"/>
+        <location line="-599"/>
+        <location line="+601"/>
         <source>Start the last debug configuration again</source>
         <translation>再次启动上一次调试配置</translation>
     </message>
     <message>
-        <location line="-588"/>
-        <location line="+591"/>
+        <location line="-589"/>
+        <location line="+592"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location line="-576"/>
-        <location line="+578"/>
+        <location line="-577"/>
+        <location line="+579"/>
         <source>Pause</source>
         <translation>暂停</translation>
     </message>
     <message>
-        <location line="-564"/>
-        <location line="+566"/>
+        <location line="-565"/>
+        <location line="+567"/>
         <source>Step Over</source>
         <translation>单步跳过</translation>
     </message>
     <message>
-        <location line="-551"/>
-        <location line="+553"/>
+        <location line="-552"/>
+        <location line="+554"/>
         <source>Step Into</source>
         <translation>单步进入</translation>
     </message>
     <message>
-        <location line="-538"/>
-        <location line="+540"/>
+        <location line="-539"/>
+        <location line="+541"/>
         <source>Step Out</source>
         <translation>单步跳出</translation>
     </message>
     <message>
-        <location line="-524"/>
-        <location line="+514"/>
+        <location line="-525"/>
+        <location line="+515"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location line="-491"/>
+        <location line="-492"/>
         <source>The debug service is unavailable.</source>
         <translation>调试服务不可用。</translation>
     </message>
@@ -2992,7 +2997,7 @@
         <translation>错误：%1</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+52"/>
         <source>Starting debugger...</source>
         <translation>正在启动调试器...</translation>
     </message>
@@ -4811,36 +4816,36 @@ This version is read-only.</source>
 <context>
     <name>SuIdeWindow</name>
     <message>
-        <location filename="../plugins/ide/common/SuIdeWindow.cpp" line="+194"/>
+        <location filename="../plugins/ide/common/SuIdeWindow.cpp" line="+227"/>
         <source>Gusu IDE</source>
         <translation>Gusu IDE</translation>
     </message>
     <message>
         <location line="+14"/>
-        <location line="+579"/>
+        <location line="+589"/>
         <source>Main</source>
         <translation>主工具栏</translation>
     </message>
     <message>
-        <location line="-525"/>
-        <location line="+529"/>
+        <location line="-535"/>
+        <location line="+539"/>
         <source>New</source>
         <translation>新建</translation>
     </message>
     <message>
-        <location line="-526"/>
-        <location line="+530"/>
+        <location line="-536"/>
+        <location line="+540"/>
         <source>Open Recent Files</source>
         <translation>打开最近文件</translation>
     </message>
     <message>
-        <location line="-517"/>
-        <location line="+521"/>
+        <location line="-525"/>
+        <location line="+529"/>
         <source>Active build configuration</source>
         <translation>活动构建配置</translation>
     </message>
     <message>
-        <location line="-508"/>
+        <location line="-516"/>
         <source>The build configuration could not be saved.</source>
         <translation>无法保存构建配置。</translation>
     </message>
@@ -4850,63 +4855,63 @@ This version is read-only.</source>
         <translation>构建配置：%1</translation>
     </message>
     <message>
-        <location line="+19"/>
-        <location line="+485"/>
+        <location line="+21"/>
+        <location line="+491"/>
         <source>Back History</source>
         <translation>后退历史</translation>
     </message>
     <message>
-        <location line="-484"/>
-        <location line="+488"/>
+        <location line="-490"/>
+        <location line="+494"/>
         <source>Forward History</source>
         <translation>前进历史</translation>
     </message>
     <message>
-        <location line="-466"/>
-        <location line="+356"/>
+        <location line="-472"/>
+        <location line="+362"/>
         <location line="+114"/>
-        <location line="+276"/>
+        <location line="+285"/>
         <source>&amp;Build</source>
         <translation>构建(&amp;B)</translation>
     </message>
     <message>
-        <location line="-714"/>
-        <location line="+59"/>
-        <location line="+383"/>
+        <location line="-932"/>
+        <location line="+203"/>
+        <location line="+448"/>
         <source>&amp;Run</source>
         <translation>运行(&amp;R)</translation>
     </message>
     <message>
-        <location line="-381"/>
+        <location line="-387"/>
         <source>&amp;Stop Run</source>
         <translation>停止运行(&amp;S)</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Refresh &amp;Executables</source>
         <translation>刷新可执行文件(&amp;E)</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+78"/>
         <location line="+56"/>
         <source>The run service is not available.</source>
         <translation>运行服务不可用。</translation>
     </message>
     <message>
         <location line="-49"/>
-        <location line="+617"/>
+        <location line="+626"/>
         <location line="+32"/>
         <source>No active project.</source>
         <translation>没有活动项目。</translation>
     </message>
     <message>
-        <location line="-642"/>
-        <location line="+635"/>
+        <location line="-651"/>
+        <location line="+644"/>
         <source>The build service is not available.</source>
         <translation>构建服务不可用。</translation>
     </message>
     <message>
-        <location line="-618"/>
+        <location line="-627"/>
         <source>No executable is available for %1. Build the project first.</source>
         <translation>没有可用于 %1 的可执行文件。请先构建项目。</translation>
     </message>
@@ -4937,29 +4942,29 @@ This version is read-only.</source>
     </message>
     <message>
         <location line="+19"/>
-        <location line="+390"/>
+        <location line="+399"/>
         <source>&amp;Configure</source>
         <translation>配置(&amp;C)</translation>
     </message>
     <message>
-        <location line="-387"/>
-        <location line="+389"/>
+        <location line="-396"/>
+        <location line="+398"/>
         <source>&amp;Rebuild</source>
         <translation>重新构建(&amp;R)</translation>
     </message>
     <message>
-        <location line="-387"/>
-        <location line="+388"/>
+        <location line="-396"/>
+        <location line="+397"/>
         <source>&amp;Clean</source>
         <translation>清理(&amp;C)</translation>
     </message>
     <message>
-        <location line="-376"/>
+        <location line="-385"/>
         <source>&amp;Stop Build</source>
         <translation>停止构建(&amp;S)</translation>
     </message>
     <message>
-        <location line="+421"/>
+        <location line="+430"/>
         <source>No active project</source>
         <translation>没有活动项目</translation>
     </message>
@@ -5454,26 +5459,25 @@ This version is read-only.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+35"/>
+        <location line="+32"/>
         <location line="+2"/>
         <source>C/C++</source>
         <translation>C/C++</translation>
     </message>
     <message>
-        <location line="-36"/>
-        <location line="+38"/>
+        <location line="-33"/>
+        <location line="+35"/>
         <source>Rust</source>
         <translation>Rust</translation>
     </message>
     <message>
-        <location line="-37"/>
-        <location line="+30"/>
-        <location line="+8"/>
+        <location line="-34"/>
+        <location line="+35"/>
         <source>Python</source>
         <translation>Python</translation>
     </message>
     <message>
-        <location line="-37"/>
+        <location line="-34"/>
         <location line="+6"/>
         <source>Editor</source>
         <translation>编辑器</translation>
@@ -5502,12 +5506,11 @@ This version is read-only.</source>
     <message>
         <location line="+5"/>
         <location line="+12"/>
-        <location line="+6"/>
         <source>Build &amp; Run</source>
         <translation>构建与运行</translation>
     </message>
     <message>
-        <location line="-17"/>
+        <location line="-11"/>
         <location line="+12"/>
         <source>Tool Chains</source>
         <translation>工具链</translation>
@@ -5515,12 +5518,11 @@ This version is read-only.</source>
     <message>
         <location line="-11"/>
         <location line="+12"/>
-        <location line="+5"/>
         <source>Build Systems</source>
         <translation>构建系统</translation>
     </message>
     <message>
-        <location line="-16"/>
+        <location line="-11"/>
         <source>CMake</source>
         <translation>CMake</translation>
     </message>
@@ -5566,7 +5568,7 @@ This version is read-only.</source>
         <translation>Cargo</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Interpreter</source>
         <translation>解释器</translation>
     </message>
@@ -5622,13 +5624,8 @@ This version is read-only.</source>
     </message>
     <message>
         <location line="+2"/>
-        <source>Configure Python projects: interpreter, build system and language tools.</source>
-        <translation>配置 Python 项目：解释器、构建系统和语言工具。</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Configure Python build and run settings.</source>
-        <translation>配置 Python 构建和运行设置。</translation>
+        <source>Configure Python interpreters and language tools.</source>
+        <translation>配置 Python 解释器和语言工具。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6145,7 +6142,7 @@ This version is read-only.</source>
 <context>
     <name>SuProjectFilterState</name>
     <message>
-        <location filename="../core/project/SuProjectFilters.cpp" line="+81"/>
+        <location filename="../core/project/SuProjectFilters.cpp" line="+82"/>
         <source>Closed projects</source>
         <translation>已关闭的项目</translation>
     </message>
@@ -6193,6 +6190,16 @@ This version is read-only.</source>
         <location line="+1"/>
         <source>Object files, libraries and executables, such as *.o, *.a, *.so and *.exe.</source>
         <translation>目标文件、库和可执行文件，例如 *.o、*.a、*.so 和 *.exe。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Python caches and environments</source>
+        <translation>Python 缓存和环境</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Python bytecode caches and virtual environments, such as __pycache__, *.pyc, .venv and .pytest_cache.</source>
+        <translation>Python 字节码缓存和虚拟环境，例如 __pycache__、*.pyc、.venv 和 .pytest_cache。</translation>
     </message>
 </context>
 <context>
@@ -6727,18 +6734,18 @@ Size: %1 bytes, Last modified: %2</source>
     <name>SuPythonAnalyzerPreferencesPage</name>
     <message>
         <location filename="../plugins/languages/python/analyzer/SuPythonAnalyzerPreferencesPage.cpp" line="+37"/>
-        <location line="+138"/>
+        <location line="+143"/>
         <source>Auto-detect (project environment -&gt; PATH -&gt; uvx)</source>
         <translation>自动检测（项目环境 -&gt; PATH -&gt; uvx）</translation>
     </message>
     <message>
-        <location line="-137"/>
-        <location line="+138"/>
+        <location line="-142"/>
+        <location line="+143"/>
         <source>Browse...</source>
         <translation>浏览...</translation>
     </message>
     <message>
-        <location line="-119"/>
+        <location line="-124"/>
         <source>Type checker:</source>
         <translation>类型检查器：</translation>
     </message>
@@ -6754,12 +6761,12 @@ Size: %1 bytes, Last modified: %2</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+115"/>
+        <location line="+120"/>
         <source>The tool is looked up in the selected interpreter&apos;s environment first, then PATH, then uvx — the same order PyCharm uses. The project&apos;s selected Python interpreter is passed to the server as pythonPath.</source>
         <translation>工具首先在所选解释器的环境中查找，然后依次查找 PATH 和 uvx——与 PyCharm 的顺序一致。项目选择的 Python 解释器会以 pythonPath 传给服务器。</translation>
     </message>
     <message>
-        <location line="-85"/>
+        <location line="-89"/>
         <source>Select Python type checker</source>
         <translation>选择 Python 类型检查器</translation>
     </message>
@@ -6769,17 +6776,17 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>Python 工具</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Python language server</source>
         <translation>Python 语言服务器</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>type checker</source>
         <translation>类型检查器</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+40"/>
         <source>Not found in the project environment, PATH or uvx</source>
         <translation>未在项目环境、PATH 或 uvx 中找到</translation>
     </message>
@@ -6792,7 +6799,7 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuPythonBuildSystem</name>
     <message>
-        <location filename="../plugins/ide/python/build/python/SuPythonBuildSystem.cpp" line="+64"/>
+        <location filename="../plugins/ide/python/build/python/SuPythonBuildSystem.cpp" line="+55"/>
         <source>Python</source>
         <translation>Python</translation>
     </message>
@@ -6804,16 +6811,16 @@ Size: %1 bytes, Last modified: %2</source>
     </message>
     <message>
         <location line="-8"/>
-        <source>Used when no interpreter is selected on the project Build page.</source>
-        <translation>项目 Build 页面未选择解释器时使用。</translation>
+        <source>The Python interpreter used when the project has no selected interpreter.</source>
+        <translation>项目未选择解释器时使用的 Python 解释器。</translation>
     </message>
     <message>
-        <location line="+10"/>
-        <source>Selects an interpreter from Python | Interpreter. Empty uses the first interpreter found on PATH.</source>
-        <translation>从 Python | 解释器中选择解释器。留空时使用 PATH 中找到的第一个解释器。</translation>
+        <location line="+9"/>
+        <source>Selected in the Python status bar. Empty uses automatic detection.</source>
+        <translation>在 Python 状态栏中选择。留空则使用自动检测。</translation>
     </message>
     <message>
-        <location line="+77"/>
+        <location line="+42"/>
         <source>No Python interpreter is selected or found on PATH.</source>
         <translation>未选择 Python 解释器，PATH 中也未找到。</translation>
     </message>
@@ -6821,46 +6828,75 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuPythonEditor</name>
     <message>
-        <location filename="../plugins/languages/python/pythoneditor/SuPythonEditor.cpp" line="+117"/>
-        <location line="+224"/>
+        <location filename="../plugins/languages/python/pythoneditor/SuPythonEditor.cpp" line="+122"/>
+        <location line="+297"/>
         <source>Go to Definition</source>
         <translation>转到定义</translation>
     </message>
     <message>
-        <location line="-223"/>
-        <location line="+227"/>
+        <location line="-296"/>
+        <location line="+300"/>
         <source>Find References</source>
         <translation>查找引用</translation>
     </message>
     <message>
-        <location line="-226"/>
-        <location line="+230"/>
+        <location line="-299"/>
+        <location line="+303"/>
         <source>Open Type Hierarchy</source>
         <translation>打开类型层级</translation>
     </message>
     <message>
-        <location line="-229"/>
-        <location line="+233"/>
+        <location line="-302"/>
+        <location line="+306"/>
         <source>Complete Symbol</source>
         <translation>补全符号</translation>
     </message>
     <message>
-        <location line="-232"/>
-        <location line="+236"/>
+        <location line="-305"/>
+        <location line="+309"/>
         <source>Rename Symbol...</source>
         <translation>重命名符号...</translation>
     </message>
     <message>
-        <location line="-235"/>
-        <location line="+239"/>
+        <location line="-308"/>
+        <location line="+312"/>
         <source>Code Actions...</source>
         <translation>代码操作...</translation>
     </message>
     <message>
-        <location line="-238"/>
-        <location line="+242"/>
+        <location line="-311"/>
+        <location line="+315"/>
         <source>Format</source>
         <translation>格式化</translation>
+    </message>
+    <message>
+        <location line="-313"/>
+        <location line="+317"/>
+        <source>Run Current File</source>
+        <translation>运行当前文件</translation>
+    </message>
+    <message>
+        <location line="-314"/>
+        <location line="+315"/>
+        <source>Run the current Python file with the selected interpreter</source>
+        <translation>使用所选解释器运行当前 Python 文件</translation>
+    </message>
+    <message>
+        <location line="-314"/>
+        <location line="+318"/>
+        <source>Debug Current File</source>
+        <translation>调试当前文件</translation>
+    </message>
+    <message>
+        <location line="-315"/>
+        <location line="+316"/>
+        <source>Debug the current Python file with the selected interpreter</source>
+        <translation>使用所选解释器调试当前 Python 文件</translation>
+    </message>
+    <message>
+        <location line="-260"/>
+        <source>Starting debugger...</source>
+        <translation>正在启动调试器...</translation>
     </message>
 </context>
 <context>
@@ -6874,6 +6910,51 @@ Size: %1 bytes, Last modified: %2</source>
         <location line="+65"/>
         <source>Python Source File</source>
         <translation>Python 源文件</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonExecution</name>
+    <message>
+        <location filename="../plugins/languages/python/common/SuPythonExecution.cpp" line="+117"/>
+        <location line="+48"/>
+        <source>No Python interpreter is available. Select one in the Python status bar.</source>
+        <translation>没有可用的 Python 解释器。请在 Python 状态栏中选择。</translation>
+    </message>
+    <message>
+        <location line="-43"/>
+        <location line="+48"/>
+        <source>A module needs a project or a working directory.</source>
+        <translation>模块需要项目或工作目录。</translation>
+    </message>
+    <message>
+        <location line="+44"/>
+        <source>The run service is not available.</source>
+        <translation>运行服务不可用。</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>The debug service is not available.</source>
+        <translation>调试服务不可用。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The debug session could not be started.</source>
+        <translation>无法启动调试会话。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Open a Python file first.</source>
+        <translation>请先打开一个 Python 文件。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>A historical snapshot cannot be run.</source>
+        <translation>历史快照无法运行。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Save the file before running.</source>
+        <translation>请先保存文件再运行。</translation>
     </message>
 </context>
 <context>
@@ -6893,63 +6974,415 @@ Size: %1 bytes, Last modified: %2</source>
     </message>
 </context>
 <context>
-    <name>SuPythonToolchainPreferencesPage</name>
+    <name>SuPythonRunConfiguration</name>
     <message>
-        <location filename="../plugins/ide/python/toolchain/SuPythonToolchainPreferencesPage.cpp" line="+55"/>
-        <location line="+200"/>
+        <location filename="../plugins/languages/python/common/SuPythonRunConfiguration.cpp" line="+54"/>
+        <source>The script path is empty.</source>
+        <translation>脚本路径为空。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The script does not exist: %1</source>
+        <translation>脚本不存在：%1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The module name is empty.</source>
+        <translation>模块名为空。</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonRunConfigurationDialog</name>
+    <message>
+        <location filename="../plugins/ide/python/run/SuPythonRunConfigurationDialog.cpp" line="+52"/>
+        <source>Python Run Configuration</source>
+        <translation>Python 运行配置</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Edit Python Run Configuration</source>
+        <translation>编辑 Python 运行配置</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Empty uses the target name</source>
+        <translation>留空则使用目标名称</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Name:</source>
+        <translation>名称：</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Script</source>
+        <translation>脚本</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Module</source>
+        <translation>模块</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Target type:</source>
+        <translation>目标类型：</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+27"/>
+        <source>Browse...</source>
+        <translation>浏览...</translation>
+    </message>
+    <message>
+        <location line="-25"/>
+        <source>Script:</source>
+        <translation>脚本：</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>For example package.module</source>
+        <translation>例如 package.module</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Module:</source>
+        <translation>模块：</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Arguments; quote arguments that contain spaces</source>
+        <translation>参数；包含空格的参数请加引号</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Arguments:</source>
+        <translation>参数：</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Empty means the project directory</source>
+        <translation>留空表示项目目录</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Working directory:</source>
+        <translation>工作目录：</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>One KEY=VALUE per line; empty uses the environment</source>
+        <translation>每行一个 KEY=VALUE；留空则使用环境变量</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Environment:</source>
+        <translation>环境：</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Project interpreter</source>
+        <translation>项目解释器</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Missing interpreter</source>
+        <translation>缺少解释器</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Interpreter:</source>
+        <translation>解释器：</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>Select Python Script</source>
+        <translation>选择 Python 脚本</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Python Files (*.py *.pyi);;All Files (*)</source>
+        <translation>Python 文件 (*.py *.pyi);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Select Working Directory</source>
+        <translation>选择工作目录</translation>
+    </message>
+    <message>
+        <location line="+48"/>
+        <source>Environment lines must be KEY=VALUE.</source>
+        <translation>环境变量行必须为 KEY=VALUE。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The working directory does not exist: %1</source>
+        <translation>工作目录不存在：%1</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonRunConfigurationsView</name>
+    <message>
+        <location filename="../plugins/ide/python/run/SuPythonRunConfigurationsView.cpp" line="+118"/>
+        <location line="+418"/>
         <source>Name</source>
         <translation>名称</translation>
     </message>
     <message>
-        <location line="-200"/>
-        <location line="+200"/>
+        <location line="-418"/>
+        <location line="+418"/>
         <source>Kind</source>
         <translation>类型</translation>
     </message>
     <message>
-        <location line="-200"/>
-        <location line="+200"/>
+        <location line="-418"/>
+        <location line="+418"/>
+        <source>Target</source>
+        <translation>目标</translation>
+    </message>
+    <message>
+        <location line="-418"/>
+        <location line="+418"/>
         <source>Interpreter</source>
         <translation>解释器</translation>
     </message>
     <message>
-        <location line="-200"/>
-        <location line="+200"/>
-        <source>Version</source>
-        <translation>版本</translation>
+        <location line="-412"/>
+        <location line="+413"/>
+        <source>Python run configurations</source>
+        <translation>Python 运行配置</translation>
     </message>
     <message>
-        <location line="-191"/>
-        <location line="+192"/>
-        <source>Add Interpreter...</source>
-        <translation>添加解释器...</translation>
+        <location line="-391"/>
+        <location line="+392"/>
+        <source>Run</source>
+        <translation>运行</translation>
     </message>
     <message>
-        <location line="-190"/>
-        <location line="+191"/>
+        <location line="-391"/>
+        <location line="+392"/>
+        <source>Run the selected configuration</source>
+        <translation>运行所选配置</translation>
+    </message>
+    <message>
+        <location line="-390"/>
+        <location line="+391"/>
+        <source>Debug</source>
+        <translation>调试</translation>
+    </message>
+    <message>
+        <location line="-391"/>
+        <location line="+392"/>
+        <source>Debug the selected configuration</source>
+        <translation>调试所选配置</translation>
+    </message>
+    <message>
+        <location line="-389"/>
+        <location line="+390"/>
+        <source>Run Current File</source>
+        <translation>运行当前文件</translation>
+    </message>
+    <message>
+        <location line="-390"/>
+        <location line="+391"/>
+        <source>Run the current Python file</source>
+        <translation>运行当前 Python 文件</translation>
+    </message>
+    <message>
+        <location line="-388"/>
+        <location line="+389"/>
+        <source>Debug Current File</source>
+        <translation>调试当前文件</translation>
+    </message>
+    <message>
+        <location line="-389"/>
+        <location line="+390"/>
+        <source>Debug the current Python file</source>
+        <translation>调试当前 Python 文件</translation>
+    </message>
+    <message>
+        <location line="-389"/>
+        <location line="+390"/>
+        <source>Add...</source>
+        <translation>添加...</translation>
+    </message>
+    <message>
+        <location line="-389"/>
+        <location line="+390"/>
+        <source>Add a Python run configuration</source>
+        <translation>添加 Python 运行配置</translation>
+    </message>
+    <message>
+        <location line="-388"/>
+        <location line="+389"/>
+        <source>Edit...</source>
+        <translation>编辑...</translation>
+    </message>
+    <message>
+        <location line="-389"/>
+        <location line="+390"/>
+        <source>Edit the selected configuration</source>
+        <translation>编辑所选配置</translation>
+    </message>
+    <message>
+        <location line="-388"/>
+        <location line="+389"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location line="-189"/>
-        <location line="+190"/>
+        <location line="-389"/>
+        <location line="+390"/>
+        <source>Remove the selected configuration</source>
+        <translation>移除所选配置</translation>
+    </message>
+    <message>
+        <location line="-198"/>
+        <source>Script</source>
+        <translation>脚本</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Module</source>
+        <translation>模块</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Missing interpreter</source>
+        <translation>缺少解释器</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Auto (project environment)</source>
+        <translation>自动（项目环境）</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>No active Python project.</source>
+        <translation>没有活动的 Python 项目。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <location line="+29"/>
+        <source>The run configuration could not be saved.</source>
+        <translation>无法保存运行配置。</translation>
+    </message>
+    <message>
+        <location line="-24"/>
+        <source>Run configuration saved.</source>
+        <translation>运行配置已保存。</translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <source>Remove Run Configuration</source>
+        <translation>移除运行配置</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove the run configuration &apos;%1&apos;?</source>
+        <translation>要移除运行配置“%1”吗？</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The run configuration could not be removed.</source>
+        <translation>无法移除运行配置。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Select a run configuration first.</source>
+        <translation>请先选择一个运行配置。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The run configuration is no longer valid.</source>
+        <translation>运行配置已失效。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The debug session could not be started.</source>
+        <translation>无法启动调试会话。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Starting debugger...</source>
+        <translation>正在启动调试器...</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The run could not be started.</source>
+        <translation>无法启动运行。</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonRunConfigurationsViewCreator</name>
+    <message>
+        <location filename="../plugins/ide/python/run/SuPythonRunConfigurationsViewCreator.cpp" line="+16"/>
+        <source>Run Configurations</source>
+        <translation>运行配置</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonToolchainPreferencesPage</name>
+    <message>
+        <location filename="../plugins/ide/python/toolchain/SuPythonToolchainPreferencesPage.cpp" line="+55"/>
+        <location line="+202"/>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <location line="-202"/>
+        <location line="+202"/>
+        <source>Kind</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <location line="-202"/>
+        <location line="+202"/>
+        <source>Interpreter</source>
+        <translation>解释器</translation>
+    </message>
+    <message>
+        <location line="-202"/>
+        <location line="+202"/>
+        <source>Version</source>
+        <translation>版本</translation>
+    </message>
+    <message>
+        <location line="-193"/>
+        <location line="+194"/>
+        <source>Add Interpreter...</source>
+        <translation>添加解释器...</translation>
+    </message>
+    <message>
+        <location line="-192"/>
+        <location line="+193"/>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <location line="-191"/>
+        <location line="+192"/>
         <source>Remove All</source>
         <translation>全部移除</translation>
     </message>
     <message>
-        <location line="-188"/>
-        <location line="+189"/>
+        <location line="-190"/>
+        <location line="+191"/>
         <source>Re-detect</source>
         <translation>重新检测</translation>
     </message>
     <message>
-        <location line="-175"/>
-        <location line="+176"/>
+        <location line="-177"/>
+        <source>Interpreters are discovered from PATH, conda, project environments (.venv/venv/env) and pipenv/Poetry/uv/hatch. The list is machine-wide; each project selects one in the Python status bar.</source>
+        <translation>解释器从 PATH、conda、项目环境（.venv/venv/env）以及 pipenv/Poetry/uv/hatch 中发现。列表是机器级的；每个项目在 Python 状态栏中选择一个。</translation>
+    </message>
+    <message>
+        <location line="+178"/>
         <source>Interpreters are discovered from PATH, conda, project environments (.venv/venv/env) and pipenv/Poetry/uv/hatch. The list is machine-wide; projects select one on the Python Build page.</source>
         <translation>解释器从 PATH、conda、项目环境（.venv/venv/env）以及 pipenv/Poetry/uv/hatch 中发现。该列表是全机器共享的；项目在 Python Build 页面中选择解释器。</translation>
     </message>
     <message>
-        <location line="-137"/>
+        <location line="-139"/>
         <source>Interpreters</source>
         <translation>解释器</translation>
     </message>
@@ -6959,7 +7392,7 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>Python 解释器</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>virtualenv</source>
         <translation>virtualenv</translation>
     </message>
@@ -6969,17 +7402,17 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>conda</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>poetry</source>
         <translation>poetry</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+0"/>
         <source>pipenv</source>
         <translation>pipenv</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>uv</source>
         <translation>uv</translation>
     </message>
@@ -7000,6 +7433,110 @@ Size: %1 bytes, Last modified: %2</source>
         <location filename="../plugins/ide/python/toolchain/SuPythonToolchainProvider.cpp" line="+19"/>
         <source>Python</source>
         <translation>Python</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonWindow</name>
+    <message>
+        <location filename="../plugins/ide/python/window/SuPythonWindow.cpp" line="+88"/>
+        <location line="+222"/>
+        <source>Python:</source>
+        <translation>Python：</translation>
+    </message>
+    <message>
+        <location line="-200"/>
+        <source>Run Current &amp;File</source>
+        <translation>运行当前文件(&amp;F)</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Open a Python file to run.</source>
+        <translation>请打开要运行的 Python 文件。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The current file is not a Python source editor.</source>
+        <translation>当前文件不是 Python 源代码编辑器。</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Debug Current &amp;File</source>
+        <translation>调试当前文件(&amp;F)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Run &amp;Configurations...</source>
+        <translation>运行配置(&amp;C)...</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Open a Python file to debug.</source>
+        <translation>请打开要调试的 Python 文件。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Starting debugger...</source>
+        <translation>正在启动调试器...</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>The Python run configurations view is not available.</source>
+        <translation>Python 运行配置视图不可用。</translation>
+    </message>
+    <message>
+        <location line="+68"/>
+        <source>Run &apos;%1&apos;</source>
+        <translation>运行“%1”</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The project is no longer open.</source>
+        <translation>项目已不再打开。</translation>
+    </message>
+    <message>
+        <location line="+47"/>
+        <source>No active project</source>
+        <translation>没有活动项目</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open a Python project to choose its interpreter</source>
+        <translation>请打开 Python 项目以选择解释器</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Auto (project environment)</source>
+        <translation>自动（项目环境）</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Missing interpreter</source>
+        <translation>缺少解释器</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Python interpreter for %1</source>
+        <translation>%1 的 Python 解释器</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>The Python interpreter selection could not be saved.</source>
+        <translation>无法保存 Python 解释器选择。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Python interpreter: auto</source>
+        <translation>Python 解释器：自动</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Python interpreter: %1</source>
+        <translation>Python 解释器：%1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The Python target could not be started.</source>
+        <translation>无法启动 Python 目标。</translation>
     </message>
 </context>
 <context>

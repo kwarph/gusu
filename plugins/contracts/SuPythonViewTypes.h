@@ -15,6 +15,9 @@ struct SuPythonViewTypes
 {
     /// The Python project tree.
     static constexpr QLatin1String ProjectView { "gusu.SuPythonProjectView" };
+
+    /// Saved Python run/debug configurations for the active project.
+    static constexpr QLatin1String RunConfigurations { "gusu.SuPythonRunConfigurations" };
 };
 
 QT_END_NAMESPACE

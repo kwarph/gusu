@@ -7,6 +7,9 @@ configurations (for example Debug and Release). Use the main toolbar's configura
 the **Build** menu to choose the active configuration. The current configuration is part of
 build/run/debug command labels and artifact discovery.
 
+Python projects have no build configurations and expose no Build menu, configuration selector or
+build settings page. See [Python projects](#python-projects) below.
+
 Open the project's build-system page from **Build > Build Settings** or the toolbar gear. The
 page contains system-specific fields such as the build directory, generator, compiler toolchain,
 parallel jobs, extra arguments and Make-only options.
@@ -30,9 +33,32 @@ toolchain supplies rustc and `RUSTUP_TOOLCHAIN` to Cargo, rust-analyzer and the 
 A missing compiler, build program or debugger is reported as a discovery/status problem; it does
 not prevent the IDE from opening files.
 
+## Python projects
+
+The Python product uses the project interpreter instead of a build configuration. Choose it in
+the **Python** selector at the right end of the status bar. **Preferences > Python > Interpreter**
+manages the machine-wide interpreter list and offers Re-detect and Add Interpreter; the project
+selection itself is stored in the project as `build/python/defaultToolchain`.
+
+The Python editor's top-right toolbar and context menu offer **Run Current File** and
+**Debug Current File**. They save a modified buffer, use the selected interpreter and run in the
+Run console; debugging starts `debugpy` through the same interpreter. **Run** in the Run menu
+(`Ctrl+F5`) has the same current-file meaning in the Python product, while **Shift+F5** stops the
+window's runs. There is no Debug/Release choice.
+
+Saved **Python run configurations** support a script path or a module name, arguments, working
+directory, environment and an interpreter override. Add, edit, remove, run and debug them in the
+**Run Configurations** view (docked below the project tree in both Python perspectives), or open
+saved configurations from the **Run** menu. **Run > Run Configurations...** reveals the view.
+
+The Project view in the Python product enables the **Python caches and environments** filter by
+default, hiding `__pycache__`, `*.pyc`, `*.pyo`, `.venv`, `venv`, `.mypy_cache`, `.ruff_cache`
+and `.pytest_cache`.
+
 ## Executables view
 
-The **Executables** view lists build artifacts from CMake File API, CTest metadata and the build
+The C/C++ and Rust products' **Executables** view lists build artifacts from CMake File API,
+CTest metadata and the build
 system's artifact list, grouped by project, configuration and application/test. A filter bar
 narrows the list, and **Show Tests** is off by default. Select an executable and choose Run,
 Debug or Run Configuration, or double-click it to run.
@@ -50,15 +76,18 @@ stdin input at the bottom for normal Run pages. Control sequences, Ctrl+D and Ct
 interpreted by that input. Closing a page or window while a run is active asks the normal close
 question.
 
-**Ctrl+F5** runs the current target/fallback and **Shift+F5** stops the window's active run.
-Build, Run and Debug outputs remain visible while processes run.
+**Ctrl+F5** runs the current target/fallback (`Run Current File` in the Python product) and
+**Shift+F5** stops the window's active run. Build, Run and Debug outputs remain visible while
+processes run.
 
 ## Debug
 
-Debug launches the target under GDB (C/C++) or lldb-dap (Rust, or C/C++ when selected). The
+Debug launches the target under GDB (C/C++), lldb-dap (Rust, or C/C++ when selected) or debugpy
+(Python). The
 adapter is discovered from the machine's debugger lists; the C/C++ and Rust debugger preference
 pages allow selecting a default or a manual adapter path. Launch configurations can also be
-inspected and edited from the Executables view.
+inspected and edited from the Executables view; Python run configurations are edited in the
+**Run Configurations** view.
 
 The Debug perspective provides:
 
@@ -84,7 +113,8 @@ a window or the application terminates the processes it owns.
 
 ## Language servers
 
-The C/C++ editor uses clangd and the Rust editor uses rust-analyzer. Configure their executable,
+The C/C++ editor uses clangd, the Rust editor uses rust-analyzer and the Python editor uses the
+selected type checker (basedpyright, pyright, pyrefly or ty). Configure their executable,
 arguments and (for clangd) formatting fallback on the **Language Service** preferences pages.
 Changes apply to new server sessions; restart a running server from the Processes view to apply
 them immediately. The clangd background index is on by default because cross-file references

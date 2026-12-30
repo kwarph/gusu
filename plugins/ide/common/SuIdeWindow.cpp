@@ -127,9 +127,17 @@ void registerCommandKeepingIcon(QcwCommandRegistry* registry, QcwCommandInfo inf
 } // namespace
 
 SuIdeWindow::SuIdeWindow(QWidget* parent) :
-    SuWindow { parent }
+    SuIdeWindow { true, parent }
 {
-    setupBuildMenu();
+}
+
+SuIdeWindow::SuIdeWindow(bool enableBuildUi, QWidget* parent) :
+    SuWindow { parent }, mBuildUiEnabled { enableBuildUi }
+{
+    if (mBuildUiEnabled)
+    {
+        setupBuildMenu();
+    }
     setupRunMenu();
 
     // QcwWorkbench calls setupUi() before trackWindow()/setWorkbench(), so the build and run
@@ -151,6 +159,7 @@ SuIdeWindow::SuIdeWindow(QWidget* parent) :
         }
         connectCurrentViewTitle();
         updateWindowTitle();
+        updateRunActions();
     });
     connect(projectManager, &SuProjectManager::projectAdded, this, [this](const QString&)
     {
@@ -186,6 +195,30 @@ SuIdeWindow::SuIdeWindow(QWidget* parent) :
 QLatin1String SuIdeWindow::debugPerspectiveType() const
 {
     return {};
+}
+
+bool SuIdeWindow::buildUiEnabled() const
+{
+    return mBuildUiEnabled;
+}
+
+QString SuIdeWindow::runActionLabel() const
+{
+    return tr("&Run");
+}
+
+bool SuIdeWindow::canRunDefault() const
+{
+    return !activeProjectName().isEmpty();
+}
+
+SuEditor* SuIdeWindow::activeEditor() const
+{
+    if (auto* editor = qobject_cast<SuEditor*>(currentView()))
+    {
+        return editor;
+    }
+    return mLastActiveEditor;
 }
 
 QString SuIdeWindow::windowTitleText() const
@@ -261,46 +294,50 @@ void SuIdeWindow::setupMainToolBar()
     // File
     mNewMenuButton = addMenuButton(menu(QString(SuWindowActionIds::NewMenu)), SuIconNames::NewFile, tr("New"));
     addCommand(SuWindowActionIds::OpenFileCommand, SuIconNames::GoToFile);
-    mRecentMenuButton = addMenuButton(menu(QString(SuWindowActionIds::OpenRecentMenu)), SuIconNames::History,
-                                      tr("Open Recent Files"));
+    mRecentMenuButton =
+        addMenuButton(menu(QString(SuWindowActionIds::OpenRecentMenu)), SuIconNames::History, tr("Open Recent Files"));
     addCommand(QcwWindowActionIds::ActionSave, SuIconNames::Save);
     addCommand(QcwWindowActionIds::ActionSaveAs, SuIconNames::SaveAs);
     addCommand(QcwWindowActionIds::ActionSaveAll, SuIconNames::SaveAll);
 
     mMainToolBar->addSeparator();
 
-    // Build: the active configuration belongs next to the Build command it drives.
-    addCommand(SuBuildActionIds::Build, SuIconNames::Build);
-    mBuildConfigurationCombo = new QComboBox { mMainToolBar };
-    mBuildConfigurationCombo->setObjectName(QStringLiteral("mainToolBarBuildConfiguration"));
-    mBuildConfigurationCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
-    mBuildConfigurationCombo->setMinimumContentsLength(6);
-    mBuildConfigurationCombo->setToolTip(tr("Active build configuration"));
-    mMainToolBar->addWidget(mBuildConfigurationCombo);
-    QObject::connect(mBuildConfigurationCombo, &QComboBox::activated, this, [this](int index)
+    if (mBuildUiEnabled)
     {
-        const QString configurationId = mBuildConfigurationCombo->itemData(index).toString();
-        const QString projectName = activeProjectName();
-        SuProject* project = projectManager->getByName(projectName);
-        if (configurationId.isEmpty() || !project)
+        // Build: the active configuration belongs next to the Build command it drives.
+        addCommand(SuBuildActionIds::Build, SuIconNames::Build);
+        mBuildConfigurationCombo = new QComboBox { mMainToolBar };
+        mBuildConfigurationCombo->setObjectName(QStringLiteral("mainToolBarBuildConfiguration"));
+        mBuildConfigurationCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
+        mBuildConfigurationCombo->setMinimumContentsLength(6);
+        mBuildConfigurationCombo->setToolTip(tr("Active build configuration"));
+        mMainToolBar->addWidget(mBuildConfigurationCombo);
+        QObject::connect(mBuildConfigurationCombo, &QComboBox::activated, this, [this](int index)
         {
-            return;
-        }
-        if (!project->setSettingValue(QStringLiteral("build/activeConfiguration"), configurationId))
-        {
-            statusBar()->showMessage(tr("The build configuration could not be saved."), 5000);
-            return;
-        }
-        if (mBuildService)
-        {
-            mBuildService->refreshArtifacts(projectName);
-        }
-        updateBuildActions();
-        statusBar()->showMessage(tr("Build configuration: %1").arg(mBuildConfigurationCombo->itemText(index)), 3000);
-    });
-    addCommand(SuBuildActionIds::Settings, SuIconNames::Gear);
+            const QString configurationId = mBuildConfigurationCombo->itemData(index).toString();
+            const QString projectName = activeProjectName();
+            SuProject* project = projectManager->getByName(projectName);
+            if (configurationId.isEmpty() || !project)
+            {
+                return;
+            }
+            if (!project->setSettingValue(QStringLiteral("build/activeConfiguration"), configurationId))
+            {
+                statusBar()->showMessage(tr("The build configuration could not be saved."), 5000);
+                return;
+            }
+            if (mBuildService)
+            {
+                mBuildService->refreshArtifacts(projectName);
+            }
+            updateBuildActions();
+            statusBar()->showMessage(tr("Build configuration: %1").arg(mBuildConfigurationCombo->itemText(index)),
+                                     3000);
+        });
+        addCommand(SuBuildActionIds::Settings, SuIconNames::Gear);
 
-    mMainToolBar->addSeparator();
+        mMainToolBar->addSeparator();
+    }
 
     // Edit
     addCommand(SuEditorActionIds::FindReferences, SuIconNames::References);
@@ -418,7 +455,7 @@ void SuIdeWindow::registerRunCommands()
             {
                 return mRunService->activeRunCountForWindow(this) > 0;
             }
-            return !activeProjectName().isEmpty();
+            return canRunDefault();
         });
         handler->onExecute([this, isStop](const QVariantMap&)
         {
@@ -429,7 +466,7 @@ void SuIdeWindow::registerRunCommands()
     };
 
     auto* runHandler =
-        registerCommand(SuRunActionIds::Run, tr("&Run"), QKeySequence(QStringLiteral("Ctrl+F5")), false);
+        registerCommand(SuRunActionIds::Run, runActionLabel(), QKeySequence(QStringLiteral("Ctrl+F5")), false);
     auto* stopHandler =
         registerCommand(SuRunActionIds::Stop, tr("&Stop Run"), QKeySequence(QStringLiteral("Shift+F5")), true);
     if (!mRetranslating)
@@ -438,24 +475,27 @@ void SuIdeWindow::registerRunCommands()
         mRunStopHandler = stopHandler;
     }
 
-    QcwCommandInfo refreshInfo;
-    refreshInfo.id = QString(SuRunActionIds::RefreshExecutables);
-    refreshInfo.category = QStringLiteral("Run");
-    refreshInfo.label = tr("Refresh &Executables");
-    registerCommandKeepingIcon(commandRegistry, refreshInfo);
-
-    if (!mRetranslating)
+    if (mBuildUiEnabled)
     {
-        mRefreshExecutablesHandler = new QcwLambdaCommandHandler { this };
-        mRefreshExecutablesHandler->onEnabled([]()
+        QcwCommandInfo refreshInfo;
+        refreshInfo.id = QString(SuRunActionIds::RefreshExecutables);
+        refreshInfo.category = QStringLiteral("Run");
+        refreshInfo.label = tr("Refresh &Executables");
+        registerCommandKeepingIcon(commandRegistry, refreshInfo);
+
+        if (!mRetranslating)
         {
-            return SuServices::get<SuBuildService>() != nullptr;
-        });
-        mRefreshExecutablesHandler->onExecute([this](const QVariantMap&)
-        {
-            refreshExecutables();
-        });
-        registerHandler(QString(SuRunActionIds::RefreshExecutables), mRefreshExecutablesHandler);
+            mRefreshExecutablesHandler = new QcwLambdaCommandHandler { this };
+            mRefreshExecutablesHandler->onEnabled([]()
+            {
+                return SuServices::get<SuBuildService>() != nullptr;
+            });
+            mRefreshExecutablesHandler->onExecute([this](const QVariantMap&)
+            {
+                refreshExecutables();
+            });
+            registerHandler(QString(SuRunActionIds::RefreshExecutables), mRefreshExecutablesHandler);
+        }
     }
 
     const auto registerContribution = [](QLatin1String commandId, QLatin1String groupId)
@@ -470,7 +510,10 @@ void SuIdeWindow::registerRunCommands()
 
     registerContribution(SuRunActionIds::Run, QLatin1String("run"));
     registerContribution(SuRunActionIds::Stop, QLatin1String("control"));
-    registerContribution(SuRunActionIds::RefreshExecutables, QLatin1String("control"));
+    if (mBuildUiEnabled)
+    {
+        registerContribution(SuRunActionIds::RefreshExecutables, QLatin1String("control"));
+    }
 }
 
 void SuIdeWindow::attachRunService()
@@ -694,8 +737,8 @@ void SuIdeWindow::registerBuildCommands()
 
     auto* configureHandler =
         registerCommand(SuBuildActionIds::Configure, tr("&Configure"), {}, SuBuildAction::Configure);
-    auto* buildHandler = registerCommand(SuBuildActionIds::Build, tr("&Build"),
-                                         QKeySequence(QStringLiteral("Ctrl+B")), SuBuildAction::Build);
+    auto* buildHandler = registerCommand(SuBuildActionIds::Build, tr("&Build"), QKeySequence(QStringLiteral("Ctrl+B")),
+                                         SuBuildAction::Build);
     auto* rebuildHandler = registerCommand(SuBuildActionIds::Rebuild, tr("&Rebuild"),
                                            QKeySequence(QStringLiteral("Ctrl+Shift+B")), SuBuildAction::Rebuild);
     auto* cleanHandler = registerCommand(SuBuildActionIds::Clean, tr("&Clean"), {}, SuBuildAction::Clean);
@@ -769,12 +812,12 @@ void SuIdeWindow::postSetupUi()
         }
     }
 
-        if (auto* editor = qobject_cast<SuEditor*>(currentView()))
-        {
-            rememberActiveEditor(editor);
-        }
-        connectCurrentViewTitle();
-        updateWindowTitle();
+    if (auto* editor = qobject_cast<SuEditor*>(currentView()))
+    {
+        rememberActiveEditor(editor);
+    }
+    connectCurrentViewTitle();
+    updateWindowTitle();
     setWindowIcon(QIcon(":/gusu/icons/gusu.svg"));
 }
 
@@ -819,7 +862,10 @@ void SuIdeWindow::retranslateUi()
     // keep the handlers they already created while this flag is set, so a language switch does
     // not replace the objects that drive Build and Run.
     mRetranslating = true;
-    registerBuildCommands();
+    if (mBuildUiEnabled)
+    {
+        registerBuildCommands();
+    }
     registerRunCommands();
     mRetranslating = false;
 
@@ -917,8 +963,7 @@ void SuIdeWindow::connectCurrentViewTitle()
 
     for (QcwTabFolder* folder : visibleFoldersOf(this))
     {
-        mFolderTabConnections.append(QObject::connect(folder, &QcwTabFolder::currentChanged, this,
-                                                      [this](int)
+        mFolderTabConnections.append(QObject::connect(folder, &QcwTabFolder::currentChanged, this, [this](int)
         {
             updateWindowTitle();
         }));
@@ -927,15 +972,13 @@ void SuIdeWindow::connectCurrentViewTitle()
     {
         if (QcwTabFolderContainer* container = perspective->folderContainer())
         {
-            mFolderVisibilityConnections.append(
-                QObject::connect(container, &QcwTabFolderContainer::folderMinimized, this,
-                                 [this](QcwTabFolder*, Qt::ToolBarArea)
+            mFolderVisibilityConnections.append(QObject::connect(container, &QcwTabFolderContainer::folderMinimized,
+                                                                 this, [this](QcwTabFolder*, Qt::ToolBarArea)
             {
                 updateWindowTitle();
             }));
-            mFolderVisibilityConnections.append(
-                QObject::connect(container, &QcwTabFolderContainer::folderRestored, this,
-                                 [this](QcwTabFolder*)
+            mFolderVisibilityConnections.append(QObject::connect(container, &QcwTabFolderContainer::folderRestored,
+                                                                 this, [this](QcwTabFolder*)
             {
                 updateWindowTitle();
             }));
@@ -946,9 +989,8 @@ void SuIdeWindow::connectCurrentViewTitle()
     {
         if (auto* selection = projectView->internalView() ? projectView->internalView()->selectionModel() : nullptr)
         {
-            mProjectSelectionConnection = QObject::connect(
-                selection, &QItemSelectionModel::currentRowChanged, this,
-                [this](const QModelIndex&, const QModelIndex&)
+            mProjectSelectionConnection = QObject::connect(selection, &QItemSelectionModel::currentRowChanged, this,
+                                                           [this](const QModelIndex&, const QModelIndex&)
             {
                 updateWindowTitle();
             });
@@ -966,8 +1008,7 @@ void SuIdeWindow::rememberActiveEditor(SuEditor* editor)
     QObject::disconnect(mEditorTitleConnection);
     QObject::disconnect(mEditorDestroyedConnection);
     mLastActiveEditor = editor;
-    mEditorTitleConnection = QObject::connect(editor, &QWidget::windowTitleChanged, this,
-                                              [this](const QString&)
+    mEditorTitleConnection = QObject::connect(editor, &QWidget::windowTitleChanged, this, [this](const QString&)
     {
         updateWindowTitle();
     });
@@ -982,6 +1023,13 @@ void SuIdeWindow::updateWindowTitle()
 {
     const QString applicationTitle = windowTitleText();
     const QList<QcwTabFolder*> visibleFolders = visibleFoldersOf(this);
+    const QString projectName = activeProjectName();
+
+    if (projectName != mLastActiveProjectName)
+    {
+        mLastActiveProjectName = projectName;
+        emit activeProjectChanged(projectName);
+    }
 
     // The title belongs to the editor that is the current tab of a visible folder, even when
     // another view has focus. Prefer the current-view editor, then the last active one while it
@@ -1032,12 +1080,16 @@ void SuIdeWindow::updateWindowTitle()
         return;
     }
 
-    const QString projectName = activeProjectName();
     setWindowTitle(projectName.isEmpty() ? applicationTitle : projectName + QStringLiteral(" - ") + applicationTitle);
 }
 
 void SuIdeWindow::updateBuildActions()
 {
+    if (!mBuildUiEnabled)
+    {
+        return;
+    }
+
     updateBuildCommandLabels();
     refreshBuildConfigurationCombo();
     for (auto* handler :
@@ -1145,8 +1197,8 @@ void SuIdeWindow::showBuildSettings()
 
     // The dialog hosts the project pages below the language's build-system group, so a new
     // build-system page (CMake, Cargo, ...) appears here without touching the window.
-    SuProjectSettingsDialog dialog { tr("Build Settings — %1").arg(project->name()), project,
-                                     buildSettingsPagePrefix(), this };
+    SuProjectSettingsDialog dialog { tr("Build Settings — %1").arg(project->name()), project, buildSettingsPagePrefix(),
+                                     this };
     dialog.exec();
 }
 
