@@ -501,6 +501,18 @@ void handleMessage(const QJsonObject& message)
         return;
     }
 
+    if (method == QStringLiteral("textDocument/formatting")
+        || method == QStringLiteral("textDocument/rangeFormatting"))
+    {
+        const QJsonObject options = params.value(QStringLiteral("options")).toObject();
+        log(QStringLiteral("%1 tabSize=%2 insertSpaces=%3")
+                .arg(method)
+                .arg(options.value(QStringLiteral("tabSize")).toInt())
+                .arg(options.value(QStringLiteral("insertSpaces")).toBool() ? 1 : 0));
+        sendResult(id, QJsonArray {});
+        return;
+    }
+
     if (method == QStringLiteral("shutdown"))
     {
         log(QStringLiteral("shutdown"));

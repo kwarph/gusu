@@ -10,6 +10,7 @@ qt_add_plugin(${TARGET}
     SuRustOutlineProxyModel.h SuRustOutlineProxyModel.cpp
     SuRustSnapshotHighlighter.h SuRustSnapshotHighlighter.cpp
     SuRustTreeSitter.h SuRustTreeSitter.cpp
+    SuRustTreeSitterHighlighter.h SuRustTreeSitterHighlighter.cpp
 )
 
 set_target_properties(${TARGET} PROPERTIES

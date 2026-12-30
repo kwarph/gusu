@@ -4,6 +4,7 @@ qt_add_plugin(${TARGET}
     PluginInfo.h
     gscargobuild.json
     SuCargoBuildSystem.h SuCargoBuildSystem.cpp
+    SuCargoOutputParser.h SuCargoOutputParser.cpp
     SuCargoTestRegistry.h SuCargoTestRegistry.cpp
 )
 

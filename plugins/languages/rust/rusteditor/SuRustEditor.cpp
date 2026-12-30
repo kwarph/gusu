@@ -16,10 +16,12 @@
 #include "SuRustOutlineModel.h"
 #include "SuRustOutlineProxyModel.h"
 #include "SuRustSnapshotHighlighter.h"
+#include "SuRustTreeSitterHighlighter.h"
 #include "SuRustTreeSitter.h"
 #include "SuServices.h"
 #include "SuTypeHierarchyTypes.h"
 #include "SuTextViewer.h"
+#include "SuViewportHighlighter.h"
 
 #include <QcwLambdaCommandHandler.h>
 #include <QcwTopicService.h>
@@ -39,7 +41,6 @@ SuRustEditor::SuRustEditor(QWidget* parent) :
     SuTextEditor { parent }
 {
     mTheme = SuEditorTheme::fromPalette(palette());
-    installHighlighter();
 
     if (auto* topics = QcwTopicService::forApplication())
     {
@@ -130,6 +131,8 @@ SuRustEditor::~SuRustEditor()
         delete mSupport;
         mSupport = nullptr;
     }
+    delete mViewportHighlighter;
+    mViewportHighlighter = nullptr;
     delete mHighlighter;
     mHighlighter = nullptr;
 }
@@ -173,6 +176,8 @@ void SuRustEditor::documentSnapshotOpened(const QString& path)
 
 void SuRustEditor::installSyntaxForDocument()
 {
+    delete mViewportHighlighter;
+    mViewportHighlighter = nullptr;
     delete mHighlighter;
     mHighlighter = nullptr;
     setDocumentSyntax(std::make_unique<SuDocumentSyntax>(document(), suRustTreeSitterLanguage()));
@@ -189,26 +194,43 @@ void SuRustEditor::installSyntaxForDocument()
 
 void SuRustEditor::installHighlighter()
 {
+    delete mViewportHighlighter;
+    mViewportHighlighter = nullptr;
     delete mHighlighter;
     mHighlighter = nullptr;
 
+    bool largeDocument = false;
     auto* syntax = documentSyntax();
-    if (!syntax || !syntax->isAvailable())
+    if (syntax && syntax->isAvailable())
     {
-        return;
+        auto* candidate = new SuRustTreeSitterHighlighter { document(), syntax };
+        if (candidate->isAvailable())
+        {
+            mHighlighter = candidate;
+        }
+        else
+        {
+            delete candidate;
+        }
     }
 
-    auto* candidate = new SuRustHighlighter { document(), syntax };
-    if (candidate->isAvailable())
+    if (!mHighlighter)
     {
-        mHighlighter = candidate;
-        mHighlighter->setTheme(mTheme);
-        mThemeDirty = false;
+        mHighlighter = new SuRustHighlighter { document() };
+        largeDocument =
+            (syntax && syntax->isSizeCapped()) || document()->characterCount() > SuSyntaxTreeDefaultSizeLimit;
     }
-    else
+
+    if (largeDocument)
     {
-        delete candidate;
+        // Above the tree-sitter cap the lexical fallback still walks every block to keep the
+        // multi-line comment/raw-string state correct, but only visible blocks get formats.
+        mViewportHighlighter = new SuViewportHighlighter { mHighlighter, textViewer(), this };
+        mViewportHighlighter->updateRangeNow();
     }
+
+    mHighlighter->setTheme(mTheme);
+    mThemeDirty = false;
 }
 
 void SuRustEditor::reloadTheme()

@@ -17,6 +17,7 @@ class QcwCommandHandler;
 class SuHighlighter;
 class SuLspEditorSupport;
 class SuOutlineProxyModel;
+class SuViewportHighlighter;
 
 /**
  * @class SuRustEditor
@@ -27,8 +28,8 @@ class SuOutlineProxyModel;
  * The language service stays outside SuTextEditor, so a .rs file still opens, edits and saves
  * when no Rust provider is installed.
  *
- * There is no header/source counterpart and no lexical fallback: a document above the language
- * cap is plain text, exactly like the other tree-sitter-only language editors.
+ * There is no header/source counterpart. A document above the language cap, or a missing/
+ * unavailable grammar or query, falls back to the lexical SuRustHighlighter.
  */
 class SuRustEditor : public SuTextEditor
 {
@@ -68,6 +69,7 @@ private:
 
     SuLspEditorSupport* mSupport { nullptr };
     SuHighlighter* mHighlighter { nullptr };
+    SuViewportHighlighter* mViewportHighlighter { nullptr };
     QString mLanguageContextPath;
     SuEditorTheme mTheme;
     bool mThemeDirty { false };

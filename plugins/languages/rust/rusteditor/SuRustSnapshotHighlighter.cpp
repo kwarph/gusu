@@ -7,6 +7,7 @@
 #include "SuHighlighter.h"
 #include "SuRustHighlighter.h"
 #include "SuRustTreeSitter.h"
+#include "SuRustTreeSitterHighlighter.h"
 #include "SuTreeSitterHighlighter.h"
 
 #include <QTextDocument>
@@ -29,14 +30,20 @@ SuTextHighlightSpans suRustHighlightSnapshot(const QString& text)
     // longer than the document, which is what SuDocumentSyntax requires.
     std::unique_ptr<SuDocumentSyntax> syntax =
         std::make_unique<SuDocumentSyntax>(&document, suRustTreeSitterLanguage());
-    if (!syntax->isAvailable())
+    std::unique_ptr<SuHighlighter> highlighter;
+    if (syntax->isAvailable())
     {
-        return {};
+        auto candidate = std::make_unique<SuRustTreeSitterHighlighter>(&document, syntax.get());
+        if (candidate->isAvailable())
+        {
+            highlighter = std::move(candidate);
+        }
     }
-    auto highlighter = std::make_unique<SuRustHighlighter>(&document, syntax.get());
-    if (!highlighter->isAvailable())
+    if (!highlighter)
     {
-        return {};
+        // Keep diff/History and the fold-preview tooltip colored for files above the cap or
+        // when the grammar/query is unavailable.
+        highlighter = std::make_unique<SuRustHighlighter>(&document);
     }
     return highlighter->highlightPass();
 }

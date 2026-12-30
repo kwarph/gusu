@@ -5,9 +5,9 @@
 
 #include "PluginInfo.h"
 #include "SuBuildArtifactScanner.h"
-#include "SuBuildOutputParser.h"
 #include "SuBuildSettingsPage.h"
 #include "SuBuildStepsPage.h"
+#include "SuCargoOutputParser.h"
 #include "SuCargoTestRegistry.h"
 #include "SuProjectCreator.h"
 #include "SuProject.h"
@@ -328,7 +328,7 @@ bool SuCargoBuildSystem::isConfigured(const SuBuildRequest&) const
 
 std::unique_ptr<SuBuildDiagnosticParser> SuCargoBuildSystem::createDiagnosticParser(const SuBuildRequest& request) const
 {
-    return std::make_unique<SuBuildOutputParser>(request.projectDirectory);
+    return std::make_unique<SuCargoOutputParser>(request.projectDirectory);
 }
 
 QList<SuBuildArtifact> SuCargoBuildSystem::artifacts(const SuBuildRequest& request) const

@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Cheng Lei <kwarph@users.noreply.github.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-// SuRustHighlighter: the curated predicate-free Rust query plus the value refinements.
+// SuRustTreeSitterHighlighter: the curated predicate-free Rust query plus the value refinements.
 
 #include "SuDocumentSyntax.h"
 #include "SuEditorTheme.h"
-#include "SuRustHighlighter.h"
+#include "SuRustTreeSitterHighlighter.h"
 #include "SuTreeSitterLanguage.h"
 
 #include <QApplication>
@@ -103,6 +103,12 @@ int main(int argc, char** argv)
         "    let x = Some(h.value());\n"
         "    let y = 42_u32;\n"
         "    let c = 'x';\n"
+        "}\n"
+        "\n"
+        "fn bonus() {\n"
+        "    let items = [1, 2];\n"
+        "    assert_eq!(add_bonus(1, 2), 3);\n"
+        "    assert_eq!(items[0], 1);\n"
         "}\n");
 
     QTextDocument document;
@@ -113,7 +119,7 @@ int main(int argc, char** argv)
     check(syntax.isAvailable(), QStringLiteral("the Rust grammar accepts the sample"));
     check(syntax.query(QStringLiteral("folds")) != nullptr, QStringLiteral("the folds query compiles"));
 
-    SuRustHighlighter highlighter { &document, &syntax };
+    SuRustTreeSitterHighlighter highlighter { &document, &syntax };
     check(highlighter.isAvailable(), QStringLiteral("the Rust highlighter is available"));
 
     const SuEditorTheme theme = SuEditorTheme::fromPalette(QApplication::palette());
@@ -140,6 +146,10 @@ int main(int argc, char** argv)
           QStringLiteral("SCREAMING_SNAKE constants are refined to Builtin"));
     check(colorAt(document, 21, QStringLiteral("Some")) == theme.color(SuHighlightRole::Builtin),
           QStringLiteral("CamelCase constructors are refined to Builtin"));
+    check(colorAt(document, 28, QStringLiteral("add_bonus")) == theme.color(SuHighlightRole::Function),
+          QStringLiteral("a call inside a macro token tree takes the Function role"));
+    check(colorAt(document, 29, QStringLiteral("items")) == theme.color(SuHighlightRole::Variable),
+          QStringLiteral("an indexed identifier inside a macro stays a Variable"));
     check(document.toPlainText() == original, QStringLiteral("highlighting does not change the document text"));
 
     return failures == 0 ? 0 : 1;

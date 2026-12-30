@@ -520,8 +520,8 @@ SuLspEditorSupport(SuDocument* document, SuTextViewer* viewer = nullptr,
 
 ### 5.8 Formatting
 
-- Format (Ctrl+Shift+I) sends `textDocument/formatting` with four-space/tab options, or
-  `textDocument/rangeFormatting` for the current selection. Without a selection it formats
+- Format (Ctrl+Shift+I) sends `textDocument/formatting` with the editor's tab width and
+  insert-spaces setting, or `textDocument/rangeFormatting` for the current selection. Without a selection it formats
   the whole document.
 - The session flushes a debounced `didChange` before sending the request, so the server
   answers for the text under the cursor. The support records the document revision at request

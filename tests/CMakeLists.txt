@@ -118,6 +118,7 @@ set_target_properties(gusu_cmake_build_system_test PROPERTIES AUTOMOC ON)
 
 gusu_add_test(gusu_cargo_build_system_test gusu_cargo_build_system_test.cpp
     ${CMAKE_SOURCE_DIR}/plugins/ide/rust/build/cargo/SuCargoBuildSystem.cpp
+    ${CMAKE_SOURCE_DIR}/plugins/ide/rust/build/cargo/SuCargoOutputParser.cpp
     ${CMAKE_SOURCE_DIR}/plugins/ide/rust/build/cargo/SuCargoTestRegistry.cpp)
 target_include_directories(gusu_cargo_build_system_test PRIVATE
     ${CMAKE_SOURCE_DIR}/plugins/ide/rust/build/cargo)
@@ -680,7 +681,7 @@ set_tests_properties(gusu_problems_model_test PROPERTIES
         GUSU_TOML_FOLDS="${CMAKE_SOURCE_DIR}/plugins/languages/toml/treesitter/toml/folds.scm"
     )
     gusu_add_test(gusu_rust_highlighter_test gusu_rust_highlighter_test.cpp
-        ${CMAKE_SOURCE_DIR}/plugins/languages/rust/rusteditor/SuRustHighlighter.cpp)
+        ${CMAKE_SOURCE_DIR}/plugins/languages/rust/rusteditor/SuRustTreeSitterHighlighter.cpp)
     target_include_directories(gusu_rust_highlighter_test PRIVATE
         ${CMAKE_SOURCE_DIR}/plugins/languages/rust/rusteditor)
     target_link_libraries(gusu_rust_highlighter_test PRIVATE treesitterrust)
@@ -688,6 +689,11 @@ set_tests_properties(gusu_problems_model_test PROPERTIES
         GUSU_RUST_HIGHLIGHTS="${CMAKE_SOURCE_DIR}/plugins/languages/rust/rusteditor/treesitter/rust/highlights.scm"
         GUSU_RUST_FOLDS="${CMAKE_SOURCE_DIR}/plugins/languages/rust/rusteditor/treesitter/rust/folds.scm"
     )
+    gusu_add_test(gusu_rust_lexical_highlighter_test gusu_rust_lexical_highlighter_test.cpp
+        ${CMAKE_SOURCE_DIR}/plugins/languages/rust/rusteditor/SuRustHighlighter.cpp)
+    target_include_directories(gusu_rust_lexical_highlighter_test PRIVATE
+        ${CMAKE_SOURCE_DIR}/plugins/languages/rust/rusteditor)
+    set_target_properties(gusu_rust_lexical_highlighter_test PROPERTIES AUTOMOC ON)
     gusu_add_test(gusu_rust_editor_plugin_test gusu_rust_editor_plugin_test.cpp)
     target_link_libraries(gusu_rust_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_rust_editor_plugin_test PRIVATE

@@ -3,6 +3,7 @@
 
 #include "SuLspSessionService.h"
 
+#include "SuEditorSettings.h"
 #include "SuLspClient.h"
 #include "SuLspConversions.h"
 #include "SuProject.h"
@@ -86,6 +87,15 @@ bool positionBefore(const SuTextPosition& left, const SuTextPosition& right)
 bool rangesOverlap(const SuRange& left, const SuRange& right)
 {
     return !positionBefore(left.end, right.start) && !positionBefore(right.end, left.start);
+}
+
+QJsonObject formattingOptions()
+{
+    const SuEditorSettings settings = SuEditorSettings::load();
+    QJsonObject options;
+    options.insert(QStringLiteral("tabSize"), settings.tabWidth);
+    options.insert(QStringLiteral("insertSpaces"), settings.insertSpaces);
+    return options;
 }
 
 QString errorMessage(const QJsonObject& error)
@@ -1601,16 +1611,12 @@ quint64 SuLspSessionService::requestFormatting(const QString& path)
     // the expected-text check in the editor does not reject a valid answer.
     sendPendingChanges(session);
 
-    QJsonObject options;
-    options.insert(QStringLiteral("tabSize"), 4);
-    options.insert(QStringLiteral("insertSpaces"), true);
-
     QJsonObject textDocument;
     textDocument.insert(QStringLiteral("uri"), SuLspConversions::pathToUri(path));
 
     QJsonObject params;
     params.insert(QStringLiteral("textDocument"), textDocument);
-    params.insert(QStringLiteral("options"), options);
+    params.insert(QStringLiteral("options"), formattingOptions());
     return sendRequest(session, RequestKind::Formatting, path, QStringLiteral("textDocument/formatting"), params);
 }
 
@@ -1625,17 +1631,13 @@ quint64 SuLspSessionService::requestRangeFormatting(const QString& path, const S
     // Same version rule as whole-document formatting.
     sendPendingChanges(session);
 
-    QJsonObject options;
-    options.insert(QStringLiteral("tabSize"), 4);
-    options.insert(QStringLiteral("insertSpaces"), true);
-
     QJsonObject textDocument;
     textDocument.insert(QStringLiteral("uri"), SuLspConversions::pathToUri(path));
 
     QJsonObject params;
     params.insert(QStringLiteral("textDocument"), textDocument);
     params.insert(QStringLiteral("range"), SuLspConversions::rangeToJson(range));
-    params.insert(QStringLiteral("options"), options);
+    params.insert(QStringLiteral("options"), formattingOptions());
     return sendRequest(session, RequestKind::Formatting, path, QStringLiteral("textDocument/rangeFormatting"), params);
 }
 

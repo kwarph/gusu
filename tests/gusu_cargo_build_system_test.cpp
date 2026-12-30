@@ -17,6 +17,8 @@
 #include <QTemporaryDir>
 #include <QTextStream>
 
+#include <memory>
+
 namespace
 {
 int failures = 0;
@@ -145,6 +147,74 @@ int main(int argc, char** argv)
     check(clean.size() == 1 && clean.first().arguments.first() == QStringLiteral("clean") &&
               clean.first().arguments.contains(QStringLiteral("--target-dir")),
           QStringLiteral("the clean command uses the Cargo target directory"));
+
+    // rustc diagnostics: the header and its `-->` location arrive on separate lines.
+    {
+        std::unique_ptr<SuBuildDiagnosticParser> parser = adapter.createDiagnosticParser(request);
+        check(parser != nullptr, QStringLiteral("the Cargo adapter creates its rustc-aware parser"));
+        if (parser)
+        {
+            QList<SuBuildDiagnostic> diagnostics = parser->consume(
+                SuBuildStream::Stdout, SuBuildPhase::Building,
+                "error[E0308]: mismatched types\n"
+                " --> src/main.rs:7:18\n"
+                "  |\n"
+                "7 |     let x: u32 = \"no\";\n"
+                "  |            ---   ^^^^ expected `u32`, found `&str`\n"
+                "\n");
+            check(diagnostics.size() == 1, QStringLiteral("a rustc error header plus location yields one diagnostic"));
+            if (diagnostics.size() == 1)
+            {
+                const SuBuildDiagnostic& diagnostic = diagnostics.first();
+                check(diagnostic.path == projectDirectory + QStringLiteral("/src/main.rs") &&
+                          diagnostic.line == 7 && diagnostic.column == 18,
+                      QStringLiteral("the rustc location is resolved against the project"));
+                check(diagnostic.severity == SuBuildSeverity::Error &&
+                          diagnostic.code == QStringLiteral("E0308") &&
+                          diagnostic.message == QStringLiteral("mismatched types"),
+                      QStringLiteral("the rustc severity, code and message are captured"));
+                check(diagnostic.source == QStringLiteral("compiler") &&
+                          diagnostic.category == QStringLiteral("compile"),
+                      QStringLiteral("rustc diagnostics keep the compiler/compile attribution"));
+            }
+
+            diagnostics = parser->consume(SuBuildStream::Stdout, SuBuildPhase::Building,
+                                          "warning: unused variable: `unused`\n"
+                                          " --> src/main.rs:2:9\n"
+                                          "  |\n"
+                                          "  = note: `#[warn(unused_variables)]` on by default\n"
+                                          "\n"
+                                          "error: aborting due to 1 previous error\n"
+                                          "\n");
+            check(diagnostics.size() == 1 && diagnostics.first().severity == SuBuildSeverity::Warning &&
+                      diagnostics.first().line == 2 && diagnostics.first().column == 9 &&
+                      diagnostics.first().message == QStringLiteral("unused variable: `unused`"),
+                  QStringLiteral("a rustc warning is captured and the summary line is ignored"));
+
+            diagnostics = parser->consume(SuBuildStream::Stdout, SuBuildPhase::Building,
+                                          "note: function defined here\n"
+                                          " --> src/main.rs:1:4\n"
+                                          "\n");
+            check(diagnostics.size() == 1 && diagnostics.first().severity == SuBuildSeverity::Note,
+                  QStringLiteral("a located rustc note is captured"));
+
+            diagnostics = parser->consume(SuBuildStream::Stdout, SuBuildPhase::Building,
+                                          "error: linking with `cc` failed: exit status: 1\n"
+                                          "  = note: `cc` failed\n"
+                                          "\n");
+            check(diagnostics.size() == 1 && diagnostics.first().path.isEmpty() &&
+                      diagnostics.first().severity == SuBuildSeverity::Error &&
+                      diagnostics.first().message.contains(QStringLiteral("linking with `cc`")),
+                  QStringLiteral("a pathless rustc linker error becomes a project-level diagnostic"));
+
+            parser->consume(SuBuildStream::Stdout, SuBuildPhase::Building,
+                            "error[E0425]: cannot find value `x` in this scope\n");
+            parser->reset();
+            diagnostics = parser->consume(SuBuildStream::Stdout, SuBuildPhase::Building,
+                                          " --> src/main.rs:3:5\n");
+            check(diagnostics.isEmpty(), QStringLiteral("reset drops an unfinished rustc header"));
+        }
+    }
 
     // A stale setting could point at rustup itself; use its sibling cargo shim instead.
     const QString dispatchDirectory = directory.path() + QStringLiteral("/dispatch");

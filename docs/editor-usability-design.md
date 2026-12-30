@@ -253,8 +253,9 @@ integration test), but the editor's rename command is reference-based: reference
 operation's basis. Known limit: constructor/destructor names and override chains are not
 rewritten specially by a reference-based rename, and `prepareRename` is not used.
 
-Formatting sends `textDocument/formatting` or `textDocument/rangeFormatting` with four-space
-options and applies the returned `TextEdit[]` through the same expected-text path. Zero-length
+Formatting sends `textDocument/formatting` or `textDocument/rangeFormatting` with the current
+editor tab width and insert-spaces setting as its options and applies the returned `TextEdit[]`
+through the same expected-text path. Zero-length
 insertion edits are supported by `SuDocument::applyTextEdits()`. Formatting flushes the debounced
 `didChange` before sending the request; otherwise the server would answer against the previous
 text and the expected-text check would reject a valid answer. The support also records the text
@@ -458,4 +459,4 @@ F8 / Shift+F8          next / previous problem
   also writes closed headers is a disk write. There is no conflict detection beyond the expected
   text check.
 - Semantic tokens are not produced, and rename does not use `prepareRename`. Formatting uses
-  fixed four-space/tab options.
+  the editor's configured tab width and insert-spaces setting.

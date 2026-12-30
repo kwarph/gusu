@@ -86,39 +86,87 @@ QList<SuBuildDiagnostic> SuBuildOutputParser::parseLine(const QString& line, SuB
         QStringLiteral(R"(^\s*(.+?):(\d+)(?::(\d+))?:\s*(error|warning|note|fatal error):\s*(.*)$)"),
         QRegularExpression::CaseInsensitiveOption
     };
+    static const QRegularExpression msvcDiagnosticPattern {
+        QStringLiteral(
+            R"(^\s*(?:\d+>\s*)?(.+?)\((\d+)(?:,(\d+))?\)\s*:\s*(fatal error|error|warning|note)\s*([A-Za-z]+\d+)?\s*:\s*(.*)$)"),
+        QRegularExpression::CaseInsensitiveOption
+    };
+    static const QRegularExpression msvcLinkerPattern {
+        QStringLiteral(R"(^\s*(?:\d+>\s*)?(.+?)\s*:\s*(fatal error|error|warning)\s+([A-Za-z]+\d+)\s*:\s*(.*)$)"),
+        QRegularExpression::CaseInsensitiveOption
+    };
+
+    const auto severityFor = [](const QString& kind) -> SuBuildSeverity
+    {
+        const QString value = kind.toLower();
+        if (value == QLatin1String("error") || value == QLatin1String("fatal error"))
+        {
+            return SuBuildSeverity::Error;
+        }
+        if (value == QLatin1String("warning"))
+        {
+            return SuBuildSeverity::Warning;
+        }
+        return SuBuildSeverity::Note;
+    };
+
+    const auto makeDiagnostic = [&](const QString& path, int lineNumber, int column, const QString& kind,
+                                    const QString& code, const QString& message)
+    {
+        SuBuildDiagnostic diagnostic;
+        diagnostic.path = absolutePath(path.trimmed());
+        diagnostic.line = lineNumber;
+        diagnostic.column = column;
+        diagnostic.code = code;
+        diagnostic.message = message.trimmed();
+        diagnostic.source = sourceFor(phase);
+        diagnostic.category = QString::fromLatin1(phase == SuBuildPhase::Configuring ? "configure" : "compile");
+        diagnostic.severity = severityFor(kind);
+        return diagnostic;
+    };
 
     QList<SuBuildDiagnostic> diagnostics;
-    const QRegularExpressionMatch match = diagnosticPattern.match(withoutAnsi(line));
-    if (!match.hasMatch())
+    const QString text = withoutAnsi(line);
+
+    // GCC/Clang: path:line[:column]: error|warning|note|fatal error: message
+    QRegularExpressionMatch match = diagnosticPattern.match(text);
+    if (match.hasMatch())
     {
+        const SuBuildDiagnostic diagnostic = makeDiagnostic(match.captured(1), match.captured(2).toInt(),
+                                                            match.captured(3).toInt(), match.captured(4), {},
+                                                            match.captured(5));
+        if (!diagnostic.path.isEmpty() && !diagnostic.message.isEmpty())
+        {
+            diagnostics.append(diagnostic);
+        }
         return diagnostics;
     }
 
-    SuBuildDiagnostic diagnostic;
-    diagnostic.path = absolutePath(match.captured(1).trimmed());
-    diagnostic.line = match.captured(2).toInt();
-    diagnostic.column = match.captured(3).toInt();
-    diagnostic.message = match.captured(5).trimmed();
-    diagnostic.source = sourceFor(phase);
-    diagnostic.category = QString::fromLatin1(phase == SuBuildPhase::Configuring ? "configure" : "compile");
-
-    const QString severity = match.captured(4).toLower();
-    if (severity == QLatin1String("error") || severity == QLatin1String("fatal error"))
+    // MSVC with MSBuild's optional `1>` prefix: path(line[,column]): error C2065: message
+    match = msvcDiagnosticPattern.match(text);
+    if (match.hasMatch())
     {
-        diagnostic.severity = SuBuildSeverity::Error;
-    }
-    else if (severity == QLatin1String("warning"))
-    {
-        diagnostic.severity = SuBuildSeverity::Warning;
-    }
-    else
-    {
-        diagnostic.severity = SuBuildSeverity::Note;
+        const SuBuildDiagnostic diagnostic = makeDiagnostic(match.captured(1), match.captured(2).toInt(),
+                                                            match.captured(3).toInt(), match.captured(4),
+                                                            match.captured(5), match.captured(6));
+        if (!diagnostic.path.isEmpty() && !diagnostic.message.isEmpty())
+        {
+            diagnostics.append(diagnostic);
+        }
+        return diagnostics;
     }
 
-    if (!diagnostic.path.isEmpty() && !diagnostic.message.isEmpty())
+    // MSVC linker/tool diagnostics without a source line: foo.obj : error LNK2019: message
+    match = msvcLinkerPattern.match(text);
+    if (match.hasMatch())
     {
-        diagnostics.append(diagnostic);
+        const SuBuildDiagnostic diagnostic = makeDiagnostic(match.captured(1), 0, 0, match.captured(2),
+                                                            match.captured(3), match.captured(4));
+        if (!diagnostic.path.isEmpty() && !diagnostic.message.isEmpty())
+        {
+            diagnostics.append(diagnostic);
+        }
+        return diagnostics;
     }
 
     return diagnostics;

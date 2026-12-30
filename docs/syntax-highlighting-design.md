@@ -123,6 +123,15 @@ needs a syntax tree or semantic information. Limits:
 Files within the tree-sitter size cap use the engine in §5, where these lexical limits do not
 apply.
 
+Rust has a plugin-local fallback, `SuRustHighlighter`, with the same viewport mechanism. It is
+stateful like the C/C++ fallback but additionally tracks nested block-comment depth and the hash
+delimiter of a raw/byte string across blocks. It colors line/block comments, regular and raw
+strings, character literals versus lifetimes, numbers, keywords, primitive types, attributes,
+macros, function definitions/calls, fields and uppercase constants/constructors. User-defined
+types in type positions and unresolved paths stay unclassified, and a multi-line attribute is
+colored only through its first line. The editor and `suRustHighlightSnapshot()` use this
+fallback above the cap or when the grammar/query is unavailable.
+
 ## 5. Tree-sitter engine
 
 `SuSyntaxTree` (`core/editor`) owns `TSParser`/`TSTree`, a UTF-8 source mirror, and UTF-16/UTF-8
@@ -330,9 +339,9 @@ an 11.5 MB / 500k-block YAML fixture (debug build, variable with machine load).
 - Files above the cap use the lexical engine, so user-defined types/variables remain
   unclassified there.
 - The size cap is evaluated when a document is opened, not on every subsequent edit.
-- Above the cap, C/C++ (stateful lexer), JSON and SQL (stateless collectors) and YAML
+- Above the cap, C/C++ and Rust (stateful lexers), JSON and SQL (stateless collectors) and YAML
   (prefix-scan block-scalar classification) have viewport-driven lexical formatting; the other
-  language editors have no lexical fallback. The C++ whole-file lexer-state pass runs
+  language editors have no lexical fallback. The C++ and Rust whole-file lexer-state passes run
   synchronously on open (about 0.24 s for the 14 MB header in the debug build); the JSON, YAML
   and SQL fallbacks skip it. The shared folding fallback covers every size-capped language:
   brace/comment ranges for C/C++, JSON, SQL and Rust, indentation ranges for YAML, XML, HTML and
@@ -393,6 +402,8 @@ viewer palette for its background and number colors.
 | Test | Covers |
 |---|---|
 | `gusu_cpp_highlighter_test` | keyword/type/function/number/string/comment/preprocessor formats, quoted and angle include paths, multi-line block comments, escaped quotes, Unicode comments and ranges, light/dark theme switching, document text/undo untouched |
+| `gusu_rust_lexical_highlighter_test` | Rust keywords/types/functions/macros/fields/attributes, nested block comments, raw strings across lines, character literals versus lifetimes, viewport formatting and lexer state across offscreen blocks |
+| `gusu_rust_highlighter_test` | the curated Rust query, predicate-free value refinements, function calls inside macro token trees and indexed identifiers staying Variable |
 | `gusu_yaml_highlighter_test` | block scalar bodies and nested header-looking lines stay plain, highlighting resumes after the scalar, an edit invalidates the classification, and a 60k-line list scrolled near the end stays in the linear prefix-scan budget |
 | `gusu_syntax_tree_test` | language-injected construction, a null language, the UTF-8 byte cap, full parse, UTF-16/UTF-8 round trips with Chinese/emoji, incremental insertion/deletion and mapping after edits |
 | `gusu_document_syntax_test` | the session is the single writer: available/capped/incomplete language, query cache shared across sessions and still valid after one session is destroyed, generation on edits and on a full replacement, teardown order |
@@ -402,13 +413,14 @@ viewer palette for its background and number colors.
 | `gusu_cpp_tree_sitter_highlighter_test` | Qt/C++ normalization of GUSU_EXPORT/Q_OBJECT/QT_* namespace macros and `Q_*_EXPORT`, consistent quoted and angle include strings, forward-declared class types, Field for data members, Function for member functions, edit/undo through the normalizer, and the qstring.h `friend class ::tst_QString` / qualified-type snippet |
 | `gusu_text_viewer_test` | current line plus two owner-keyed decorations compose and clear independently; line-number gutter |
 | `gusu_cpp_editor_plugin_test` | the real `SuCppEditor` uses tree-sitter for a small file and the lexical fallback above the cap; line-number gutter |
+| `gusu_rust_editor_plugin_test` | the real `SuRustEditor` uses tree-sitter for a small file, the lexical fallback above the cap, and applies formats while scrolling |
 | `gusu_highlight_bench` (manual) | `[KiB]` or `--file <path>`: parse/rehighlight/edit latency with and without the folding consumer, the folds query alone and the C++ normalizer alone; not a ctest |
 
 ## 8. Design decisions
 
-1. The lexical fallback remains available wherever tree-sitter is unavailable, so C/C++ files
-   are always colored and the tree-sitter engine has a safe fallback at the size cap or after a
-   missing grammar/query or failed parse.
+1. The lexical fallback remains available wherever tree-sitter is unavailable, so C/C++ and Rust
+   files are always colored and the tree-sitter engine has a safe fallback at the size cap or
+   after a missing grammar/query or failed parse.
 2. Tree-sitter is foundational, not an interchangeable backend. The seam (`SuHighlighter`: theme
    roles plus `isAvailable()`) stays, but the engine and the CST are part of the editor
    infrastructure. Language data — grammar, queries, capture overrides, cap — belongs to the

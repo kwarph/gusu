@@ -7,6 +7,7 @@
 #include "SuDocumentSyntax.h"
 #include "SuEditorActionIds.h"
 #include "SuEditorService.h"
+#include "SuEditorTheme.h"
 #include "SuEditorViewTypes.h"
 #include "SuFileTypeRegistry.h"
 #include "SuFoldingController.h"
@@ -18,6 +19,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QColor>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -26,6 +28,7 @@
 #include <QTemporaryDir>
 #include <QTextBlock>
 #include <QTextDocument>
+#include <QTextLayout>
 #include <QTextStream>
 
 #include <QcwCommandHandler.h>
@@ -60,6 +63,34 @@ bool writeFile(const QString& path, const QByteArray& content)
     QDir {}.mkpath(QFileInfo { path }.absolutePath());
     QFile file { path };
     return file.open(QIODevice::WriteOnly) && file.write(content) == content.size();
+}
+
+QColor colorAtText(QTextDocument* document, const QString& text)
+{
+    if (!document)
+    {
+        return {};
+    }
+
+    document->adjustSize();
+    for (QTextBlock block = document->firstBlock(); block.isValid(); block = block.next())
+    {
+        const int position = block.text().indexOf(text);
+        if (position < 0 || !block.layout())
+        {
+            continue;
+        }
+        for (const QTextLayout::FormatRange& range : block.layout()->formats())
+        {
+            if (position >= range.start && position < range.start + range.length &&
+                range.format.foreground().style() != Qt::NoBrush)
+            {
+                return range.format.foreground().color();
+            }
+        }
+        return {};
+    }
+    return {};
 }
 } // namespace
 
@@ -302,15 +333,40 @@ int main(int argc, char** argv)
                   .arg(textEditor->text().toHtmlEscaped()));
     }
 
-    // Above the language cap the session is unavailable and the file stays plain text: Rust has
-    // no lexical fallback.
+    // Above the language cap the session is unavailable and the editor uses the lexical
+    // fallback with viewport-driven formatting.
     const QString huge = directory.path() + QStringLiteral("/src/huge.rs");
-    check(writeFile(huge, QByteArray(140 * 1024, 'x')), QStringLiteral("the oversized fixture is writable"));
+    QByteArray hugeSource;
+    while (hugeSource.size() < 140 * 1024)
+    {
+        hugeSource.append(QByteArray(80, ' '));
+        hugeSource.append('\n');
+    }
+    hugeSource.append("fn large_fn() {}\n");
+    check(writeFile(huge, hugeSource), QStringLiteral("the oversized fixture is writable"));
     auto* hugeEditor = service->openFile(&window, huge);
     auto* hugeText = qobject_cast<SuTextEditor*>(hugeEditor);
+    const SuEditorTheme hugeTheme =
+        hugeText ? SuEditorTheme::fromPalette(hugeText->palette()) : SuEditorTheme::light();
     check(hugeText != nullptr && hugeText->documentSyntax() != nullptr &&
-              !hugeText->documentSyntax()->isAvailable(),
-          QStringLiteral("a .rs file above the cap has no syntax session and no lexical fallback"));
+              hugeText->documentSyntax()->isSizeCapped() && !hugeText->documentSyntax()->isAvailable(),
+          QStringLiteral("a .rs file above the cap has a size-capped syntax session"));
+    check(hugeText && hugeText->foldingController() && hugeText->foldingController()->isAvailable(),
+          QStringLiteral("a large Rust file falls back to brace/comment folding"));
+    check(hugeText && colorAtText(hugeText->document(), QStringLiteral("fn")) !=
+                          hugeTheme.color(SuHighlightRole::Keyword),
+          QStringLiteral("a large Rust file uses the lexical fallback before scrolling"));
+    auto* hugeViewer = hugeText ? hugeText->findChild<SuTextViewer*>() : nullptr;
+    if (hugeViewer)
+    {
+        hugeViewer->scrollToBottom();
+        QCoreApplication::processEvents();
+        check(colorAtText(hugeText->document(), QStringLiteral("fn")) ==
+                  hugeTheme.color(SuHighlightRole::Keyword) &&
+                  colorAtText(hugeText->document(), QStringLiteral("large_fn")) ==
+                      hugeTheme.color(SuHighlightRole::Function),
+              QStringLiteral("scrolling into a large Rust file applies the lexical formats on demand"));
+    }
 
     return failures == 0 ? 0 : 1;
 }

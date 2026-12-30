@@ -98,6 +98,8 @@ int main(int argc, char** argv)
                           QStringList { QStringLiteral("--transcript=%1").arg(transcriptPath),
                                         QStringLiteral("--hover-content-modified=first") });
         settings.setValue(QStringLiteral("gusu/lsp/clangd/fallbackStyle"), QStringLiteral("Google"));
+        settings.setValue(QStringLiteral("gusu/editor/tabWidth"), 7);
+        settings.setValue(QStringLiteral("gusu/editor/insertSpaces"), false);
         settings.sync();
     }
 
@@ -204,6 +206,12 @@ int main(int argc, char** argv)
     {
         lastFailedToken = token;
         ++failedEvents;
+    });
+    int formattingEvents = 0;
+    QObject::connect(service, &SuLanguageService::formattingReady, &app,
+                     [&](quint64, const QList<SuTextEdit>&)
+    {
+        ++formattingEvents;
     });
 
     service->ensureDocumentOpen(sourcePath, sourceText, 1);
@@ -346,6 +354,18 @@ int main(int argc, char** argv)
           QStringLiteral("the additionalTextEdits of the resolve answer are parsed"));
     check(readFile(transcriptPath).contains(QStringLiteral("completionResolve")),
           QStringLiteral("the server receives completionItem/resolve"));
+
+    const quint64 formattingToken = service->requestFormatting(sourcePath);
+    check(formattingToken != 0, QStringLiteral("a formatting request gets a service token"));
+    check(waitFor(
+              [&]()
+    {
+        return formattingEvents > 0;
+    }),
+          QStringLiteral("the formatting answer arrives"));
+    check(readFile(transcriptPath).contains(
+              QStringLiteral("textDocument/formatting tabSize=7 insertSpaces=0")),
+          QStringLiteral("formatting options follow the editor tab settings"));
 
     const quint64 referencesToken = service->requestReferences(sourcePath, requestPosition, true);
     check(referencesToken != 0, QStringLiteral("a references request gets a service token"));

@@ -96,7 +96,7 @@ core/
     SuBuildSystem.h                build-system adapter interface
     SuBuildDescriptors.h           system/toolchain descriptors and tool specs
     SuBuildToolchainProvider.h     language toolchain provider interface
-    SuBuildOutputParser.{h,cpp}    generic diagnostic parser
+    SuBuildOutputParser.{h,cpp}    generic diagnostic parser (GNU-style + MSVC shapes)
     SuBuildProblems.{h,cpp}        diagnostic -> Problems record
     SuBuildSteps.{h,cpp}           step model, default lists, JSON codec
     SuBuildSettings.{h,cpp}        setting-key resolution
@@ -124,7 +124,7 @@ plugins/
   ide/cpp/toolchain/               C/C++ toolchain provider + Tool Chains page
   ide/cpp/{projectcmake,projectmake,projectmeson}/ project creators
   ide/cpp/{window,perspective,debugperspective,projectview}/
-  ide/rust/build/cargo/            Cargo adapter + pages
+  ide/rust/build/cargo/            Cargo adapter, rustc-aware output parser + pages
   ide/rust/toolchain/              Rust toolchain provider + Tool Chains page
   ide/rust/{project,window,perspective,debugperspective,projectview}/
   languages/cmake, languages/meson  build-file sync backends
@@ -876,7 +876,7 @@ Rules:
 
 ### 10.1 Compiler/linker parser
 
-The generic GNU-style parser recognizes:
+The generic parser recognizes the GNU-style shape:
 
 ```text
 path:line:column: error|warning|note|fatal error: message
@@ -887,15 +887,35 @@ It normalizes relative paths against the project directory, maps severity (`erro
 to Error, `warning` to Warning, `note` to Note), sets the source to the parser's configure id
 (`cmake` by default) while configuring and `compiler` otherwise, and sets the category to
 `configure` or `compile`. Each matching line becomes one diagnostic; a `note:` line is a
-separate diagnostic. The generic parser does not fill the optional `code` field.
+separate diagnostic.
+
+It also recognizes MSVC's compiler and linker shapes, with or without MSBuild's `1>` project
+prefix:
+
+```text
+path(line): error C2065: message
+path(line,column): warning C4101: message
+object : error LNK2019: message
+```
+
+The MSVC error/link code (`C2065`, `LNK2019`, ...) fills `code`; the severity word maps to
+Error/Warning/Note and the path/line/column follow the same resolution and source/category
+rules as the GNU-style shape. Linker lines have no source line, so they become diagnostics with
+`line == 0`.
 
 ### 10.2 CMake/Meson/Make/Cargo parsers
 
-CMake and Cargo use the generic parser. Meson's parser extends it with `ERROR:`, `WARNING:` and
-`DEPRECATION:` lines attributed to source `meson`; Make's parser extends it with Makefile and
-recipe error shapes (`Makefile:4: *** ...`, `make: *** [Makefile:4: all] Error 1`,
-`make: *** No rule ...`) attributed to source `make`. Compiler diagnostics from the Make
-adapter keep source `compiler`, including when they appear during a Bear-wrapped Configure.
+CMake uses the generic parser. Cargo uses `SuCargoOutputParser`, which extends the generic
+parser with rustc's multi-line shape: a header (`error[E0308]: ...`, `warning: ...`, `note: ...`)
+is held until the following `--> path:line:column` line supplies its location. A header without
+a location (for example a pathless linker error) becomes a project-level diagnostic; rustc/Cargo
+summary lines (`aborting due to ...`, `could not compile ...`, `N warnings emitted`, `build
+failed`) are ignored so they do not duplicate the located diagnostics. Meson's parser extends
+the generic parser with `ERROR:`, `WARNING:` and `DEPRECATION:` lines attributed to source
+`meson`; Make's parser extends it with Makefile and recipe error shapes (`Makefile:4: *** ...`,
+`make: *** [Makefile:4: all] Error 1`, `make: *** No rule ...`) attributed to source `make`.
+Compiler diagnostics from the Make adapter keep source `compiler`, including when they appear
+during a Bear-wrapped Configure.
 
 ### 10.3 Progress
 
@@ -1182,8 +1202,8 @@ During a build:
 
 The build subsystem is covered by headless tests:
 
-- `gusu_build_parser_test`: generic GCC/Clang diagnostic shapes, ANSI stripping, chunk
-  boundaries and configure/build source attribution;
+- `gusu_build_parser_test`: generic GCC/Clang and MSVC diagnostic shapes (compile and linker),
+  ANSI stripping, chunk boundaries and configure/build source attribution;
 - `gusu_build_manager_test`: request resolution and setting precedence, compiler-entry toolchain
   resolution, save-before-build, preflight failures, output/diagnostic delivery and rejection of a
   second workspace build;
@@ -1193,7 +1213,7 @@ The build subsystem is covered by headless tests:
 - `gusu_cmake_build_system_test`, `gusu_meson_build_system_test`,
   `gusu_make_build_system_test` and `gusu_cargo_build_system_test`: command shapes, toolchain
   environment, Meson introspection artifacts/tests, Makefile targets/artifacts, Cargo fingerprint
-  tests and cache/config invalidation;
+  tests, rustc header/location parsing and cache/config invalidation;
 - `gusu_build_artifact_test`, `gusu_build_artifact_cmake_test`, `gusu_build_preferences_test`,
   `gusu_build_problems_test` and `gusu_build_gate_test`: artifact snapshots and CMake File API,
   preference resolution, Problem mapping, and build-before-launch sequencing;

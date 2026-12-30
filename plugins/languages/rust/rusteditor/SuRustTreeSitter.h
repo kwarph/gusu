@@ -16,9 +16,8 @@ QT_BEGIN_NAMESPACE
  * rules (uppercase constants, constructors) are applied by SuRustHighlighter through
  * refineCaptureRoles; the engine evaluates no predicates.
  *
- * There is no lexical fallback: raw strings, byte strings and nested block comments make a
- * hand-written Rust lexer a second parser. A document above the default 128 KiB cap stays
- * plain text and gets no folds or Outline.
+ * A document above the default 128 KiB cap has no tree and gets no folds or Outline; the
+ * editor and snapshot highlighter use the lexical fallback instead.
  */
 const SuTreeSitterLanguage& suRustTreeSitterLanguage();
 

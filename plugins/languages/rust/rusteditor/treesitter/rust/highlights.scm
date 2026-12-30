@@ -23,6 +23,23 @@
 (generic_function function: (scoped_identifier name: (identifier) @function))
 (generic_function function: (field_expression field: (field_identifier) @function.method))
 
+; Macro arguments are parsed as token trees rather than expressions. A callee inside one is
+; still a call; checking the nested tree's delimiter keeps indexing (`arr[0]`) out.
+(token_tree
+  (identifier) @function
+  .
+  (token_tree
+    "("))
+
+; Turbofish calls inside a token tree (`foo::<T>(...)`) have the type arguments between the
+; callee and its argument list.
+(token_tree
+  (identifier) @function
+  .
+  "::"
+  .
+  "<")
+
 (macro_invocation macro: (identifier) @function.macro)
 (macro_definition name: (identifier) @function.macro)
 

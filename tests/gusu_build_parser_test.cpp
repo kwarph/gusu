@@ -93,6 +93,51 @@ int main(int argc, char** argv)
     check(feed(*parser, SuBuildStream::Stdout, SuBuildPhase::Building, "partial\n").isEmpty(),
           QStringLiteral("reset drops buffered partial lines"));
 
+    // MSVC compiler output uses `path(line,column): error Cxxxx: message`, optionally behind
+    // MSBuild's project prefix.
+    diagnostics = feed(*parser, SuBuildStream::Stdout, SuBuildPhase::Building,
+                       "/project/main.cpp(10,5): error C2065: 'x': undeclared identifier\n");
+    check(diagnostics.size() == 1, QStringLiteral("an MSVC error line with a column is parsed"));
+    if (diagnostics.size() == 1)
+    {
+        const SuBuildDiagnostic& diagnostic = diagnostics.first();
+        check(diagnostic.path == QStringLiteral("/project/main.cpp") && diagnostic.line == 10 &&
+                  diagnostic.column == 5,
+              QStringLiteral("MSVC path, line and column are captured"));
+        check(diagnostic.severity == SuBuildSeverity::Error && diagnostic.code == QStringLiteral("C2065") &&
+                  diagnostic.message == QStringLiteral("'x': undeclared identifier"),
+              QStringLiteral("MSVC severity, code and message are captured"));
+        check(diagnostic.source == QStringLiteral("compiler") && diagnostic.category == QStringLiteral("compile"),
+              QStringLiteral("MSVC build-phase diagnostics keep compiler/compile"));
+    }
+
+    diagnostics = feed(*parser, SuBuildStream::Stdout, SuBuildPhase::Building,
+                       "1>src/main.cpp(3): warning C4101: 'y': unreferenced local variable\n");
+    check(diagnostics.size() == 1 && diagnostics.first().path == QStringLiteral("/project/src/main.cpp") &&
+              diagnostics.first().line == 3 && diagnostics.first().column == 0 &&
+              diagnostics.first().severity == SuBuildSeverity::Warning &&
+              diagnostics.first().code == QStringLiteral("C4101"),
+          QStringLiteral("an MSBuild-prefixed MSVC warning without a column is parsed"));
+
+    diagnostics = feed(*parser, SuBuildStream::Stdout, SuBuildPhase::Building,
+                       "/project/inc.h(1): fatal error C1083: Cannot open include file\n");
+    check(diagnostics.size() == 1 && diagnostics.first().severity == SuBuildSeverity::Error &&
+              diagnostics.first().code == QStringLiteral("C1083"),
+          QStringLiteral("an MSVC fatal error is an error diagnostic"));
+
+    diagnostics = feed(*parser, SuBuildStream::Stdout, SuBuildPhase::Building,
+                       "foo.obj : error LNK2019: unresolved external symbol x\n");
+    check(diagnostics.size() == 1 && diagnostics.first().path == QStringLiteral("/project/foo.obj") &&
+              diagnostics.first().line == 0 && diagnostics.first().code == QStringLiteral("LNK2019") &&
+              diagnostics.first().severity == SuBuildSeverity::Error,
+          QStringLiteral("an MSVC linker error without a line is parsed as a compiler diagnostic"));
+
+    diagnostics = feed(*parser, SuBuildStream::Stdout, SuBuildPhase::Configuring,
+                       "/project/CMakeLists.txt(7): error C0000: configure-time MSVC shape\n");
+    check(diagnostics.size() == 1 && diagnostics.first().source == QStringLiteral("cmake") &&
+              diagnostics.first().category == QStringLiteral("configure"),
+          QStringLiteral("MSVC shapes follow the configure-phase source/category"));
+
     if (failures == 0)
     {
         QTextStream { stdout } << "passed\n";

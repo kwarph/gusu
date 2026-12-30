@@ -68,18 +68,25 @@ runtime 0.26.9 (accepts ABI 13-15). Both `parser.c` and the raw-string `scanner.
 The grammar parses the full Rust item vocabulary without ERROR nodes.
 
 Plugin layout: `plugins/languages/rust/rusteditor` (`gsrusteditor`) contains `SuRustEditor`,
-`SuRustEditorCreator`, `SuRustTreeSitter` (language data), `SuRustHighlighter` (value
-refinements), `SuRustSnapshotHighlighter`, and `SuRustOutlineModel`/`SuRustOutlineProxyModel`.
+`SuRustEditorCreator`, `SuRustTreeSitter` (language data), `SuRustTreeSitterHighlighter` (value
+refinements), `SuRustHighlighter` (lexical fallback), `SuRustSnapshotHighlighter`, and
+`SuRustOutlineModel`/`SuRustOutlineProxyModel`.
 The curated queries are resources of that plugin. The editor registers the `rust` file type for
 `rs`, view type `gusu.SuRustEditor`, and the snapshot provider used by diff/History.
 
-### 3.2 No lexical fallback
+### 3.2 Lexical fallback
 
-Rust has raw strings with variable hash delimiters, byte strings, nested block comments and
-lifetimes (`'a`) versus character literals. A hand-written lexer would be a second,
-less-correct parser. Like CMake/Meson/Make/Cargo.toml, Rust therefore has **no lexical
-fallback**: above the 128 KiB cap, or when the grammar/query is unavailable, the file is plain
-text and has no folds. The limitation is documented rather than hidden.
+`SuRustHighlighter` is the lexical fallback for a size-capped session (above the 128 KiB cap) or
+a missing/unavailable grammar or query. It colors line comments, nested block comments,
+regular/raw/byte strings (the block state remembers raw-string hash delimiters and string
+continuations across lines), character literals versus lifetimes, numbers, keywords, primitive
+types, attributes, macros, function definitions/calls, field accesses and uppercase
+constants/constructors (Builtin). Like the C/C++ fallback it is deliberately cheap and
+approximate: user-defined types in type positions, namespace-like paths and variables that are
+not resolved by the grammar stay unclassified. The editor installs `SuViewportHighlighter` for
+large files, so the lexer state still advances through every block while only visible blocks get
+formats. `suRustHighlightSnapshot` uses the same fallback for diff/History and the fold-preview
+tooltip.
 
 ### 3.3 Curated, predicate-free highlights
 
@@ -104,9 +111,14 @@ paths. The plugin ships a curated `treesitter/rust/highlights.scm` and uses the 
 | lifetimes and labels | `label` (override) | Type |
 | parameters and identifiers | `variable` | Variable |
 
-`SuRustTreeSitterHighlighter` maps SCREAMING_SNAKE_CASE identifiers to Builtin,
-CamelCase identifiers used as values/paths to Type, and CamelCase callees to Builtin
-(constructors). The engine stays predicate-free.
+`SuRustTreeSitterHighlighter` maps uppercase identifiers captured as variables or callees to
+Builtin (SCREAMING_SNAKE constants, enum variants, constructors); `type_identifier` captures
+stay Type from the query. The engine stays predicate-free.
+
+Macro arguments are tree-sitter `token_tree` nodes rather than expressions. The curated query
+adds call captures for identifiers followed by a nested `(` token tree (and for turbofish
+calls), so a function call inside `assert_eq!` uses the same Function role as a normal call;
+indexed identifiers inside a token tree keep their Variable role.
 
 ### 3.4 Folds and snapshots
 
@@ -115,7 +127,8 @@ A curated `folds.scm` folds `block`, `declaration_list` (impl/trait/mod bodies),
 Consecutive `//` lines are grouped by `SuFoldingController` into a paragraph fold at three or
 more lines (`(line_comment) @comment` plus `SuTreeSitterLanguage::lineCommentPrefix`). The same engine provides
 `suRustHighlightSnapshot(text)` for diff/History and the folded-code preview, and the editor
-creator's `highlight()` serves snapshots.
+creator's `highlight()` serves snapshots. Above the cap the snapshot falls back to the lexical
+highlighter instead of returning no spans.
 
 ### 3.5 Outline: rust-analyzer first, syntax tree as fallback
 
@@ -302,8 +315,9 @@ document symbols, completion) and returns 77 when rust-analyzer or cargo is miss
 
 ## 8. Limits
 
-- Rust has no lexical fallback: above the syntax cap, or when the grammar/query is unavailable,
-  a file is plain text and has no folds.
+- Above the syntax cap, or when the grammar/query is unavailable, highlighting uses the lexical
+  fallback and folds use the shared brace/comment fallback; the tree-sitter Outline has no
+  syntax rows (rust-analyzer still supplies semantic Outline rows).
 - The Rust Outline is source-level. `documentSymbol` does not list macro-generated or
   `include!` items; the syntax fallback has the same limit. Both `#[cfg(...)]` branches are
   shown.
