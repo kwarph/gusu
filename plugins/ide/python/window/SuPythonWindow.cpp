@@ -34,6 +34,7 @@
 #include <QMenu>
 #include <QSignalBlocker>
 #include <QStatusBar>
+#include <QToolBar>
 
 #include <utility>
 
@@ -70,7 +71,6 @@ void SuPythonWindow::postSetupUi()
 {
     SuIdeWindow::postSetupUi();
 
-    buildInterpreterSelector();
     connect(this, &SuIdeWindow::activeProjectChanged, this, [this](const QString&)
     {
         updateInterpreterSelector();
@@ -146,6 +146,12 @@ void SuPythonWindow::runDefault()
     {
         showExecutionError(error);
     }
+}
+
+void SuPythonWindow::addProfileToolBarItems(QToolBar* toolbar)
+{
+    buildInterpreterSelector(toolbar);
+    toolbar->addSeparator();
 }
 
 void SuPythonWindow::registerPythonCommands()
@@ -300,21 +306,23 @@ void SuPythonWindow::fillRunConfigurationMenu()
     }
 }
 
-void SuPythonWindow::buildInterpreterSelector()
+void SuPythonWindow::buildInterpreterSelector(QToolBar* toolbar)
 {
-    if (mInterpreterCombo)
+    if (mInterpreterCombo || !toolbar)
     {
         return;
     }
 
-    mInterpreterLabel = new QLabel { tr("Python:"), this };
-    mInterpreterCombo = new QComboBox { this };
+    mInterpreterLabel = new QLabel { tr("Python:"), toolbar };
+    mInterpreterLabel->setObjectName(QStringLiteral("pythonInterpreterLabel"));
+    mInterpreterCombo = new QComboBox { toolbar };
     mInterpreterCombo->setObjectName(QStringLiteral("pythonInterpreterSelector"));
+    mInterpreterCombo->setAccessibleName(tr("Python interpreter"));
     mInterpreterCombo->setSizeAdjustPolicy(QComboBox::AdjustToContents);
     mInterpreterCombo->setMinimumContentsLength(14);
     mInterpreterCombo->setMaximumWidth(360);
-    statusBar()->addPermanentWidget(mInterpreterLabel);
-    statusBar()->addPermanentWidget(mInterpreterCombo);
+    toolbar->addWidget(mInterpreterLabel);
+    toolbar->addWidget(mInterpreterCombo);
     connect(mInterpreterCombo, &QComboBox::activated, this, [this](int index)
     {
         interpreterSelected(index);

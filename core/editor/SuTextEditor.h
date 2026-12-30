@@ -306,11 +306,28 @@ protected:
      * opens a second one on the next line at the opening quote's column; the concatenation
      * keeps the string value unchanged. EscapedNewline (Rust) inserts a backslash-newline
      * continuation instead, because Rust does not concatenate adjacent literals. None leaves
-     * the normal newline behavior unchanged.
+     * the normal newline behavior unchanged; a language whose string syntax differs can
+     * override stringLineBreakInsertion() instead.
      */
     virtual StringLineBreakMode stringLineBreakMode() const
     {
         return StringLineBreakMode::AdjacentLiterals;
+    }
+
+    /**
+     * @brief Language-specific Enter insertion when the caret is inside a string literal.
+     * @details The returned text replaces the normal Enter handling and may contain the newline
+     *          and a reopened literal; an empty result keeps the shared behavior. Languages
+     *          whose string syntax differs from C/C++'s double-quoted literals can override
+     *          this instead of encoding that syntax in core.
+     * @param text The document text at the time of the key press.
+     * @param position The caret's UTF-16 position in @p text.
+     */
+    virtual QString stringLineBreakInsertion(const QString& text, int position) const
+    {
+        Q_UNUSED(text)
+        Q_UNUSED(position)
+        return {};
     }
 
     /**

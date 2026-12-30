@@ -62,6 +62,7 @@ protected:
     {
         return SuTextEditor::StringLineBreakMode::None;
     }
+    QString stringLineBreakInsertion(const QString& text, int position) const override;
     SuOutlineProxyModel* createOutlineModel() override;
     void populateContextMenu(QMenu* menu) override;
     void changeEvent(QEvent* event) override;

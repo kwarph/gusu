@@ -678,7 +678,7 @@ configuration selector and no Build Settings entry point. The Build service stil
 internally for language services that consult it, but Python Run and Debug do not pass through
 `SuBuildGate`.
 
-The interpreter is chosen in the status bar. The selector lists the machine-wide
+The interpreter is chosen in the main toolbar. The selector lists the machine-wide
 `SuInterpreterStore` entries plus **Auto (project environment)** and writes the active project's
 `build/python/defaultToolchain`. Python has no Debug/Release build configurations.
 

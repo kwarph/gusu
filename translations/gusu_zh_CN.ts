@@ -4816,36 +4816,36 @@ This version is read-only.</source>
 <context>
     <name>SuIdeWindow</name>
     <message>
-        <location filename="../plugins/ide/common/SuIdeWindow.cpp" line="+227"/>
+        <location filename="../plugins/ide/common/SuIdeWindow.cpp" line="+231"/>
         <source>Gusu IDE</source>
         <translation>Gusu IDE</translation>
     </message>
     <message>
         <location line="+14"/>
-        <location line="+589"/>
+        <location line="+591"/>
         <source>Main</source>
         <translation>主工具栏</translation>
     </message>
     <message>
-        <location line="-535"/>
-        <location line="+539"/>
+        <location line="-537"/>
+        <location line="+541"/>
         <source>New</source>
         <translation>新建</translation>
     </message>
     <message>
-        <location line="-536"/>
-        <location line="+540"/>
+        <location line="-538"/>
+        <location line="+542"/>
         <source>Open Recent Files</source>
         <translation>打开最近文件</translation>
     </message>
     <message>
-        <location line="-525"/>
-        <location line="+529"/>
+        <location line="-527"/>
+        <location line="+531"/>
         <source>Active build configuration</source>
         <translation>活动构建配置</translation>
     </message>
     <message>
-        <location line="-516"/>
+        <location line="-518"/>
         <source>The build configuration could not be saved.</source>
         <translation>无法保存构建配置。</translation>
     </message>
@@ -4855,7 +4855,7 @@ This version is read-only.</source>
         <translation>构建配置：%1</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+23"/>
         <location line="+491"/>
         <source>Back History</source>
         <translation>后退历史</translation>
@@ -4875,8 +4875,8 @@ This version is read-only.</source>
         <translation>构建(&amp;B)</translation>
     </message>
     <message>
-        <location line="-932"/>
-        <location line="+203"/>
+        <location line="-934"/>
+        <location line="+205"/>
         <location line="+448"/>
         <source>&amp;Run</source>
         <translation>运行(&amp;R)</translation>
@@ -6816,8 +6816,8 @@ Size: %1 bytes, Last modified: %2</source>
     </message>
     <message>
         <location line="+9"/>
-        <source>Selected in the Python status bar. Empty uses automatic detection.</source>
-        <translation>在 Python 状态栏中选择。留空则使用自动检测。</translation>
+        <source>Selected in the Python toolbar. Empty uses automatic detection.</source>
+        <translation>在 Python 工具栏中选择。留空则使用自动检测。</translation>
     </message>
     <message>
         <location line="+42"/>
@@ -6828,73 +6828,73 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuPythonEditor</name>
     <message>
-        <location filename="../plugins/languages/python/pythoneditor/SuPythonEditor.cpp" line="+122"/>
-        <location line="+297"/>
+        <location filename="../plugins/languages/python/pythoneditor/SuPythonEditor.cpp" line="+296"/>
+        <location line="+330"/>
         <source>Go to Definition</source>
         <translation>转到定义</translation>
     </message>
     <message>
-        <location line="-296"/>
-        <location line="+300"/>
+        <location line="-329"/>
+        <location line="+333"/>
         <source>Find References</source>
         <translation>查找引用</translation>
     </message>
     <message>
-        <location line="-299"/>
-        <location line="+303"/>
+        <location line="-332"/>
+        <location line="+336"/>
         <source>Open Type Hierarchy</source>
         <translation>打开类型层级</translation>
     </message>
     <message>
-        <location line="-302"/>
-        <location line="+306"/>
+        <location line="-335"/>
+        <location line="+339"/>
         <source>Complete Symbol</source>
         <translation>补全符号</translation>
     </message>
     <message>
-        <location line="-305"/>
-        <location line="+309"/>
+        <location line="-338"/>
+        <location line="+342"/>
         <source>Rename Symbol...</source>
         <translation>重命名符号...</translation>
     </message>
     <message>
-        <location line="-308"/>
-        <location line="+312"/>
+        <location line="-341"/>
+        <location line="+345"/>
         <source>Code Actions...</source>
         <translation>代码操作...</translation>
     </message>
     <message>
-        <location line="-311"/>
-        <location line="+315"/>
+        <location line="-344"/>
+        <location line="+348"/>
         <source>Format</source>
         <translation>格式化</translation>
     </message>
     <message>
-        <location line="-313"/>
-        <location line="+317"/>
+        <location line="-346"/>
+        <location line="+350"/>
         <source>Run Current File</source>
         <translation>运行当前文件</translation>
     </message>
     <message>
-        <location line="-314"/>
-        <location line="+315"/>
+        <location line="-347"/>
+        <location line="+348"/>
         <source>Run the current Python file with the selected interpreter</source>
         <translation>使用所选解释器运行当前 Python 文件</translation>
     </message>
     <message>
-        <location line="-314"/>
-        <location line="+318"/>
+        <location line="-347"/>
+        <location line="+351"/>
         <source>Debug Current File</source>
         <translation>调试当前文件</translation>
     </message>
     <message>
-        <location line="-315"/>
-        <location line="+316"/>
+        <location line="-348"/>
+        <location line="+349"/>
         <source>Debug the current Python file with the selected interpreter</source>
         <translation>使用所选解释器调试当前 Python 文件</translation>
     </message>
     <message>
-        <location line="-260"/>
+        <location line="-293"/>
         <source>Starting debugger...</source>
         <translation>正在启动调试器...</translation>
     </message>
@@ -6917,8 +6917,8 @@ Size: %1 bytes, Last modified: %2</source>
     <message>
         <location filename="../plugins/languages/python/common/SuPythonExecution.cpp" line="+117"/>
         <location line="+48"/>
-        <source>No Python interpreter is available. Select one in the Python status bar.</source>
-        <translation>没有可用的 Python 解释器。请在 Python 状态栏中选择。</translation>
+        <source>No Python interpreter is available. Select one in the Python toolbar selector.</source>
+        <translation>没有可用的 Python 解释器。请在 Python 工具栏选择器中选择。</translation>
     </message>
     <message>
         <location line="-43"/>
@@ -7372,12 +7372,7 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>重新检测</translation>
     </message>
     <message>
-        <location line="-177"/>
-        <source>Interpreters are discovered from PATH, conda, project environments (.venv/venv/env) and pipenv/Poetry/uv/hatch. The list is machine-wide; each project selects one in the Python status bar.</source>
-        <translation>解释器从 PATH、conda、项目环境（.venv/venv/env）以及 pipenv/Poetry/uv/hatch 中发现。列表是机器级的；每个项目在 Python 状态栏中选择一个。</translation>
-    </message>
-    <message>
-        <location line="+178"/>
+        <location line="+1"/>
         <source>Interpreters are discovered from PATH, conda, project environments (.venv/venv/env) and pipenv/Poetry/uv/hatch. The list is machine-wide; projects select one on the Python Build page.</source>
         <translation>解释器从 PATH、conda、项目环境（.venv/venv/env）以及 pipenv/Poetry/uv/hatch 中发现。该列表是全机器共享的；项目在 Python Build 页面中选择解释器。</translation>
     </message>
@@ -7387,7 +7382,12 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>解释器</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="-39"/>
+        <source>Interpreters are discovered from PATH, conda, project environments (.venv/venv/env) and pipenv/Poetry/uv/hatch. The list is machine-wide; each project selects one on the Python main toolbar.</source>
+        <translation>解释器从 PATH、conda、项目环境（.venv/venv/env）以及 pipenv/Poetry/uv/hatch 中发现。列表是机器级的；每个项目在 Python 主工具栏中选择一个。</translation>
+    </message>
+    <message>
+        <location line="+44"/>
         <source>Python interpreter</source>
         <translation>Python 解释器</translation>
     </message>
@@ -7439,12 +7439,12 @@ Size: %1 bytes, Last modified: %2</source>
     <name>SuPythonWindow</name>
     <message>
         <location filename="../plugins/ide/python/window/SuPythonWindow.cpp" line="+88"/>
-        <location line="+222"/>
+        <location line="+228"/>
         <source>Python:</source>
         <translation>Python：</translation>
     </message>
     <message>
-        <location line="-200"/>
+        <location line="-206"/>
         <source>Run Current &amp;File</source>
         <translation>运行当前文件(&amp;F)</translation>
     </message>
@@ -7459,7 +7459,7 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>当前文件不是 Python 源代码编辑器。</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+30"/>
         <source>Debug Current &amp;File</source>
         <translation>调试当前文件(&amp;F)</translation>
     </message>
@@ -7494,7 +7494,12 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>项目已不再打开。</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+25"/>
+        <source>Python interpreter</source>
+        <translation>Python 解释器</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <source>No active project</source>
         <translation>没有活动项目</translation>
     </message>
@@ -8887,7 +8892,7 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>不保存并关闭</translation>
     </message>
     <message>
-        <location line="+944"/>
+        <location line="+952"/>
         <source>Go to Line</source>
         <translation>转到行</translation>
     </message>

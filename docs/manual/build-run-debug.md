@@ -36,7 +36,7 @@ not prevent the IDE from opening files.
 ## Python projects
 
 The Python product uses the project interpreter instead of a build configuration. Choose it in
-the **Python** selector at the right end of the status bar. **Preferences > Python > Interpreter**
+the **Python** selector on the main toolbar. **Preferences > Python > Interpreter**
 manages the machine-wide interpreter list and offers Re-detect and Add Interpreter; the project
 selection itself is stored in the project as `build/python/defaultToolchain`.
 

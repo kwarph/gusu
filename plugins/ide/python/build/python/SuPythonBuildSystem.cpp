@@ -69,7 +69,7 @@ SuBuildSystemDescriptor SuPythonBuildSystem::descriptor() const
     SuBuildSettingField defaultInterpreter;
     defaultInterpreter.key = QStringLiteral("defaultToolchain");
     defaultInterpreter.label = tr("Python interpreter:");
-    defaultInterpreter.toolTip = tr("Selected in the Python status bar. Empty uses automatic detection.");
+    defaultInterpreter.toolTip = tr("Selected in the Python toolbar. Empty uses automatic detection.");
     defaultInterpreter.kind = SuBuildSettingKind::InterpreterChoice;
     defaultInterpreter.toolchainProviderId = QStringLiteral("python");
 
@@ -82,7 +82,7 @@ void SuPythonBuildSystem::doRegisterContributions()
 {
     // Python has no configure/build/install steps and no Debug/Release configuration UI. The
     // adapter stays internal for interpreted run targets; the interpreter is chosen in the
-    // profile's status bar and configured from Python > Interpreter.
+    // profile's main toolbar and configured from Python > Interpreter.
 }
 
 QList<SuBuildCommand> SuPythonBuildSystem::configureCommands(const SuBuildRequest&) const

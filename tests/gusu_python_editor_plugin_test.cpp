@@ -21,8 +21,10 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QKeyEvent>
 #include <QTemporaryDir>
 #include <QTextBlock>
+#include <QTextCursor>
 #include <QTextDocument>
 #include <QTextLayout>
 #include <QTextStream>
@@ -162,6 +164,54 @@ int main(int argc, char** argv)
         check(sawClass && sawFunction, QStringLiteral("the syntax-tree Outline lists classes and functions"));
     }
 
+    auto* viewer = textEditor->findChild<SuTextViewer*>();
+    check(viewer != nullptr && viewer->inputWidget() != nullptr,
+          QStringLiteral("the Python editor exposes its text input"));
+    if (viewer && viewer->inputWidget())
+    {
+        const auto enterAt = [&](const QString& source, const QString& marker)
+        {
+            QTextCursor replace { textEditor->document() };
+            replace.select(QTextCursor::Document);
+            replace.insertText(source);
+            const int position = textEditor->text().indexOf(marker);
+            QTextCursor at { textEditor->document() };
+            at.setPosition(position);
+            viewer->setTextCursor(at);
+            QKeyEvent enter { QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier, QStringLiteral("\r") };
+            QApplication::sendEvent(viewer->inputWidget(), &enter);
+            return textEditor->text();
+        };
+
+        check(enterAt(QStringLiteral("s = \"hello world\""), QStringLiteral("world")) ==
+                  QStringLiteral("s = \"hello \"\\\n    \"world\""),
+              QStringLiteral("Enter inside a double-quoted Python string splits it into adjacent literals"));
+        check(enterAt(QStringLiteral("s = 'hello world'"), QStringLiteral("world")) ==
+                  QStringLiteral("s = 'hello '\\\n    'world'"),
+              QStringLiteral("single-quoted Python strings split with the same quote"));
+        check(enterAt(QStringLiteral("s = f\"hello world\""), QStringLiteral("world")) ==
+                  QStringLiteral("s = f\"hello \"\\\n    f\"world\""),
+              QStringLiteral("an f-string repeats its prefix on the new literal"));
+        check(enterAt(QStringLiteral("s = r\"hello world\""), QStringLiteral("world")) ==
+                  QStringLiteral("s = r\"hello \"\\\n    r\"world\""),
+              QStringLiteral("a raw string repeats its prefix and stays raw"));
+
+        const QString triple = enterAt(QStringLiteral("s = \"\"\"hello world\"\"\""), QStringLiteral("world"));
+        check(triple.count(QLatin1Char { '"' }) == 6 && triple.contains(QStringLiteral("world\"\"\"")),
+              QStringLiteral("Enter inside a triple-quoted string does not split the literal: %1")
+                  .arg(triple.toHtmlEscaped()));
+        const QString tripleSingle = enterAt(QStringLiteral("s = '''hello world'''"), QStringLiteral("world"));
+        check(tripleSingle.count(QLatin1Char { '\'' }) == 6 && tripleSingle.contains(QStringLiteral("world'''")),
+              QStringLiteral("Enter inside a triple-single-quoted string does not split the literal"));
+
+        const QString comment = enterAt(QStringLiteral("# \"hello world\""), QStringLiteral("world"));
+        check(comment.count(QLatin1Char { '"' }) == 2 && comment.contains(QStringLiteral("# \"hello ")),
+              QStringLiteral("a '#' comment containing quotes is not treated as a string"));
+        const QString interpolation = enterAt(QStringLiteral("s = f\"value {name} end\""), QStringLiteral("name"));
+        check(interpolation.count(QLatin1Char { '"' }) == 2,
+              QStringLiteral("Enter inside an f-string interpolation does not split the string"));
+    }
+
     // Above the tree-sitter cap the session has no tree; the lexical fallback still colors the
     // visible blocks.
     QByteArray huge = "def large_fn():\n    pass\n";
@@ -170,6 +220,7 @@ int main(int argc, char** argv)
         huge.append(QByteArray(80, ' '));
         huge.append('\n');
     }
+    huge.append("s = \"hello world\"\n");
     const QString hugePath = directory.path() + QStringLiteral("/src/huge.py");
     check(writeFile(hugePath, huge), QStringLiteral("the oversized Python fixture is written"));
     auto* hugeEditor = service->openFile(&window, hugePath);
@@ -184,6 +235,18 @@ int main(int argc, char** argv)
     if (hugeText)
     {
         textEditor = hugeText;
+        auto* hugeViewer = hugeText->findChild<SuTextViewer*>();
+        if (hugeViewer && hugeViewer->inputWidget())
+        {
+            const int position = hugeText->text().indexOf(QStringLiteral("world"));
+            QTextCursor at { hugeText->document() };
+            at.setPosition(position);
+            hugeViewer->setTextCursor(at);
+            QKeyEvent enter { QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier, QStringLiteral("\r") };
+            QApplication::sendEvent(hugeViewer->inputWidget(), &enter);
+            check(hugeText->text().endsWith(QStringLiteral("s = \"hello \"\\\n    \"world\"\n")),
+                  QStringLiteral("the lexical fallback splits a string in a size-capped file"));
+        }
     }
 
     return failures == 0 ? 0 : 1;

@@ -97,7 +97,7 @@ cmake --build build/release
 - [ ] Exercise the non-language editors (Markdown, XML, HTML, CSS, Shell, JSON, YAML, SQL, TOML)
   and confirm their documented limitations.
 - [ ] Start `gusu_rust`, create a Cargo project, edit, build and debug it.
-- [ ] Start `gusu_python`, create a Python project, select an interpreter in the status bar, edit
+- [ ] Start `gusu_python`, create a Python project, select an interpreter on the main toolbar, edit
   and run/debug the current file; save a script and module run configuration and run/debug both
   from the Run Configurations view. Confirm there is no Build menu, configuration selector,
   Debug/Release page, Executables view or Build console, and that `__pycache__`/`.venv` are

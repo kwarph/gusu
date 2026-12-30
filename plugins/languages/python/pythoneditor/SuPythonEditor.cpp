@@ -35,12 +35,186 @@
 #include <QEvent>
 #include <QMenu>
 #include <QStatusBar>
+#include <QStringList>
+#include <QTextBlock>
+#include <QTextDocument>
 #include <QToolBar>
 
+#include <cstring>
 #include <functional>
 #include <memory>
 
+#include <tree_sitter/api.h>
+
 QT_BEGIN_NAMESPACE
+
+namespace
+{
+bool isPythonStringPrefix(const QString& prefix)
+{
+    static const QStringList prefixes {
+        QStringLiteral("r"),  QStringLiteral("u"),  QStringLiteral("b"),  QStringLiteral("f"),
+        QStringLiteral("br"), QStringLiteral("rb"), QStringLiteral("fr"), QStringLiteral("rf"),
+    };
+    return prefixes.contains(prefix.toLower());
+}
+
+QString pythonStringInsertion(const QString& opening, int literalStart, int lineStart)
+{
+    if (opening.isEmpty() || opening.endsWith(QStringLiteral("\"\"\"")) || opening.endsWith(QStringLiteral("'''")))
+    {
+        return {};
+    }
+    const QChar quote = opening.at(opening.size() - 1);
+    if (quote != QLatin1Char { '"' } && quote != QLatin1Char { '\'' })
+    {
+        return {};
+    }
+    const QString prefix = opening.left(opening.size() - 1);
+    const QString indent(qMax(0, literalStart - lineStart), QLatin1Char { ' ' });
+    return QString { quote } + QLatin1Char { '\\' } + QLatin1Char { '\n' } + indent + prefix + QString { quote };
+}
+
+QString
+pythonTreeStringInsertion(const SuSyntaxTree& syntaxTree, const TSTree* parseTree, const QString& text, int position)
+{
+    const quint32 byte = syntaxTree.byteOffsetFromUtf16(position);
+    TSNode node = ts_node_descendant_for_byte_range(ts_tree_root_node(parseTree), byte > 0 ? byte - 1 : 0, byte);
+    bool insideInterpolation = false;
+    while (!ts_node_is_null(node))
+    {
+        const char* type = ts_node_type(node);
+        if (std::strcmp(type, "interpolation") == 0)
+        {
+            insideInterpolation = true;
+        }
+        if (std::strcmp(type, "string") == 0)
+        {
+            break;
+        }
+        node = ts_node_parent(node);
+    }
+    if (ts_node_is_null(node) || insideInterpolation)
+    {
+        return {};
+    }
+
+    TSNode startNode {};
+    TSNode endNode {};
+    for (uint32_t index = 0; index < ts_node_child_count(node); ++index)
+    {
+        TSNode child = ts_node_child(node, index);
+        const char* type = ts_node_type(child);
+        if (std::strcmp(type, "string_start") == 0)
+        {
+            startNode = child;
+        }
+        else if (std::strcmp(type, "string_end") == 0)
+        {
+            endNode = child;
+        }
+    }
+    if (ts_node_is_null(startNode) || ts_node_is_null(endNode))
+    {
+        return {};
+    }
+
+    const quint32 openingEnd = ts_node_end_byte(startNode);
+    const quint32 closingStart = ts_node_start_byte(endNode);
+    if (byte < openingEnd || byte > closingStart)
+    {
+        return {};
+    }
+
+    const int literalStart = syntaxTree.utf16PositionFromByte(ts_node_start_byte(startNode));
+    const int openingEndUtf16 = syntaxTree.utf16PositionFromByte(openingEnd);
+    const QString opening = text.mid(literalStart, openingEndUtf16 - literalStart);
+    const int lineStart = literalStart > 0 ? text.lastIndexOf(QLatin1Char { '\n' }, literalStart - 1) + 1 : 0;
+    return pythonStringInsertion(opening, literalStart, lineStart);
+}
+
+QString pythonLexicalStringInsertion(const QString& text, int position)
+{
+    if (position < 0 || position > text.size())
+    {
+        return {};
+    }
+    const int lineStart = position == 0 ? 0 : text.lastIndexOf(QLatin1Char { '\n' }, position - 1) + 1;
+    int index = lineStart;
+    while (index < position)
+    {
+        const QChar character = text.at(index);
+        if (character == QLatin1Char { '#' })
+        {
+            return {};
+        }
+        if (character != QLatin1Char { '\'' } && character != QLatin1Char { '"' })
+        {
+            ++index;
+            continue;
+        }
+
+        const bool triple =
+            index + 2 < text.size() && text.at(index + 1) == character && text.at(index + 2) == character;
+        if (triple)
+        {
+            const int close = text.indexOf(QString(3, character), index + 3);
+            if (close < 0 || close + 3 > position)
+            {
+                return {};
+            }
+            index = close + 3;
+            continue;
+        }
+
+        int end = index + 1;
+        bool closed = false;
+        while (end < text.size())
+        {
+            const QChar current = text.at(end);
+            if (current == QLatin1Char { '\\' })
+            {
+                end += 2;
+                continue;
+            }
+            if (current == character)
+            {
+                closed = true;
+                break;
+            }
+            ++end;
+        }
+        if (!closed)
+        {
+            return {};
+        }
+        if (end >= position)
+        {
+            int prefixStart = index;
+            if (index - lineStart >= 2)
+            {
+                const QString two = text.mid(index - 2, 2).toLower();
+                if (isPythonStringPrefix(two))
+                {
+                    prefixStart = index - 2;
+                }
+            }
+            if (prefixStart == index && index > lineStart)
+            {
+                const QString one = text.mid(index - 1, 1).toLower();
+                if (isPythonStringPrefix(one))
+                {
+                    prefixStart = index - 1;
+                }
+            }
+            const QString opening = text.mid(prefixStart, index - prefixStart) + QString { character };
+            return pythonStringInsertion(opening, prefixStart, lineStart);
+        }
+        index = end + 1;
+    }
+    return {};
+}
+} // namespace
 
 SuPythonEditor::SuPythonEditor(QWidget* parent) :
     SuTextEditor { parent }
@@ -194,6 +368,39 @@ bool SuPythonEditor::runCurrentFile(bool debug)
         }
     }
     return started;
+}
+
+QString SuPythonEditor::stringLineBreakInsertion(const QString& text, int position) const
+{
+    if (position < 0 || position > text.size())
+    {
+        return {};
+    }
+
+    const SuDocumentSyntax* syntax = documentSyntax();
+    if (syntax && syntax->isAvailable())
+    {
+        const SuSyntaxTree* syntaxTree = syntax->tree();
+        const TSTree* parseTree = syntaxTree ? syntaxTree->tree() : nullptr;
+        if (syntaxTree && parseTree)
+        {
+            return pythonTreeStringInsertion(*syntaxTree, parseTree, text, position);
+        }
+    }
+
+    if (QTextDocument* textDocument = document())
+    {
+        const QTextBlock current = textDocument->findBlock(position);
+        if (current.isValid())
+        {
+            const QTextBlock previous = current.previous();
+            if (previous.isValid() && previous.userState() > 0)
+            {
+                return {};
+            }
+        }
+    }
+    return pythonLexicalStringInsertion(text, position);
 }
 
 void SuPythonEditor::setLanguageContextPath(const QString& path)

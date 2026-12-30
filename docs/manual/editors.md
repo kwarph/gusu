@@ -101,6 +101,12 @@ or module, arguments, working directory, environment) live in the **Run Configur
 are listed in the Run menu. Python has no Build menu or Debug/Release configuration. See
 [Build, run and debug](build-run-debug.md#python-projects).
 
+Enter inside a single- or double-quoted Python string (including `r`, `b`, `f`, `u` and combined
+prefixes) closes the first literal, adds a backslash line continuation and opens a second literal
+on the next line at the same column, so the value is unchanged and the result is valid outside
+parentheses too. Triple-quoted strings, f-string interpolation expressions and `#` comments keep
+the normal newline behavior.
+
 ### Open With
 
 The Project view's **Open With** menu is the escape hatch when the default editor is not what

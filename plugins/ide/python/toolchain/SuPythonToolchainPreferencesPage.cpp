@@ -83,7 +83,7 @@ void SuPythonToolchainPreferencesPage::buildUi()
 
     mNote = new QLabel { tr("Interpreters are discovered from PATH, conda, project environments "
                             "(.venv/venv/env) and pipenv/Poetry/uv/hatch. The list is machine-wide; "
-                            "each project selects one in the Python status bar."),
+                            "each project selects one on the Python main toolbar."),
                          this };
     mNote->setWordWrap(true);
     QFont noteFont = mNote->font();

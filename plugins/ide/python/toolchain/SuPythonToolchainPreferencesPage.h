@@ -21,7 +21,7 @@ class QTreeWidget;
  *
  * @details Lists System, Virtualenv, Conda, Pipenv, Poetry, uv and Hatch interpreters. The list
  * is machine-wide in `gusu/toolchain/python/interpreters`; each project selects one in the
- * Python profile's status bar. The first version discovers and probes environments; creating
+ * Python profile's main toolbar. The first version discovers and probes environments; creating
  * environments and package management are later phases.
  */
 class SuPythonToolchainPreferencesPage : public SuPreferencesPage

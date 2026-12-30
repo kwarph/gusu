@@ -95,7 +95,7 @@ intercepts the editor's shortcuts; all other keys go to the QPlainTextEdit.
 | Right-click | The text surface's standard context menu uses codicon icons (undo/redo, cut/copy/paste, delete, select all) and adds the editor's own entries: **Toggle Comment**, **Toggle End-of-Line Comment**, **Add Block Comment** and **Remove Block Comment** (plus the find/problem commands). The block entries are omitted when `supportsBlockComments()` is false: the `#`-comment editors (CMake, Meson, Make, TOML, YAML, Shell) and the JSON and Markdown editors. XML and HTML use `<!-- -->`; CSS uses `/* */`. Editors add their own entries through `SuTextEditor::populateContextMenu()`; plain viewers announce theirs through `SuTextViewer::contextMenuAboutToShow()`. |
 | (automatic) | The bracket or quote at/just before the caret and its partner are highlighted through the viewer's owner-keyed `pairMatch` decoration; an unmatched symbol is tinted with the shared error color. The matched fill keeps the theme's selection hue but pulls it away from the editor background (darker in the light theme, lighter in the dark theme) and uses a high alpha, so a two-character marker is visible in both themes instead of disappearing into the selection wash. Strings and character literals match within their line, and a selection clears the highlight. |
 | Home | Go to the line's first non-whitespace character; a second press goes to column 0. Shift+Home, Ctrl+Home and Home with a selection keep the standard behavior. |
-| Enter | Insert a newline preserving indentation; add one level after `{` or a label `:` (`public:`, `case ...:`); between an auto-paired `{` and `}` split into three lines with the brace on its own line, and keep the brace's indentation on repeated Enters; reduce one level when text precedes the caret and the next text starts with `}`. Inside a block comment, insert a line whose `*` aligns with the `*` of the previous line, and move an auto-inserted closing `*/` to its own aligned line. Inside a double-quoted string literal, split into two adjacent literals aligned with the opening quote in C/C++, or insert a backslash-newline continuation in Rust; raw strings and `#`-comment editors keep the normal newline behavior. |
+| Enter | Insert a newline preserving indentation; add one level after `{` or a label `:` (`public:`, `case ...:`); between an auto-paired `{` and `}` split into three lines with the brace on its own line, and keep the brace's indentation on repeated Enters; reduce one level when text precedes the caret and the next text starts with `}`. Inside a block comment, insert a line whose `*` aligns with the `*` of the previous line, and move an auto-inserted closing `*/` to its own aligned line. Inside a double-quoted string literal, split into two adjacent literals aligned with the opening quote in C/C++, or insert a backslash-newline continuation in Rust. Python splits single/double-quoted (including prefixed) literals into two adjacent literals with a backslash line continuation, but leaves triple-quoted strings, f-string interpolations and `#` comments alone. C++ raw strings and `#`-comment editors keep the normal newline behavior. |
 | `(`, `[`, `{`, `"`, `'` | Insert the matching pair with the cursor inside, or wrap the selection. Typing the closing character over an existing auto-inserted one moves past it. |
 | `/*` | Complete the block comment to `/**/` with the caret between the delimiters; subsequent Enters continue the `*` alignment. |
 
@@ -132,8 +132,13 @@ unavailable.
 Enter inside a normal double-quoted string literal uses `stringLineBreakMode()`: the C/C++
 default closes the first literal, starts the second on the next line at the opening quote's
 column, and therefore keeps the concatenated value unchanged; Rust uses a backslash-newline
-continuation because adjacent string literals are not concatenated there. Raw string literals
-(the quote preceded by `r`/`R`/`#`) and the `#`-comment editors use the normal indentation path.
+continuation because adjacent string literals are not concatenated there. Python overrides
+`stringLineBreakInsertion()` with a tree-aware check (and a lexical fallback above the syntax
+cap): single/double quotes are split with their quote and prefix preserved and a backslash line
+continuation, while triple-quoted strings, f-string interpolation expressions and `#` comments
+use the normal indentation path.
+Raw C++ string literals (the quote preceded by `r`/`R`/`#`) and the `#`-comment editors use the
+normal indentation path.
 
 All multi-line operations use one edit block opened at the caret, so one undo restores the
 whole operation and returns the caret to the edited line instead of the start of the file. The

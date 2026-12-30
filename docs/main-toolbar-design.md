@@ -32,6 +32,9 @@ perspective tool bar 之前。窗口级、每次窗口创建一次；perspective
 
 - **Build** 组只在 profile 以 Build UI 开启构造时加入。`gusu_cpp`/`gusu_rust` 使用默认开启；
   `gusu_python` 以关闭状态构造，所以没有 Build、配置下拉框和 Build Settings 三个条目。
+- 主工具栏在 File/Build 组之后、Edit 组之前调用
+  `SuIdeWindow::addProfileToolBarItems(QToolBar*)`。`gusu_python` 用这个入口放置
+  `Python:` 标签和 `pythonInterpreterSelector` 解释器下拉框（它不再出现在状态栏）。
 - 单 action 的条目用的是**窗口的 command action 本体**（`commandAction(id)`），所以菜单、工具栏、
   键位绑定驱动的是同一个对象；action 的启用状态由当前 handler 决定（例如没有编辑器时 Save 禁用）。
 - New、Open Recent 是菜单按钮（`QToolButton::InstantPopup`）：QCW 的 contribution 只能携带命令，

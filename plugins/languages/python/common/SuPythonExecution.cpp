@@ -114,7 +114,7 @@ SuPythonExecution::runRequest(SuProject* project, const SuPythonRunConfiguration
     if (!interpreter.isValid() || !QFileInfo { interpreter.executable }.isFile() ||
         !QFileInfo { interpreter.executable }.isExecutable())
     {
-        setError(error, tr("No Python interpreter is available. Select one in the Python status bar."));
+        setError(error, tr("No Python interpreter is available. Select one in the Python toolbar selector."));
         return {};
     }
     if (!effective.isScript() && root.isEmpty())
@@ -162,7 +162,7 @@ SuPythonExecution::debugRequest(SuProject* project, const SuPythonRunConfigurati
     if (!interpreter.isValid() || !QFileInfo { interpreter.executable }.isFile() ||
         !QFileInfo { interpreter.executable }.isExecutable())
     {
-        setError(error, tr("No Python interpreter is available. Select one in the Python status bar."));
+        setError(error, tr("No Python interpreter is available. Select one in the Python toolbar selector."));
         return {};
     }
     if (!effective.isScript() && root.isEmpty())

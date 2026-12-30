@@ -150,6 +150,13 @@ int main(int argc, char** argv)
     check(window->commandAction(QString(SuRunActionIds::RunConfigurations)) != nullptr,
           QStringLiteral("the Python window registers Run Configurations"));
 
+    auto* mainToolBar = window->findChild<QToolBar*>(QStringLiteral("mainToolBar"));
+    auto* selector = window->findChild<QComboBox*>(QStringLiteral("pythonInterpreterSelector"));
+    check(mainToolBar && selector && mainToolBar->isAncestorOf(selector),
+          QStringLiteral("the interpreter selector lives on the main toolbar"));
+    check(selector && !selector->isEnabled(),
+          QStringLiteral("the interpreter selector is disabled without an active project"));
+
     SuProjectCreator* projectCreator = nullptr;
     for (QcwPlugin* plugin : QcwPluginManager::instance()->getPluginsByCategory(QStringLiteral("Project")))
     {
@@ -175,9 +182,8 @@ int main(int argc, char** argv)
             check(window->windowTitle() == QStringLiteral("pyapp - Gusu Python IDE"),
                   QStringLiteral("the title names the current project"));
 
-            auto* selector = window->findChild<QComboBox*>(QStringLiteral("pythonInterpreterSelector"));
             check(selector != nullptr && selector->isEnabled() && selector->count() > 0,
-                  QStringLiteral("the status bar exposes the project interpreter selector"));
+                  QStringLiteral("the main toolbar exposes the project interpreter selector"));
 
             auto* projectView =
                 qobject_cast<SuProjectView*>(window->viewOfType(QString(SuPythonViewTypes::ProjectView)));

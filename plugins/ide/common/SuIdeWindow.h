@@ -80,6 +80,14 @@ protected:
     /// Whether this product exposes the Build menu, toolbar group and settings.
     bool buildUiEnabled() const;
 
+    /**
+     * @brief Adds profile-specific widgets to the main tool bar.
+     * @details Called while the main tool bar is built, after File and the optional Build group
+     *          and before Edit. A product that needs a prominent, window-level control (the
+     *          Python interpreter selector today) adds it here instead of the status bar.
+     */
+    virtual void addProfileToolBarItems(QToolBar* toolbar);
+
     /// Label of the Run menu's primary action. A product that runs a source file can override it.
     virtual QString runActionLabel() const;
 

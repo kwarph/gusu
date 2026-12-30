@@ -30,7 +30,7 @@ enum class SuPythonRunTargetKind
  * @details A configuration names either a script path or a module, plus optional arguments,
  * working directory, environment and an interpreter override. The project setting
  * `run/python/configurations` stores the list as JSON. A configuration with an empty
- * @c interpreterId uses the project interpreter selected in the Python status bar.
+ * @c interpreterId uses the project interpreter selected on the Python main toolbar.
  */
 struct GUSU_EXPORT SuPythonRunConfiguration
 {

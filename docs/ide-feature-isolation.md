@@ -172,6 +172,8 @@ service internal. The primary Run action is a protected virtual policy
 build-then-run artifact path. Python-specific commands and views stay in `gusupython`; the
 language plugin does not claim the window's `Run` command, so opening a `.py` file in the
 C/C++/Rust products does not change their Run behavior.
+Profile-specific window-level controls enter the main toolbar through
+`addProfileToolBarItems()`; Python uses that hook for its interpreter selector.
 
 ## 8. Projects and workspaces
 

@@ -202,6 +202,10 @@ bool SuIdeWindow::buildUiEnabled() const
     return mBuildUiEnabled;
 }
 
+void SuIdeWindow::addProfileToolBarItems(QToolBar*)
+{
+}
+
 QString SuIdeWindow::runActionLabel() const
 {
     return tr("&Run");
@@ -338,6 +342,8 @@ void SuIdeWindow::setupMainToolBar()
 
         mMainToolBar->addSeparator();
     }
+
+    addProfileToolBarItems(mMainToolBar);
 
     // Edit
     addCommand(SuEditorActionIds::FindReferences, SuIconNames::References);

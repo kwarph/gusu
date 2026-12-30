@@ -426,7 +426,7 @@ commands finish successfully with "Nothing to ..." instead of failing. Its artif
 that starts the script and `debugAdapterProgram`/`debugAdapterArguments` name the DAP adapter
 (Python: `<interpreter> -m debugpy.adapter`). This adapter is kept internal in the Python
 product, which exposes no Build menu, build settings page or Debug/Release selector; the profile
-uses Python run configurations and the status-bar interpreter selector instead (see
+uses Python run configurations and the main-toolbar interpreter selector instead (see
 `docs/run-design.md` §5.11). Other interpreted languages are expected to reuse this shape rather
 than adding a second run path. The interpreter list lives in
 `SuInterpreterStore` (`gusu/toolchain/<provider>/interpreters`); a toolchain provider with

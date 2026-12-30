@@ -4983,9 +4983,17 @@ void SuTextEditorPrivate::insertAutoIndentedNewline()
         cursor.removeSelectedText();
     }
 
+    QTextDocument* textDocument = document->document();
+    const QString fullText = textDocument->toPlainText();
+    const QString languageInsertion = owner->stringLineBreakInsertion(fullText, cursor.position());
+    if (!languageInsertion.isEmpty())
     {
-        QTextDocument* textDocument = document->document();
-        const QString fullText = textDocument->toPlainText();
+        cursor.insertText(languageInsertion);
+        viewer->setTextCursor(cursor);
+        return;
+    }
+
+    {
         const QString blockStart = owner->supportsBlockComments() ? owner->blockCommentStart() : QString {};
         const QString blockEnd = owner->supportsBlockComments() ? owner->blockCommentEnd() : QString {};
         int stringStart = -1;

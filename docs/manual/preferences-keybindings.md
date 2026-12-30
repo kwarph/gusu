@@ -42,7 +42,7 @@ language changes. A modal dialog picks up the new language the next time it is o
   configures lldb-dap.
 - **Python > Interpreter** discovers System, Virtualenv, Conda, Pipenv, Poetry, uv and Hatch
   interpreters and lets you add an interpreter path manually. The project interpreter is chosen
-  in the Python status-bar selector; Python has no Build Systems page, build configuration or
+  in the Python main-toolbar selector; Python has no Build Systems page, build configuration or
   Debug/Release choice.
 
 Project-level pages repeat the build and debugger settings that can vary by project. The

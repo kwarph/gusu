@@ -122,7 +122,7 @@ environments hidden.
   Outline: see [Editors](editors.md).
 - Open a Rust project and use rust-analyzer completion, navigation, automatic imports and
   Outline: see [Editors](editors.md).
-- Open a Python project, choose its interpreter in the status bar and run/debug the current file
+- Open a Python project, choose its interpreter on the main toolbar and run/debug the current file
   or a saved run configuration: see [Build, run and debug](build-run-debug.md#python-projects).
 - Configure toolchains, compilers and debuggers under **Preferences**: see
   [Preferences and key bindings](preferences-keybindings.md).
