@@ -25,9 +25,10 @@ SuDocumentSyntax                     one tree per document, one writer, generati
 
 ## 2. Ranges
 
-- Every fold capture (`@fold`, `@fold_full`, `@fold_suite`) is one range. Captures without at
-  least one line between the opening and closing lines are skipped, so a one-line `if (x) y++;`,
-  a `//` comment or an empty `{}` body gets no marker.
+- Every fold capture (`@fold`, `@fold_full`, `@fold_suite`, `@comment_fold`,
+  `@comment_fold_full`) is one range. Captures without at least one line between the opening and
+  closing lines are skipped, so a one-line `if (x) y++;`, a `//` comment or an empty `{}` body
+  gets no marker.
 - A language can additionally capture line comments with `@comment` and set
   `SuTreeSitterLanguage::lineCommentPrefix`. Consecutive single-line comments that start with
   that prefix are grouped into one paragraph range when there are at least **three** lines;
@@ -35,7 +36,8 @@ SuDocumentSyntax                     one tree per document, one writer, generati
   keeps its first line and hides the lines after its first (unlike a braced construct, whose closing
   line stays visible), and `isComment = true`, which powers the comment-only commands. Two-line comments deliberately stay unfolded: they are common above small
   declarations and folding them adds markers without saving meaningful space. C/C++ and Rust set
-  the prefix to `//`; a language without a prefix does not group line comments.
+  the prefix to `//`; Python sets it to `#` and captures `(comment) @comment`; a language without
+  a prefix does not group line comments.
 - Duplicate ranges are dropped and the list is sorted by first block (outermost end first).
   Nested ranges are independent and the gutter shows one marker per foldable first line,
   outermost. Several captures can start on the same block (a YAML sequence item and the mapping
@@ -50,6 +52,11 @@ SuDocumentSyntax                     one tree per document, one writer, generati
   It always hides the whole suite. Python uses it because `try_statement` and `if_statement`
   include sibling clauses; anchoring at the parent while ending at the block keeps `except`,
   `finally`, `elif` and `else` visible and foldable on their own lines.
+- `@comment_fold_full` is the comment-only form that also hides its last line. Python uses it for
+  a standalone multiline triple-quoted string expression (a module, class or function docstring):
+  the whole docstring collapses to its first line and participates in Fold All Comments. Strings
+  assigned to variables or passed as arguments are not standalone children of `module`/`block`
+  and are not captured.
 - The C++ query lists `compound_statement`, `field_declaration_list`, `enumerator_list`,
   `namespace_definition`, `linkage_specification`, `preproc_if`/`ifdef`/`elif`/`elifdef`/`else`
   and `(comment) @comment_fold`; `(comment) @comment` marks single-line candidates for paragraph
@@ -63,7 +70,10 @@ SuDocumentSyntax                     one tree per document, one writer, generati
   `finally`/`case` and makes `try` hide only its own body while `except` and `finally` stay
   visible. It does not capture `block` directly (that would start at the first body line and
   duplicate the header marker) or `decorated_definition` (its first line is a decorator and
-  would add a second marker above the `def`/`class` fold). Bracketed values (`list`,
+  would add a second marker above the `def`/`class` fold). It captures `(comment) @comment` for
+  consecutive `#` paragraph folds, and standalone multiline strings with
+  `(module (string) @comment_fold_full)` / `(block (string) @comment_fold_full)` so docstrings
+  collapse like comments. Bracketed values (`list`,
   `dictionary`, `set`, `tuple`, `argument_list`, `parameters`) keep the closing bracket visible
   with `@fold`.
 - Positions are UTF-16 offsets converted from tree-sitter bytes by `SuSyntaxTree`, and the block

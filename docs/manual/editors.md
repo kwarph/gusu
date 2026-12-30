@@ -113,6 +113,11 @@ whole suite, including its last statement; folding a bracketed collection leaves
 bracket visible. A `try` fold hides only the `try` body; `except` and `finally` stay visible and
 fold independently. The same applies to `if`/`elif`/`else`.
 
+Consecutive `#` comments form one foldable paragraph when there are at least three lines; two
+lines or fewer stay unfolded. A standalone multiline triple-quoted string expression (a module,
+class or function docstring) folds as a comment block that keeps only its first line. Strings
+assigned to variables or passed as arguments are not treated as comments.
+
 ### Open With
 
 The Project view's **Open With** menu is the escape hatch when the default editor is not what

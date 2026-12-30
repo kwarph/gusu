@@ -1150,6 +1150,14 @@ void SuFoldingControllerPrivate::rebuild()
                         isFold = true;
                         isComment = true;
                     }
+                    else if (capture == QLatin1String("comment_fold_full"))
+                    {
+                        // A comment-like block with no closing delimiter worth keeping visible,
+                        // such as a standalone Python triple-quoted string expression.
+                        isFold = true;
+                        isComment = true;
+                        keepLastLine = false;
+                    }
                     if (!isFold)
                     {
                         continue;

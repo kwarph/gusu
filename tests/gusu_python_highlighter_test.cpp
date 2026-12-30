@@ -74,6 +74,7 @@ int main(int argc, char** argv)
     SuTreeSitterLanguage language;
     language.id = QStringLiteral("python");
     language.grammarFn = &tree_sitter_python;
+    language.lineCommentPrefix = QStringLiteral("#");
     language.queries.insert(QStringLiteral("highlights"), readFile(QStringLiteral(GUSU_PYTHON_HIGHLIGHTS)));
     language.queries.insert(QStringLiteral("folds"), readFile(QStringLiteral(GUSU_PYTHON_FOLDS)));
     language.captureRoles.insert(QStringLiteral("type.builtin"), SuHighlightRole::Builtin);
@@ -183,6 +184,46 @@ int main(int argc, char** argv)
     SuFoldingController decoratedFolding { &decoratedDocument, &decoratedSyntax };
     check(decoratedFolding.rangeStartingAt(0) == nullptr && decoratedFolding.rangeStartingAt(1) != nullptr,
           QStringLiteral("a decorated function folds at def without a duplicate marker on the decorator"));
+
+    QTextDocument commentDocument;
+    commentDocument.setPlainText(QStringLiteral("# one\n"
+                                                "# two\n"
+                                                "# three\n"
+                                                "# four\n"
+                                                "value = 1\n"
+                                                "# only\n"
+                                                "# two lines\n"
+                                                "other = 2\n"));
+    SuDocumentSyntax commentSyntax { &commentDocument, language };
+    SuFoldingController commentFolding { &commentDocument, &commentSyntax };
+    const SuFoldRange* commentParagraph = commentFolding.rangeStartingAt(0);
+    check(commentParagraph && commentParagraph->endBlock == 3 && !commentParagraph->keepLastLine &&
+              commentParagraph->isComment,
+          QStringLiteral("three or more consecutive # comments form one comment paragraph"));
+    check(commentFolding.rangeStartingAt(5) == nullptr, QStringLiteral("two consecutive # comments stay unfolded"));
+    check(commentFolding.foldAt(0) != nullptr && commentDocument.findBlockByNumber(0).isVisible() &&
+              !commentDocument.findBlockByNumber(1).isVisible() && !commentDocument.findBlockByNumber(3).isVisible(),
+          QStringLiteral("folding a comment paragraph keeps only its first line"));
+
+    QTextDocument docstringDocument;
+    docstringDocument.setPlainText(QStringLiteral("\"\"\"Specific date/time and related types.\n"
+                                                  "\n"
+                                                  "See https://data.iana.org/time-zones/tz-link.html for\n"
+                                                  "time zone and DST data sources.\n"
+                                                  "\"\"\"\n"
+                                                  "\n"
+                                                  "value = \"\"\"assigned\"\"\"\n"
+                                                  "print(\"\"\"argument\"\"\")\n"));
+    SuDocumentSyntax docstringSyntax { &docstringDocument, language };
+    SuFoldingController docstringFolding { &docstringDocument, &docstringSyntax };
+    const SuFoldRange* docstring = docstringFolding.rangeStartingAt(0);
+    check(docstring && docstring->endBlock == 4 && !docstring->keepLastLine && docstring->isComment,
+          QStringLiteral("a standalone multiline triple-quoted string folds as a comment block"));
+    check(docstringFolding.rangeStartingAt(6) == nullptr && docstringFolding.rangeStartingAt(7) == nullptr,
+          QStringLiteral("assigned and argument triple-quoted strings are not comment folds"));
+    check(docstringFolding.foldAt(0) != nullptr && docstringDocument.findBlockByNumber(0).isVisible() &&
+              !docstringDocument.findBlockByNumber(4).isVisible(),
+          QStringLiteral("folding a docstring hides its closing delimiter with the body"));
 
     SuPythonTreeSitterHighlighter highlighter { &document, &syntax };
     check(highlighter.isAvailable(), QStringLiteral("the Python tree-sitter highlighter is available"));
