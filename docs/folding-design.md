@@ -25,9 +25,9 @@ SuDocumentSyntax                     one tree per document, one writer, generati
 
 ## 2. Ranges
 
-- Every `@fold` capture is one range. Captures without at least one line between the opening and
-  closing lines are skipped, so a one-line `if (x) y++;`, a `//` comment or an empty `{}` body
-  gets no marker.
+- Every fold capture (`@fold`, `@fold_full`, `@fold_suite`) is one range. Captures without at
+  least one line between the opening and closing lines are skipped, so a one-line `if (x) y++;`,
+  a `//` comment or an empty `{}` body gets no marker.
 - A language can additionally capture line comments with `@comment` and set
   `SuTreeSitterLanguage::lineCommentPrefix`. Consecutive single-line comments that start with
   that prefix are grouped into one paragraph range when there are at least **three** lines;
@@ -45,6 +45,11 @@ SuDocumentSyntax                     one tree per document, one writer, generati
   for formats where the nested node has no closing line of its own: YAML captures
   `block_mapping_pair` and `block_sequence_item` with it, so the fold starts on the key/dash line
   and hides the whole nested value.
+- `@fold_suite` is the third form: the captured node is a suite/body and the range starts at the
+  start of its parent node (the header that owns it) while the end is the captured node's end.
+  It always hides the whole suite. Python uses it because `try_statement` and `if_statement`
+  include sibling clauses; anchoring at the parent while ending at the block keeps `except`,
+  `finally`, `elif` and `else` visible and foldable on their own lines.
 - The C++ query lists `compound_statement`, `field_declaration_list`, `enumerator_list`,
   `namespace_definition`, `linkage_specification`, `preproc_if`/`ifdef`/`elif`/`elifdef`/`else`
   and `(comment) @comment_fold`; `(comment) @comment` marks single-line candidates for paragraph
@@ -52,14 +57,15 @@ SuDocumentSyntax                     one tree per document, one writer, generati
   signature line stays visible, which is what folding from the opening brace wants. Rust lists
   `block`, `declaration_list`, `field_declaration_list`, `enum_variant_list`, `use_list`,
   `(block_comment) @comment_fold` and `(line_comment) @comment`.
-- Python has no closing brace, so its query captures the statement that owns a suite
-  (`function_definition`, `class_definition`, `if_statement`, `elif_clause`, `else_clause`,
-  `for_statement`, `while_statement`, `with_statement`, `try_statement`, `except_clause`,
-  `finally_clause`, `match_statement`, `case_clause`) with `@fold_full`, and bracketed values
-  (`list`, `dictionary`, `set`, `tuple`, `argument_list`, `parameters`) with `@fold`. It does
-  not capture `block`: that starts at the first body line and would put a second marker under
-  the header. It does not capture `decorated_definition` either; its first line is a decorator
-  and would add a second marker above the `def`/`class` fold.
+- Python has no closing brace, so its query captures each suite with `(block) @fold_suite`; the
+  controller anchors the range at the block's parent header and hides the whole block. This
+  gives one marker at `def`/`class`/`if`/`elif`/`else`/`for`/`while`/`with`/`try`/`except`/
+  `finally`/`case` and makes `try` hide only its own body while `except` and `finally` stay
+  visible. It does not capture `block` directly (that would start at the first body line and
+  duplicate the header marker) or `decorated_definition` (its first line is a decorator and
+  would add a second marker above the `def`/`class` fold). Bracketed values (`list`,
+  `dictionary`, `set`, `tuple`, `argument_list`, `parameters`) keep the closing bracket visible
+  with `@fold`.
 - Positions are UTF-16 offsets converted from tree-sitter bytes by `SuSyntaxTree`, and the block
   numbers are resolved against the document at rebuild time.
 

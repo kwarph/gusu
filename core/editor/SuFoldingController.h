@@ -21,10 +21,10 @@ class SuFoldingControllerPrivate;
  *
  * @details `start` is the first visible position (the line that stays on screen, usually the
  * opening brace); `end` is exclusive. Folding hides `startBlock + 1` through `endBlock - 1`, so
- * both the opening and the closing line stay visible. A comment paragraph or a `@fold_full`
- * range (YAML nested values) sets `keepLastLine` to false: only its first line stays, the rest
- * is hidden. `isComment` lets the editor fold or unfold only comments without touching code
- * folds.
+ * both the opening and the closing line stay visible. A comment paragraph, a `@fold_full` range
+ * (YAML nested values) or a `@fold_suite` range (Python suites anchored at their header) sets
+ * `keepLastLine` to false: only its first line stays, the rest is hidden. `isComment` lets the
+ * editor fold or unfold only comments without touching code folds.
  */
 struct SuFoldRange
 {

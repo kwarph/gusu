@@ -110,7 +110,8 @@ the normal newline behavior.
 Folding markers appear on function and class headers, and on `if`/`elif`/`else`, `for`, `while`,
 `with`, `try`/`except`/`finally` and `match`/`case` clauses. Folding a Python suite hides the
 whole suite, including its last statement; folding a bracketed collection leaves its closing
-bracket visible.
+bracket visible. A `try` fold hides only the `try` body; `except` and `finally` stay visible and
+fold independently. The same applies to `if`/`elif`/`else`.
 
 ### Open With
 

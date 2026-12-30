@@ -126,12 +126,18 @@ int main(int argc, char** argv)
                                                 "if single:\n"
                                                 "    only()\n"
                                                 "while flag:\n"
-                                                "    flag = False\n"));
+                                                "    flag = False\n"
+                                                "try:\n"
+                                                "    work()\n"
+                                                "except ValueError:\n"
+                                                "    handle()\n"
+                                                "finally:\n"
+                                                "    done()\n"));
     SuDocumentSyntax controlSyntax { &controlDocument, language };
     SuFoldingController controlFolding { &controlDocument, &controlSyntax };
     const SuFoldRange* conditional = controlFolding.rangeStartingAt(0);
-    check(conditional && conditional->endBlock == 5 && !conditional->keepLastLine,
-          QStringLiteral("an if/elif/else chain folds from the if line through the else body"));
+    check(conditional && conditional->endBlock == 1 && !conditional->keepLastLine,
+          QStringLiteral("an if folds only its own body from the if line"));
     const SuFoldRange* elif = controlFolding.rangeStartingAt(2);
     check(elif && elif->endBlock == 3 && !elif->keepLastLine, QStringLiteral("an elif clause has its own fold"));
     const SuFoldRange* elseClause = controlFolding.rangeStartingAt(4);
@@ -143,12 +149,31 @@ int main(int argc, char** argv)
     const SuFoldRange* whileStatement = controlFolding.rangeStartingAt(8);
     check(whileStatement && whileStatement->endBlock == 9 && !whileStatement->keepLastLine,
           QStringLiteral("a while loop folds from the while line"));
+    const SuFoldRange* tryStatement = controlFolding.rangeStartingAt(10);
+    check(tryStatement && tryStatement->endBlock == 11 && !tryStatement->keepLastLine,
+          QStringLiteral("a try fold hides only the try body"));
+    const SuFoldRange* exceptClause = controlFolding.rangeStartingAt(12);
+    check(exceptClause && exceptClause->endBlock == 13 && !exceptClause->keepLastLine,
+          QStringLiteral("an except clause has its own fold"));
+    const SuFoldRange* finallyClause = controlFolding.rangeStartingAt(14);
+    check(finallyClause && finallyClause->endBlock == 15 && !finallyClause->keepLastLine,
+          QStringLiteral("a finally clause has its own fold"));
     check(controlFolding.rangeStartingAt(1) == nullptr && controlFolding.rangeStartingAt(3) == nullptr &&
-              controlFolding.rangeStartingAt(7) == nullptr && controlFolding.rangeStartingAt(9) == nullptr,
+              controlFolding.rangeStartingAt(7) == nullptr && controlFolding.rangeStartingAt(9) == nullptr &&
+              controlFolding.rangeStartingAt(11) == nullptr && controlFolding.rangeStartingAt(13) == nullptr &&
+              controlFolding.rangeStartingAt(15) == nullptr,
           QStringLiteral("Python suite statements do not create duplicate body-line fold markers"));
     check(controlFolding.foldAt(6) != nullptr && !controlDocument.findBlockByNumber(7).isVisible(),
           QStringLiteral("folding a one-statement if keeps the header and hides the body"));
     controlFolding.unfoldAt(6);
+    check(controlFolding.foldAt(0) != nullptr && !controlDocument.findBlockByNumber(1).isVisible() &&
+              controlDocument.findBlockByNumber(2).isVisible(),
+          QStringLiteral("folding an if leaves its elif/else clauses visible"));
+    controlFolding.unfoldAt(0);
+    check(controlFolding.foldAt(10) != nullptr && !controlDocument.findBlockByNumber(11).isVisible() &&
+              controlDocument.findBlockByNumber(12).isVisible() && controlDocument.findBlockByNumber(14).isVisible(),
+          QStringLiteral("folding a try leaves except and finally visible"));
+    controlFolding.unfoldAt(10);
 
     QTextDocument decoratedDocument;
     decoratedDocument.setPlainText(QStringLiteral("@decorator\n"

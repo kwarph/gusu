@@ -1078,14 +1078,14 @@ void SuFoldingControllerPrivate::rebuild()
                 for (uint32_t index = 0; index < match.capture_count; ++index)
                 {
                     const TSNode node = match.captures[index].node;
-                    const int start = tree->utf16PositionFromByte(ts_node_start_byte(node));
+                    int start = tree->utf16PositionFromByte(ts_node_start_byte(node));
                     const int end = tree->utf16PositionFromByte(ts_node_end_byte(node));
                     if (end <= start)
                     {
                         continue;
                     }
 
-                    const int firstBlock = blockNumberAt(start);
+                    int firstBlock = blockNumberAt(start);
                     const int lastBlock = blockNumberAt(qMax(start, end - 1));
                     if (firstBlock < 0)
                     {
@@ -1114,10 +1114,29 @@ void SuFoldingControllerPrivate::rebuild()
                     // `fold` keeps both ends visible (the braces in a braced construct); `fold_full`
                     // hides the last line too, for formats such as YAML where a nested block is
                     // the whole value and has no closing line of its own.
+                    // `fold_suite` is a language-neutral suite capture: the range starts at the
+                    // captured node's parent (the header owning the suite) and hides the whole
+                    // suite. Python uses it so `try` only hides its body, not `except`/`finally`.
                     bool isFold = false;
                     bool keepLastLine = true;
                     bool isComment = false;
-                    if (capture == QLatin1String("fold"))
+                    if (capture == QLatin1String("fold_suite"))
+                    {
+                        const TSNode header = ts_node_parent(node);
+                        if (ts_node_is_null(header))
+                        {
+                            continue;
+                        }
+                        start = tree->utf16PositionFromByte(ts_node_start_byte(header));
+                        firstBlock = blockNumberAt(start);
+                        if (firstBlock < 0)
+                        {
+                            continue;
+                        }
+                        isFold = true;
+                        keepLastLine = false;
+                    }
+                    else if (capture == QLatin1String("fold"))
                     {
                         isFold = true;
                     }
