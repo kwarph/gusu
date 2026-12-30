@@ -561,12 +561,14 @@ Run action:
 
 1. requires a run service and a selected executable;
 2. builds the owning project through `SuBuildGate` in the artifact's configuration;
-3. checks that the artifact file still exists and is executable (a stale list after an
-   external clean is normal); a missing file is reported in the status bar and triggers an
-   artifact refresh;
+3. checks that the artifact file still exists and is runnable: a native artifact needs the
+   executable bit, while a `Script` artifact needs its `runnerProgram` and the script file (a
+   missing file is reported in the status bar and triggers an artifact refresh);
 4. loads the target's launch configuration (§5.9);
 5. builds a `SuRunRequest` from the artifact:
-   - project name/directory, executable path, target name;
+   - project name/directory, target name;
+   - for a native artifact the executable path is the artifact path; for a `Script` artifact it
+     is `runnerProgram` and the arguments start with `runnerArguments` plus the script path;
    - configuration id/label and build directory;
    - arguments, environment and working directory from the launch configuration; an empty
      working directory means the project directory;
@@ -575,7 +577,9 @@ Run action:
 `Debug` uses `SuDebugLaunchDialog::lastRequest()` for the adapter switches, fills the program
 from the artifact and the arguments/environment/working directory from the shared launch
 configuration, fills `adapterScope` and the project's `debug/debugger` override from the
-project, then builds and calls `SuDebugService::startSession()`. `Debug Configuration...`
+project, then builds and calls `SuDebugService::startSession()`. A `Script` artifact also fills
+`interpreter` (the DAP `python` field), `adapterProgram`/`adapterArguments` and disables the
+native `stopAtMain` breakpoint; the direct adapter wins over the debugger store. `Debug Configuration...`
 prefills `SuDebugLaunchDialog` from the same values, writes the accepted arguments/environment/
 working directory back to the shared launch configuration, and then builds and starts the
 session; when the program has no owning project it starts without a build. `Attach to Process...`

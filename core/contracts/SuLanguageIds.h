@@ -22,6 +22,7 @@ struct SuLanguageIds
 {
     static constexpr QLatin1String Cpp { "cpp" };
     static constexpr QLatin1String Rust { "rust" };
+    static constexpr QLatin1String Python { "python" };
     static constexpr QLatin1String Sql { "sql" };
 };
 

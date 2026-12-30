@@ -27,6 +27,8 @@ target_sources(${TARGET}
         build/SuCompilerEntry.cpp
         build/SuCompilerScanner.cpp
         build/SuCompilerStore.cpp
+        build/SuInterpreterEntry.cpp
+        build/SuInterpreterStore.cpp
         build/SuToolDiscovery.cpp
 
         common/SuBoolUtils.cpp
@@ -173,6 +175,8 @@ target_sources(${TARGET}
             build/SuCompilerEntry.h
             build/SuCompilerScanner.h
             build/SuCompilerStore.h
+            build/SuInterpreterEntry.h
+            build/SuInterpreterStore.h
             build/SuToolDiscovery.h
             build/SuBuildSystem.h
             build/SuToolchainProvider.h

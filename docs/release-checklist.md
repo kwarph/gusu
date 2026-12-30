@@ -14,7 +14,7 @@ history.
   packages therefore bundle Qt 6.12.x even though source builds accept Qt 6.10 or newer.
 - The Linux package bundles the Qt runtime, Qt plugins, Qt translations and the non-system
   shared libraries they need. It leaves the C/C++ runtime and the graphics/display-driver stack
-  to the target system. It contains `gusu_cpp` and `gusu_rust` in `bin/`, shared libraries in
+  to the target system. It contains `gusu_cpp`, `gusu_rust` and `gusu_python` in `bin/`, shared libraries in
   `lib/`, the gusu plugin buckets under `lib/gusu/plugins/`, Qt plugins under
   `lib/qt6/plugins/`, editor themes and translations under `share/gusu/`, the user manual under
   `share/doc/gusu/` and third-party notices.
@@ -39,11 +39,11 @@ history.
   packaged smoke tests pass.
 - [ ] The Linux and Windows release workflows pin Qt 6.12.1 (or the current 6.12.x) and the
   packages embed that version.
-- [ ] The Linux archive has `gusu_cpp` and `gusu_rust` in `bin/`, the Qt runtime in `lib/`, the
-  gusu plugins under `lib/gusu/plugins/{gusucommon,gusucpp,gusurust}/`, the Qt plugins under
+- [ ] The Linux archive has `gusu_cpp`, `gusu_rust` and `gusu_python` in `bin/`, the Qt runtime in `lib/`, the
+  gusu plugins under `lib/gusu/plugins/{gusucommon,gusucpp,gusurust,gusupython}/`, the Qt plugins under
   `lib/qt6/plugins/`, and the themes/translations under `share/gusu/`.
 - [ ] The Windows archive has the applications and their Qt/gusu/QCW DLLs in `bin/`, the gusu
-  plugins in `lib/gusu/plugins/{gusucommon,gusucpp,gusurust}/`, and the Qt plugins under
+  plugins in `lib/gusu/plugins/{gusucommon,gusucpp,gusurust,gusupython}/`, and the Qt plugins under
   `lib/qt6/plugins/`.
 - [ ] A package starts from an extracted directory on a machine without the build tree; the
   Windows package starts without a Qt installation in `PATH`.
@@ -97,6 +97,7 @@ cmake --build build/release
 - [ ] Exercise the non-language editors (Markdown, XML, HTML, CSS, Shell, JSON, YAML, SQL, TOML)
   and confirm their documented limitations.
 - [ ] Start `gusu_rust`, create a Cargo project, edit, build and debug it.
+- [ ] Start `gusu_python`, create a Python project, select an interpreter, edit and run/debug a script.
 - [ ] Check **Help > User Manual**, **Help > About** and **Help > About Plugins** in both products;
   the About dialog shows the version, Qt, platform and loaded plugins.
 - [ ] Check that each extracted release package works without the build tree and without a

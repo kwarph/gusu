@@ -153,7 +153,14 @@ bool SuDebugServiceImpl::startSession(QWidget* origin, const SuDebugLaunchReques
 
     const QSettings settings = QcwSettings::get();
     SuDebugAdapterConfig config;
-    if (settings.contains(QStringLiteral("gusu/debug/adapter")))
+    if (!request.adapterProgram.trimmed().isEmpty())
+    {
+        // Interpreted targets name their adapter directly (Python: the selected interpreter
+        // with `-m debugpy.adapter`). This wins over the per-scope debugger store.
+        config.program = request.adapterProgram;
+        config.arguments = request.adapterArguments;
+    }
+    else if (settings.contains(QStringLiteral("gusu/debug/adapter")))
     {
         // Explicit override: the launch dialog and tests still win over the Debugger page.
         config.program = settings.value(QStringLiteral("gusu/debug/adapter")).toString();

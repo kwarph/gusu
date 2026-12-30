@@ -28,7 +28,7 @@ edits the VCS status colors. **Notifications** controls the in-app notification 
 history. The main window, editors, preference pages and modeless dialogs update in place when the
 language changes. A modal dialog picks up the new language the next time it is opened.
 
-## C/C++ and Rust
+## C/C++, Rust and Python
 
 - **C/C++ > Build & Run > Tool Chains** discovers GCC, Clang, MinGW and MSVC; entries can be added
   or removed.
@@ -40,6 +40,9 @@ language changes. A modal dialog picks up the new language the next time it is o
 - **Rust > Build & Run > Tool Chains** discovers rustup toolchains and manual rustc entries.
 - **Rust > Build & Run > Build Systems** configures Cargo; **Rust > Build & Run > Debugger**
   configures lldb-dap.
+- **Python > Interpreter** discovers System, Virtualenv, Conda, Pipenv, Poetry, uv and Hatch
+  interpreters and lets you add an interpreter path manually; **Python > Build Systems > Python**
+  selects the project interpreter and has no compile phase.
 
 Project-level pages repeat the build and debugger settings that can vary by project. The
 machine-level toolchain and debugger lists are shared; a project selects one entry from them.
@@ -57,6 +60,11 @@ executable and extra-argument edits apply when the field is committed.
 The rust-analyzer page edits the executable, extra arguments, cargo check on save and the check
 command (`check` or `clippy`). Check on save is off by default because it can race the IDE's own
 Cargo build.
+
+The Python Tools page selects the primary type checker (basedpyright, pyright, pyrefly or ty),
+shows where the tool lookup found it, and edits extra arguments or an executable override. The
+lookup order is the selected interpreter's environment, then PATH, then uvx; the same interpreter
+is passed to the server as `pythonPath`.
 
 ## Version Control
 

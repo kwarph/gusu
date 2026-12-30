@@ -1,0 +1,168 @@
+// SPDX-FileCopyrightText: 2026 Cheng Lei <kwarph@users.noreply.github.com>
+// SPDX-License-Identifier: BSD-3-Clause
+
+// Python syntax highlighting: the curated tree-sitter query, value refinements and the lexical
+// fallback for large/unavailable grammars.
+
+#include "SuDocumentSyntax.h"
+#include "SuEditorTheme.h"
+#include "SuPythonHighlighter.h"
+#include "SuPythonTreeSitterHighlighter.h"
+#include "SuTreeSitterLanguage.h"
+
+#include <QApplication>
+#include <QFile>
+#include <QTextBlock>
+#include <QTextDocument>
+#include <QTextLayout>
+#include <QTextStream>
+
+extern "C" const TSLanguage* tree_sitter_python(void);
+
+namespace
+{
+int failures = 0;
+
+void check(bool condition, const QString& message)
+{
+    QTextStream stream { condition ? stdout : stderr };
+    stream << (condition ? "ok: " : "FAIL: ") << message << '\n';
+    if (!condition)
+    {
+        ++failures;
+    }
+}
+
+QByteArray readFile(const QString& path)
+{
+    QFile file { path };
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray {};
+}
+
+QColor colorAt(const QTextDocument& document, int lineNumber, const QString& token)
+{
+    QTextBlock block = document.firstBlock();
+    for (int line = 1; line < lineNumber && block.isValid(); ++line)
+    {
+        block = block.next();
+    }
+    if (!block.isValid() || !block.layout())
+    {
+        return {};
+    }
+    const int index = block.text().indexOf(token);
+    if (index < 0)
+    {
+        return {};
+    }
+    for (const QTextLayout::FormatRange& range : block.layout()->formats())
+    {
+        if (index >= range.start && index < range.start + range.length)
+        {
+            return range.format.foreground().color();
+        }
+    }
+    return {};
+}
+} // namespace
+
+int main(int argc, char** argv)
+{
+    QApplication app { argc, argv };
+
+    SuTreeSitterLanguage language;
+    language.id = QStringLiteral("python");
+    language.grammarFn = &tree_sitter_python;
+    language.queries.insert(QStringLiteral("highlights"), readFile(QStringLiteral(GUSU_PYTHON_HIGHLIGHTS)));
+    language.queries.insert(QStringLiteral("folds"), readFile(QStringLiteral(GUSU_PYTHON_FOLDS)));
+    language.captureRoles.insert(QStringLiteral("type.builtin"), SuHighlightRole::Builtin);
+    language.captureRoles.insert(QStringLiteral("variable.builtin"), SuHighlightRole::Builtin);
+    language.captureRoles.insert(QStringLiteral("constant.builtin"), SuHighlightRole::Builtin);
+    language.refineCaptureRoles = true;
+
+    const QString source = QStringLiteral("# comment\n"
+                                          "import os\n"
+                                          "MAX_SIZE = 3\n"
+                                          "def add_bonus(score: int, bonus: int) -> int:\n"
+                                          "    \"\"\"doc\"\"\"\n"
+                                          "    total = score + bonus\n"
+                                          "    print(total)\n"
+                                          "    return total\n"
+                                          "\n"
+                                          "class Holder:\n"
+                                          "    def value(self) -> int:\n"
+                                          "        self.item = 1\n"
+                                          "        return self.item\n"
+                                          "\n"
+                                          "f = lambda x: x\n");
+
+    QTextDocument document;
+    document.setPlainText(source);
+    SuDocumentSyntax syntax { &document, language };
+    check(syntax.isAvailable(), QStringLiteral("the Python grammar accepts the sample"));
+    check(syntax.query(QStringLiteral("folds")) != nullptr, QStringLiteral("the Python folds query compiles"));
+
+    SuPythonTreeSitterHighlighter highlighter { &document, &syntax };
+    check(highlighter.isAvailable(), QStringLiteral("the Python tree-sitter highlighter is available"));
+    const SuEditorTheme theme = SuEditorTheme::fromPalette(QApplication::palette());
+    highlighter.setTheme(theme);
+
+    check(colorAt(document, 1, QStringLiteral("# comment")) == theme.color(SuHighlightRole::Comment),
+          QStringLiteral("comments use the Comment role"));
+    check(colorAt(document, 2, QStringLiteral("import")) == theme.color(SuHighlightRole::Keyword),
+          QStringLiteral("keywords use the Keyword role"));
+    check(colorAt(document, 3, QStringLiteral("MAX_SIZE")) == theme.color(SuHighlightRole::Builtin),
+          QStringLiteral("SCREAMING_SNAKE constants are Builtin"));
+    check(colorAt(document, 4, QStringLiteral("def")) == theme.color(SuHighlightRole::Keyword),
+          QStringLiteral("def is a keyword"));
+    check(colorAt(document, 4, QStringLiteral("add_bonus")) == theme.color(SuHighlightRole::Function),
+          QStringLiteral("function definitions use the Function role"));
+    check(colorAt(document, 4, QStringLiteral("int")) == theme.color(SuHighlightRole::Builtin),
+          QStringLiteral("builtin types use the Builtin role"));
+    check(colorAt(document, 5, QStringLiteral("\"\"\"doc\"\"\"")) == theme.color(SuHighlightRole::String),
+          QStringLiteral("string literals use the String role"));
+    check(colorAt(document, 7, QStringLiteral("print")) == theme.color(SuHighlightRole::Builtin),
+          QStringLiteral("builtin calls use the Builtin role"));
+    check(colorAt(document, 10, QStringLiteral("Holder")) == theme.color(SuHighlightRole::Type),
+          QStringLiteral("class definitions use the Type role"));
+    check(colorAt(document, 11, QStringLiteral("value")) == theme.color(SuHighlightRole::Function),
+          QStringLiteral("method definitions use the Function role"));
+    check(colorAt(document, 12, QStringLiteral("self")) == theme.color(SuHighlightRole::Builtin),
+          QStringLiteral("self is a builtin value"));
+    check(colorAt(document, 12, QStringLiteral("item")) == theme.color(SuHighlightRole::Field),
+          QStringLiteral("attribute access uses the Field role"));
+    check(colorAt(document, 15, QStringLiteral("lambda")) == theme.color(SuHighlightRole::Keyword),
+          QStringLiteral("lambda is a keyword"));
+
+    // Lexical fallback: triple-quoted strings span blocks and comments inside them stay String.
+    QTextDocument fallbackDocument;
+    const QString fallbackSource = QStringLiteral("# comment\n"
+                                                  "def greet(name):\n"
+                                                  "    text = \"\"\"multi\n"
+                                                  "line // still string # not comment\"\"\"\n"
+                                                  "    return f\"{name}!\"\n"
+                                                  "class Mega:\n"
+                                                  "    pass\n"
+                                                  "MAX = 1\n");
+    fallbackDocument.setPlainText(fallbackSource);
+    SuPythonHighlighter fallback { &fallbackDocument };
+    fallback.setTheme(theme);
+    fallback.rehighlight();
+    check(colorAt(fallbackDocument, 1, QStringLiteral("# comment")) == theme.color(SuHighlightRole::Comment),
+          QStringLiteral("the lexical fallback colors line comments"));
+    check(colorAt(fallbackDocument, 2, QStringLiteral("def")) == theme.color(SuHighlightRole::Keyword) &&
+              colorAt(fallbackDocument, 2, QStringLiteral("greet")) == theme.color(SuHighlightRole::Function),
+          QStringLiteral("the fallback colors def and the function name"));
+    check(colorAt(fallbackDocument, 4, QStringLiteral("#")) == theme.color(SuHighlightRole::String),
+          QStringLiteral("a comment marker inside a continued triple string stays String"));
+    check(colorAt(fallbackDocument, 5, QStringLiteral("return")) == theme.color(SuHighlightRole::Keyword) &&
+              colorAt(fallbackDocument, 5, QStringLiteral("f\"")) == theme.color(SuHighlightRole::String),
+          QStringLiteral("the fallback resumes after the triple string and colors f-strings"));
+    check(colorAt(fallbackDocument, 6, QStringLiteral("Mega")) == theme.color(SuHighlightRole::Type),
+          QStringLiteral("the fallback colors class names as Type"));
+    check(colorAt(fallbackDocument, 8, QStringLiteral("MAX")) == theme.color(SuHighlightRole::Builtin),
+          QStringLiteral("the fallback colors SCREAMING_SNAKE constants as Builtin"));
+    check(fallbackDocument.toPlainText() == fallbackSource, QStringLiteral("highlighting does not change the text"));
+
+    return failures == 0 ? 0 : 1;
+}

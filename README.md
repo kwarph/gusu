@@ -90,6 +90,12 @@ Start the Rust product:
 ./build/debug/bin/gusu_rust --workspace my-workspace
 ```
 
+Run the Python product:
+
+```bash
+./build/debug/bin/gusu_python --workspace my-workspace
+```
+
 Run the checks:
 
 ```bash
@@ -152,7 +158,7 @@ See [Getting started](docs/manual/getting-started.md) for first-project instruct
 
 | Path | Contents |
 |---|---|
-| `apps/` | The `gusu_cpp` and `gusu_rust` application entry points |
+| `apps/` | The `gusu_cpp`, `gusu_rust` and `gusu_python` application entry points |
 | `core/` | Editors, services, LSP client infrastructure, projects, VCS, workbench and contracts |
 | `plugins/` | Language editors, build systems, debug, VCS, search and view plugins |
 | `htmlview/` | Litehtml-backed HTML view used by Markdown preview |

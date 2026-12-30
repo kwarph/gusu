@@ -367,7 +367,7 @@
 <context>
     <name>SuBuildServiceImpl</name>
     <message>
-        <location filename="../plugins/buildservice/SuBuildServiceImpl.cpp" line="+268"/>
+        <location filename="../plugins/buildservice/SuBuildServiceImpl.cpp" line="+274"/>
         <source>The project files could not be saved before building:
 %1</source>
         <translation>構建前無法儲存專案檔案：
@@ -380,46 +380,46 @@
     </message>
     <message>
         <location line="+30"/>
-        <location line="+842"/>
+        <location line="+893"/>
         <source>Configure</source>
         <translation>配置</translation>
     </message>
     <message>
-        <location line="-840"/>
+        <location line="-891"/>
         <source>Rebuild</source>
         <translation>重新構建</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+840"/>
+        <location line="+891"/>
         <source>Clean</source>
         <translation>清理</translation>
     </message>
     <message>
-        <location line="-838"/>
-        <location line="+839"/>
+        <location line="-889"/>
+        <location line="+890"/>
         <source>Install</source>
         <translation>安裝</translation>
     </message>
     <message>
-        <location line="-835"/>
-        <location line="+833"/>
+        <location line="-886"/>
+        <location line="+884"/>
         <source>Build</source>
         <translation>構建</translation>
     </message>
     <message>
-        <location line="-831"/>
+        <location line="-882"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
         <location line="+36"/>
-        <location line="+957"/>
+        <location line="+1044"/>
         <source>Build canceled.</source>
         <translation>構建已取消。</translation>
     </message>
     <message>
-        <location line="-947"/>
+        <location line="-1034"/>
         <source>The build process could not be started.</source>
         <translation>無法啟動構建程序。</translation>
     </message>
@@ -439,19 +439,24 @@
         <translation>%1 失敗。</translation>
     </message>
     <message>
-        <location line="+141"/>
-        <location line="+220"/>
+        <location line="+23"/>
+        <source>The configure step finished but the build directory is not usable: %1. The %2 tools may be wrappers that return success without running the real program; check the tool paths in the build settings.</source>
+        <translation>設定步驟已結束，但建置目錄不可用：%1。%2 工具可能是回傳成功但未執行實際程式的包裝器；請檢查建置設定中的工具路徑。</translation>
+    </message>
+    <message>
+        <location line="+148"/>
+        <location line="+240"/>
         <location line="+190"/>
         <source>The project does not exist: %1</source>
         <translation>專案不存在：%1</translation>
     </message>
     <message>
-        <location line="-403"/>
+        <location line="-423"/>
         <source>The project type has no build system: %1</source>
         <translation>該專案型別沒有構建系統：%1</translation>
     </message>
     <message>
-        <location line="+235"/>
+        <location line="+255"/>
         <source>The project has no usable build configuration.</source>
         <translation>專案沒有可用的構建配置。</translation>
     </message>
@@ -502,7 +507,7 @@
         <translation>該構建請求對 %1 介面卡無效。</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+38"/>
         <source>Nothing to clean; the build directory is not configured.
 </source>
         <translation>沒有可清理的內容；未配置構建目錄。
@@ -510,11 +515,12 @@
     </message>
     <message>
         <location line="+1"/>
+        <location line="+142"/>
         <source>Nothing to clean.</source>
         <translation>沒有可清理的內容。</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-132"/>
         <source>The build directory could not be created: %1</source>
         <translation>無法建立構建目錄：%1</translation>
     </message>
@@ -539,14 +545,25 @@
         <translation>（未命名）</translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+87"/>
+        <source>Nothing to install.</source>
+        <translation>沒有可安裝的內容。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Nothing to build.</source>
+        <translation>沒有可建置的內容。</translation>
+    </message>
+    <message>
+        <location line="+24"/>
         <source>This build system has no configure step.
 </source>
         <translation>該構建系統沒有配置步驟。
 </translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-34"/>
+        <location line="+35"/>
         <source>Nothing to configure.</source>
         <translation>沒有可配置的內容。</translation>
     </message>
@@ -564,7 +581,7 @@
 <context>
     <name>SuBuildSettingsPage</name>
     <message>
-        <location filename="../core/build/SuBuildSettingsPage.cpp" line="+135"/>
+        <location filename="../core/build/SuBuildSettingsPage.cpp" line="+136"/>
         <location line="+71"/>
         <source>Override the workspace defaults for this section</source>
         <translation>覆蓋此部分的工作區預設值</translation>
@@ -577,33 +594,33 @@
     </message>
     <message>
         <location line="+7"/>
-        <location line="+272"/>
-        <location line="+348"/>
+        <location line="+273"/>
+        <location line="+351"/>
         <source>Use PATH</source>
         <translation>使用 PATH</translation>
     </message>
     <message>
-        <location line="-616"/>
+        <location line="-620"/>
         <location line="+15"/>
-        <location line="+257"/>
-        <location line="+173"/>
+        <location line="+258"/>
+        <location line="+174"/>
         <source>Browse...</source>
         <translation>瀏覽...</translation>
     </message>
     <message>
-        <location line="-441"/>
-        <location line="+271"/>
+        <location line="-443"/>
+        <location line="+272"/>
         <source>Detect</source>
         <translation>檢測</translation>
     </message>
     <message>
         <location line="+31"/>
-        <location line="+146"/>
+        <location line="+147"/>
         <source>Select %1</source>
         <translation>選擇 %1</translation>
     </message>
     <message>
-        <location line="+155"/>
+        <location line="+157"/>
         <source>Not found on PATH</source>
         <translation>在 PATH 中未找到</translation>
     </message>
@@ -618,19 +635,29 @@
         <translation>已檢測到：%1 — %2</translation>
     </message>
     <message>
-        <location line="-586"/>
-        <location line="+377"/>
-        <location line="+270"/>
+        <location line="-589"/>
+        <location line="+378"/>
+        <location line="+294"/>
         <source>System default (let the build system decide)</source>
         <translation>系統預設（由構建系統決定）</translation>
     </message>
     <message>
-        <location line="-56"/>
+        <location line="-78"/>
         <source>Configured</source>
         <translation>已配置</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+23"/>
+        <source>Interpreter: %1</source>
+        <translation>解譯器：%1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Environment: %1%2</source>
+        <translation>環境：%1%2</translation>
+    </message>
+    <message>
+        <location line="+25"/>
         <source>C compiler: %1</source>
         <translation>C 編譯器：%1</translation>
     </message>
@@ -828,7 +855,7 @@
 <context>
     <name>SuCargoBuildSystem</name>
     <message>
-        <location filename="../plugins/ide/rust/build/cargo/SuCargoBuildSystem.cpp" line="+105"/>
+        <location filename="../plugins/ide/rust/build/cargo/SuCargoBuildSystem.cpp" line="+113"/>
         <source>Cargo</source>
         <translation>Cargo</translation>
     </message>
@@ -911,76 +938,76 @@
 <context>
     <name>SuClangdPreferencesPage</name>
     <message>
-        <location filename="../plugins/languages/cpp/clangd/SuClangdPreferencesPage.cpp" line="+33"/>
+        <location filename="../plugins/languages/cpp/clangd/SuClangdPreferencesPage.cpp" line="+37"/>
         <source>clangd executable:</source>
         <translation>clangd 執行檔：</translation>
     </message>
     <message>
         <location line="+13"/>
-        <location line="+132"/>
+        <location line="+144"/>
         <location line="+32"/>
         <source>clangd executable</source>
         <translation>clangd 執行檔</translation>
     </message>
     <message>
-        <location line="-154"/>
-        <location line="+117"/>
+        <location line="-166"/>
+        <location line="+129"/>
         <location line="+6"/>
         <location line="+48"/>
         <source>Use PATH</source>
         <translation>使用 PATH</translation>
     </message>
     <message>
-        <location line="-168"/>
-        <location line="+121"/>
+        <location line="-180"/>
+        <location line="+133"/>
         <source>Browse...</source>
         <translation>瀏覽...</translation>
     </message>
     <message>
-        <location line="-119"/>
-        <location line="+120"/>
+        <location line="-131"/>
+        <location line="+132"/>
         <source>Detect</source>
         <translation>檢測</translation>
     </message>
     <message>
-        <location line="-107"/>
-        <location line="+109"/>
+        <location line="-119"/>
+        <location line="+121"/>
         <source>Space-separated arguments appended to the clangd command.</source>
         <translation>以空格分隔的引數，追加到 clangd 命令後。</translation>
     </message>
     <message>
-        <location line="-104"/>
-        <location line="+106"/>
+        <location line="-116"/>
+        <location line="+118"/>
         <source>clang-format style used when the file and its parent directories have no .clang-format. A project .clang-format always wins.</source>
         <translation>當檔案及其父目錄中沒有 .clang-format 時使用的 clang-format 樣式。專案的 .clang-format 始終優先。</translation>
     </message>
     <message>
-        <location line="-103"/>
-        <location line="+106"/>
+        <location line="-115"/>
+        <location line="+118"/>
         <source>Build a background index</source>
         <translation>構建後臺索引</translation>
     </message>
     <message>
-        <location line="-104"/>
-        <location line="+105"/>
+        <location line="-116"/>
+        <location line="+117"/>
         <source>Required for cross-file references; disable it for very large trees.</source>
         <translation>跨檔案引用需要此項；對於非常大的目錄樹可停用它。</translation>
     </message>
     <message>
-        <location line="-101"/>
-        <location line="+96"/>
+        <location line="-113"/>
+        <location line="+108"/>
         <source>Extra arguments:</source>
         <translation>額外引數：</translation>
     </message>
     <message>
-        <location line="-94"/>
-        <location line="+97"/>
+        <location line="-106"/>
+        <location line="+109"/>
         <source>Formatting fallback:</source>
         <translation>格式化回退：</translation>
     </message>
     <message>
-        <location line="-93"/>
-        <location line="+96"/>
+        <location line="-105"/>
+        <location line="+108"/>
         <source>Formatting uses the project&apos;s .clang-format when one is found; the fallback style applies otherwise. Changing the fallback style or background index restarts running clangd sessions; executable and argument edits apply when the field is committed.</source>
         <translation>格式化會使用找到的專案 .clang-format；否則套用回退樣式。變更回退樣式或背景索引會重新啟動執行中的 clangd 工作階段；可執行檔與參數的修改在提交輸入後生效。</translation>
     </message>
@@ -991,12 +1018,12 @@
         <translation>已配置</translation>
     </message>
     <message>
-        <location line="-97"/>
+        <location line="-99"/>
         <source>Select clangd</source>
         <translation>選擇 clangd</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+35"/>
         <source>Not found on PATH</source>
         <translation>在 PATH 中未找到</translation>
     </message>
@@ -1436,13 +1463,13 @@
 <context>
     <name>SuConsole</name>
     <message>
-        <location filename="../core/common/SuConsole.cpp" line="+212"/>
-        <location line="+37"/>
+        <location filename="../core/common/SuConsole.cpp" line="+214"/>
+        <location line="+49"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location line="-36"/>
+        <location line="-48"/>
         <source>Stop the running process</source>
         <translation>停止正在執行的程序</translation>
     </message>
@@ -1453,12 +1480,12 @@
     </message>
     <message>
         <location line="+4"/>
-        <location line="+41"/>
+        <location line="+53"/>
         <source>Clear</source>
         <translation>清除</translation>
     </message>
     <message>
-        <location line="-40"/>
+        <location line="-52"/>
         <source>Clear the console</source>
         <translation>清除控制台</translation>
     </message>
@@ -1483,23 +1510,26 @@
         <translation>在目前檢視中自動換行顯示控制台輸出</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+16"/>
         <location line="+17"/>
         <source>Console toolbar</source>
         <translation>控制台工具欄</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="-29"/>
+        <location line="+53"/>
         <source>&amp;Find...</source>
         <translation>查詢(&amp;F)...</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="-49"/>
+        <location line="+63"/>
         <source>Find &amp;Next</source>
         <translation>查詢下一個(&amp;N)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-59"/>
+        <location line="+66"/>
         <source>Find &amp;Previous</source>
         <translation>查詢上一個(&amp;P)</translation>
     </message>
@@ -1507,7 +1537,7 @@
 <context>
     <name>SuCppCMakeBuildSystem</name>
     <message>
-        <location filename="../plugins/ide/cpp/build/cmake/SuCppCMakeBuildSystem.cpp" line="+84"/>
+        <location filename="../plugins/ide/cpp/build/cmake/SuCppCMakeBuildSystem.cpp" line="+110"/>
         <source>CMake</source>
         <translation>CMake</translation>
     </message>
@@ -1597,7 +1627,7 @@
         <translation>儲存 CMakeLists.txt 或 *.cmake 後在後臺執行 configure；有另一個構建正在執行時跳過，且當上述設定關閉時忽略。</translation>
     </message>
     <message>
-        <location line="+116"/>
+        <location line="+91"/>
         <source>generator &apos;%1&apos; -&gt; &apos;%2&apos;</source>
         <translation>生成器 &apos;%1&apos; -&gt; &apos;%2&apos;</translation>
     </message>
@@ -2547,28 +2577,28 @@
     </message>
     <message>
         <location line="-101"/>
-        <location line="+268"/>
+        <location line="+273"/>
         <source>The adapter rejected the debug request.</source>
         <translation>介面卡拒絕了除錯請求。</translation>
     </message>
     <message>
-        <location line="-153"/>
+        <location line="-158"/>
         <source>The initialize request could not be written to the adapter.</source>
         <translation>無法將 initialize 請求寫入介面卡。</translation>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+496"/>
+        <location line="+501"/>
         <source>The adapter rejected configurationDone.</source>
         <translation>介面卡拒絕了 configurationDone。</translation>
     </message>
     <message>
-        <location line="-488"/>
+        <location line="-493"/>
         <source>The configurationDone request could not be written to the adapter.</source>
         <translation>無法將 configurationDone 請求寫入介面卡。</translation>
     </message>
     <message>
-        <location line="+131"/>
+        <location line="+136"/>
         <source>The launch request could not be written to the adapter.</source>
         <translation>無法將 launch 請求寫入介面卡。</translation>
     </message>
@@ -2826,7 +2856,7 @@
         <translation>要附加的程序 ID 無效。</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="+43"/>
         <source>The selected debugger does not support DAP: %1</source>
         <translation>所選偵錯程式不支援 DAP：%1</translation>
     </message>
@@ -3555,7 +3585,7 @@
 <context>
     <name>SuDocument</name>
     <message>
-        <location filename="../core/editor/SuDocument.cpp" line="+96"/>
+        <location filename="../core/editor/SuDocument.cpp" line="+97"/>
         <source>Cannot read %1: %2</source>
         <translation>無法讀取 %1：%2</translation>
     </message>
@@ -3570,8 +3600,7 @@
         <translation>檔案大於 32 MB，因此以只讀方式開啟。</translation>
     </message>
     <message>
-        <location line="+31"/>
-        <location line="+9"/>
+        <location line="+58"/>
         <source>Cannot write %1: %2</source>
         <translation>無法寫入 %1：%2</translation>
     </message>
@@ -4021,61 +4050,61 @@ This version is read-only.</source>
         <translation>在“測試”分組下顯示 CTest 執行檔</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+158"/>
         <source>Refreshing executable list...</source>
         <translation>正在重新整理執行檔列表...</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+85"/>
-        <location line="+108"/>
+        <location line="+93"/>
+        <location line="+119"/>
         <source>Select an executable first.</source>
         <translation>請先選擇一個執行檔。</translation>
     </message>
     <message>
-        <location line="-188"/>
-        <location line="+44"/>
+        <location line="-207"/>
+        <location line="+48"/>
         <source>The run service is not available.</source>
         <translation>執行服務不可用。</translation>
     </message>
     <message>
-        <location line="-32"/>
-        <location line="+85"/>
-        <location line="+186"/>
+        <location line="-36"/>
+        <location line="+93"/>
+        <location line="+197"/>
         <source>The build service is not available.</source>
         <translation>構建服務不可用。</translation>
     </message>
     <message>
-        <location line="-267"/>
+        <location line="-286"/>
         <source>Building %1 before running %2...</source>
         <translation>執行 %2 前正在構建 %1...</translation>
     </message>
     <message>
-        <location line="+17"/>
-        <location line="+99"/>
+        <location line="+21"/>
+        <location line="+114"/>
         <source>The executable no longer exists: %1</source>
         <translation>執行檔已不存在：%1</translation>
     </message>
     <message>
-        <location line="-61"/>
+        <location line="-72"/>
         <source>The executable could not be started.</source>
         <translation>無法啟動執行檔。</translation>
     </message>
     <message>
         <location line="+14"/>
-        <location line="+61"/>
+        <location line="+72"/>
         <location line="+64"/>
         <location line="+94"/>
         <source>The debug service is not available.</source>
         <translation>除錯服務不可用。</translation>
     </message>
     <message>
-        <location line="-189"/>
+        <location line="-193"/>
         <source>Building %1 before debugging %2...</source>
         <translation>除錯 %2 前正在構建 %1...</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+62"/>
         <source>The debug session could not be started.</source>
         <translation>無法啟動除錯會話。</translation>
     </message>
@@ -4668,7 +4697,7 @@ This version is read-only.</source>
 <context>
     <name>SuHtmlEditor</name>
     <message>
-        <location filename="../plugins/languages/html/SuHtmlEditor.cpp" line="+120"/>
+        <location filename="../plugins/languages/html/SuHtmlEditor.cpp" line="+127"/>
         <location line="+219"/>
         <source>Editor Only</source>
         <translation>僅編輯器</translation>
@@ -4743,33 +4772,38 @@ This version is read-only.</source>
 <context>
     <name>SuHtmlView</name>
     <message>
-        <location filename="../htmlview/SuHtmlView.cpp" line="+1059"/>
+        <location filename="../htmlview/SuHtmlView.cpp" line="+518"/>
+        <location line="+777"/>
         <source>Copy</source>
         <translation>複製</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-763"/>
+        <location line="+764"/>
         <source>Select All</source>
         <translation>全選</translation>
     </message>
     <message>
-        <location filename="../htmlview/SuHtmlView.cpp" line="487"/>
+        <location line="-757"/>
+        <location line="+758"/>
         <source>Find...</source>
         <translation>查詢...</translation>
     </message>
     <message>
-        <location filename="../htmlview/SuHtmlView.cpp" line="549"/>
-        <location line="+727"/>
+        <location line="-748"/>
+        <location line="+749"/>
         <source>Zoom &amp;In</source>
         <translation>放大(&amp;I)</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-741"/>
+        <location line="+742"/>
         <source>Zoom &amp;Out</source>
         <translation>縮小(&amp;O)</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-735"/>
+        <location line="+736"/>
         <source>&amp;Reset Zoom</source>
         <translation>重設縮放(&amp;R)</translation>
     </message>
@@ -4783,30 +4817,30 @@ This version is read-only.</source>
     </message>
     <message>
         <location line="+14"/>
-        <location line="+570"/>
+        <location line="+579"/>
         <source>Main</source>
         <translation>主工具欄</translation>
     </message>
     <message>
-        <location line="-516"/>
-        <location line="+520"/>
+        <location line="-525"/>
+        <location line="+529"/>
         <source>New</source>
         <translation>新建</translation>
     </message>
     <message>
-        <location line="-517"/>
-        <location line="+521"/>
+        <location line="-526"/>
+        <location line="+530"/>
         <source>Open Recent Files</source>
         <translation>開啟最近檔案</translation>
     </message>
     <message>
-        <location line="-508"/>
-        <location line="+512"/>
+        <location line="-517"/>
+        <location line="+521"/>
         <source>Active build configuration</source>
         <translation>活動構建配置</translation>
     </message>
     <message>
-        <location line="-499"/>
+        <location line="-508"/>
         <source>The build configuration could not be saved.</source>
         <translation>無法儲存構建配置。</translation>
     </message>
@@ -4817,33 +4851,33 @@ This version is read-only.</source>
     </message>
     <message>
         <location line="+19"/>
-        <location line="+476"/>
+        <location line="+485"/>
         <source>Back History</source>
         <translation>後退歷史</translation>
     </message>
     <message>
-        <location line="-475"/>
-        <location line="+479"/>
+        <location line="-484"/>
+        <location line="+488"/>
         <source>Forward History</source>
         <translation>前進歷史</translation>
     </message>
     <message>
-        <location line="-457"/>
-        <location line="+347"/>
+        <location line="-466"/>
+        <location line="+356"/>
         <location line="+114"/>
         <location line="+276"/>
         <source>&amp;Build</source>
         <translation>構建(&amp;B)</translation>
     </message>
     <message>
-        <location line="-705"/>
+        <location line="-714"/>
         <location line="+59"/>
-        <location line="+374"/>
+        <location line="+383"/>
         <source>&amp;Run</source>
         <translation>執行(&amp;R)</translation>
     </message>
     <message>
-        <location line="-372"/>
+        <location line="-381"/>
         <source>&amp;Stop Run</source>
         <translation>停止執行(&amp;S)</translation>
     </message>
@@ -4854,25 +4888,25 @@ This version is read-only.</source>
     </message>
     <message>
         <location line="+74"/>
-        <location line="+55"/>
+        <location line="+56"/>
         <source>The run service is not available.</source>
         <translation>執行服務不可用。</translation>
     </message>
     <message>
-        <location line="-48"/>
-        <location line="+608"/>
+        <location line="-49"/>
+        <location line="+617"/>
         <location line="+32"/>
         <source>No active project.</source>
         <translation>沒有活動專案。</translation>
     </message>
     <message>
-        <location line="-633"/>
-        <location line="+626"/>
+        <location line="-642"/>
+        <location line="+635"/>
         <source>The build service is not available.</source>
         <translation>構建服務不可用。</translation>
     </message>
     <message>
-        <location line="-610"/>
+        <location line="-618"/>
         <source>No executable is available for %1. Build the project first.</source>
         <translation>沒有可用於 %1 的執行檔。請先構建專案。</translation>
     </message>
@@ -4882,12 +4916,12 @@ This version is read-only.</source>
         <translation>正在構建 %1，然後再執行 %2...</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+26"/>
         <source>The executable no longer exists: %1</source>
         <translation>執行檔已不存在：%1</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+31"/>
         <source>The executable could not be started.</source>
         <translation>無法啟動執行檔。</translation>
     </message>
@@ -5082,25 +5116,35 @@ This version is read-only.</source>
 <context>
     <name>SuLspSessionService</name>
     <message>
-        <location filename="../core/lsp/SuLspSessionService.cpp" line="+538"/>
+        <location filename="../core/lsp/SuLspSessionService.cpp" line="+287"/>
+        <source>The language server is restarting.</source>
+        <translation>語言伺服器正在重新啟動。</translation>
+    </message>
+    <message>
+        <location line="+330"/>
         <location line="+8"/>
-        <location line="+620"/>
+        <location line="+629"/>
         <source>The language server is not available.</source>
         <translation>語言伺服器不可用。</translation>
     </message>
     <message>
-        <location line="-584"/>
+        <location line="-593"/>
         <source>The document was closed.</source>
         <translation>文件已關閉。</translation>
     </message>
     <message>
         <location line="+153"/>
-        <location line="+1175"/>
+        <location line="+1183"/>
         <source>The language server stopped.</source>
         <translation>語言伺服器已停止。</translation>
     </message>
     <message>
-        <location line="-1166"/>
+        <location line="-1173"/>
+        <source>%1: settings unavailable</source>
+        <translation>%1：設定不可用</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>%1: executable not found</source>
         <translation>%1：找不到執行檔</translation>
     </message>
@@ -5130,12 +5174,12 @@ This version is read-only.</source>
         <translation>語言伺服器尚未就緒。</translation>
     </message>
     <message>
-        <location line="+673"/>
+        <location line="+665"/>
         <source>Method not found: %1</source>
         <translation>找不到方法：%1</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+17"/>
         <source>The language server did not answer the handshake in time.</source>
         <translation>語言伺服器未及時響應握手。</translation>
     </message>
@@ -5181,7 +5225,7 @@ This version is read-only.</source>
 <context>
     <name>SuMarkdownEditor</name>
     <message>
-        <location filename="../plugins/languages/markdown/SuMarkdownEditor.cpp" line="+124"/>
+        <location filename="../plugins/languages/markdown/SuMarkdownEditor.cpp" line="+131"/>
         <location line="+230"/>
         <source>Editor Only</source>
         <translation>僅編輯器</translation>
@@ -5410,19 +5454,26 @@ This version is read-only.</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+29"/>
+        <location line="+35"/>
         <location line="+2"/>
         <source>C/C++</source>
         <translation>C/C++</translation>
     </message>
     <message>
-        <location line="-30"/>
-        <location line="+32"/>
+        <location line="-36"/>
+        <location line="+38"/>
         <source>Rust</source>
         <translation>Rust</translation>
     </message>
     <message>
-        <location line="-31"/>
+        <location line="-37"/>
+        <location line="+30"/>
+        <location line="+8"/>
+        <source>Python</source>
+        <translation>Python</translation>
+    </message>
+    <message>
+        <location line="-37"/>
         <location line="+6"/>
         <source>Editor</source>
         <translation>編輯器</translation>
@@ -5451,11 +5502,12 @@ This version is read-only.</source>
     <message>
         <location line="+5"/>
         <location line="+12"/>
+        <location line="+6"/>
         <source>Build &amp; Run</source>
         <translation>構建與執行</translation>
     </message>
     <message>
-        <location line="-11"/>
+        <location line="-17"/>
         <location line="+12"/>
         <source>Tool Chains</source>
         <translation>工具鏈</translation>
@@ -5463,11 +5515,12 @@ This version is read-only.</source>
     <message>
         <location line="-11"/>
         <location line="+12"/>
+        <location line="+5"/>
         <source>Build Systems</source>
         <translation>構建系統</translation>
     </message>
     <message>
-        <location line="-11"/>
+        <location line="-16"/>
         <source>CMake</source>
         <translation>CMake</translation>
     </message>
@@ -5514,11 +5567,21 @@ This version is read-only.</source>
     </message>
     <message>
         <location line="+6"/>
+        <source>Interpreter</source>
+        <translation>解譯器</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>clangd</source>
         <translation>clangd</translation>
     </message>
     <message>
         <location line="+3"/>
+        <source>Python Tools</source>
+        <translation>Python 工具</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Git</source>
         <translation>Git</translation>
     </message>
@@ -5556,6 +5619,21 @@ This version is read-only.</source>
         <location line="+2"/>
         <source>Configure the Cargo build system.</source>
         <translation>配置 Cargo 構建系統。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Configure Python projects: interpreter, build system and language tools.</source>
+        <translation>設定 Python 專案：解譯器、建置系統與語言工具。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Configure Python build and run settings.</source>
+        <translation>設定 Python 建置與執行設定。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Configure the Python language server and tool lookup.</source>
+        <translation>設定 Python 語言伺服器與工具查找。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6286,7 +6364,7 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuProjectView</name>
     <message>
-        <location filename="../core/project/SuProjectView.cpp" line="+356"/>
+        <location filename="../core/project/SuProjectView.cpp" line="+357"/>
         <source>Project Filters...</source>
         <translation>專案過濾器...</translation>
     </message>
@@ -6296,118 +6374,137 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>選擇專案檢視要隱藏哪些檔案、資料夾和已關閉的專案</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+658"/>
         <location line="+1"/>
         <source>Link with Editor</source>
         <translation>與編輯器連結</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Select the current editor&apos;s file in the Project view</source>
         <translation>在專案檢視中選擇當前編輯器的檔案</translation>
     </message>
     <message>
-        <location line="+334"/>
+        <location line="-323"/>
+        <location line="+290"/>
         <source>New Project...</source>
         <translation>新建專案...</translation>
     </message>
     <message>
-        <location line="+11"/>
-        <location line="+1064"/>
+        <location line="-279"/>
+        <location line="+272"/>
+        <location line="+848"/>
         <source>Open</source>
         <translation>開啟</translation>
     </message>
     <message>
-        <location line="-1055"/>
-        <location line="+789"/>
+        <location line="-1111"/>
+        <location line="+266"/>
+        <location line="+579"/>
         <source>Open With</source>
         <translation>開啟方式</translation>
     </message>
     <message>
-        <location line="-762"/>
+        <location line="-818"/>
+        <location line="+241"/>
         <source>New File...</source>
         <translation>新建檔案...</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-235"/>
+        <location line="+236"/>
         <source>New Folder...</source>
         <translation>新建資料夾...</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="-221"/>
+        <location line="+226"/>
         <source>Add Existing Files...</source>
         <translation>新增現有檔案...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-224"/>
+        <location line="+226"/>
         <source>Add files that already exist on disk to the project&apos;s build file.</source>
         <translation>將磁碟上已有的檔案新增到專案的構建檔案。</translation>
     </message>
     <message>
-        <location line="+10"/>
-        <location line="+200"/>
+        <location line="-216"/>
+        <location line="+220"/>
+        <location line="+36"/>
         <source>Manage Project Files</source>
         <translation>管理專案檔案</translation>
     </message>
     <message>
-        <location line="-197"/>
+        <location line="-253"/>
+        <location line="+219"/>
         <source>Let gusu update the build file&apos;s source lists when project files are created, moved or removed. Stored in the project settings, default on.</source>
         <translation>允許 gusu 在建立、移動或移除專案檔案時更新構建檔案的原始檔列表。儲存在專案設定中，預設開啟。</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-209"/>
+        <location line="+213"/>
         <source>Open Project</source>
         <translation>開啟專案</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-205"/>
+        <location line="+206"/>
         <source>Close Project</source>
         <translation>關閉專案</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-198"/>
+        <location line="+199"/>
         <source>Rename...</source>
         <translation>重新命名...</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="-184"/>
+        <location line="+185"/>
         <source>Project Info...</source>
         <translation>專案資訊...</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-177"/>
+        <location line="+178"/>
         <source>Properties...</source>
         <translation>屬性...</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="-162"/>
+        <location line="+163"/>
         <source>Remove Project from Workspace...</source>
         <translation>從工作區移除專案...</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-153"/>
+        <location line="+155"/>
         <source>Copy</source>
         <translation>複製</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-147"/>
+        <location line="+146"/>
         <source>Cut</source>
         <translation>剪下</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-138"/>
+        <location line="+140"/>
         <source>Paste</source>
         <translation>貼上</translation>
     </message>
     <message>
-        <location line="+8"/>
-        <location line="+257"/>
+        <location line="-132"/>
+        <location line="+313"/>
         <source>Open in File Manager</source>
         <translation>在檔案管理器中開啟</translation>
     </message>
     <message>
-        <location line="-248"/>
-        <location line="+1147"/>
+        <location line="-304"/>
+        <location line="+124"/>
+        <location line="+1079"/>
         <location line="+9"/>
         <location line="+44"/>
         <location line="+4"/>
@@ -6416,12 +6513,13 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>刪除</translation>
     </message>
     <message>
-        <location line="-1215"/>
+        <location line="-1271"/>
+        <location line="+115"/>
         <source>Refresh</source>
         <translation>重新整理</translation>
     </message>
     <message>
-        <location line="+80"/>
+        <location line="+21"/>
         <source>The project settings could not be written.</source>
         <translation>無法寫入專案設定。</translation>
     </message>
@@ -6623,6 +6721,285 @@ Size: %1 bytes, Last modified: %2</source>
         <location line="+21"/>
         <source>The items could not be deleted.</source>
         <translation>無法刪除這些項。</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonAnalyzerPreferencesPage</name>
+    <message>
+        <location filename="../plugins/languages/python/analyzer/SuPythonAnalyzerPreferencesPage.cpp" line="+37"/>
+        <location line="+138"/>
+        <source>Auto-detect (project environment -&gt; PATH -&gt; uvx)</source>
+        <translation>自動偵測（專案環境 -&gt; PATH -&gt; uvx）</translation>
+    </message>
+    <message>
+        <location line="-137"/>
+        <location line="+138"/>
+        <source>Browse...</source>
+        <translation>瀏覽...</translation>
+    </message>
+    <message>
+        <location line="-119"/>
+        <source>Type checker:</source>
+        <translation>型別檢查器：</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Executable:</source>
+        <translation>可執行檔：</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Extra arguments:</source>
+        <translation>額外引數：</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+115"/>
+        <source>The tool is looked up in the selected interpreter&apos;s environment first, then PATH, then uvx — the same order PyCharm uses. The project&apos;s selected Python interpreter is passed to the server as pythonPath.</source>
+        <translation>工具會先在所選解譯器的環境中查找，接著依序查找 PATH 與 uvx——與 PyCharm 的順序一致。專案所選的 Python 解譯器會以 pythonPath 傳給伺服器。</translation>
+    </message>
+    <message>
+        <location line="-85"/>
+        <source>Select Python type checker</source>
+        <translation>選擇 Python 型別檢查器</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Python Tools</source>
+        <translation>Python 工具</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Python language server</source>
+        <translation>Python 語言伺服器</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>type checker</source>
+        <translation>型別檢查器</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>Not found in the project environment, PATH or uvx</source>
+        <translation>未在專案環境、PATH 或 uvx 中找到</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Found via %1: %2 %3</source>
+        <translation>透過 %1 找到：%2 %3</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonBuildSystem</name>
+    <message>
+        <location filename="../plugins/ide/python/build/python/SuPythonBuildSystem.cpp" line="+64"/>
+        <source>Python</source>
+        <translation>Python</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+9"/>
+        <source>Python interpreter:</source>
+        <translation>Python 解譯器：</translation>
+    </message>
+    <message>
+        <location line="-8"/>
+        <source>Used when no interpreter is selected on the project Build page.</source>
+        <translation>專案 Build 頁面未選擇解譯器時使用。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Selects an interpreter from Python | Interpreter. Empty uses the first interpreter found on PATH.</source>
+        <translation>從 Python | 解譯器中選擇解譯器。留空時使用 PATH 中找到的第一個解譯器。</translation>
+    </message>
+    <message>
+        <location line="+77"/>
+        <source>No Python interpreter is selected or found on PATH.</source>
+        <translation>未選擇 Python 解譯器，PATH 中也未找到。</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonEditor</name>
+    <message>
+        <location filename="../plugins/languages/python/pythoneditor/SuPythonEditor.cpp" line="+117"/>
+        <location line="+224"/>
+        <source>Go to Definition</source>
+        <translation>前往定義</translation>
+    </message>
+    <message>
+        <location line="-223"/>
+        <location line="+227"/>
+        <source>Find References</source>
+        <translation>尋找參考</translation>
+    </message>
+    <message>
+        <location line="-226"/>
+        <location line="+230"/>
+        <source>Open Type Hierarchy</source>
+        <translation>開啟型別階層</translation>
+    </message>
+    <message>
+        <location line="-229"/>
+        <location line="+233"/>
+        <source>Complete Symbol</source>
+        <translation>補全符號</translation>
+    </message>
+    <message>
+        <location line="-232"/>
+        <location line="+236"/>
+        <source>Rename Symbol...</source>
+        <translation>重新命名符號...</translation>
+    </message>
+    <message>
+        <location line="-235"/>
+        <location line="+239"/>
+        <source>Code Actions...</source>
+        <translation>程式碼動作...</translation>
+    </message>
+    <message>
+        <location line="-238"/>
+        <location line="+242"/>
+        <source>Format</source>
+        <translation>格式化</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonEditorCreator</name>
+    <message>
+        <location filename="../plugins/languages/python/pythoneditor/SuPythonEditorCreator.cpp" line="+25"/>
+        <source>Editor</source>
+        <translation>編輯器</translation>
+    </message>
+    <message>
+        <location line="+65"/>
+        <source>Python Source File</source>
+        <translation>Python 原始檔</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonOutlineModel</name>
+    <message>
+        <location filename="../plugins/languages/python/pythoneditor/SuPythonOutlineModel.cpp" line="+124"/>
+        <source>(anonymous)</source>
+        <translation>（匿名）</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonProjectViewCreator</name>
+    <message>
+        <location filename="../plugins/ide/python/projectview/SuPythonProjectViewCreator.cpp" line="+22"/>
+        <source>Python Projects</source>
+        <translation>Python 專案</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonToolchainPreferencesPage</name>
+    <message>
+        <location filename="../plugins/ide/python/toolchain/SuPythonToolchainPreferencesPage.cpp" line="+55"/>
+        <location line="+200"/>
+        <source>Name</source>
+        <translation>名稱</translation>
+    </message>
+    <message>
+        <location line="-200"/>
+        <location line="+200"/>
+        <source>Kind</source>
+        <translation>類型</translation>
+    </message>
+    <message>
+        <location line="-200"/>
+        <location line="+200"/>
+        <source>Interpreter</source>
+        <translation>解譯器</translation>
+    </message>
+    <message>
+        <location line="-200"/>
+        <location line="+200"/>
+        <source>Version</source>
+        <translation>版本</translation>
+    </message>
+    <message>
+        <location line="-191"/>
+        <location line="+192"/>
+        <source>Add Interpreter...</source>
+        <translation>新增解譯器...</translation>
+    </message>
+    <message>
+        <location line="-190"/>
+        <location line="+191"/>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <location line="-189"/>
+        <location line="+190"/>
+        <source>Remove All</source>
+        <translation>全部移除</translation>
+    </message>
+    <message>
+        <location line="-188"/>
+        <location line="+189"/>
+        <source>Re-detect</source>
+        <translation>重新偵測</translation>
+    </message>
+    <message>
+        <location line="-175"/>
+        <location line="+176"/>
+        <source>Interpreters are discovered from PATH, conda, project environments (.venv/venv/env) and pipenv/Poetry/uv/hatch. The list is machine-wide; projects select one on the Python Build page.</source>
+        <translation>解譯器會從 PATH、conda、專案環境（.venv/venv/env）以及 pipenv/Poetry/uv/hatch 中發現。該清單為整台機器共用；專案在 Python Build 頁面中選擇解譯器。</translation>
+    </message>
+    <message>
+        <location line="-137"/>
+        <source>Interpreters</source>
+        <translation>解譯器</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Python interpreter</source>
+        <translation>Python 解譯器</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>virtualenv</source>
+        <translation>virtualenv</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>conda</source>
+        <translation>conda</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>poetry</source>
+        <translation>poetry</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>pipenv</source>
+        <translation>pipenv</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>uv</source>
+        <translation>uv</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>hatch</source>
+        <translation>hatch</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Select Python interpreter</source>
+        <translation>選擇 Python 解譯器</translation>
+    </message>
+</context>
+<context>
+    <name>SuPythonToolchainProvider</name>
+    <message>
+        <location filename="../plugins/ide/python/toolchain/SuPythonToolchainProvider.cpp" line="+19"/>
+        <source>Python</source>
+        <translation>Python</translation>
     </message>
 </context>
 <context>
@@ -7096,44 +7473,44 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuRustEditor</name>
     <message>
-        <location filename="../plugins/languages/rust/rusteditor/SuRustEditor.cpp" line="+116"/>
-        <location line="+203"/>
+        <location filename="../plugins/languages/rust/rusteditor/SuRustEditor.cpp" line="+117"/>
+        <location line="+224"/>
         <source>Go to Definition</source>
         <translation>轉到定義</translation>
     </message>
     <message>
-        <location line="-202"/>
-        <location line="+206"/>
+        <location line="-223"/>
+        <location line="+227"/>
         <source>Find References</source>
         <translation>查詢引用</translation>
     </message>
     <message>
-        <location line="-205"/>
-        <location line="+209"/>
+        <location line="-226"/>
+        <location line="+230"/>
         <source>Open Type Hierarchy</source>
         <translation>開啟型別層次結構</translation>
     </message>
     <message>
-        <location line="-208"/>
-        <location line="+212"/>
+        <location line="-229"/>
+        <location line="+233"/>
         <source>Complete Symbol</source>
         <translation>補全符號</translation>
     </message>
     <message>
-        <location line="-211"/>
-        <location line="+215"/>
+        <location line="-232"/>
+        <location line="+236"/>
         <source>Rename Symbol...</source>
         <translation>重新命名符號...</translation>
     </message>
     <message>
-        <location line="-214"/>
-        <location line="+218"/>
+        <location line="-235"/>
+        <location line="+239"/>
         <source>Code Actions...</source>
         <translation>程式碼操作...</translation>
     </message>
     <message>
-        <location line="-217"/>
-        <location line="+221"/>
+        <location line="-238"/>
+        <location line="+242"/>
         <source>Format</source>
         <translation>格式化</translation>
     </message>
@@ -8404,7 +8781,7 @@ Size: %1 bytes, Last modified: %2</source>
     <name>SuVcsChangesView</name>
     <message>
         <location filename="../plugins/vcs/changesview/SuVcsChangesView.cpp" line="+112"/>
-        <location filename="../plugins/vcs/changesview/SuVcsChangesViewCreator.cpp" line="+342"/>
+        <location filename="../plugins/vcs/changesview/SuVcsChangesViewCreator.cpp" line="+346"/>
         <source>Version control is not available.</source>
         <translation>版本控制不可用。</translation>
     </message>
@@ -8470,7 +8847,7 @@ Size: %1 bytes, Last modified: %2</source>
     </message>
     <message>
         <location line="+600"/>
-        <location filename="../plugins/vcs/changesview/SuVcsChangesViewCreator.cpp" line="-189"/>
+        <location filename="../plugins/vcs/changesview/SuVcsChangesViewCreator.cpp" line="-193"/>
         <location line="+8"/>
         <source>Changes</source>
         <translation>更改</translation>
@@ -8517,17 +8894,18 @@ Size: %1 bytes, Last modified: %2</source>
     </message>
     <message>
         <location line="-129"/>
+        <location line="+147"/>
         <source>Stash Selected...</source>
         <translation>貯藏所選內容...</translation>
     </message>
     <message>
-        <location line="+10"/>
-        <location line="+143"/>
+        <location line="-137"/>
+        <location line="+147"/>
         <source>Unstage</source>
         <translation>取消暫存</translation>
     </message>
     <message>
-        <location line="-133"/>
+        <location line="-137"/>
         <location line="+115"/>
         <source>Revert...</source>
         <translation>還原...</translation>
@@ -8540,18 +8918,18 @@ Size: %1 bytes, Last modified: %2</source>
     </message>
     <message>
         <location line="-101"/>
-        <location line="+107"/>
+        <location line="+111"/>
         <source>Mark Resolved</source>
         <translation>標記為已解決</translation>
     </message>
     <message>
-        <location line="-95"/>
-        <location line="+107"/>
+        <location line="-99"/>
+        <location line="+111"/>
         <source>Commit...</source>
         <translation>提交...</translation>
     </message>
     <message>
-        <location line="-95"/>
+        <location line="-99"/>
         <source>Changes list</source>
         <translation>更改列表</translation>
     </message>
@@ -8611,7 +8989,7 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>從 HEAD 還原倉庫中所有已跟蹤的檔案（先詢問）</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+9"/>
         <source>Mark the selected conflicts as resolved</source>
         <translation>將所選衝突標記為已解決</translation>
     </message>
@@ -8662,7 +9040,7 @@ Size: %1 bytes, Last modified: %2</source>
     <name>SuVcsChangesViewCreator</name>
     <message>
         <location line="-128"/>
-        <location line="+515"/>
+        <location line="+519"/>
         <source>Changes</source>
         <translation>更改</translation>
     </message>
@@ -10238,7 +10616,7 @@ This cannot be undone.</source>
 <context>
     <name>SuVcsServiceImpl</name>
     <message>
-        <location filename="../plugins/vcs/vcsservice/SuVcsServiceImpl.cpp" line="+5219"/>
+        <location filename="../plugins/vcs/vcsservice/SuVcsServiceImpl.cpp" line="+5224"/>
         <source>The path is not inside a known repository.</source>
         <translation>該路徑不在已知倉庫內。</translation>
     </message>
@@ -10557,7 +10935,7 @@ The commit itself is not changed.</source>
 <context>
     <name>SuWindow</name>
     <message>
-        <location filename="../core/workbench/SuWindow.cpp" line="+395"/>
+        <location filename="../core/workbench/SuWindow.cpp" line="+400"/>
         <location line="+157"/>
         <source>Workspace</source>
         <translation>工作區</translation>
@@ -10593,7 +10971,7 @@ The commit itself is not changed.</source>
         <translation>從“開啟最近檔案”列表中移除所有檔案</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+47"/>
         <source>&amp;Open File...</source>
         <translation>開啟檔案(&amp;O)...</translation>
     </message>
@@ -10899,20 +11277,20 @@ The commit itself is not changed.</source>
         <translation>沒有最近檔案</translation>
     </message>
     <message>
-        <location line="-1009"/>
-        <location line="+1081"/>
+        <location line="-994"/>
+        <location line="+1066"/>
         <source>&amp;Navigate</source>
         <translation>導航(&amp;N)</translation>
     </message>
     <message>
-        <location line="-1077"/>
-        <location line="+1082"/>
+        <location line="-1062"/>
+        <location line="+1067"/>
         <source>Recently &amp;Visited</source>
         <translation>最近訪問(&amp;V)</translation>
     </message>
     <message>
-        <location line="-1078"/>
-        <location line="+1079"/>
+        <location line="-1063"/>
+        <location line="+1064"/>
         <source>Recent &amp;Edits</source>
         <translation>最近編輯(&amp;E)</translation>
     </message>
@@ -10978,8 +11356,8 @@ The commit itself is not changed.</source>
         <translation>%1（%2 個位置）</translation>
     </message>
     <message>
-        <location line="-1596"/>
-        <location line="+1626"/>
+        <location line="-1581"/>
+        <location line="+1611"/>
         <source>&amp;Vcs</source>
         <translation>版本控制(&amp;V)</translation>
     </message>
@@ -11124,42 +11502,42 @@ The commit itself is not changed.</source>
         <translation>僅快進</translation>
     </message>
     <message>
-        <location line="-1800"/>
-        <location line="+1807"/>
+        <location line="+10"/>
+        <location line="+27"/>
         <source>Pull &amp;Mode</source>
         <translation>拉取模式(&amp;M)</translation>
     </message>
     <message>
-        <location line="-1795"/>
-        <location line="+1823"/>
+        <location line="-21"/>
+        <location line="+49"/>
         <source>&amp;Fast-Forward Only</source>
         <translation>僅快進(&amp;F)</translation>
     </message>
     <message>
-        <location line="-1822"/>
-        <location line="+1824"/>
+        <location line="-41"/>
+        <location line="+43"/>
         <source>&amp;Merge</source>
         <translation>合併(&amp;M)</translation>
     </message>
     <message>
-        <location line="-1823"/>
-        <location line="+1824"/>
+        <location line="-39"/>
+        <location line="+40"/>
         <source>&amp;Rebase</source>
         <translation>變基(&amp;R)</translation>
     </message>
     <message>
-        <location line="-1823"/>
-        <location line="+1829"/>
+        <location line="-48"/>
+        <location line="+54"/>
         <source>Use &amp;Workspace Default</source>
         <translation>使用工作區預設值(&amp;W)</translation>
     </message>
     <message>
-        <location line="-1236"/>
+        <location line="-1266"/>
         <source>Wrap long lines in editors, consoles and unified diffs</source>
         <translation>在編輯器、控制台和統一 diff 中自動換行</translation>
     </message>
     <message>
-        <location line="+1283"/>
+        <location line="+1315"/>
         <source>Pull strategy for project %1: %2 (project setting).</source>
         <translation>專案 %1 的拉取策略：%2（專案設定）。</translation>
     </message>
@@ -11220,18 +11598,20 @@ The commit itself is not changed.</source>
         <translation>還原...</translation>
     </message>
     <message>
-        <location line="+76"/>
-        <location line="+125"/>
+        <location line="+145"/>
+        <location line="+113"/>
+        <location line="+12"/>
         <source>Git</source>
         <translation>Git</translation>
     </message>
     <message>
-        <location line="-92"/>
+        <location line="-225"/>
+        <location line="+133"/>
         <source>Git Repository</source>
         <translation>Git 倉庫</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-170"/>
         <source>Repository History</source>
         <translation>倉庫歷史</translation>
     </message>
@@ -11251,22 +11631,22 @@ The commit itself is not changed.</source>
         <translation>新建分支...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Fetch</source>
         <translation>獲取</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Pull</source>
         <translation>拉取</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Push</source>
         <translation>推送</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Merge Branch...</source>
         <translation>合併分支...</translation>
     </message>
@@ -11291,12 +11671,12 @@ The commit itself is not changed.</source>
         <translation>貯藏...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Tags...</source>
         <translation>標籤...</translation>
     </message>
     <message>
-        <location line="+99"/>
+        <location line="+271"/>
         <source>Hide Annotations</source>
         <translation>隱藏標註</translation>
     </message>

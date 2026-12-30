@@ -537,7 +537,8 @@ void SuIdeWindow::runDefault()
     const SuBuildArtifact* selected = nullptr;
     for (const SuBuildArtifact& artifact : artifacts)
     {
-        if (artifact.kind == SuBuildArtifactKind::Executable && !artifact.isTest)
+        if ((artifact.kind == SuBuildArtifactKind::Executable || artifact.kind == SuBuildArtifactKind::Script) &&
+            !artifact.isTest)
         {
             selected = &artifact;
             break;
@@ -573,7 +574,11 @@ void SuIdeWindow::startDefaultRun(const SuBuildArtifact& artifact)
         statusBar()->showMessage(tr("The run service is not available."), 5000);
         return;
     }
-    if (!QFileInfo { artifact.path }.isFile() || !QFileInfo { artifact.path }.isExecutable())
+    const bool interpreted = artifact.kind == SuBuildArtifactKind::Script && !artifact.runnerProgram.isEmpty();
+    const QFileInfo artifactFile { artifact.path };
+    const QFileInfo runnerFile { artifact.runnerProgram };
+    if (!artifactFile.isFile() ||
+        (interpreted ? (!runnerFile.isFile() || !runnerFile.isExecutable()) : !artifactFile.isExecutable()))
     {
         statusBar()->showMessage(tr("The executable no longer exists: %1").arg(artifact.path), 5000);
         return;
@@ -593,7 +598,11 @@ void SuIdeWindow::startDefaultRun(const SuBuildArtifact& artifact)
     request.projectName = artifact.projectName;
     request.projectDirectory = projectDirectory;
     request.targetName = artifact.targetName;
-    request.executablePath = artifact.path;
+    request.executablePath = interpreted ? artifact.runnerProgram : artifact.path;
+    if (interpreted)
+    {
+        request.arguments = artifact.runnerArguments + QStringList { artifact.path };
+    }
     request.configurationId = artifact.configurationId;
     request.configurationLabel = artifact.configurationLabel;
     request.buildDirectory = artifact.buildDirectory;

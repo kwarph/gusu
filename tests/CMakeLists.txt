@@ -41,6 +41,7 @@ endif()
 set(GUSU_COMMON_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucommon")
 set(GUSU_CPP_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucpp")
 set(GUSU_RUST_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusurust")
+set(GUSU_PYTHON_PLUGIN_DIR "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusupython")
 
 function(gusu_add_test target)
     add_executable(${target} ${ARGN})
@@ -163,6 +164,46 @@ gusu_add_test(gusu_rust_project_plugins_test gusu_rust_project_plugins_test.cpp)
 target_compile_definitions(gusu_rust_project_plugins_test PRIVATE
     GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
 )
+gusu_add_test(gusu_python_project_plugins_test gusu_python_project_plugins_test.cpp)
+target_link_libraries(gusu_python_project_plugins_test PRIVATE QCW::qcw gusuplugincontracts)
+target_compile_definitions(gusu_python_project_plugins_test PRIVATE
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
+)
+add_dependencies(gusu_python_project_plugins_test
+    gspythonproject gspythonbuild gspythontoolchain gspythonanalyzer gscppcmakebuild)
+gusu_add_test(gusu_python_highlighter_test gusu_python_highlighter_test.cpp
+    ${CMAKE_SOURCE_DIR}/plugins/languages/python/pythoneditor/SuPythonHighlighter.cpp
+    ${CMAKE_SOURCE_DIR}/plugins/languages/python/pythoneditor/SuPythonTreeSitterHighlighter.cpp)
+target_include_directories(gusu_python_highlighter_test PRIVATE
+    ${CMAKE_SOURCE_DIR}/plugins/languages/python/pythoneditor)
+target_link_libraries(gusu_python_highlighter_test PRIVATE treesitterpython)
+target_compile_definitions(gusu_python_highlighter_test PRIVATE
+    GUSU_PYTHON_HIGHLIGHTS="${CMAKE_SOURCE_DIR}/plugins/languages/python/pythoneditor/treesitter/python/highlights.scm"
+    GUSU_PYTHON_FOLDS="${CMAKE_SOURCE_DIR}/plugins/languages/python/pythoneditor/treesitter/python/folds.scm"
+)
+set_target_properties(gusu_python_highlighter_test PROPERTIES AUTOMOC ON)
+gusu_add_test(gusu_python_interpreter_test gusu_python_interpreter_test.cpp
+    ${CMAKE_SOURCE_DIR}/plugins/languages/python/analyzer/SuPythonRootDiscovery.cpp)
+target_include_directories(gusu_python_interpreter_test PRIVATE
+    ${CMAKE_SOURCE_DIR}/plugins/languages/python/common
+    ${CMAKE_SOURCE_DIR}/plugins/languages/python/analyzer)
+target_link_libraries(gusu_python_interpreter_test PRIVATE gusuPythonCommon)
+set_target_properties(gusu_python_interpreter_test PROPERTIES AUTOMOC ON)
+gusu_add_test(gusu_python_editor_plugin_test gusu_python_editor_plugin_test.cpp)
+target_link_libraries(gusu_python_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
+target_compile_definitions(gusu_python_editor_plugin_test PRIVATE
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
+add_dependencies(gusu_python_editor_plugin_test gspythoneditor gsgenericeditor gseditorservice)
+gusu_add_test(gusu_python_window_test gusu_python_window_test.cpp)
+target_link_libraries(gusu_python_window_test PRIVATE QCW::qcw gusuplugincontracts)
+target_compile_definitions(gusu_python_window_test PRIVATE
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
+    GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations")
+add_dependencies(gusu_python_window_test
+    gsgenericeditor gseditorservice gspythoneditor gspythonproject gspythonbuild gspythontoolchain
+    gsoutline gsproblemsview gssearchresultsview gsvcschangesview gsvcshistoryview gsbuildconsole
+    gsrunconsole gsexecutablesview gsbuildservice gspythonperspective gspythonprojectview gspythonwindow
+    gstypehierarchyview)
 gusu_add_test(gusu_build_preferences_test gusu_build_preferences_test.cpp TestProjectCreator.h FakeBuildSystem.h)
 set_target_properties(gusu_build_preferences_test PROPERTIES AUTOMOC ON)
 gusu_add_test(gusu_build_steps_page_test gusu_build_steps_page_test.cpp TestProjectCreator.h)
@@ -591,6 +632,20 @@ set_tests_properties(gusu_problems_model_test PROPERTIES
     add_executable(gusu_fake_lsp fake_lsp/main.cpp)
     target_link_libraries(gusu_fake_lsp PRIVATE Qt6::Core)
 
+    gusu_add_test(gusu_python_debug_test gusu_python_debug_test.cpp)
+    target_compile_definitions(gusu_python_debug_test PRIVATE
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
+        GUSU_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    )
+    target_link_libraries(gusu_python_debug_test PRIVATE QCW::qcw gusuplugincontracts)
+    add_dependencies(gusu_python_debug_test gsdebugservice)
+    gusu_add_test(gusu_python_analyzer_integration_test gusu_python_analyzer_integration_test.cpp)
+    target_compile_definitions(gusu_python_analyzer_integration_test PRIVATE
+        GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
+        GUSU_FAKE_LSP="$<TARGET_FILE:gusu_fake_lsp>"
+    )
+    add_dependencies(gusu_python_analyzer_integration_test gusu_fake_lsp gspythonanalyzer)
+    set_tests_properties(gusu_python_analyzer_integration_test PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 60)
     gusu_add_test(gusu_lsp_client_integration_test gusu_lsp_client_integration_test.cpp)
     target_compile_definitions(gusu_lsp_client_integration_test PRIVATE
         GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
@@ -750,6 +805,26 @@ gusu_add_test(gusu_rust_std_outline_test gusu_rust_std_outline_test.cpp)
         )
         set_tests_properties(gusu_rust_app_startup PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/config;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/cache;APPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/localappdata"
+            TIMEOUT 30
+            LABELS "app"
+        )
+    endif()
+    # The Python product must reach its event loop with writable configuration/data roots.
+    file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/test-config/gusu_python_app/data"
+                        "${CMAKE_BINARY_DIR}/test-config/gusu_python_app/config"
+                        "${CMAKE_BINARY_DIR}/test-config/gusu_python_app/cache")
+    add_test(NAME gusu_python_app_help COMMAND $<TARGET_FILE:gusu_python> --help)
+    set_tests_properties(gusu_python_app_help PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/config;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/cache;APPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/localappdata"
+        TIMEOUT 30
+        LABELS "app"
+    )
+    if(UNIX)
+        add_test(NAME gusu_python_app_startup
+            COMMAND /bin/sh -c "rm -rf '${CMAKE_BINARY_DIR}/test-config/gusu_python_app/config/gusu/gusu_python/python-smoke-startup' && timeout 3 $<TARGET_FILE:gusu_python> --workspace python-smoke-startup; test $? -eq 124"
+        )
+        set_tests_properties(gusu_python_app_startup PROPERTIES
+            ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/config;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/cache;APPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/localappdata"
             TIMEOUT 30
             LABELS "app"
         )

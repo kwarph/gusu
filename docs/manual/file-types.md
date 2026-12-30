@@ -8,6 +8,7 @@ share the common save, find, session, and close behavior described in [Editors](
 |---|---|---|---|---|---|
 | C/C++ | C/C++ suffixes; extensionless C/C++ headers by content probe | tree-sitter, Outline, semantic navigation; lexical fallback above the syntax cap | `//`, `/* */` | clangd | yes |
 | Rust | `.rs` | tree-sitter, syntax-tree fallback Outline; lexical fallback above the syntax cap | `//`, `/* */` | rust-analyzer | yes |
+| Python | `.py`, `.pyi` | tree-sitter, syntax-tree fallback Outline; lexical fallback above the syntax cap | `#` | basedpyright / pyright / pyrefly / ty | yes |
 | CMake | exact `CMakeLists.txt`, `.cmake`, `.cmake.in` | tree-sitter, folding | `#` | no | yes (syntax model) |
 | Meson | exact `meson.build`, `meson.options`, `meson_options.txt` | tree-sitter, folding | `#` | no | no |
 | Make | exact `GNUmakefile`, `Makefile`, `makefile`; `.mk` | tree-sitter, folding | `#` | no | no |

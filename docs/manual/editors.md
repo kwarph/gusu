@@ -72,7 +72,7 @@ and gutter markers use the semantic color roles described in the preferences pag
 ### Large files
 
 Text above the syntax engine's 128 KiB limit opens without tree-sitter parsing. Some languages
-have a viewport-driven lexical fallback (C/C++, Rust, JSON, YAML); XML, HTML, CSS, Shell, CMake
+have a viewport-driven lexical fallback (C/C++, Rust, Python, JSON, YAML); XML, HTML, CSS, Shell, CMake
 and Meson currently open such files as plain text. Folding falls back to approximate
 brace/comment ranges where the language uses braces and indentation ranges for the
 indentation-oriented formats. Global Fold All, Unfold All and Fold Comments commands are

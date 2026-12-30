@@ -6,6 +6,7 @@
 #include "SuBuildSettings.h"
 #include "SuBuildSteps.h"
 #include "SuCompilerStore.h"
+#include "SuInterpreterStore.h"
 #include "SuToolDiscovery.h"
 #include "SuToolchainProvider.h"
 
@@ -731,29 +732,49 @@ SuBuildRequest SuBuildServiceImpl::resolveRequest(const QString& projectName,
     if (buildSystem)
     {
         const QString entryId = request.configuration.options.value(QStringLiteral("defaultToolchain")).toString();
-        const SuCompilerEntry entry = SuCompilerStore::entry(buildSystem->descriptor().defaultToolchainId, entryId);
-        if (entry.isValid())
+        const QString providerId =
+            toolchainProvider ? toolchainProvider->descriptor().id : buildSystem->descriptor().defaultToolchainId;
+        if (toolchainProvider && toolchainProvider->descriptor().entriesAreInterpreters)
         {
-            if (!entry.toolchainName.isEmpty())
+            const SuInterpreterEntry interpreter = SuInterpreterStore::entry(providerId, entryId);
+            if (interpreter.isValid())
             {
-                // Rust: the entry is a rustup toolchain; Cargo reads rustc and RUSTUP_TOOLCHAIN.
-                request.tools.insert(QStringLiteral("rustc"), entry.cxxCompiler);
-                request.toolchainOptions.insert(QStringLiteral("toolchain"), entry.toolchainName);
+                // Interpreted language (Python first): the selected entry supplies the runtime
+                // under the provider id, which is also the build adapter's tool id.
+                request.tools.insert(providerId, interpreter.executable);
+                request.toolchainOptions.insert(QStringLiteral("interpreter"), interpreter.executable);
+                request.toolchainOptions.insert(QStringLiteral("interpreterKind"), interpreter.kind);
+                request.toolchainOptions.insert(QStringLiteral("environmentPath"), interpreter.environmentPath);
+                request.toolchainOptions.insert(QStringLiteral("baseInterpreter"), interpreter.baseExecutable);
+                request.toolchainOptions.insert(QStringLiteral("interpreterVersion"), interpreter.version);
             }
-            else
+        }
+        else
+        {
+            const SuCompilerEntry entry = SuCompilerStore::entry(buildSystem->descriptor().defaultToolchainId, entryId);
+            if (entry.isValid())
             {
-                if (!entry.cCompiler.isEmpty())
+                if (!entry.toolchainName.isEmpty())
                 {
-                    request.tools.insert(QStringLiteral("cc"), entry.cCompiler);
+                    // Rust: the entry is a rustup toolchain; Cargo reads rustc and RUSTUP_TOOLCHAIN.
+                    request.tools.insert(QStringLiteral("rustc"), entry.cxxCompiler);
+                    request.toolchainOptions.insert(QStringLiteral("toolchain"), entry.toolchainName);
                 }
-                if (!entry.cxxCompiler.isEmpty())
+                else
                 {
-                    request.tools.insert(QStringLiteral("c++"), entry.cxxCompiler);
+                    if (!entry.cCompiler.isEmpty())
+                    {
+                        request.tools.insert(QStringLiteral("cc"), entry.cCompiler);
+                    }
+                    if (!entry.cxxCompiler.isEmpty())
+                    {
+                        request.tools.insert(QStringLiteral("c++"), entry.cxxCompiler);
+                    }
                 }
+                request.toolchainOptions.insert(QStringLiteral("toolchainFile"), entry.toolchainFile);
+                request.toolchainOptions.insert(QStringLiteral("sysroot"), entry.sysroot);
+                request.toolchainOptions.insert(QStringLiteral("target"), entry.targetTriple);
             }
-            request.toolchainOptions.insert(QStringLiteral("toolchainFile"), entry.toolchainFile);
-            request.toolchainOptions.insert(QStringLiteral("sysroot"), entry.sysroot);
-            request.toolchainOptions.insert(QStringLiteral("target"), entry.targetTriple);
         }
     }
 
@@ -1273,6 +1294,38 @@ bool SuBuildServiceImpl::build(const SuBuildRequest& request, QString* error)
     case SuBuildAction::Install:
         appendSteps(steps.install, install, SuBuildPhase::Installing);
         break;
+    }
+
+    if (job->commands.isEmpty() && !buildSystem->descriptor().hasBuildStep)
+    {
+        // Interpreted projects (Python first) have no compile phase. The Build menu actions are
+        // still visible, so they finish successfully with an explanation instead of failing.
+        QString message;
+        switch (resolved.action)
+        {
+        case SuBuildAction::Configure:
+            message = tr("Nothing to configure.");
+            break;
+        case SuBuildAction::Clean:
+            message = tr("Nothing to clean.");
+            break;
+        case SuBuildAction::Install:
+            message = tr("Nothing to install.");
+            break;
+        case SuBuildAction::Build:
+        case SuBuildAction::Rebuild:
+            message = tr("Nothing to build.");
+            break;
+        }
+        impl->job = std::move(job);
+        impl->emitState(SuBuildState::Preparing);
+        impl->emitOutput(SuBuildStream::System, SuBuildPhase::Preparing, message + QLatin1Char('\n'));
+        impl->finish(true, false, 0, message);
+        if (error)
+        {
+            error->clear();
+        }
+        return true;
     }
 
     if (job->commands.isEmpty() && resolved.action == SuBuildAction::Configure &&

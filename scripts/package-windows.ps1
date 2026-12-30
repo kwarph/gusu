@@ -496,13 +496,15 @@ if ($LASTEXITCODE -ne 0) {
 
 $exeCpp = Join-Path $binDir "gusu_cpp.exe"
 $exeRust = Join-Path $binDir "gusu_rust.exe"
+$exePython = Join-Path $binDir "gusu_python.exe"
 Assert-File $exeCpp "executable"
 Assert-File $exeRust "executable"
+Assert-File $exePython "executable"
 Assert-FilePattern $binDir "*qcommonworkbench*.dll" "bundled QCW library"
 Assert-FilePattern $binDir "*qcwdocking*.dll" "bundled qcwdocking library"
 Assert-FilePattern $binDir "*gusucore*.dll" "bundled gusu core library"
 Assert-FilePattern $binDir "*gusuhtmlview*.dll" "bundled HTML view library"
-foreach ($bucket in @("gusucommon", "gusucpp", "gusurust")) {
+foreach ($bucket in @("gusucommon", "gusucpp", "gusurust", "gusupython")) {
     $bucketDir = Join-Path $pluginRoot $bucket
     Assert-Directory $bucketDir "gusu plugin bucket"
     Assert-FilePattern $bucketDir "*.dll" "gusu plugin"
@@ -511,6 +513,7 @@ foreach ($bucket in @("gusucommon", "gusucpp", "gusurust")) {
 $inputs = @()
 $inputs += $exeCpp
 $inputs += $exeRust
+$inputs += $exePython
 $inputs += @(Get-ChildItem -LiteralPath $binDir -Filter "*.dll" -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
 $inputs += @(Get-ChildItem -LiteralPath $pluginRoot -Recurse -Filter "*.dll" -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
 
@@ -680,7 +683,8 @@ $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
 Note "Running packaged smoke tests (offscreen, Windows platform, plugin load)"
 $packagedApps = @(
     [pscustomobject]@{ Name = "gusu_cpp"; Exe = $exeCpp; Bucket = "gusucpp" },
-    [pscustomobject]@{ Name = "gusu_rust"; Exe = $exeRust; Bucket = "gusurust" }
+    [pscustomobject]@{ Name = "gusu_rust"; Exe = $exeRust; Bucket = "gusurust" },
+    [pscustomobject]@{ Name = "gusu_python"; Exe = $exePython; Bucket = "gusupython" }
 )
 foreach ($packagedApp in $packagedApps) {
     $failure = Test-AppHelp -ExePath $packagedApp.Exe -Platform "offscreen" -SmokeRoot $smokeDir

@@ -34,6 +34,7 @@ inline QStringList gusuTestPluginDirectories()
         QStringLiteral("gusucommon"),
         QStringLiteral("gusucpp"),
         QStringLiteral("gusurust"),
+        QStringLiteral("gusupython"),
     };
     const QString configDirectory = QStringLiteral(GUSU_TEST_PLUGIN_CONFIG_DIR);
     const auto appendDirectory = [&directories](const QString& directory)

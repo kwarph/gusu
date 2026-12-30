@@ -21,6 +21,8 @@ tools you would normally use from a terminal:
 | rust-analyzer | Rust diagnostics, completion, navigation, Outline, rename, formatting |
 | CMake, Meson, Make | C/C++ project configuration and builds |
 | Cargo / rustup | Rust builds, tests, toolchains and rust-analyzer |
+| basedpyright / pyright / pyrefly / ty | Python diagnostics, completion, navigation and Outline (one primary type checker) |
+| debugpy | Python debugging through the selected interpreter |
 | GDB or lldb-dap | C/C++ and Rust debugging |
 | bear | optional compile-commands export for Make projects |
 
@@ -52,6 +54,12 @@ Run the Rust product:
 
 ```bash
 ./build/debug/bin/gusu_rust --workspace my-workspace
+```
+
+Run the Python product:
+
+```bash
+./build/debug/bin/gusu_python --workspace my-workspace
 ```
 
 `--workspace` takes the workspace name. The platforms' application data locations hold the
@@ -89,9 +97,9 @@ not installed.
 
 ## First launch and first project
 
-1. Start `gusu_cpp` (or `gusu_rust`) with a workspace name.
+1. Start `gusu_cpp`, `gusu_rust` or `gusu_python` with a workspace name.
 2. Choose **File > New Project...** if no project is open yet. Pick the project type (for
-   example CMake, Make, Meson or Cargo) and a name/location.
+   example CMake, Make, Meson, Cargo or Python) and a name/location.
 3. The wizard recognizes an existing project at the chosen location when the project type can
    identify it; this lets a normal CMake, Make, Meson or Cargo directory be added without
    recreating it.
@@ -112,5 +120,7 @@ default.
   Outline: see [Editors](editors.md).
 - Open a Rust project and use rust-analyzer completion, navigation, automatic imports and
   Outline: see [Editors](editors.md).
+- Open a Python project, select an interpreter and run/debug a script with the selected
+  basedpyright/pyright-compatible language server and debugpy: see [Editors](editors.md).
 - Configure toolchains, compilers and debuggers under **Preferences**: see
   [Preferences and key bindings](preferences-keybindings.md).

@@ -83,6 +83,12 @@ struct SuDebugLaunchRequest
     /// A project's `debug/debugger` override: a SuDebuggerEntry id within adapterScope. Empty
     /// inherits the workspace default.
     QString debuggerId;
+    /// Interpreted languages: the runtime that launches program (DAP launch's `python` field).
+    QString interpreter;
+    /// Direct DAP adapter for an interpreted target (for example the Python interpreter with
+    /// `-m debugpy.adapter`). When set it wins over the debugger store.
+    QString adapterProgram;
+    QStringList adapterArguments;
 };
 
 QT_END_NAMESPACE

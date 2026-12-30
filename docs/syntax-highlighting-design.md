@@ -132,6 +132,12 @@ types in type positions and unresolved paths stay unclassified, and a multi-line
 colored only through its first line. The editor and `suRustHighlightSnapshot()` use this
 fallback above the cap or when the grammar/query is unavailable.
 
+Python has the analogous `SuPythonHighlighter` / `SuPythonTreeSitterHighlighter` pair. The
+fallback tracks triple-quoted and backslash-continued strings across blocks and colors comments,
+strings with r/b/f/u prefixes, keywords, builtins, function/class definitions, decorators, calls
+and attribute fields. The tree-sitter query is curated predicate-free; builtin functions/types,
+`self`/`cls` and SCREAMING_SNAKE constants are refined to Builtin.
+
 ## 5. Tree-sitter engine
 
 `SuSyntaxTree` (`core/editor`) owns `TSParser`/`TSTree`, a UTF-8 source mirror, and UTF-16/UTF-8
@@ -403,6 +409,7 @@ viewer palette for its background and number colors.
 |---|---|
 | `gusu_cpp_highlighter_test` | keyword/type/function/number/string/comment/preprocessor formats, quoted and angle include paths, multi-line block comments, escaped quotes, Unicode comments and ranges, light/dark theme switching, document text/undo untouched |
 | `gusu_rust_lexical_highlighter_test` | Rust keywords/types/functions/macros/fields/attributes, nested block comments, raw strings across lines, character literals versus lifetimes, viewport formatting and lexer state across offscreen blocks |
+| `gusu_python_highlighter_test` | Python tree-sitter roles/refinements, triple-quoted strings across lines, f-string prefixes and the lexical fallback |
 | `gusu_rust_highlighter_test` | the curated Rust query, predicate-free value refinements, function calls inside macro token trees and indexed identifiers staying Variable |
 | `gusu_yaml_highlighter_test` | block scalar bodies and nested header-looking lines stay plain, highlighting resumes after the scalar, an edit invalidates the classification, and a 60k-line list scrolled near the end stays in the linear prefix-scan budget |
 | `gusu_syntax_tree_test` | language-injected construction, a null language, the UTF-8 byte cap, full parse, UTF-16/UTF-8 round trips with Chinese/emoji, incremental insertion/deletion and mapping after edits |

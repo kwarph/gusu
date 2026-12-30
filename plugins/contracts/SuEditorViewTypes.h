@@ -51,6 +51,9 @@ struct SuEditorViewTypes
     /// Rust editor.
     static constexpr QLatin1String RustEditor { "gusu.SuRustEditor" };
 
+    /// Python editor.
+    static constexpr QLatin1String PythonEditor { "gusu.SuPythonEditor" };
+
     /// Read-only image viewer editor; opens local image files in the editor area.
     static constexpr QLatin1String ImageEditor { "gusu.SuImageEditor" };
 

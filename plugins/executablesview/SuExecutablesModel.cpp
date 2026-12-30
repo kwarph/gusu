@@ -101,7 +101,7 @@ void SuExecutablesModel::setArtifacts(const QString& projectName, const QList<Su
     QList<SuBuildArtifact> executables;
     for (const SuBuildArtifact& artifact : artifacts)
     {
-        if (artifact.kind == SuBuildArtifactKind::Executable)
+        if (artifact.kind == SuBuildArtifactKind::Executable || artifact.kind == SuBuildArtifactKind::Script)
         {
             executables.append(artifact);
         }

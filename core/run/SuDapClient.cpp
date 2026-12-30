@@ -477,6 +477,11 @@ void SuDapClientPrivate::requestLaunch()
     else
     {
         arguments.insert(QStringLiteral("program"), launchRequest.program);
+        if (!launchRequest.interpreter.isEmpty())
+        {
+            // debugpy reads the runtime from `python`; gdb/lldb adapters ignore unknown keys.
+            arguments.insert(QStringLiteral("python"), launchRequest.interpreter);
+        }
         if (!launchRequest.arguments.isEmpty())
         {
             arguments.insert(QStringLiteral("args"), toJsonArray(launchRequest.arguments));

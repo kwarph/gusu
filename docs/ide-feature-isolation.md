@@ -1,6 +1,6 @@
 # IDE Feature Isolation and Cross-Language Editor Support
 
-This document defines the isolation model for `gusu_cpp`, `gusu_rust` and the language/editor
+This document defines the isolation model for `gusu_cpp`, `gusu_rust`, `gusu_python` and the language/editor
 plugins shared between them. Service discovery and lifecycle are defined in
 [`services-design.md`](services-design.md).
 
@@ -13,7 +13,7 @@ commands, services and preferences.
 
 The isolation model therefore separates two concerns:
 
-- **IDE profile**: what makes a product a C/C++ IDE, a Rust IDE, and so on;
+- **IDE profile**: what makes a product a C/C++ IDE, a Rust IDE, a Python IDE, and so on;
 - **Language/editor support**: how a file of a given language is opened, highlighted,
   completed, navigated and formatted.
 
@@ -101,15 +101,17 @@ All products share one installation prefix and its resource directories:
 <prefix>/
   bin/gusu_cpp
   bin/gusu_rust
+  bin/gusu_python
   lib/gusu/plugins/gusucommon/   # profile-neutral language/editor + shared plugins
   lib/gusu/plugins/gusucpp/      # C++ IDE profile
   lib/gusu/plugins/gusurust/     # Rust IDE profile
+  lib/gusu/plugins/gusupython/   # Python IDE profile
   share/gusu/themes/
   share/gusu/translations/
 ```
 
-Both applications load `gusucommon`; `gusu_cpp` also loads `gusucpp`, and `gusu_rust` also loads
-`gusurust`. `SuWorkbench::configureResourcePaths()` sets the QCW resource namespace `gusu` and
+All products load `gusucommon`; `gusu_cpp` also loads `gusucpp`, `gusu_rust` also loads
+`gusurust`, and `gusu_python` also loads `gusupython`. `SuWorkbench::configureResourcePaths()` sets the QCW resource namespace `gusu` and
 the application's bucket list; QCW's `QcwResourcePaths` resolves the directories and
 `QcwWorkbench` loads them before any window exists. The prefix is the parent of the executable
 directory, so the build tree (`build/debug`) and an installed prefix use the same relative
@@ -125,7 +127,7 @@ Per-product plugin directories are the isolation mechanism because filtering hap
 plugin registers contributions, services or preferences. CMake does not record a plugin kind or
 profile: each plugin's `CMakeLists.txt` states its destination directly through
 `gusu_deploy_plugin(target "lib/gusu/plugins/<bucket>")`. A profile-neutral plugin goes to
-`gusucommon`; a product-specific plugin goes to `gusucpp` or `gusurust`. The bucket is the only
+`gusucommon`; a product-specific plugin goes to `gusucpp`, `gusurust` or `gusupython`. The bucket is the only
 deployment classification.
 
 The loader itself does not inspect a plugin's kind or profile. If several products share one
@@ -134,7 +136,7 @@ sufficient: command, service and preference registries are process-global.
 
 The component test suite mirrors this through `tests/TestPluginPaths.h`: `GUSU_PLUGIN_DIR`
 points at the build's plugin directory (conventionally `gusucommon`) and the helper searches
-all three sibling buckets (`gusucommon`, `gusucpp`, `gusurust`) that exist, so a plugin can move
+all sibling buckets (`gusucommon`, `gusucpp`, `gusurust`, `gusupython`) that exist, so a plugin can move
 between buckets without changing a test's macros.
 
 ## 7. Commands, menus and action sets
@@ -163,7 +165,7 @@ The same rule applies to command IDs:
 
 ## 8. Projects and workspaces
 
-- Each product uses its own application identity (`gusu_cpp`, `gusu_rust`). This keeps
+- Each product uses its own application identity (`gusu_cpp`, `gusu_rust`, `gusu_python`). This keeps
   settings, window state and workspaces separate.
 - Project types, project creation and build/run integration belong to the product's IDE
   profile.

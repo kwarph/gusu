@@ -419,6 +419,17 @@ diagnostic.
 
 ### 6.7 Progress and result
 
+Python is the first interpreted project adapter (`SuPythonBuildSystem`, id `python`): it sets
+`SuBuildSystemDescriptor::hasBuildStep = false` so Configure/Build/Rebuild/Clean/Install with no
+commands finish successfully with "Nothing to ..." instead of failing. Its artifacts are
+`SuBuildArtifactKind::Script` entries; `runnerProgram`/`runnerArguments` name the interpreter
+that starts the script and `debugAdapterProgram`/`debugAdapterArguments` name the DAP adapter
+(Python: `<interpreter> -m debugpy.adapter`). Other interpreted languages are expected to reuse
+this shape rather than adding a second run path. The interpreter list lives in
+`SuInterpreterStore` (`gusu/toolchain/<provider>/interpreters`); a toolchain provider with
+`entriesAreInterpreters = true` makes the selected entry available as
+`request.tools[<providerId>]` and `toolchainOptions["interpreter"]`.
+
 ```cpp
 struct SuBuildProgress
 {

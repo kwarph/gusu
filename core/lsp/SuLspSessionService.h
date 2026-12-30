@@ -92,6 +92,10 @@ protected:
     /// The executable to start; empty means "not available" and disables requests.
     virtual QString serverExecutable() const = 0;
 
+    /// The executable for one root. The default is serverExecutable(); a provider whose tool
+    /// lives in the project's interpreter environment resolves it per root here.
+    virtual QString serverExecutableForRoot(const SuLspRoot& root) const;
+
     /// The fixed arguments for @p root.
     virtual QStringList serverArguments(const SuLspRoot& root) const = 0;
 
@@ -122,6 +126,10 @@ protected:
 
     /// Lets a provider add capabilities, initializationOptions or workspace folders.
     virtual void extendInitializeParams(QJsonObject& params, const SuLspRoot& root) const;
+
+    /// Answers one `workspace/configuration` section (for example `python` with `pythonPath`).
+    /// The default is an empty object.
+    virtual QJsonValue configurationForSection(const QString& section, const SuLspRoot& root) const;
 
     /**
      * @brief The companion document a query needs, or empty.

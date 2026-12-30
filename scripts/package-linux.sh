@@ -153,6 +153,7 @@ is_elf() {
 [ -f "$build_dir/CMakeCache.txt" ] || die "no CMakeCache.txt in $build_dir; configure the build first"
 [ -f "$build_dir/bin/gusu_cpp" ] || die "missing $build_dir/bin/gusu_cpp; build the applications first"
 [ -f "$build_dir/bin/gusu_rust" ] || die "missing $build_dir/bin/gusu_rust; build the applications first"
+[ -f "$build_dir/bin/gusu_python" ] || die "missing $build_dir/bin/gusu_python; build the applications first"
 
 version=$(sed -n 's/^[[:space:]]*VERSION[[:space:]]\{1,\}\([0-9][0-9.]*\).*/\1/p' "$ROOT_DIR/CMakeLists.txt" | head -n 1)
 [ -n "$version" ] || die "could not read the project version from CMakeLists.txt"
@@ -230,6 +231,7 @@ mkdir -p -- "$stage_parent"
 cmake --install "$build_dir" --prefix "$stage_dir"
 [ -x "$stage_dir/bin/gusu_cpp" ] || die "install produced no bin/gusu_cpp"
 [ -x "$stage_dir/bin/gusu_rust" ] || die "install produced no bin/gusu_rust"
+[ -x "$stage_dir/bin/gusu_python" ] || die "install produced no bin/gusu_python"
 
 # The package must not rely on an installed QCW.
 for qcw_lib in libqcommonworkbench libqcwdocking; do
@@ -439,7 +441,7 @@ validate_package() {
     local target
     local resolved
 
-    for app in gusu_cpp gusu_rust; do
+    for app in gusu_cpp gusu_rust gusu_python; do
         [ -x "$stage_dir/bin/$app" ] || die "missing executable bin/$app"
     done
     for lib in libgusucore libgusuhtmlview libqcommonworkbench libqcwdocking; do
@@ -450,7 +452,7 @@ validate_package() {
     if ! compgen -G "$stage_dir/lib/libQt6Core.so*" >/dev/null; then
         die "missing Qt runtime in lib/"
     fi
-    for bucket in gusucommon gusucpp gusurust; do
+    for bucket in gusucommon gusucpp gusurust gusupython; do
         if ! compgen -G "$stage_dir/lib/gusu/plugins/$bucket/*.so" >/dev/null; then
             die "missing gusu plugins in lib/gusu/plugins/$bucket"
         fi
@@ -552,10 +554,11 @@ smoke_test() {
     local deadline
     local -a smoke_env
 
-    for app in gusu_cpp gusu_rust; do
+    for app in gusu_cpp gusu_rust gusu_python; do
         case "$app" in
             gusu_cpp) profile_bucket="gusucpp" ;;
             gusu_rust) profile_bucket="gusurust" ;;
+            gusu_python) profile_bucket="gusupython" ;;
             *) die "unknown application: $app" ;;
         esac
 

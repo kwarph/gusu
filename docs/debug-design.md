@@ -166,11 +166,15 @@ QMap<QString, QString> environment;
 bool stopOnEntry; // loader entry, off by default
 bool stopAtMain;  // default true: setFunctionBreakpoints("main")
 qint64 processId; // Attach
-QString adapterScope;  // toolchain provider id ("cpp"/"rust")
+QString adapterScope;  // toolchain provider id ("cpp"/"rust"/"python")
 QString debuggerId;    // project debug/debugger entry within adapterScope
+QString interpreter;   // interpreted languages: DAP launch's `python` field
+QString adapterProgram; // direct DAP adapter (wins over the debugger store)
+QStringList adapterArguments;
 ```
 
-DAP `launch` arguments map directly to `program`, `args`, `cwd`, `env` and `stopOnEntry`;
+DAP `launch` arguments map directly to `program`, `args`, `cwd`, `env`, `stopOnEntry` and
+(when set) `python`;
 `attach` sends both `pid` and `processId`. DAP does not standardize attach arguments, and
 GDB's DAP (also `cdt-gdb-adapter`) rejects a request that only carries VS Code's `processId`
 (`attach requires either 'pid', 'target', or 'coreFile'`), so the client sends both and each

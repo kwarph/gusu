@@ -6,6 +6,7 @@
 #include "SuBuildSettings.h"
 #include "SuBuildSystem.h"
 #include "SuCompilerStore.h"
+#include "SuInterpreterStore.h"
 #include "SuToolDiscovery.h"
 
 #include <QCheckBox>
@@ -235,7 +236,8 @@ void SuBuildSettingsPage::retranslateUi()
         {
             row.browse->setText(tr("Browse..."));
         }
-        if (row.field.kind == SuBuildSettingKind::ToolchainChoice)
+        if (row.field.kind == SuBuildSettingKind::ToolchainChoice ||
+            row.field.kind == SuBuildSettingKind::InterpreterChoice)
         {
             if (auto* combo = qobject_cast<QComboBox*>(row.editor))
             {
@@ -617,6 +619,7 @@ void SuBuildSettingsPagePrivate::addOptionRow(QFormLayout* form, const SuBuildSe
         break;
     }
     case SuBuildSettingKind::ToolchainChoice:
+    case SuBuildSettingKind::InterpreterChoice:
     {
         auto* combo = new QComboBox { owner };
         combo->setObjectName(
@@ -733,6 +736,7 @@ void SuBuildSettingsPagePrivate::applyOptionValue(OptionRow& row, const QVariant
         }
         break;
     case SuBuildSettingKind::ToolchainChoice:
+    case SuBuildSettingKind::InterpreterChoice:
         if (auto* combo = qobject_cast<QComboBox*>(editor))
         {
             const QSignalBlocker blocker { combo };
@@ -793,6 +797,7 @@ QVariant SuBuildSettingsPagePrivate::optionEditorValue(const OptionRow& row) con
         }
         break;
     case SuBuildSettingKind::ToolchainChoice:
+    case SuBuildSettingKind::InterpreterChoice:
         if (auto* combo = qobject_cast<QComboBox*>(editor))
         {
             return combo->currentData().toString();
@@ -847,6 +852,27 @@ void SuBuildSettingsPagePrivate::updateToolchainPreview(OptionRow& row)
         return;
     }
 
+    if (row.field.kind == SuBuildSettingKind::InterpreterChoice)
+    {
+        const SuInterpreterEntry entry =
+            SuInterpreterStore::entry(row.field.toolchainProviderId, optionEditorValue(row).toString());
+        if (!entry.isValid())
+        {
+            row.preview->clear();
+            row.preview->setVisible(false);
+            return;
+        }
+        const QStringList arguments {
+            SuBuildSettingsPage::tr("Interpreter: %1").arg(entry.executable),
+            SuBuildSettingsPage::tr("Environment: %1%2").arg(
+                entry.kind, entry.environmentPath.isEmpty() ? QString {} :
+                                                                QStringLiteral(" at %1").arg(entry.environmentPath)),
+        };
+        row.preview->setText(arguments.join(QLatin1Char('\n')));
+        row.preview->setVisible(true);
+        return;
+    }
+
     const SuCompilerEntry entry =
         SuCompilerStore::entry(row.field.toolchainProviderId, optionEditorValue(row).toString());
     if (!entry.isValid())
@@ -872,7 +898,8 @@ void SuBuildSettingsPagePrivate::updateToolchainPreview(OptionRow& row)
 
 void SuBuildSettingsPagePrivate::refreshToolchainChoice(OptionRow& row)
 {
-    if (row.field.kind != SuBuildSettingKind::ToolchainChoice)
+    if (row.field.kind != SuBuildSettingKind::ToolchainChoice &&
+        row.field.kind != SuBuildSettingKind::InterpreterChoice)
     {
         return;
     }
@@ -892,9 +919,19 @@ void SuBuildSettingsPagePrivate::refreshToolchainChoice(OptionRow& row)
     const QSignalBlocker blocker { combo };
     combo->clear();
     combo->addItem(SuBuildSettingsPage::tr("System default (let the build system decide)"), QString());
-    for (const SuCompilerEntry& entry : SuCompilerStore::entries(row.field.toolchainProviderId))
+    if (row.field.kind == SuBuildSettingKind::InterpreterChoice)
     {
-        combo->addItem(entry.name, entry.id);
+        for (const SuInterpreterEntry& entry : SuInterpreterStore::entries(row.field.toolchainProviderId))
+        {
+            combo->addItem(entry.name, entry.id);
+        }
+    }
+    else
+    {
+        for (const SuCompilerEntry& entry : SuCompilerStore::entries(row.field.toolchainProviderId))
+        {
+            combo->addItem(entry.name, entry.id);
+        }
     }
     const int index = combo->findData(selected);
     combo->setCurrentIndex(index < 0 ? 0 : index);

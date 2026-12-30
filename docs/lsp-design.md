@@ -24,6 +24,8 @@ The implementation is split in three layers. No layer is a substitute for anothe
 | Language service provider (Rust) | `plugins/languages/rust/analyzer` (`gsrustanalyzer`) | `SuRustAnalyzerService` on the same session engine: executable/arguments, Cargo toolchain environment, Cargo root discovery, `rust` language id, initialization options, closed-file diagnostics policy; see [`rust-language-design.md`](rust-language-design.md) |
 | C/C++ editor | `plugins/languages/cpp/cppeditor` (`gscppeditor`) | `SuCppEditor`, `SuCppEditorCreator`, suffix claims, view type `gusu.SuCppEditor` |
 | Rust editor | `plugins/languages/rust/rusteditor` (`gsrusteditor`) | `SuRustEditor`, file-type claim, view type `gusu.SuRustEditor` |
+| Language service provider (Python) | `plugins/languages/python/analyzer` (`gspythonanalyzer`) | `SuPythonAnalyzerService` on the same session engine: PyCharm-style tool lookup (Env -> PATH -> uvx) for basedpyright/pyright/pyrefly/ty, project-interpreter `pythonPath` through `workspace/configuration`, Python root discovery and closed-file diagnostics; see the devlog design `devlog/gusu-python-ide/design.md` |
+| Python editor | `plugins/languages/python/pythoneditor` (`gspythoneditor`) | `SuPythonEditor`, file-type claim (`py`/`pyi`), view type `gusu.SuPythonEditor` |
 
 Rules:
 

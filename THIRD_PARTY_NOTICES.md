@@ -11,7 +11,7 @@ full license texts sit next to the vendored code.
 | litehtml | vendored; see `thirdparty/litehtml/UPSTREAM` | BSD-3-Clause | `thirdparty/litehtml/LICENSE` |
 | md4c | vendored; see `thirdparty/md4c/UPSTREAM` | MIT | `thirdparty/md4c/LICENSE.md` |
 | tree-sitter runtime | vendored | MIT | `thirdparty/tree-sitter/LICENSE` |
-| tree-sitter grammars | cpp, cmake, meson, make, toml, json, sql, yaml, rust, xml, bash, css, html (versions in each `VERSION` file) | MIT | `<grammar>/LICENSE` |
+| tree-sitter grammars | cpp, cmake, meson, make, toml, json, sql, yaml, rust, python, xml, bash, css, html (versions in each `VERSION` file) | MIT | `<grammar>/LICENSE` |
 | Codicons | Microsoft `vscode-codicons` | CC-BY-4.0 for the icon artwork; MIT for build/test code | `core/resources/icons/codicons/LICENSE`, `LICENSE-CODE` |
 | Teenyicons Vim icon | vendored `vim.svg` | MIT | attribution in the file header and `core/contracts/SuIconNames.h` |
 

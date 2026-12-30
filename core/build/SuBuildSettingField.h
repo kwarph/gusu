@@ -20,7 +20,8 @@ enum class SuBuildSettingKind
     Choice,
     StringList, ///< Space-separated; split with QProcess::splitCommand.
     File,       ///< Text path plus a Browse button.
-    ToolchainChoice ///< Combo fed by SuCompilerStore entries for toolchainProviderId.
+    ToolchainChoice, ///< Combo fed by SuCompilerStore entries for toolchainProviderId.
+    InterpreterChoice ///< Combo fed by SuInterpreterStore entries for toolchainProviderId.
 };
 
 /**

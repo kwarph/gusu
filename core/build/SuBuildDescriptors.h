@@ -42,6 +42,9 @@ struct GUSU_EXPORT SuBuildSystemDescriptor
     QList<SuBuildToolSpec> tools;
     QList<SuBuildSettingField> options;
     bool hasConfigureStep { true };
+    /// False for interpreted projects with no compile/build phase. An action with no commands
+    /// then completes successfully ("Nothing to build/configure") instead of failing.
+    bool hasBuildStep { true };
     /// Optional page preview: the configure arguments a selected compiler entry produces.
     /// The adapter owns the real argument list; this only renders it in Preferences.
     std::function<QStringList(const SuCompilerEntry&)> toolchainPreview;
@@ -67,6 +70,9 @@ struct GUSU_EXPORT SuToolchainDescriptor
     QList<SuBuildToolSpec> tools;
     QList<SuBuildSettingField> options;
     QList<SuCompilerKind> compilerKinds; ///< Families the Tool Chains page can detect.
+    /// True when the selected entry is an interpreter from SuInterpreterStore rather than a
+    /// compiler pair from SuCompilerStore. Python is the first provider to set this.
+    bool entriesAreInterpreters { false };
 };
 
 QT_END_NAMESPACE

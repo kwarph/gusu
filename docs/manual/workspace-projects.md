@@ -9,6 +9,7 @@ workspace with:
 ```bash
 gusu_cpp --workspace my-workspace
 gusu_rust --workspace my-workspace
+gusu_python --workspace my-workspace
 ```
 
 The Rust product uses the same workspace model and the same project types; language and view
@@ -26,7 +27,8 @@ Supported project families are:
 - CMake;
 - Meson;
 - Make;
-- Cargo (Rust).
+- Cargo (Rust);
+- Python (`pyproject.toml`, `requirements.txt` or existing Python files).
 
 Each family has its own build-system preferences and project-level settings. For example, a
 CMake project can choose a generator, compiler toolchain and build directory; a Cargo project

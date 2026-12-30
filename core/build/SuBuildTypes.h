@@ -162,6 +162,8 @@ enum class SuBuildArtifactKind
     SharedLibrary,
     StaticLibrary,
     Bundle,
+    /// A script run through runnerProgram (Python and other interpreted languages).
+    Script,
     Other
 };
 
@@ -188,6 +190,14 @@ struct SuBuildArtifact
     qint64 size { 0 };
     QDateTime modifiedAt;
     QString discovery;
+    /// Interpreted targets: the program that starts path (the interpreter) and arguments
+    /// inserted before the script path (for example `python -m`). Empty for native artifacts.
+    QString runnerProgram;
+    QStringList runnerArguments;
+    /// Interpreted targets: the DAP adapter that debugs path, when the language can name it
+    /// (Python: `<interpreter> -m debugpy.adapter`). Empty uses the normal debugger store.
+    QString debugAdapterProgram;
+    QStringList debugAdapterArguments;
 
     /// A stable label for a normalized configuration id.
     static QString configurationLabelFor(const QString& id, const QString& buildType = {})

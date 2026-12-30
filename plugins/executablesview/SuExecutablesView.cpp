@@ -494,7 +494,8 @@ bool SuExecutablesView::artifactAt(const QModelIndex& proxyIndex, SuBuildArtifac
     }
 
     *artifact = value.value<SuBuildArtifact>();
-    return artifact->kind == SuBuildArtifactKind::Executable;
+    return artifact->kind == SuBuildArtifactKind::Executable ||
+           artifact->kind == SuBuildArtifactKind::Script;
 }
 
 void SuExecutablesView::openContainingFolder()
@@ -567,7 +568,11 @@ void SuExecutablesView::runWhenBuilt(const SuBuildArtifact& artifact)
 
 void SuExecutablesView::startRun(const SuBuildArtifact& artifact)
 {
-    if (!QFileInfo { artifact.path }.isFile() || !QFileInfo { artifact.path }.isExecutable())
+    const bool interpreted = artifact.kind == SuBuildArtifactKind::Script && !artifact.runnerProgram.isEmpty();
+    const QFileInfo artifactFile { artifact.path };
+    const QFileInfo runnerFile { artifact.runnerProgram };
+    if (!artifactFile.isFile() ||
+        (interpreted ? (!runnerFile.isFile() || !runnerFile.isExecutable()) : !artifactFile.isExecutable()))
     {
         showStatus(tr("The executable no longer exists: %1").arg(artifact.path));
         if (auto* build = SuServices::get<SuBuildService>())
@@ -594,11 +599,15 @@ void SuExecutablesView::startRun(const SuBuildArtifact& artifact)
     request.projectName = artifact.projectName;
     request.projectDirectory = projectDirectory;
     request.targetName = artifact.targetName;
-    request.executablePath = artifact.path;
+    request.executablePath = interpreted ? artifact.runnerProgram : artifact.path;
     request.configurationId = artifact.configurationId;
     request.configurationLabel = artifact.configurationLabel;
     request.buildDirectory = artifact.buildDirectory;
     request.arguments = configuration.arguments;
+    if (interpreted)
+    {
+        request.arguments = artifact.runnerArguments + QStringList { artifact.path } + request.arguments;
+    }
     request.environment = configuration.environment;
     request.workingDirectory =
         configuration.workingDirectory.isEmpty() ? projectDirectory : configuration.workingDirectory;
@@ -643,6 +652,13 @@ void SuExecutablesView::debugWhenBuilt(const SuBuildArtifact& artifact)
     SuDebugLaunchRequest request = SuDebugLaunchDialog::lastRequest();
     request.mode = SuDebugLaunchRequest::Mode::Launch;
     request.program = artifact.path;
+    if (artifact.kind == SuBuildArtifactKind::Script)
+    {
+        request.stopAtMain = false;
+        request.interpreter = artifact.runnerProgram;
+        request.adapterProgram = artifact.debugAdapterProgram;
+        request.adapterArguments = artifact.debugAdapterArguments;
+    }
     const QString projectDirectory = artifactProjectDirectory(artifact);
     const SuLaunchConfiguration configuration =
         SuLaunchConfiguration::load(projectManager->getByName(artifact.projectName), artifact.targetName);
@@ -666,7 +682,11 @@ void SuExecutablesView::debugWhenBuilt(const SuBuildArtifact& artifact)
 
 void SuExecutablesView::startDebug(const SuDebugLaunchRequest& request)
 {
-    if (!QFileInfo { request.program }.isFile() || !QFileInfo { request.program }.isExecutable())
+    const bool interpreted = !request.interpreter.isEmpty();
+    if (!QFileInfo { request.program }.isFile() ||
+        (interpreted ? (!QFileInfo { request.interpreter }.isFile() ||
+                        !QFileInfo { request.interpreter }.isExecutable())
+                     : !QFileInfo { request.program }.isExecutable()))
     {
         showStatus(tr("The executable no longer exists: %1").arg(request.program));
         if (auto* build = SuServices::get<SuBuildService>())

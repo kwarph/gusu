@@ -323,6 +323,12 @@ bool SuLspSessionService::isAvailable() const
     return !serverExecutable().isEmpty();
 }
 
+QString SuLspSessionService::serverExecutableForRoot(const SuLspRoot& root) const
+{
+    Q_UNUSED(root)
+    return serverExecutable();
+}
+
 QString SuLspSessionService::statusText() const
 {
     return mStatus;
@@ -819,7 +825,7 @@ void SuLspSessionService::startSession(Session* session)
         return;
     }
 
-    const QString executable = serverExecutable();
+    const QString executable = serverExecutableForRoot(session->rootInfo);
     if (executable.isEmpty())
     {
         session->failedPermanently = true;
@@ -1882,8 +1888,8 @@ void SuLspSessionService::handleServerRequest(Session* session,
         QJsonArray result;
         for (const QJsonValue& item : params.value(QStringLiteral("items")).toArray())
         {
-            Q_UNUSED(item)
-            result.append(QJsonObject {});
+            const QString section = item.toObject().value(QStringLiteral("section")).toString();
+            result.append(configurationForSection(section, session->rootInfo));
         }
         session->client->sendResponse(id, result);
         return;
@@ -1919,6 +1925,13 @@ void SuLspSessionService::handleServerRequest(Session* session,
     }
 
     session->client->sendErrorResponse(id, -32601, tr("Method not found: %1").arg(method));
+}
+
+QJsonValue SuLspSessionService::configurationForSection(const QString& section, const SuLspRoot& root) const
+{
+    Q_UNUSED(section)
+    Q_UNUSED(root)
+    return QJsonObject {};
 }
 
 void SuLspSessionService::handleInitializeTimeout(Session* session)

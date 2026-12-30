@@ -262,6 +262,7 @@ set(GUSU_RETIRED_PLUGIN_DIRS
     "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucommon"
     "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusucpp"
     "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusurust"
+    "${CMAKE_BINARY_DIR}/lib/gusu/plugins/gusupython"
 )
 foreach(retired IN LISTS GUSU_RETIRED_PLUGINS)
     foreach(plugin_dir IN LISTS GUSU_RETIRED_PLUGIN_DIRS)

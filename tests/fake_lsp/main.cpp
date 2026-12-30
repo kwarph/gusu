@@ -38,6 +38,7 @@ namespace
 QFile* g_transcript = nullptr;
 bool g_crashOnOpen = false;
 bool g_hoverContentModifiedFirst = false;
+bool g_requestConfiguration = false;
 
 QString argumentValue(const QStringList& arguments, const QString& name)
 {
@@ -222,6 +223,14 @@ void handleMessage(const QJsonObject& message)
     const QJsonValue id = message.value(QStringLiteral("id"));
     const QJsonObject params = message.value(QStringLiteral("params")).toObject();
 
+    if (method.isEmpty() && g_requestConfiguration && id.toInt() == 9001)
+    {
+        log(QStringLiteral("configuration-result %1")
+                .arg(QString::fromUtf8(QJsonDocument(message.value(QStringLiteral("result")).toArray())
+                                           .toJson(QJsonDocument::Compact))));
+        return;
+    }
+
     if (method == QStringLiteral("initialize"))
     {
         log(QStringLiteral("initialize"));
@@ -247,6 +256,17 @@ void handleMessage(const QJsonObject& message)
     if (method == QStringLiteral("initialized"))
     {
         log(QStringLiteral("initialized"));
+        if (g_requestConfiguration)
+        {
+            QJsonObject item;
+            item.insert(QStringLiteral("section"), QStringLiteral("python"));
+            QJsonObject request;
+            request.insert(QStringLiteral("jsonrpc"), QStringLiteral("2.0"));
+            request.insert(QStringLiteral("id"), 9001);
+            request.insert(QStringLiteral("method"), QStringLiteral("workspace/configuration"));
+            request.insert(QStringLiteral("params"), QJsonObject { { QStringLiteral("items"), QJsonArray { item } } });
+            send(request);
+        }
         return;
     }
 
@@ -598,6 +618,8 @@ int main(int argc, char** argv)
     g_crashOnOpen = argumentValue(arguments, QStringLiteral("--crash")) == QStringLiteral("always");
     g_hoverContentModifiedFirst =
         argumentValue(arguments, QStringLiteral("--hover-content-modified")) == QStringLiteral("first");
+    g_requestConfiguration =
+        argumentValue(arguments, QStringLiteral("--request-configuration")) == QStringLiteral("always");
 
     // The transcript records the command line, so a test can assert the arguments gusu passed.
     for (const QString& argument : arguments)

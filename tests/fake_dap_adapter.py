@@ -78,6 +78,11 @@ def main():
             event("initialized")
         elif command == "launch":
             response(request)
+            arguments = request.get("arguments", {})
+            if "--log-launch" in sys.argv:
+                event("output", {"category": "console",
+                                 "text": "launch program=%s python=%s\n" % (
+                                     arguments.get("program", ""), arguments.get("python", ""))})
             event("output", {"category": "console", "text": "fake launch started\n"})
             event("stopped", {"reason": "entry", "threadId": 1, "allThreadsStopped": True})
             if EXIT_AFTER_LAUNCH:
