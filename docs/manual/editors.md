@@ -95,7 +95,7 @@ completion, hover and Definition jumps on `.sql` files. It does not connect to a
 ### Python
 
 A Python editor shows **Run Current File** and **Debug Current File** at the top right and in its
-context menu. They use the interpreter selected in the product's status bar and the same Run
+context menu. They use the interpreter selected in the product's main toolbar and the same Run
 console as the rest of the IDE; a modified buffer is saved first. Saved configurations (script
 or module, arguments, working directory, environment) live in the **Run Configurations** view and
 are listed in the Run menu. Python has no Build menu or Debug/Release configuration. See
@@ -106,6 +106,11 @@ prefixes) closes the first literal, adds a backslash line continuation and opens
 on the next line at the same column, so the value is unchanged and the result is valid outside
 parentheses too. Triple-quoted strings, f-string interpolation expressions and `#` comments keep
 the normal newline behavior.
+
+Folding markers appear on function and class headers, and on `if`/`elif`/`else`, `for`, `while`,
+`with`, `try`/`except`/`finally` and `match`/`case` clauses. Folding a Python suite hides the
+whole suite, including its last statement; folding a bracketed collection leaves its closing
+bracket visible.
 
 ### Open With
 

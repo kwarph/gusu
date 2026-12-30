@@ -6,6 +6,7 @@
 
 #include "SuDocumentSyntax.h"
 #include "SuEditorTheme.h"
+#include "SuFoldingController.h"
 #include "SuPythonHighlighter.h"
 #include "SuPythonTreeSitterHighlighter.h"
 #include "SuTreeSitterLanguage.h"
@@ -101,6 +102,62 @@ int main(int argc, char** argv)
     SuDocumentSyntax syntax { &document, language };
     check(syntax.isAvailable(), QStringLiteral("the Python grammar accepts the sample"));
     check(syntax.query(QStringLiteral("folds")) != nullptr, QStringLiteral("the Python folds query compiles"));
+
+    SuFoldingController folding { &document, &syntax };
+    const SuFoldRange* functionFold = folding.rangeStartingAt(3);
+    check(functionFold && functionFold->endBlock == 7 && !functionFold->keepLastLine,
+          QStringLiteral("a function fold starts at def and hides the last return line"));
+    check(folding.rangeStartingAt(4) == nullptr,
+          QStringLiteral("a function body has no duplicate fold marker on its first statement"));
+    const SuFoldRange* classFold = folding.rangeStartingAt(9);
+    check(classFold && classFold->endBlock == 12 && !classFold->keepLastLine,
+          QStringLiteral("a class fold starts at class and hides its whole body"));
+    check(folding.foldAt(3) != nullptr && !document.findBlockByNumber(7).isVisible(),
+          QStringLiteral("folding a Python function hides its final return line"));
+    folding.unfoldAt(3);
+
+    QTextDocument controlDocument;
+    controlDocument.setPlainText(QStringLiteral("if a:\n"
+                                                "    x = 1\n"
+                                                "elif b:\n"
+                                                "    y = 2\n"
+                                                "else:\n"
+                                                "    z = 3\n"
+                                                "if single:\n"
+                                                "    only()\n"
+                                                "while flag:\n"
+                                                "    flag = False\n"));
+    SuDocumentSyntax controlSyntax { &controlDocument, language };
+    SuFoldingController controlFolding { &controlDocument, &controlSyntax };
+    const SuFoldRange* conditional = controlFolding.rangeStartingAt(0);
+    check(conditional && conditional->endBlock == 5 && !conditional->keepLastLine,
+          QStringLiteral("an if/elif/else chain folds from the if line through the else body"));
+    const SuFoldRange* elif = controlFolding.rangeStartingAt(2);
+    check(elif && elif->endBlock == 3 && !elif->keepLastLine, QStringLiteral("an elif clause has its own fold"));
+    const SuFoldRange* elseClause = controlFolding.rangeStartingAt(4);
+    check(elseClause && elseClause->endBlock == 5 && !elseClause->keepLastLine,
+          QStringLiteral("an else clause has its own fold"));
+    const SuFoldRange* singleIf = controlFolding.rangeStartingAt(6);
+    check(singleIf && singleIf->endBlock == 7 && !singleIf->keepLastLine,
+          QStringLiteral("a one-statement if body is foldable from the if line"));
+    const SuFoldRange* whileStatement = controlFolding.rangeStartingAt(8);
+    check(whileStatement && whileStatement->endBlock == 9 && !whileStatement->keepLastLine,
+          QStringLiteral("a while loop folds from the while line"));
+    check(controlFolding.rangeStartingAt(1) == nullptr && controlFolding.rangeStartingAt(3) == nullptr &&
+              controlFolding.rangeStartingAt(7) == nullptr && controlFolding.rangeStartingAt(9) == nullptr,
+          QStringLiteral("Python suite statements do not create duplicate body-line fold markers"));
+    check(controlFolding.foldAt(6) != nullptr && !controlDocument.findBlockByNumber(7).isVisible(),
+          QStringLiteral("folding a one-statement if keeps the header and hides the body"));
+    controlFolding.unfoldAt(6);
+
+    QTextDocument decoratedDocument;
+    decoratedDocument.setPlainText(QStringLiteral("@decorator\n"
+                                                  "def decorated():\n"
+                                                  "    return 1\n"));
+    SuDocumentSyntax decoratedSyntax { &decoratedDocument, language };
+    SuFoldingController decoratedFolding { &decoratedDocument, &decoratedSyntax };
+    check(decoratedFolding.rangeStartingAt(0) == nullptr && decoratedFolding.rangeStartingAt(1) != nullptr,
+          QStringLiteral("a decorated function folds at def without a duplicate marker on the decorator"));
 
     SuPythonTreeSitterHighlighter highlighter { &document, &syntax };
     check(highlighter.isAvailable(), QStringLiteral("the Python tree-sitter highlighter is available"));

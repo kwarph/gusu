@@ -52,6 +52,14 @@ SuDocumentSyntax                     one tree per document, one writer, generati
   signature line stays visible, which is what folding from the opening brace wants. Rust lists
   `block`, `declaration_list`, `field_declaration_list`, `enum_variant_list`, `use_list`,
   `(block_comment) @comment_fold` and `(line_comment) @comment`.
+- Python has no closing brace, so its query captures the statement that owns a suite
+  (`function_definition`, `class_definition`, `if_statement`, `elif_clause`, `else_clause`,
+  `for_statement`, `while_statement`, `with_statement`, `try_statement`, `except_clause`,
+  `finally_clause`, `match_statement`, `case_clause`) with `@fold_full`, and bracketed values
+  (`list`, `dictionary`, `set`, `tuple`, `argument_list`, `parameters`) with `@fold`. It does
+  not capture `block`: that starts at the first body line and would put a second marker under
+  the header. It does not capture `decorated_definition` either; its first line is a decorator
+  and would add a second marker above the `def`/`class` fold.
 - Positions are UTF-16 offsets converted from tree-sitter bytes by `SuSyntaxTree`, and the block
   numbers are resolved against the document at rebuild time.
 
