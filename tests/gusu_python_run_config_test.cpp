@@ -186,7 +186,8 @@ int main(int argc, char** argv)
 
     const QString script = project->location() + QStringLiteral("/main.py");
     check(writeFile(script, "import os, sys\n"
-                            "print('PYRUN', sys.argv[1], os.environ.get('GUSU_TEST_ENV', ''), os.getcwd())\n"),
+                            "print('PYRUN', sys.argv[1], os.environ.get('GUSU_TEST_ENV', ''), "
+                            "os.getcwd().replace(os.sep, '/'))\n"),
           QStringLiteral("the script fixture is written"));
 
     // Model and project storage.
@@ -296,8 +297,9 @@ int main(int argc, char** argv)
           QStringLiteral("the script run starts: %1").arg(scriptRun.error));
     check(scriptRun.finished && !scriptRun.crashed && scriptRun.exitCode == 0,
           QStringLiteral("the script run exits successfully"));
-    check(scriptRun.output.contains(QStringLiteral("PYRUN arg-value hello %1").arg(project->location())),
-          QStringLiteral("the script sees its arguments, environment and working directory: %1").arg(scriptRun.output));
+    check(
+        scriptRun.output.contains(QStringLiteral("PYRUN arg-value hello %1").arg(QDir::cleanPath(project->location()))),
+        QStringLiteral("the script sees its arguments, environment and working directory: %1").arg(scriptRun.output));
 
     // Real module run.
     check(writeFile(project->location() + QStringLiteral("/pkg/__init__.py"), {}),

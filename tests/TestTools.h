@@ -109,3 +109,45 @@ inline QString gusuTestPythonExecutable()
     }
     return {};
 }
+
+/// The interpreter directory of a virtual environment on this host (`bin` or `Scripts`).
+inline QString gusuTestVenvBinDirectory(const QString& environment)
+{
+#if defined(Q_OS_WIN)
+    return QDir { environment }.filePath(QStringLiteral("Scripts"));
+#else
+    return QDir { environment }.filePath(QStringLiteral("bin"));
+#endif
+}
+
+/// The interpreter executable of a virtual environment on this host.
+inline QString gusuTestVenvPython(const QString& environment)
+{
+#if defined(Q_OS_WIN)
+    return QDir { gusuTestVenvBinDirectory(environment) }.filePath(QStringLiteral("python.exe"));
+#else
+    return QDir { gusuTestVenvBinDirectory(environment) }.filePath(QStringLiteral("python"));
+#endif
+}
+
+/// Creates a real virtual environment with @p python. Returns false when the interpreter cannot
+/// create one (it lacks the venv module or the process fails); callers then skip the test.
+inline bool gusuTestCreateVenv(const QString& python, const QString& environment)
+{
+    QProcess process;
+    process.setProcessChannelMode(QProcess::MergedChannels);
+    process.start(python,
+                  { QStringLiteral("-m"), QStringLiteral("venv"), QStringLiteral("--without-pip"), environment });
+    if (!process.waitForStarted(5000))
+    {
+        return false;
+    }
+    if (!process.waitForFinished(120000))
+    {
+        process.kill();
+        process.waitForFinished(2000);
+        return false;
+    }
+    return process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0 &&
+           QFileInfo::exists(gusuTestVenvPython(environment));
+}

@@ -8,12 +8,16 @@
 #include "SuLanguageService.h"
 #include "SuServices.h"
 #include "TestPluginPaths.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -68,24 +72,24 @@ int main(int argc, char** argv)
     QCoreApplication::setApplicationName(QStringLiteral("gusu-python-analyzer-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
 
-    const QString python = QStandardPaths::findExecutable(QStringLiteral("python3"));
+    const QString python = gusuTestPythonExecutable();
     if (python.isEmpty())
     {
-        QTextStream { stderr } << "skip: python3 is not installed\n";
+        QTextStream { stderr } << "skip: no Python 3 interpreter on PATH\n";
         return 77;
     }
 
     QTemporaryDir directory;
     const QString project = directory.path() + QStringLiteral("/app");
     const QString venv = project + QStringLiteral("/.venv");
-    const QString venvPython = venv + QStringLiteral("/bin/python");
+    const QString venvPython = gusuTestVenvPython(venv);
     check(writeFile(project + QStringLiteral("/pyproject.toml"), QByteArrayLiteral("[project]\nname = \"app\"\n")),
           QStringLiteral("the project marker is written"));
-    QDir {}.mkpath(QFileInfo { venvPython }.absolutePath());
-    check(QFile::link(python, venvPython), QStringLiteral("the project virtualenv interpreter is linked"));
-    check(writeFile(venv + QStringLiteral("/pyvenv.cfg"),
-                    QStringLiteral("home = %1\n").arg(QFileInfo { python }.absolutePath()).toUtf8()),
-          QStringLiteral("the virtualenv marker is written"));
+    if (!gusuTestCreateVenv(python, venv))
+    {
+        QTextStream { stderr } << "skip: python -m venv is unavailable\n";
+        return 77;
+    }
 
     const QString source = project + QStringLiteral("/main.py");
     check(writeFile(source, QByteArrayLiteral("def main():\n    error_here\n")),
@@ -137,8 +141,21 @@ int main(int argc, char** argv)
         return readFile(transcript).contains(QStringLiteral("configuration-result"));
     }),
           QStringLiteral("the server requests workspace configuration"));
-    check(readFile(transcript)
-              .contains(QStringLiteral("\"pythonPath\":\"%1\"").arg(QFileInfo { venvPython }.absoluteFilePath())),
+    QString configuredPythonPath;
+    for (const QString& line : readFile(transcript).split(QLatin1Char('\n')))
+    {
+        if (!line.startsWith(QStringLiteral("configuration-result ")))
+        {
+            continue;
+        }
+        const QJsonDocument result =
+            QJsonDocument::fromJson(line.mid(QStringLiteral("configuration-result ").size()).toUtf8());
+        if (result.isArray() && !result.array().isEmpty())
+        {
+            configuredPythonPath = result.array().first().toObject().value(QStringLiteral("pythonPath")).toString();
+        }
+    }
+    check(configuredPythonPath == QFileInfo { venvPython }.absoluteFilePath(),
           QStringLiteral("the project interpreter is passed as pythonPath"));
 
     SuServices::shutdown();

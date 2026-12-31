@@ -12,6 +12,7 @@
 #include "SuToolchainProvider.h"
 #include "SuWorkspacePaths.h"
 #include "TestPluginPaths.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QComboBox>
@@ -169,7 +170,8 @@ int main(int argc, char** argv)
         request.projectDirectory = projectRoot;
         request.configuration.id = QStringLiteral("debug");
         request.configuration.buildDirectory = projectRoot;
-        request.tools.insert(QStringLiteral("python"), QStringLiteral("/usr/bin/python3"));
+        const QString interpreter = gusuTestToolPath();
+        request.tools.insert(QStringLiteral("python"), interpreter);
         const QList<SuBuildArtifact> artifacts = pythonBuild->artifacts(request);
         bool sawApp = false;
         bool sawModule = false;
@@ -181,9 +183,8 @@ int main(int argc, char** argv)
             sawVenv = sawVenv || artifact.targetName.contains(QStringLiteral(".venv"));
             if (artifact.targetName == QStringLiteral("app.py"))
             {
-                check(artifact.kind == SuBuildArtifactKind::Script &&
-                          artifact.runnerProgram == QStringLiteral("/usr/bin/python3") &&
-                          artifact.debugAdapterProgram == QStringLiteral("/usr/bin/python3") &&
+                check(artifact.kind == SuBuildArtifactKind::Script && artifact.runnerProgram == interpreter &&
+                          artifact.debugAdapterProgram == interpreter &&
                           artifact.debugAdapterArguments.contains(QStringLiteral("debugpy.adapter")),
                       QStringLiteral("scripts carry the interpreter runner and debugpy adapter"));
             }
