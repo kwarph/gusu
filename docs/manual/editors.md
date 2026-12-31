@@ -121,7 +121,9 @@ assigned to variables or passed as arguments are not treated as comments.
 **Format** (`Ctrl+Shift+I`, also in the Edit menu and main toolbar) runs Ruff or Black on the
 current Python file when one is installed (the selected interpreter's environment, then PATH,
 then uvx); Ruff is preferred and Black is the fallback. Without an external formatter it falls
-back to the language server's `textDocument/formatting` support.
+back to the language server's `textDocument/formatting` support. The formatter and its
+executable override can be chosen under **Preferences > Language Service > Python > Python
+Tools**.
 
 ### Open With
 

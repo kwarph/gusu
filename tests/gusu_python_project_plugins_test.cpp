@@ -17,7 +17,10 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QDir>
+#include <QEvent>
 #include <QFile>
+#include <QLabel>
+#include <QLineEdit>
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QTreeWidget>
@@ -26,6 +29,7 @@
 #include <QcwPluginManager.h>
 #include <QcwPreferencesManager.h>
 #include <QcwPreferencesPage.h>
+#include <QcwTranslations.h>
 
 namespace
 {
@@ -64,6 +68,9 @@ int main(int argc, char** argv)
     QApplication app { argc, argv };
     QCoreApplication::setApplicationName(QStringLiteral("gusu-python-project-plugins-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
+    QcwTranslations::setCatalogDirectories({ QStringLiteral(GUSU_TRANSLATIONS_DIR) });
+    QcwTranslations::registerCatalogBase(QStringLiteral("gusu"));
+    QcwTranslations::setLanguage(QStringLiteral("zh_CN"));
 
     check(loadGusuTestPlugin(QStringLiteral("gspythonproject")), QStringLiteral("Python project plugin loads"));
     check(loadGusuTestPlugin(QStringLiteral("gspythonbuild")), QStringLiteral("Python build-system plugin loads"));
@@ -84,6 +91,34 @@ int main(int argc, char** argv)
     {
         check(page->findChild<QComboBox*>(QStringLiteral("pythonTypeChecker")) != nullptr,
               QStringLiteral("the Python Tools page selects the type checker"));
+        auto* formatter = page->findChild<QComboBox*>(QStringLiteral("pythonFormatter"));
+        check(formatter != nullptr && formatter->findData(QStringLiteral("ruff")) >= 0 &&
+                  formatter->findData(QStringLiteral("black")) >= 0,
+              QStringLiteral("the Python Tools page selects Ruff or Black as the formatter"));
+        check(page->findChild<QLineEdit*>(QStringLiteral("pythonFormatterExecutable")) != nullptr,
+              QStringLiteral("the Python Tools page offers a formatter executable override"));
+
+        auto* typeCheckerLabel = page->findChild<QLabel*>(QStringLiteral("pythonTypeCheckerLabel"));
+        auto* formatterLabel = page->findChild<QLabel*>(QStringLiteral("pythonFormatterLabel"));
+        auto* note = page->findChild<QLabel*>(QStringLiteral("pythonToolsNote"));
+        const QString typeCheckerText = QCoreApplication::translate("SuPythonAnalyzerPreferencesPage", "Type checker:");
+        const QString formatterText = QCoreApplication::translate("SuPythonAnalyzerPreferencesPage", "Formatter:");
+        check(typeCheckerLabel && typeCheckerLabel->text() == typeCheckerText && !typeCheckerText.isEmpty() &&
+                  formatterLabel && formatterLabel->text() == formatterText && note &&
+                  note->text() == QCoreApplication::translate("SuPythonAnalyzerPreferencesPage",
+                                                              "The tools are looked up in the selected "
+                                                              "interpreter's environment first, then PATH, "
+                                                              "then uvx — the same order PyCharm uses. The "
+                                                              "project's selected Python interpreter is "
+                                                              "passed to the type checker as pythonPath."),
+              QStringLiteral("the Python Tools page starts in the current language"));
+        QcwTranslations::setLanguage(QStringLiteral("en"));
+        QEvent languageChange { QEvent::LanguageChange };
+        QCoreApplication::sendEvent(page, &languageChange);
+        check(typeCheckerLabel && typeCheckerLabel->text() == QStringLiteral("Type checker:") && formatterLabel &&
+                  formatterLabel->text() == QStringLiteral("Formatter:") && note &&
+                  note->text().startsWith(QStringLiteral("The tools are looked up")),
+              QStringLiteral("the Python Tools form labels follow a live language switch"));
     }
     bool foundPythonProvider = false;
     for (QcwPlugin* plugin : QcwPluginManager::instance()->getPluginsByCategory(QString(SuToolchainProvider::Category)))

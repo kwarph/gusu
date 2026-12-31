@@ -63,9 +63,10 @@ command (`check` or `clippy`). Check on save is off by default because it can ra
 Cargo build.
 
 The Python Tools page selects the primary type checker (basedpyright, pyright, pyrefly or ty),
-shows where the tool lookup found it, and edits extra arguments or an executable override. The
-lookup order is the selected interpreter's environment, then PATH, then uvx; the same interpreter
-is passed to the server as `pythonPath`.
+shows where the tool lookup found it, and edits extra arguments or an executable override. It
+also selects the code formatter (Ruff or Black), shows where the formatter lookup found it, and
+offers its own executable override. The lookup order is the selected interpreter's environment,
+then PATH, then uvx; the same interpreter is passed to the server as `pythonPath`.
 
 ## Version Control
 

@@ -58,17 +58,17 @@
     </message>
     <message>
         <location line="+0"/>
-        <location line="+139"/>
+        <location line="+142"/>
         <source>Version %1</source>
         <translation>版本 %1</translation>
     </message>
     <message>
-        <location line="-134"/>
+        <location line="-137"/>
         <source>A native desktop IDE for %1, built with Qt %2 Widgets and the &lt;a href=&quot;https://github.com/kwarph/qcw&quot;&gt;QCW workbench&lt;/a&gt;.</source>
         <translation>面向 %1 的原生桌面 IDE，基于 Qt %2 Widgets 和 &lt;a href=&quot;https://github.com/kwarph/qcw&quot;&gt;QCW 工作台&lt;/a&gt; 构建。</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+32"/>
         <source>Qt</source>
         <translation>Qt</translation>
     </message>
@@ -4608,7 +4608,7 @@ This version is read-only.</source>
 <context>
     <name>SuGenericEditorCreator</name>
     <message>
-        <location filename="../plugins/languages/generic/SuGenericEditorCreator.cpp" line="+25"/>
+        <location filename="../plugins/languages/generic/SuGenericEditorCreator.cpp" line="+30"/>
         <source>Editor</source>
         <translation>编辑器</translation>
     </message>
@@ -4772,6 +4772,45 @@ This version is read-only.</source>
         <location line="+69"/>
         <source>%1 of %2</source>
         <translation>%1 / %2</translation>
+    </message>
+</context>
+<context>
+    <name>SuHtmlView</name>
+    <message>
+        <location filename="../htmlview/SuHtmlView.cpp" line="+518"/>
+        <location line="+777"/>
+        <source>Copy</source>
+        <translation>复制</translation>
+    </message>
+    <message>
+        <location line="-763"/>
+        <location line="+764"/>
+        <source>Select All</source>
+        <translation>全选</translation>
+    </message>
+    <message>
+        <location line="-757"/>
+        <location line="+758"/>
+        <source>Find...</source>
+        <translation>查找...</translation>
+    </message>
+    <message>
+        <location line="-748"/>
+        <location line="+749"/>
+        <source>Zoom &amp;In</source>
+        <translation>放大(&amp;I)</translation>
+    </message>
+    <message>
+        <location line="-741"/>
+        <location line="+742"/>
+        <source>Zoom &amp;Out</source>
+        <translation>缩小(&amp;O)</translation>
+    </message>
+    <message>
+        <location line="-735"/>
+        <location line="+736"/>
+        <source>&amp;Reset Zoom</source>
+        <translation>重置缩放(&amp;R)</translation>
     </message>
 </context>
 <context>
@@ -5859,7 +5898,7 @@ This version is read-only.</source>
 <context>
     <name>SuProcessesView</name>
     <message>
-        <location filename="../plugins/processesview/SuProcessesView.cpp" line="+32"/>
+        <location filename="../plugins/processesview/SuProcessesView.cpp" line="+41"/>
         <location line="+100"/>
         <source>Stop</source>
         <translation>停止</translation>
@@ -6695,39 +6734,63 @@ Size: %1 bytes, Last modified: %2</source>
     <name>SuPythonAnalyzerPreferencesPage</name>
     <message>
         <location filename="../plugins/languages/python/analyzer/SuPythonAnalyzerPreferencesPage.cpp" line="+37"/>
-        <location line="+143"/>
+        <location line="+29"/>
+        <location line="+220"/>
+        <location line="+1"/>
         <source>Auto-detect (project environment -&gt; PATH -&gt; uvx)</source>
         <translation>自动检测（项目环境 -&gt; PATH -&gt; uvx）</translation>
     </message>
     <message>
-        <location line="-142"/>
-        <location line="+143"/>
+        <location line="-249"/>
+        <location line="+29"/>
+        <location line="+221"/>
+        <location line="+1"/>
         <source>Browse...</source>
         <translation>浏览...</translation>
     </message>
     <message>
-        <location line="-124"/>
+        <location line="-206"/>
+        <location line="+198"/>
         <source>Type checker:</source>
         <translation>类型检查器：</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-196"/>
+        <location line="+197"/>
         <source>Executable:</source>
         <translation>可执行文件：</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-195"/>
+        <location line="+196"/>
         <source>Extra arguments:</source>
         <translation>额外参数：</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <location line="+120"/>
-        <source>The tool is looked up in the selected interpreter&apos;s environment first, then PATH, then uvx — the same order PyCharm uses. The project&apos;s selected Python interpreter is passed to the server as pythonPath.</source>
-        <translation>工具首先在所选解释器的环境中查找，然后依次查找 PATH 和 uvx——与 PyCharm 的顺序一致。项目选择的 Python 解释器会以 pythonPath 传给服务器。</translation>
+        <location line="-194"/>
+        <location line="+195"/>
+        <source>Formatter:</source>
+        <translation>格式化工具：</translation>
     </message>
     <message>
-        <location line="-89"/>
+        <location line="-193"/>
+        <location line="+194"/>
+        <source>Formatter executable:</source>
+        <translation>格式化工具可执行文件：</translation>
+    </message>
+    <message>
+        <location line="-184"/>
+        <location line="+189"/>
+        <source>The tools are looked up in the selected interpreter&apos;s environment first, then PATH, then uvx — the same order PyCharm uses. The project&apos;s selected Python interpreter is passed to the type checker as pythonPath.</source>
+        <translation>工具首先在所选解释器的环境中查找，然后依次查找 PATH 和 uvx——与 PyCharm 的顺序一致。项目选择的 Python 解释器会以 pythonPath 传给类型检查器。</translation>
+    </message>
+    <message>
+        <location line="-148"/>
+        <source>Select Python formatter</source>
+        <translation>选择 Python 格式化工具</translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Select Python type checker</source>
         <translation>选择 Python 类型检查器</translation>
     </message>
@@ -6747,12 +6810,19 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>类型检查器</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+1"/>
+        <source>formatter</source>
+        <translation>格式化工具</translation>
+    </message>
+    <message>
+        <location line="+55"/>
+        <location line="+14"/>
         <source>Not found in the project environment, PATH or uvx</source>
         <translation>未在项目环境、PATH 或 uvx 中找到</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-11"/>
+        <location line="+14"/>
         <source>Found via %1: %2 %3</source>
         <translation>通过 %1 找到：%2 %3</translation>
     </message>
@@ -6789,75 +6859,110 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuPythonEditor</name>
     <message>
-        <location filename="../plugins/languages/python/pythoneditor/SuPythonEditor.cpp" line="+296"/>
-        <location line="+330"/>
+        <location filename="../plugins/languages/python/pythoneditor/SuPythonEditor.cpp" line="+302"/>
+        <location line="+458"/>
         <source>Go to Definition</source>
         <translation>转到定义</translation>
     </message>
     <message>
-        <location line="-329"/>
-        <location line="+333"/>
+        <location line="-457"/>
+        <location line="+461"/>
         <source>Find References</source>
         <translation>查找引用</translation>
     </message>
     <message>
-        <location line="-332"/>
-        <location line="+336"/>
+        <location line="-460"/>
+        <location line="+464"/>
         <source>Open Type Hierarchy</source>
         <translation>打开类型层级</translation>
     </message>
     <message>
-        <location line="-335"/>
-        <location line="+339"/>
+        <location line="-463"/>
+        <location line="+467"/>
         <source>Complete Symbol</source>
         <translation>补全符号</translation>
     </message>
     <message>
-        <location line="-338"/>
-        <location line="+342"/>
+        <location line="-466"/>
+        <location line="+470"/>
         <source>Rename Symbol...</source>
         <translation>重命名符号...</translation>
     </message>
     <message>
-        <location line="-341"/>
-        <location line="+345"/>
+        <location line="-469"/>
+        <location line="+473"/>
         <source>Code Actions...</source>
         <translation>代码操作...</translation>
     </message>
     <message>
-        <location line="-344"/>
-        <location line="+348"/>
+        <location line="-472"/>
+        <location line="+476"/>
         <source>Format</source>
         <translation>格式化</translation>
     </message>
     <message>
-        <location line="-346"/>
-        <location line="+350"/>
+        <location line="-474"/>
+        <location line="+478"/>
         <source>Run Current File</source>
         <translation>运行当前文件</translation>
     </message>
     <message>
-        <location line="-347"/>
-        <location line="+348"/>
+        <location line="-475"/>
+        <location line="+476"/>
         <source>Run the current Python file with the selected interpreter</source>
         <translation>使用所选解释器运行当前 Python 文件</translation>
     </message>
     <message>
-        <location line="-347"/>
-        <location line="+351"/>
+        <location line="-475"/>
+        <location line="+479"/>
         <source>Debug Current File</source>
         <translation>调试当前文件</translation>
     </message>
     <message>
-        <location line="-348"/>
-        <location line="+349"/>
+        <location line="-476"/>
+        <location line="+477"/>
         <source>Debug the current Python file with the selected interpreter</source>
         <translation>使用所选解释器调试当前 Python 文件</translation>
     </message>
     <message>
-        <location line="-293"/>
+        <location line="-421"/>
         <source>Starting debugger...</source>
         <translation>正在启动调试器...</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>A formatting request is already running.</source>
+        <translation>已有格式化请求正在运行。</translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>No Python formatter is available. Install Ruff or Black.</source>
+        <translation>没有可用的 Python 格式化工具。请安装 Ruff 或 Black。</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>exit code %1</source>
+        <translation>退出码 %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Python formatting failed: %1</source>
+        <translation>Python 格式化失败：%1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The file changed while formatting was in flight.</source>
+        <translation>格式化期间文件发生了变化。</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>The formatted text could not be applied.</source>
+        <translation>无法应用格式化后的文本。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>The Python formatter could not start: %1</source>
+        <translation>无法启动 Python 格式化工具：%1</translation>
     </message>
 </context>
 <context>

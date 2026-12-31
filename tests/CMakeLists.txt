@@ -168,6 +168,7 @@ gusu_add_test(gusu_python_project_plugins_test gusu_python_project_plugins_test.
 target_link_libraries(gusu_python_project_plugins_test PRIVATE QCW::qcw gusuplugincontracts)
 target_compile_definitions(gusu_python_project_plugins_test PRIVATE
     GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
+    GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations"
 )
 add_dependencies(gusu_python_project_plugins_test
     gspythonproject gspythonbuild gspythontoolchain gspythonanalyzer gscppcmakebuild)
