@@ -1,6 +1,6 @@
 # gusu
 
-gusu is a native desktop IDE for **C/C++ and Rust**, built with Qt 6 Widgets and the QCW
+gusu is a native desktop IDE for **C/C++, Rust and Python**, built with Qt 6 Widgets and the QCW
 workbench. It combines project management, editors with tree-sitter syntax and language-server
 intelligence, build/run/debug, search, version control, Markdown preview and an image viewer in
 one application.

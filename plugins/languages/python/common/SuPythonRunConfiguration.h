@@ -3,8 +3,6 @@
 
 #pragma once
 
-#include "SuGlobal.h"
-
 #include <QCoreApplication>
 #include <QList>
 #include <QMap>
@@ -32,7 +30,7 @@ enum class SuPythonRunTargetKind
  * `run/python/configurations` stores the list as JSON. A configuration with an empty
  * @c interpreterId uses the project interpreter selected on the Python main toolbar.
  */
-struct GUSU_EXPORT SuPythonRunConfiguration
+struct SuPythonRunConfiguration
 {
     Q_DECLARE_TR_FUNCTIONS(SuPythonRunConfiguration)
 
@@ -65,8 +63,8 @@ public:
     static SuPythonRunConfiguration fromJson(const QJsonObject& object);
 };
 
-GUSU_EXPORT QList<SuPythonRunConfiguration> pythonRunConfigurationsFromJson(const QString& json);
-GUSU_EXPORT QString pythonRunConfigurationsToJson(const QList<SuPythonRunConfiguration>& configurations);
+QList<SuPythonRunConfiguration> pythonRunConfigurationsFromJson(const QString& json);
+QString pythonRunConfigurationsToJson(const QList<SuPythonRunConfiguration>& configurations);
 
 /**
  * @struct SuPythonRunConfigurationStore
@@ -76,7 +74,7 @@ GUSU_EXPORT QString pythonRunConfigurationsToJson(const QList<SuPythonRunConfigu
  * the per-target launch configuration the shared C++/Rust Run uses. A configuration belongs to
  * one project, so it follows the project when the workspace is reopened.
  */
-struct GUSU_EXPORT SuPythonRunConfigurationStore
+struct SuPythonRunConfigurationStore
 {
     static QString settingsKey();
 

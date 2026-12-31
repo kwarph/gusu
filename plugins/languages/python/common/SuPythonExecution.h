@@ -4,7 +4,6 @@
 #pragma once
 
 #include "SuDebugTypes.h"
-#include "SuGlobal.h"
 #include "SuInterpreterEntry.h"
 #include "SuPythonRunConfiguration.h"
 #include "SuRunTypes.h"
@@ -27,7 +26,7 @@ class SuTextEditor;
  * and the run-configuration view all call it, so the selected interpreter and the debug adapter
  * are decided identically everywhere.
  */
-struct GUSU_EXPORT SuPythonExecution
+struct SuPythonExecution
 {
     Q_DECLARE_TR_FUNCTIONS(SuPythonExecution)
 
