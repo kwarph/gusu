@@ -62,8 +62,9 @@ Find in Files from a language-neutral scanner. Both render in the Search Results
   resources, Files opened in editors). It has no working set, per-project picker, closed-project
   scope, current-file/folder scope or editor-selection scope. It does not follow symbolic links and offers
   no hidden-file switch. Globs are gitignore-lite without negation, matching is single-line,
-  files are read as strict UTF-8 (invalid UTF-8 and binary files are skipped), Replace has no
-  per-file preview or cross-file undo, results do not refresh live, and there is no total-file
+  files are decoded with the project path encoding rules (BOM first; undecodable and binary
+  files are skipped), Replace has no per-file preview or cross-file undo, results do not
+  refresh live, and there is no total-file
   progress. A pathological single regex match cannot be interrupted. Build output comes from the
   active build-service configuration; a project whose build service cannot answer relies on the
   editable exclude globs.
@@ -621,7 +622,7 @@ SuSearchResultsService → SuSearchResultsView → SuSearchResultsModel
 - The match cap defaults to **20,000** and the per-file cap to **8 MiB**, both editable in the
   dialog and persisted (`maxMatches`, `maxFileSizeMiB`). Reaching the match cap stops the scan
   and sets `truncated`; a skipped file is counted in `SuSearchEnd::skippedFiles` (binary, too
-  large, unreadable, invalid UTF-8).
+  large, unreadable, or undecodable in its effective encoding).
 - The controller fills `displayPath` for each batch and calls `appendSearchMatches()`; on
   `finished` it calls `endSearch()` and the dialog reports the final state.
 - The worker thread is created once per dialog/controller and reused. The controller destructor
@@ -632,17 +633,21 @@ SuSearchResultsService → SuSearchResultsView → SuSearchResultsModel
 - **Traversal.** Sorted directory entries; files are processed before descending into
   subdirectories; visited directories/files are tracked so overlapping roots cannot duplicate a
   file. Symbolic links are skipped (`QDir::NoSymLinks`).
-- **Reading.** A file larger than `maxFileBytes` is skipped without being read. The first 8 KiB
-  containing a NUL byte marks the file binary. A literal query is pre-checked against the raw
-  UTF-8 bytes before decoding, so files that do not contain it skip the UTF-16 decode and the
-  line split; the raw-byte check is conservative for case-insensitive ASCII patterns (a file
-  with bytes above `0x7F` takes the decoding path because a non-ASCII code point such as
-  the Kelvin sign can case-fold to an ASCII letter). Regex queries always decode. Decoding is
-  strict UTF-8 (`QStringDecoder`); a decode error skips and counts the file. Only UTF-8 is
-  read; legacy encodings are not supported.
-- **BOM/line endings.** A UTF-8 BOM is stripped before offsets are computed. Lines are split on
-  `\n`; a trailing `\r` is removed from `lineText`. The line number and the UTF-16 character
-  offsets are therefore the editor's zero-based coordinates.
+- **Reading.** A file larger than `maxFileBytes` is skipped without being read. The controller
+  snapshots the workspace/project encoding rules and passes a pure resolver in the query
+  (`encodingForPath`); scanner threads never read QSettings or the project manager. Files are
+  decoded with `SuTextEncoding::decode()` using that resolver's fallback, so project path
+  rules, the project encoding, the workspace default, BOMs and legacy codecs apply as in the
+  editor. A NUL byte in the first 8 KiB marks the file binary unless its BOM or fallback
+  declares UTF-16/UTF-32. A literal query is pre-checked against the raw UTF-8 bytes before
+  decoding only when the effective encoding is UTF-8, so UTF-8 files that do not contain it
+  skip the decode and line split; the raw-byte check is conservative for case-insensitive
+  ASCII patterns (a file with bytes above `0x7F` takes the decoding path because a non-ASCII
+  code point such as the Kelvin sign can case-fold to an ASCII letter). Regex queries and
+  non-UTF-8 files always decode; a decode error skips and counts the file.
+- **BOM/line endings.** A BOM (UTF-8, UTF-16 or UTF-32) is stripped before offsets are computed.
+  Lines are split on `\n`; a trailing `\r` is removed from `lineText`. The line number and the
+  UTF-16 character offsets are therefore the editor's zero-based coordinates.
 - **Match range.** Single-line hits only: `range.end.line == range.start.line`,
   `range.end.character == start + pattern.size()`. `lineText` is the complete line without its
   terminator. The model/view add one for display and navigation.
@@ -850,9 +855,9 @@ carries Rename or Replace; `applyRequested(text)` goes to the view creator, whic
    references always include the declaration. No progress or caveat UI is shown, and the setting
    keeps `--clang-tidy=0`.
 7. **Find in Files scanner.** Language-neutral, in `gssearchservice`, on a dedicated worker
-   thread with 200-match/100 ms batches, 20,000 match cap, 8 MiB per-file cap, strict UTF-8 + BOM,
-   NUL binary detection, fixed `.git/.cache/.gusu` ignores, editable build excludes and
-   gitignore-lite globs.
+   thread with 200-match/100 ms batches, 20,000 match cap, 8 MiB per-file cap, project path
+   encoding rules with BOM detection, NUL binary detection (wide encodings excepted), fixed
+   `.git/.cache/.gusu` ignores, editable build excludes and gitignore-lite globs.
 8. **Scope.** Open projects (nested roots deduped), Enclosing project, Selected resources and
    Files opened in editors; the selection is snapshotted at Search time; the workspace
    configuration directory is never searched. "Workspace" maps to open projects; working sets

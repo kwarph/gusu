@@ -38,6 +38,7 @@ target_sources(${TARGET}
         common/SuOutlineFilterItem.cpp
         common/SuOutlineModel.cpp
         common/SuOutlineProxyModel.cpp
+        common/SuPathGlob.cpp
         common/SuProblemManager.cpp
         common/SuProcessRegistry.cpp
         common/SuProcessRunner.cpp
@@ -195,6 +196,7 @@ target_sources(${TARGET}
             common/SuOutlineFilterItem.h
             common/SuOutlineModel.h
             common/SuOutlineProxyModel.h
+            common/SuPathGlob.h
             common/SuProblemManager.h
             common/SuProblemVisuals.h
             common/SuPreferencesPage.h

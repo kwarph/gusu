@@ -13,6 +13,7 @@
 #include "SuEditorPreferencesPage.h"
 #include "SuProjectEncodingPreferencesPage.h"
 #include "SuEditorSettings.h"
+#include "SuTextEncoding.h"
 #include "SuEditorThemeManager.h"
 #include "SuFileHeader.h"
 #include "SuProblemVisuals.h"
@@ -37,6 +38,7 @@
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
+#include <QTableWidget>
 #include <QStandardPaths>
 #include <QTextCursor>
 #include <QProcess>
@@ -447,6 +449,53 @@ int main(int argc, char** argv)
             projectEncodingPage.restoreDefaults();
             check(!stored.value(QStringLiteral("gusu/editor/encoding/project")).isValid(),
                   QStringLiteral("Restore Defaults removes the project encoding override"));
+        }
+
+        QSettings rulesSeed { storePath, QSettings::IniFormat };
+        rulesSeed.setValue(
+            QStringLiteral("gusu/editor/encoding/rules"),
+            QStringLiteral(
+                R"([{"pattern":"legacy/**/*.c","encoding":"GB18030"},{"pattern":"*.bat","encoding":"GBK"}])"));
+        projectEncodingPage.loadSettings();
+        auto* ruleTable = projectEncodingPage.findChild<QTableWidget*>(QStringLiteral("encodingRulesTable"));
+        auto* addRule = projectEncodingPage.findChild<QPushButton*>(QStringLiteral("encodingRuleAdd"));
+        auto* removeRule = projectEncodingPage.findChild<QPushButton*>(QStringLiteral("encodingRuleRemove"));
+        auto* ruleUp = projectEncodingPage.findChild<QPushButton*>(QStringLiteral("encodingRuleUp"));
+        auto* ruleDown = projectEncodingPage.findChild<QPushButton*>(QStringLiteral("encodingRuleDown"));
+        check(ruleTable && addRule && removeRule && ruleUp && ruleDown,
+              QStringLiteral("the project File Encodings page offers path rule controls"));
+        if (ruleTable && addRule && removeRule && ruleUp)
+        {
+            auto* firstEncoding = qobject_cast<QComboBox*>(ruleTable->cellWidget(0, 1));
+            check(ruleTable->rowCount() == 2 && ruleTable->item(0, 0)->text() == QStringLiteral("legacy/**/*.c") &&
+                      firstEncoding && firstEncoding->currentData().toString() == QStringLiteral("GB18030"),
+                  QStringLiteral("the rule table loads patterns and encodings"));
+            addRule->click();
+            check(ruleTable->rowCount() == 3 && ruleTable->item(2, 0)->text().isEmpty(),
+                  QStringLiteral("Add Rule appends an empty row"));
+            ruleTable->setCurrentCell(2, 0);
+            ruleTable->item(2, 0)->setText(QStringLiteral("docs/*.txt"));
+            QSettings storedRules { storePath, QSettings::IniFormat };
+            QList<SuTextEncoding::Rule> rules =
+                SuTextEncoding::parseRules(storedRules.value(QStringLiteral("gusu/editor/encoding/rules")).toString());
+            check(rules.size() == 3 && rules.last().pattern == QStringLiteral("docs/*.txt"),
+                  QStringLiteral("editing a rule row writes the JSON rule list"));
+            ruleTable->setCurrentCell(2, 0);
+            ruleUp->click();
+            check(ruleTable->item(1, 0)->text() == QStringLiteral("docs/*.txt") &&
+                      ruleTable->item(2, 0)->text() == QStringLiteral("*.bat"),
+                  QStringLiteral("Move Up reorders the rule table"));
+            ruleTable->item(1, 0)->setText(QStringLiteral("/"));
+            rules =
+                SuTextEncoding::parseRules(storedRules.value(QStringLiteral("gusu/editor/encoding/rules")).toString());
+            check(rules.size() == 2, QStringLiteral("an invalid rule pattern is not persisted"));
+            ruleTable->setCurrentCell(0, 0);
+            removeRule->click();
+            check(ruleTable->rowCount() == 2, QStringLiteral("Remove drops the selected rule row"));
+            projectEncodingPage.restoreDefaults();
+            check(!storedRules.value(QStringLiteral("gusu/editor/encoding/rules")).isValid() &&
+                      ruleTable->rowCount() == 0,
+                  QStringLiteral("Restore Defaults clears the path rules"));
         }
     }
 

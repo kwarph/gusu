@@ -46,6 +46,9 @@ struct SuFindInFilesQuery
     QStringList includeGlobs;
     QStringList excludeGlobs;
     QHash<QString, QString> bufferOverrides;
+    /// Absolute path -> fallback encoding for disk files. Empty keeps strict UTF-8. The resolver
+    /// must be safe to call from the scan threads; the controller captures a project-rule snapshot.
+    std::function<QString(const QString&)> encodingForPath;
     qint64 maxFileBytes { 8LL * 1024 * 1024 };
     int maxMatches { 20000 };
     int batchSize { 200 };
@@ -68,10 +71,11 @@ struct SuFindInFilesFinish
  * @brief The synchronous, language-neutral file scan behind Find in Files.
  *
  * @details Traverses the roots in deterministic order, applies fixed and configured ignores,
- * reads UTF-8 files (BOM allowed, invalid UTF-8 skipped), detects binary files from a NUL byte
- * in the first 8 KiB, and reports matches in batches. Cancellation is cooperative: the caller
- * passes a predicate the scanner checks per file, per line and per batch. The scanner never
- * groups or deduplicates; SuSearchResultsModel does that.
+ * decodes files with the query's path-encoding resolver (UTF-8 when none is supplied; BOM
+ * allowed, undecodable files skipped), detects binary files from a NUL byte in the first
+ * 8 KiB unless the effective encoding is UTF-16/UTF-32, and reports matches in batches.
+ * Cancellation is cooperative: the caller passes a predicate the scanner checks per file, per
+ * line and per batch. The scanner never groups or deduplicates; the results model does that.
  */
 class SuFindInFilesScanner
 {

@@ -3,10 +3,12 @@
 
 // Text encoding names, BOM/UTF detection, codec round trips and the project/workspace defaults.
 
+#include "SuDocument.h"
 #include "SuEditorSettings.h"
 #include "SuGlobalPreferencesPage.h"
 #include "SuProject.h"
 #include "SuProjectManager.h"
+#include "SuSearchResultApplier.h"
 #include "SuTextEncoding.h"
 #include "SuWorkspacePaths.h"
 #include "TestProjectCreator.h"
@@ -17,6 +19,7 @@
 #include <QFile>
 #include <QSettings>
 #include <QTemporaryDir>
+#include <QTextDocument>
 #include <QTextStream>
 
 #include <QcwPluginManager.h>
@@ -35,6 +38,18 @@ void check(bool condition, const QString& message)
         ++failures;
     }
 }
+
+bool writeBytes(const QString& path, const QByteArray& bytes)
+{
+    QFile file { path };
+    return file.open(QIODevice::WriteOnly | QIODevice::Truncate) && file.write(bytes) == bytes.size();
+}
+
+QByteArray readBytes(const QString& path)
+{
+    QFile file { path };
+    return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray {};
+}
 } // namespace
 
 int main(int argc, char** argv)
@@ -52,6 +67,50 @@ int main(int argc, char** argv)
           QStringLiteral("encoding names are matched case-insensitively"));
     check(!SuTextEncoding::displayName(QStringLiteral("System")).isEmpty(),
           QStringLiteral("the System encoding has a display name"));
+    check(SuTextEncoding::bomEncoding(QByteArray::fromHex("efbbbf61")) == QStringLiteral("UTF-8"),
+          QStringLiteral("a BOM names the encoding it declares"));
+    check(SuTextEncoding::isWideEncoding(QStringLiteral("UTF-16LE")) &&
+              SuTextEncoding::isWideEncoding(QStringLiteral("UTF-32BE")) &&
+              !SuTextEncoding::isWideEncoding(QStringLiteral("UTF-8")),
+          QStringLiteral("only UTF-16/UTF-32 are wide encodings"));
+
+    // Project path rules: JSON round trips, invalid entries, first-match order and glob shape.
+    check(SuTextEncoding::parseRules(QStringLiteral("[]")).isEmpty() &&
+              SuTextEncoding::parseRules(QStringLiteral("not json")).isEmpty(),
+          QStringLiteral("an empty or malformed rule list yields no rules"));
+    const QList<SuTextEncoding::Rule> parsedRules = SuTextEncoding::parseRules(QStringLiteral(
+        R"([{"pattern":"dir\\*.c","encoding":"gbk"},{"pattern":"/","encoding":"UTF-8"},{"pattern":"x","encoding":"bogus"},{"pattern":"*.txt"}])"));
+    check(parsedRules.size() == 1 && parsedRules.first().pattern == QStringLiteral("dir/*.c") &&
+              parsedRules.first().encoding == QStringLiteral("GBK"),
+          QStringLiteral("invalid patterns and encodings are skipped and separators are normalized"));
+    const QList<SuTextEncoding::Rule> firstMatchRules = SuTextEncoding::parseRules(QStringLiteral(
+        R"([{"pattern":"*.c","encoding":"UTF-8"},{"pattern":"legacy/**/*.c","encoding":"GBK"},{"pattern":"/root/*.h","encoding":"UTF-16LE"}])"));
+    check(SuTextEncoding::encodingForRules(firstMatchRules, QStringLiteral("legacy/old.c")) == QStringLiteral("UTF-8"),
+          QStringLiteral("a basename rule matches nested files and the first matching rule wins"));
+    check(SuTextEncoding::encodingForRules(firstMatchRules, QStringLiteral("root/x.h")) == QStringLiteral("UTF-16LE") &&
+              SuTextEncoding::encodingForRules(firstMatchRules, QStringLiteral("a/root/x.h")).isEmpty(),
+          QStringLiteral("a leading slash anchors a rule to the project root"));
+    const QList<SuTextEncoding::Rule> specificFirst = SuTextEncoding::parseRules(
+        QStringLiteral(R"([{"pattern":"legacy/**/*.c","encoding":"GBK"},{"pattern":"*.c","encoding":"UTF-8"}])"));
+    check(SuTextEncoding::encodingForRules(specificFirst, QStringLiteral("legacy/old.c")) == QStringLiteral("GBK") &&
+              SuTextEncoding::encodingForRules(specificFirst, QStringLiteral("legacy/a/b/old.c")) ==
+                  QStringLiteral("GBK") &&
+              SuTextEncoding::encodingForRules(specificFirst, QStringLiteral("src/old.c")) == QStringLiteral("UTF-8"),
+          QStringLiteral("** matches zero or more directories and a specific first rule wins"));
+    QList<SuTextEncoding::Rule> serializedInput;
+    SuTextEncoding::Rule slashRule;
+    slashRule.pattern = QStringLiteral("legacy\\*.txt");
+    slashRule.encoding = QStringLiteral("gbk");
+    serializedInput.append(slashRule);
+    SuTextEncoding::Rule invalidRule;
+    invalidRule.pattern = QStringLiteral("/");
+    invalidRule.encoding = QStringLiteral("UTF-8");
+    serializedInput.append(invalidRule);
+    const QList<SuTextEncoding::Rule> serializedRoundTrip =
+        SuTextEncoding::parseRules(SuTextEncoding::serializeRules(serializedInput));
+    check(serializedRoundTrip.size() == 1 && serializedRoundTrip.first().pattern == QStringLiteral("legacy/*.txt") &&
+              serializedRoundTrip.first().encoding == QStringLiteral("GBK"),
+          QStringLiteral("rule serialization normalizes paths and skips invalid entries"));
 
     const auto checkBom = [](const QByteArray& bytes, const QString& expectedEncoding, const QString& expectedText,
                              const QString& message)
@@ -207,6 +266,69 @@ int main(int argc, char** argv)
         check(SuTextEncoding::defaultForPath(temporary.path() + QStringLiteral("/outside.cpp")) ==
                   QStringLiteral("UTF-16LE"),
               QStringLiteral("files outside the project keep the workspace default"));
+
+        const QString legacyPath = project->location() + QStringLiteral("/legacy/old.txt");
+        check(QDir {}.mkpath(project->location() + QStringLiteral("/legacy")),
+              QStringLiteral("the legacy directory is created"));
+        check(project->setSettingValue(
+                  QString(SuEditorSettings::EncodingRulesKey),
+                  QStringLiteral(
+                      R"([{"pattern":"legacy/**","encoding":"GB18030"},{"pattern":"*.bat","encoding":"gbk"}])")),
+              QStringLiteral("the project path rules are stored"));
+        check(SuTextEncoding::defaultForPath(legacyPath) == QStringLiteral("GB18030"),
+              QStringLiteral("a project path rule overrides the project encoding"));
+        check(SuTextEncoding::defaultForPath(project->location() + QStringLiteral("/scripts/build.bat")) ==
+                  QStringLiteral("GBK"),
+              QStringLiteral("a basename rule applies in every project directory"));
+        check(SuTextEncoding::defaultForPath(source) == QStringLiteral("GBK"),
+              QStringLiteral("a file without a matching rule keeps the project encoding"));
+        const SuTextEncoding::Decoded ruledBom = SuTextEncoding::decode(
+            QByteArray::fromHex("efbbbf") + QString::fromUtf8("旧").toUtf8(), QStringLiteral("GB18030"));
+        check(ruledBom.ok && ruledBom.encoding == QStringLiteral("UTF-8") && ruledBom.text == QString::fromUtf8("旧"),
+              QStringLiteral("a BOM still selects the encoding for a ruled path"));
+
+        bool documentEncoded = false;
+        QString documentError;
+        const QByteArray legacyBytes = SuTextEncoding::encode(QString::fromUtf8("旧文件\n"), QStringLiteral("GB18030"),
+                                                              false, &documentEncoded, &documentError);
+        check(documentEncoded && writeBytes(legacyPath, legacyBytes),
+              QStringLiteral("the ruled GB18030 fixture is written: %1").arg(documentError));
+        SuDocument ruledDocument;
+        check(ruledDocument.load(legacyPath) && ruledDocument.encoding() == QStringLiteral("GB18030") &&
+                  !ruledDocument.isReadOnly() &&
+                  ruledDocument.document()->toPlainText() == QString::fromUtf8("旧文件\n"),
+              QStringLiteral("the editor opens a ruled file with the path encoding"));
+        ruledDocument.document()->setPlainText(QString::fromUtf8("新内容\n"));
+        QString saveError;
+        check(ruledDocument.save(&saveError) &&
+                  readBytes(legacyPath) ==
+                      SuTextEncoding::encode(QString::fromUtf8("新内容\n"), QStringLiteral("GB18030"), false, nullptr),
+              QStringLiteral("saving the ruled document keeps its encoding: %1").arg(saveError));
+
+        const SuTextEncoding::Snapshot snapshot = SuTextEncoding::snapshot();
+        check(SuTextEncoding::encodingForPath(snapshot, legacyPath) == QStringLiteral("GB18030"),
+              QStringLiteral("a rule snapshot resolves the project path"));
+        check(project->setSettingValue(QString(SuEditorSettings::EncodingRulesKey),
+                                       QStringLiteral(R"([{"pattern":"legacy/**","encoding":"GBK"}])")),
+              QStringLiteral("the project path rules are changed"));
+        check(SuTextEncoding::encodingForPath(snapshot, legacyPath) == QStringLiteral("GB18030"),
+              QStringLiteral("an existing snapshot stays stable after a rule change"));
+        check(SuTextEncoding::defaultForPath(legacyPath) == QStringLiteral("GBK"),
+              QStringLiteral("a new snapshot sees the changed rule"));
+
+        check(project->setSettingValue(QString(SuEditorSettings::EncodingRulesKey),
+                                       QStringLiteral(R"([{"pattern":"legacy/**","encoding":"GB18030"}])")),
+              QStringLiteral("the GB18030 rule is stored for the replace round trip"));
+        SuSearchMatch replacement;
+        replacement.path = legacyPath;
+        replacement.range = { { 0, 0 }, { 0, 3 } };
+        replacement.lineText = QString::fromUtf8("新内容");
+        const SuSearchApplyResult replaced =
+            SuSearchResultApplier::apply({ replacement }, QString::fromUtf8("替换"), false);
+        check(replaced.editsApplied == 1 && replaced.filesChanged == 1 &&
+                  readBytes(legacyPath) ==
+                      SuTextEncoding::encode(QString::fromUtf8("替换\n"), QStringLiteral("GB18030"), false),
+              QStringLiteral("Replace in Files keeps the path encoding on the closed file"));
     }
     SuEditorSettings::save(defaults);
 

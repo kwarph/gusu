@@ -45,9 +45,11 @@ In the Markdown and HTML previews, `Ctrl+F` searches the rendered preview when i
 `Ctrl+Shift+F` opens **Find in Files**. The dialog searches the current project or workspace with
 configurable scopes and glob filters, supports case, word and regular-expression options, and
 streams results into the **Search Results** panel. The search runs on a worker thread; closing the
-dialog cancels it. Replace in Files applies changes through the same two-phase applier as rename:
-all target files are validated first and nothing is written if a file is stale, unreadable or
-read-only.
+dialog cancels it. Search files decode with the project path encoding rules, so legacy-encoded
+files are searched and replaced with their encoding preserved; a file that cannot be decoded or
+looks binary is skipped. Replace in Files applies changes through the same two-phase applier as
+rename: all target files are validated first and nothing is written if a file is stale,
+unreadable or read-only.
 
 Search results are a window-local session, not persisted across restarts. Find References and
 Find in Files share the same panel; one replaces the other. The panel supports grouped/local

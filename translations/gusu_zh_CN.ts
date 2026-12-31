@@ -1092,7 +1092,7 @@
 <context>
     <name>SuCmakeProjectSync</name>
     <message>
-        <location filename="../plugins/languages/cmake/SuCmakeProjectSync.cpp" line="+252"/>
+        <location filename="../plugins/languages/cmake/SuCmakeProjectSync.cpp" line="+253"/>
         <source>Add Existing Files to CMakeLists.txt...</source>
         <translation>将现有文件添加到 CMakeLists.txt...</translation>
     </message>
@@ -1167,29 +1167,34 @@
     </message>
     <message>
         <location line="+80"/>
-        <location line="+48"/>
+        <location line="+54"/>
         <source>The build file changed while the edit was planned; it was not modified.</source>
         <translation>规划编辑期间构建文件已发生变化；未做修改。</translation>
     </message>
     <message>
-        <location line="-43"/>
-        <location line="+48"/>
+        <location line="-49"/>
+        <location line="+54"/>
         <source>The edit would leave the build file invalid; it was not modified.</source>
         <translation>此编辑会使构建文件无效；未做修改。</translation>
     </message>
     <message>
-        <location line="-38"/>
+        <location line="-44"/>
         <source>The build file changed while it was being edited; the change was not applied.</source>
         <translation>编辑期间构建文件已发生变化；更改未应用。</translation>
     </message>
     <message>
         <location line="+12"/>
-        <location line="+40"/>
+        <location line="+46"/>
         <source>The build file could not be read.</source>
         <translation>无法读取构建文件。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-39"/>
+        <source>The build file could not be decoded with its encoding.</source>
+        <translation>构建文件无法按其编码解码。</translation>
+    </message>
+    <message>
+        <location line="+43"/>
         <source>The build file changed while it was being written; the change was not applied.</source>
         <translation>写入期间构建文件已发生变化；更改未应用。</translation>
     </message>
@@ -3387,7 +3392,7 @@
         <translation>输入过大，无法比较（限制：每侧 %1 MiB 且不超过 %2 行）。</translation>
     </message>
     <message>
-        <location filename="../plugins/diffview/SuDiffFiles.h" line="+26"/>
+        <location filename="../plugins/diffview/SuDiffFiles.h" line="+27"/>
         <source>The file does not exist: %1</source>
         <translation>文件不存在：%1</translation>
     </message>
@@ -3402,7 +3407,7 @@
         <translation>无法读取文件：%1</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+12"/>
         <source>Binary files cannot be compared: %1</source>
         <translation>无法比较二进制文件：%1</translation>
     </message>
@@ -4394,13 +4399,13 @@ This version is read-only.</source>
 <context>
     <name>SuFindInFilesController</name>
     <message>
-        <location filename="../plugins/searchservice/SuFindInFilesController.cpp" line="+76"/>
+        <location filename="../plugins/searchservice/SuFindInFilesController.cpp" line="+77"/>
         <source>A search is already running.</source>
         <translation>已有搜索正在运行。</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+31"/>
+        <location line="+39"/>
         <source>The search results view is not available.</source>
         <translation>搜索结果视图不可用。</translation>
     </message>
@@ -4650,15 +4655,6 @@ This version is read-only.</source>
         <location line="+3"/>
         <source>%1 file(s) skipped.</source>
         <translation>已跳过 %1 个文件。</translation>
-    </message>
-</context>
-<context>
-    <name>SuFindInFilesEngine</name>
-    <message>
-        <location filename="../plugins/searchservice/SuFindInFilesEngine.cpp" line="+63"/>
-        <location line="+60"/>
-        <source>Invalid file pattern: %1</source>
-        <translation>无效的文件模式：%1</translation>
     </message>
 </context>
 <context>
@@ -5112,7 +5108,7 @@ This version is read-only.</source>
 <context>
     <name>SuLspEditorSupport</name>
     <message>
-        <location filename="../core/lsp/SuLspEditorSupport.cpp" line="+1866"/>
+        <location filename="../core/lsp/SuLspEditorSupport.cpp" line="+1868"/>
         <location line="+29"/>
         <location line="+14"/>
         <source>Format</source>
@@ -5194,7 +5190,7 @@ This version is read-only.</source>
 <context>
     <name>SuLspSessionService</name>
     <message>
-        <location filename="../core/lsp/SuLspSessionService.cpp" line="+287"/>
+        <location filename="../core/lsp/SuLspSessionService.cpp" line="+293"/>
         <source>The language server is restarting.</source>
         <translation>语言服务器正在重启。</translation>
     </message>
@@ -5404,7 +5400,7 @@ This version is read-only.</source>
 <context>
     <name>SuMesonProjectSync</name>
     <message>
-        <location filename="../plugins/languages/meson/SuMesonProjectSync.cpp" line="+72"/>
+        <location filename="../plugins/languages/meson/SuMesonProjectSync.cpp" line="+73"/>
         <source>Add Existing Files to meson.build...</source>
         <translation>将现有文件添加到 meson.build...</translation>
     </message>
@@ -5508,6 +5504,16 @@ This version is read-only.</source>
         <location filename="../plugins/outline/SuOutlineViewCreator.cpp" line="+21"/>
         <source>Outline</source>
         <translation>大纲</translation>
+    </message>
+</context>
+<context>
+    <name>SuPathGlob</name>
+    <message>
+        <location filename="../core/common/SuPathGlob.cpp" line="+24"/>
+        <location line="+22"/>
+        <location line="+60"/>
+        <source>Invalid file pattern: %1</source>
+        <translation>无效的文件模式：%1</translation>
     </message>
 </context>
 <context>
@@ -6084,24 +6090,72 @@ This version is read-only.</source>
 <context>
     <name>SuProjectEncodingPreferencesPage</name>
     <message>
-        <location filename="../plugins/editorservice/SuProjectEncodingPreferencesPage.cpp" line="+23"/>
-        <location line="+46"/>
+        <location filename="../plugins/editorservice/SuProjectEncodingPreferencesPage.cpp" line="+33"/>
+        <location line="+110"/>
         <source>Project encoding:</source>
         <translation>项目编码：</translation>
     </message>
     <message>
-        <location line="-41"/>
-        <location line="+42"/>
-        <source>The project encoding is the fallback for files without a BOM that are not valid UTF-8. A document can be reopened with another encoding from its editor.</source>
-        <translation>对于没有 BOM 且不是有效 UTF-8 的文件，项目编码作为回退编码。可在编辑器中用其他编码重新打开文档。</translation>
+        <location line="-105"/>
+        <location line="+106"/>
+        <source>Path encoding overrides:</source>
+        <translation>路径编码覆盖：</translation>
     </message>
     <message>
-        <location line="-13"/>
+        <location line="-105"/>
+        <location line="+106"/>
+        <source>Rules are checked from top to bottom; the first match wins. Patterns are relative to the project root: * matches within one folder, ** crosses folders, and a pattern without / matches the file name. Matching is case-sensitive.</source>
+        <translation>规则从上到下检查，首个匹配生效。模式相对于项目根目录：* 匹配单个文件夹内的内容，** 可跨文件夹，不含 / 的模式匹配文件名。匹配区分大小写。</translation>
+    </message>
+    <message>
+        <location line="-96"/>
+        <location line="+100"/>
+        <source>Path</source>
+        <translation>路径</translation>
+    </message>
+    <message>
+        <location line="-100"/>
+        <location line="+100"/>
+        <source>Encoding</source>
+        <translation>编码</translation>
+    </message>
+    <message>
+        <location line="-92"/>
+        <location line="+93"/>
+        <source>Add Rule</source>
+        <translation>添加规则</translation>
+    </message>
+    <message>
+        <location line="-91"/>
+        <location line="+92"/>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+    <message>
+        <location line="-90"/>
+        <location line="+91"/>
+        <source>Move Up</source>
+        <translation>上移</translation>
+    </message>
+    <message>
+        <location line="-89"/>
+        <location line="+90"/>
+        <source>Move Down</source>
+        <translation>下移</translation>
+    </message>
+    <message>
+        <location line="-80"/>
+        <location line="+81"/>
+        <source>The project encoding is the fallback for files without a BOM. A matching path rule overrides it; a document can still be reopened with another encoding from its editor.</source>
+        <translation>项目编码是没有 BOM 的文件的回退编码。匹配的路径规则会覆盖它；仍可在编辑器中用其他编码重新打开文档。</translation>
+    </message>
+    <message>
+        <location line="-27"/>
         <source>File Encodings</source>
         <translation>文件编码</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>encoding</source>
         <translation>编码</translation>
     </message>
@@ -6111,7 +6165,7 @@ This version is read-only.</source>
         <translation>文本编码</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>UTF-8</source>
         <translation>UTF-8</translation>
     </message>
@@ -6121,9 +6175,29 @@ This version is read-only.</source>
         <translation>文件编码</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+1"/>
+        <source>path rules</source>
+        <translation>路径规则</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>glob</source>
+        <translation>glob 模式</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>wildcard</source>
+        <translation>通配符</translation>
+    </message>
+    <message>
+        <location line="+87"/>
         <source>Inherit workspace default (%1)</source>
         <translation>继承工作区默认值（%1）</translation>
+    </message>
+    <message>
+        <location line="+109"/>
+        <source>Enter a path pattern.</source>
+        <translation>请输入路径模式。</translation>
     </message>
 </context>
 <context>
@@ -9160,12 +9234,12 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuTextEncoding</name>
     <message>
-        <location filename="../core/editor/SuTextEncoding.cpp" line="+226"/>
+        <location filename="../core/editor/SuTextEncoding.cpp" line="+232"/>
         <source>System Default (%1)</source>
         <translation>系统默认（%1）</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+93"/>
         <source>Unknown text encoding: %1</source>
         <translation>未知的文本编码：%1</translation>
     </message>
@@ -11406,7 +11480,7 @@ This cannot be undone.</source>
 <context>
     <name>SuVcsServiceImpl</name>
     <message>
-        <location filename="../plugins/vcs/vcsservice/SuVcsServiceImpl.cpp" line="+5224"/>
+        <location filename="../plugins/vcs/vcsservice/SuVcsServiceImpl.cpp" line="+5229"/>
         <source>The path is not inside a known repository.</source>
         <translation>该路径不在已知仓库内。</translation>
     </message>

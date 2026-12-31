@@ -1062,8 +1062,10 @@ Commit, hunk staging, conflict diffs and history have their own sections.
   when `revision` is `Commit`;
 - `SuVcsFileContent { id, root, path, revision, revisionId, exists, binary, tooLarge, error,
   text }` — one side. A missing revision side is a normal state (`exists=false`, empty error):
-  a new file has no HEAD side, a deleted file has no working-tree side. `text` is decoded UTF-8
-  with CRLF normalized to LF;
+  a new file has no HEAD side, a deleted file has no working-tree side. `text` is decoded with
+  the project path encoding rule (BOM first, then the project encoding/workspace fallback) and
+  CRLF normalized to LF; a NUL byte marks the side binary unless its BOM or fallback declares
+  UTF-16/UTF-32;
 - `SuVcsOperationKind { Stage, Unstage, Revert }` and `SuVcsOperationResult { id, kind, root,
   paths, success, canceled, error }`.
 

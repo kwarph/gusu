@@ -87,7 +87,10 @@ encodings (GBK/GB18030, Big5, Shift-JIS, EUC-JP, EUC-KR and others). The status 
 current encoding and line ending. **Encoding > Save with Encoding** writes the buffer in another
 encoding immediately, and **Encoding > Convert to Encoding** changes the encoding for the next
 save. New-file defaults (encoding, UTF-8 BOM and line ending) are under **Preferences > Editor**;
-a project can override the encoding under its **File Encodings** project settings page.
+a project can override the encoding and add ordered **Path encoding overrides** under its
+**File Encodings** project settings page. A path rule is checked before the project encoding;
+rules use project-relative globs, the first match wins, and a BOM or an explicit **Reopen with
+Encoding** still takes precedence.
 
 ### Language services
 

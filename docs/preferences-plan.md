@@ -102,6 +102,8 @@ Key Bindings                   keys                           QcwKeysPreferences
     `build/activeConfiguration`，在子系统页下一层，见
     [`build-steps-design.md`](build-steps-design.md)）
   - `cpp/build/debugger` / `rust/build/debugger`（项目选择使用哪个机器级 debugger）
+  - `editor/encoding`（File Encodings：项目编码覆盖与有序路径编码规则；键
+    `gusu/editor/encoding/project`、`gusu/editor/encoding/rules`）
 - Tool Chains 与 Debugger **列表**是机器级，不做项目页；项目通过 build-system 页的
   `defaultToolchain` 选择编译器，通过项目 Debugger 页的 `debug/debugger` 选择调试器。
   项目页只写 `GusuProject.ini` 的稀疏覆盖；空值继承 workspace 默认。

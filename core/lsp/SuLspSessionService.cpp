@@ -9,6 +9,7 @@
 #include "SuProject.h"
 #include "SuProjectManager.h"
 #include "SuServices.h"
+#include "SuTextEncoding.h"
 #include "SuVersion.h"
 
 #include <QCoreApplication>
@@ -116,8 +117,13 @@ bool readCompanionText(const QString& path, QString* text)
         return false;
     }
 
-    const QByteArray bytes = file.readAll();
-    *text = QString::fromUtf8(bytes);
+    const SuTextEncoding::Decoded decoded =
+        SuTextEncoding::decode(file.readAll(), SuTextEncoding::defaultForPath(path), false);
+    if (!decoded.ok)
+    {
+        return false;
+    }
+    *text = decoded.text;
     return true;
 }
 } // namespace

@@ -7,6 +7,7 @@
 #include "SuEditorService.h"
 #include "SuProjectManager.h"
 #include "SuServices.h"
+#include "SuTextEncoding.h"
 
 #include <QDir>
 #include <QThread>
@@ -85,6 +86,14 @@ void SuFindInFilesController::start(const SuFindInFilesQuery& query,
     }
 
     SuFindInFilesQuery effective = query;
+
+    // The worker threads must not read the project manager or QSettings. Capture the project
+    // encoding rules once and hand the scanner a pure resolver over that snapshot.
+    const SuTextEncoding::Snapshot encodingSnapshot = SuTextEncoding::snapshot();
+    effective.encodingForPath = [encodingSnapshot](const QString& path)
+    {
+        return SuTextEncoding::encodingForPath(encodingSnapshot, path);
+    };
 
     // Modified editors are searched from their in-memory text, not from the stale file on
     // disk. The snapshot is taken here, on the GUI thread, before the worker starts. It covers

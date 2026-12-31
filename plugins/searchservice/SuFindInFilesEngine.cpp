@@ -3,6 +3,8 @@
 
 #include "SuFindInFilesEngine.h"
 
+#include "SuPathGlob.h"
+#include "SuTextEncoding.h"
 #include "SuTextSearch.h"
 
 #include <QCoreApplication>
@@ -13,7 +15,6 @@
 #include <QFileInfo>
 #include <QRegularExpression>
 #include <QSet>
-#include <QStringDecoder>
 #include <QThread>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -27,109 +28,7 @@ namespace
 constexpr qint64 BinaryProbeBytes = 8 * 1024;
 constexpr int CancelCheckLines = 64;
 
-struct CompiledGlob
-{
-    QRegularExpression expression;
-    bool directoryOnly { false };
-    bool basenameOnly { false };
-    QString source;
-};
-
-bool compileGlob(const QString& raw, CompiledGlob* out, QString* error)
-{
-    QString pattern = raw.trimmed();
-    if (pattern.isEmpty())
-    {
-        return false;
-    }
-
-    CompiledGlob compiled;
-    compiled.source = pattern;
-    compiled.directoryOnly = pattern.endsWith(QLatin1Char { '/' });
-    if (compiled.directoryOnly)
-    {
-        pattern.chop(1);
-    }
-
-    const bool anchored = pattern.startsWith(QLatin1Char { '/' });
-    if (anchored)
-    {
-        pattern.remove(0, 1);
-    }
-    if (pattern.isEmpty())
-    {
-        if (error)
-        {
-            *error = QCoreApplication::translate("SuFindInFilesEngine", "Invalid file pattern: %1").arg(raw);
-        }
-        return false;
-    }
-
-    compiled.basenameOnly = !anchored && !pattern.contains(QLatin1Char { '/' });
-
-    QString expression;
-    QString literal;
-    const auto flushLiteral = [&]()
-    {
-        if (!literal.isEmpty())
-        {
-            expression += QRegularExpression::escape(literal);
-            literal.clear();
-        }
-    };
-
-    for (int index = 0; index < pattern.size(); ++index)
-    {
-        const QChar character = pattern.at(index);
-        if (character == QLatin1Char { '*' })
-        {
-            flushLiteral();
-            if (index + 1 < pattern.size() && pattern.at(index + 1) == QLatin1Char { '*' })
-            {
-                ++index;
-                if (index + 1 < pattern.size() && pattern.at(index + 1) == QLatin1Char { '/' })
-                {
-                    // `**/` also matches zero directories, so `**/foo.cpp` finds root foo.cpp.
-                    ++index;
-                    expression += QStringLiteral("(?:.*/)?");
-                }
-                else
-                {
-                    expression += QStringLiteral(".*");
-                }
-            }
-            else
-            {
-                expression += QStringLiteral("[^/]*");
-            }
-        }
-        else if (character == QLatin1Char { '?' })
-        {
-            flushLiteral();
-            expression += QStringLiteral("[^/]");
-        }
-        else
-        {
-            literal.append(character);
-        }
-    }
-    flushLiteral();
-
-    compiled.expression.setPattern(QStringLiteral("\\A") + expression + QStringLiteral("\\z"));
-    if (!compiled.expression.isValid())
-    {
-        if (error)
-        {
-            *error = QCoreApplication::translate("SuFindInFilesEngine", "Invalid file pattern: %1").arg(raw);
-        }
-        return false;
-    }
-
-    *out = compiled;
-    return true;
-}
-
-bool compileGlobs(const QStringList& patterns, QList<CompiledGlob>* out, QString* error)
+bool compileGlobs(const QStringList& patterns, QList<SuPathGlob>* out, QString* error)
 {
     out->clear();
     for (const QString& pattern : patterns)
@@ -138,8 +37,8 @@ bool compileGlobs(const QStringList& patterns, QList<CompiledGlob>* out, QString
         {
             continue;
         }
-        CompiledGlob compiled;
-        if (!compileGlob(pattern, &compiled, error))
+        SuPathGlob compiled;
+        if (!SuPathGlob::compile(pattern, &compiled, error))
         {
             return false;
         }
@@ -148,29 +47,11 @@ bool compileGlobs(const QStringList& patterns, QList<CompiledGlob>* out, QString
     return true;
 }
 
-bool globMatches(const CompiledGlob& glob, const QString& relativePath, bool isDirectory)
+bool matchesAny(const QList<SuPathGlob>& globs, const QString& relativePath, bool isDirectory)
 {
-    if (glob.directoryOnly && !isDirectory)
+    for (const SuPathGlob& glob : globs)
     {
-        return false;
-    }
-
-    const QString subject = glob.basenameOnly ? QFileInfo { relativePath }.fileName() : relativePath;
-    if (glob.expression.match(subject).hasMatch())
-    {
-        return true;
-    }
-
-    // A directory pattern such as `build/**` has to prune the `build` directory itself, so
-    // test the trailing slash form too.
-    return isDirectory && !glob.basenameOnly && glob.expression.match(relativePath + QLatin1Char { '/' }).hasMatch();
-}
-
-bool matchesAny(const QList<CompiledGlob>& globs, const QString& relativePath, bool isDirectory)
-{
-    for (const CompiledGlob& glob : globs)
-    {
-        if (globMatches(glob, relativePath, isDirectory))
+        if (glob.matches(relativePath, isDirectory))
         {
             return true;
         }
@@ -284,8 +165,8 @@ SuFindInFilesFinish SuFindInFilesScanner::scan(const SuFindInFilesQuery& query,
         }
     }
 
-    QList<CompiledGlob> includeGlobs;
-    QList<CompiledGlob> excludeGlobs;
+    QList<SuPathGlob> includeGlobs;
+    QList<SuPathGlob> excludeGlobs;
     QString globError;
     if (!compileGlobs(query.includeGlobs, &includeGlobs, &globError) ||
         !compileGlobs(query.excludeGlobs, &excludeGlobs, &globError))
@@ -577,13 +458,24 @@ SuFindInFilesFinish SuFindInFilesScanner::scan(const SuFindInFilesQuery& query,
             markSkipped();
             return true;
         }
-        if (bytes.left(static_cast<int>(qMin<qint64>(BinaryProbeBytes, bytes.size()))).contains('\0'))
+
+        const bool hasNul = bytes.left(static_cast<int>(qMin<qint64>(BinaryProbeBytes, bytes.size()))).contains('\0');
+        QString fallback =
+            SuTextEncoding::canonicalName(query.encodingForPath ? query.encodingForPath(path) : QString {});
+        if (fallback.isEmpty())
+        {
+            fallback = QStringLiteral("UTF-8");
+        }
+        const QString bom = SuTextEncoding::bomEncoding(bytes);
+        const QString effective = bom.isEmpty() ? fallback : bom;
+        const bool wide = SuTextEncoding::isWideEncoding(effective);
+        if (hasNul && !wide)
         {
             markSkipped();
             return true;
         }
-
-        if (literalPrefilter)
+        const bool utf8Source = effective == QLatin1String("UTF-8");
+        if (!hasNul && literalPrefilter && utf8Source)
         {
             bool present = query.caseSensitive ? bytes.indexOf(literalBytes) >= 0 :
                                                  containsAsciiCaseInsensitive(bytes, literalBytes);
@@ -603,16 +495,15 @@ SuFindInFilesFinish SuFindInFilesScanner::scan(const SuFindInFilesQuery& query,
             }
         }
 
-        QStringDecoder decoder { QStringDecoder::Utf8 };
-        QString text = decoder.decode(bytes);
-        if (decoder.hasError())
+        const SuTextEncoding::Decoded decoded = SuTextEncoding::decode(bytes, fallback, false);
+        if (!decoded.ok)
         {
             markSkipped();
             return true;
         }
 
         ++finish.filesScanned;
-        return scanFile(path, text, false);
+        return scanFile(path, decoded.text, false);
     };
 
     QSet<QString> visitedFiles;

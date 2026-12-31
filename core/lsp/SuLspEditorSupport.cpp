@@ -14,6 +14,7 @@
 #include "SuProjectManager.h"
 #include "SuReferenceFilter.h"
 #include "SuSearchResultsService.h"
+#include "SuTextEncoding.h"
 #include "SuTextSearch.h"
 #include "SuServices.h"
 #include "SuTextViewer.h"
@@ -38,7 +39,6 @@
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
-#include <QTextStream>
 #include <QTimer>
 #include <QToolTip>
 #include <QWidget>
@@ -106,17 +106,19 @@ QStringList readSourceLines(const QString& path, int maxLine)
             return {};
         }
 
-        QTextStream stream { &file };
-        qint64 read = 0;
-        while (!stream.atEnd() && lines.size() <= maxLine && read <= SearchPreviewReadBudgetBytes)
+        const SuTextEncoding::Decoded decoded = SuTextEncoding::decode(file.read(SearchPreviewReadBudgetBytes + 4),
+                                                                       SuTextEncoding::defaultForPath(path), false);
+        lines = decoded.text.split(QLatin1Char { '\n' }, Qt::KeepEmptyParts);
+        for (QString& line : lines)
         {
-            QString line = stream.readLine();
-            read += line.size() + 1;
             if (line.endsWith(QLatin1Char { '\r' }))
             {
                 line.chop(1);
             }
-            lines.append(line);
+        }
+        if (lines.size() > maxLine + 1)
+        {
+            lines = lines.mid(0, maxLine + 1);
         }
     }
 

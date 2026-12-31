@@ -9,7 +9,8 @@ the IDE continues to work without it.
 Open a repository in the Project view to see status decoration on files and folders. The
 **Changes** view lists modified, added, deleted and untracked files (as reported by Git), with
 staged and unstaged state. Selecting a change opens a side-by-side or unified diff in the shared
-diff view; the diff highlights additions, deletions and changed lines.
+diff view; the diff highlights additions, deletions and changed lines. Diff and history sides
+decode files with the project path encoding rules, so legacy-encoded files compare as text.
 
 Use the Changes view's actions to stage, unstage, revert a hunk/file or stage all. The diff
 viewer is shared with History, so the same navigation and highlighting apply.

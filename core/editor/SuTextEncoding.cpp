@@ -8,6 +8,12 @@
 #include "SuProjectManager.h"
 
 #include <QCoreApplication>
+#include <QDir>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonParseError>
+#include <QJsonValue>
 #include <QStringDecoder>
 #include <QTextCodec>
 #include <QcwSettings.h>
@@ -229,6 +235,12 @@ QString SuTextEncoding::displayName(const QString& name)
     return encoding.isEmpty() ? name : encoding;
 }
 
+QString SuTextEncoding::bomEncoding(const QByteArray& bytes)
+{
+    QString encoding;
+    return bomLengthFor(bytes, &encoding) > 0 ? encoding : QString {};
+}
+
 SuTextEncoding::Decoded
 SuTextEncoding::decode(const QByteArray& bytes, const QString& fallbackEncoding, bool forceEncoding)
 {
@@ -352,25 +364,151 @@ QByteArray SuTextEncoding::encode(const QString& text, const QString& encoding, 
     return bytes;
 }
 
-QString SuTextEncoding::defaultForPath(const QString& path)
+QList<SuTextEncoding::Rule> SuTextEncoding::parseRules(const QString& json)
 {
-    if (SuProjectManager* manager = SuProjectManager::instance())
+    QList<Rule> rules;
+    QJsonParseError parseError;
+    const QJsonDocument document = QJsonDocument::fromJson(json.toUtf8(), &parseError);
+    if (parseError.error != QJsonParseError::NoError || !document.isArray())
     {
-        if (SuProject* project = manager->containingProject(path))
+        return rules;
+    }
+    for (const QJsonValue& value : document.array())
+    {
+        if (!value.isObject())
         {
-            const QString projectEncoding =
-                project->settingValue(QString(SuEditorSettings::ProjectEncodingKey)).toString();
-            if (!projectEncoding.isEmpty())
-            {
-                const QString canonical = canonicalName(projectEncoding);
-                if (!canonical.isEmpty())
-                {
-                    return canonical;
-                }
-            }
+            continue;
+        }
+        const QJsonObject object = value.toObject();
+        QString pattern = object.value(QStringLiteral("pattern")).toString().trimmed();
+        pattern.replace(QLatin1Char('\\'), QLatin1Char('/'));
+        const QString encoding = canonicalName(object.value(QStringLiteral("encoding")).toString());
+        if (pattern.isEmpty() || encoding.isEmpty())
+        {
+            continue;
+        }
+        SuPathGlob glob;
+        if (!SuPathGlob::compile(pattern, &glob))
+        {
+            continue;
+        }
+        rules.append(Rule { pattern, encoding, glob });
+    }
+    return rules;
+}
+
+QString SuTextEncoding::serializeRules(const QList<Rule>& rules)
+{
+    QJsonArray array;
+    for (const Rule& rule : rules)
+    {
+        QString pattern = rule.pattern.trimmed();
+        pattern.replace(QLatin1Char('\\'), QLatin1Char('/'));
+        const QString encoding = canonicalName(rule.encoding);
+        if (pattern.isEmpty() || encoding.isEmpty())
+        {
+            continue;
+        }
+        SuPathGlob glob;
+        if (!SuPathGlob::compile(pattern, &glob))
+        {
+            continue;
+        }
+        QJsonObject object;
+        object.insert(QStringLiteral("pattern"), pattern);
+        object.insert(QStringLiteral("encoding"), encoding);
+        array.append(object);
+    }
+    return QString::fromUtf8(QJsonDocument { array }.toJson(QJsonDocument::Compact));
+}
+
+QString SuTextEncoding::encodingForRules(const QList<Rule>& rules, const QString& relativePath)
+{
+    for (const Rule& rule : rules)
+    {
+        if (rule.glob.matches(relativePath, false))
+        {
+            return rule.encoding;
         }
     }
-    return workspaceDefaultEncoding();
+    return {};
+}
+
+bool SuTextEncoding::isWideEncoding(const QString& encoding)
+{
+    const QString canonical = canonicalName(encoding);
+    return canonical == QLatin1String("UTF-16LE") || canonical == QLatin1String("UTF-16BE") ||
+           canonical == QLatin1String("UTF-32LE") || canonical == QLatin1String("UTF-32BE");
+}
+
+SuTextEncoding::Snapshot SuTextEncoding::snapshot()
+{
+    Snapshot result;
+    result.workspaceDefaultEncoding = workspaceDefaultEncoding();
+    if (SuProjectManager* manager = SuProjectManager::instance())
+    {
+        for (SuProject* project : manager->allProjects())
+        {
+            if (!project)
+            {
+                continue;
+            }
+            ProjectRules entry;
+            entry.root = QDir::cleanPath(project->location());
+            if (entry.root.isEmpty())
+            {
+                continue;
+            }
+            const QString projectEncoding =
+                canonicalName(project->settingValue(QString(SuEditorSettings::ProjectEncodingKey)).toString());
+            entry.fallbackEncoding = projectEncoding.isEmpty() ? result.workspaceDefaultEncoding : projectEncoding;
+            entry.rules = parseRules(project->settingValue(QString(SuEditorSettings::EncodingRulesKey)).toString());
+            result.projects.append(entry);
+        }
+    }
+    return result;
+}
+
+QString SuTextEncoding::encodingForPath(const Snapshot& snapshot, const QString& path)
+{
+    const QString absolute = QDir::cleanPath(path);
+    const ProjectRules* best = nullptr;
+    int bestLength = -1;
+    for (const ProjectRules& project : snapshot.projects)
+    {
+        const QString root = QDir::cleanPath(project.root);
+        if (root.isEmpty())
+        {
+            continue;
+        }
+        const QString prefix = root.endsWith(QLatin1Char('/')) ? root : root + QLatin1Char('/');
+        if (absolute != root && !absolute.startsWith(prefix))
+        {
+            continue;
+        }
+        if (root.size() > bestLength)
+        {
+            best = &project;
+            bestLength = root.size();
+        }
+    }
+    if (!best)
+    {
+        return snapshot.workspaceDefaultEncoding;
+    }
+
+    const QString relative = QDir::fromNativeSeparators(QDir { best->root }.relativeFilePath(absolute));
+    if (relative.isEmpty() || relative.startsWith(QLatin1String("..")))
+    {
+        return best->fallbackEncoding;
+    }
+    const QString matched = encodingForRules(best->rules, relative);
+    return matched.isEmpty() ? best->fallbackEncoding : matched;
+}
+
+QString SuTextEncoding::defaultForPath(const QString& path)
+{
+    return encodingForPath(snapshot(), path);
 }
 
 QString SuTextEncoding::workspaceDefaultEncoding()

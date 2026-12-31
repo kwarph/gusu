@@ -4,6 +4,7 @@
 #pragma once
 
 #include "SuDiffModel.h"
+#include "SuTextEncoding.h"
 
 #include <QFile>
 #include <QFileInfo>
@@ -46,7 +47,10 @@ inline bool readSuDiffFile(const QString& path, QString* text, QString* error)
         return false;
     }
     const QByteArray bytes = file.readAll();
-    if (bytes.left(8192).contains('\0'))
+    const QString fallback = SuTextEncoding::defaultForPath(path);
+    const QString bom = SuTextEncoding::bomEncoding(bytes);
+    const bool wide = SuTextEncoding::isWideEncoding(bom.isEmpty() ? fallback : bom);
+    if (bytes.left(8192).contains('\0') && !wide)
     {
         if (error)
         {
@@ -55,7 +59,7 @@ inline bool readSuDiffFile(const QString& path, QString* text, QString* error)
         return false;
     }
 
-    QString value = QString::fromUtf8(bytes);
+    QString value = SuTextEncoding::decode(bytes, fallback, false).text;
     value.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
     if (text)
     {

@@ -6,6 +6,7 @@
 #include "SuProject.h"
 #include "SuProjectManager.h"
 #include "SuSyntaxTree.h"
+#include "SuTextEncoding.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -549,7 +550,9 @@ QString SuSqlLanguageService::documentText(const QString& path) const
     {
         return {};
     }
-    return QString::fromUtf8(file.readAll());
+    const SuTextEncoding::Decoded decoded =
+        SuTextEncoding::decode(file.readAll(), SuTextEncoding::defaultForPath(normalized), false);
+    return decoded.ok ? decoded.text : QString {};
 }
 
 QString SuSqlLanguageService::indexRootFor(const QString& path) const

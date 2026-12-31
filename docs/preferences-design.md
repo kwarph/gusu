@@ -594,6 +594,14 @@ Rust 没有上述四个设置页；C/C++ 子树承载这些页面。
   用户可以添加 Custom Process Step 并调整顺序。四个列表统一存为
   `build/configuration/<id>/steps` 的 JSON；配置选择器切换时写入 `build/activeConfiguration`。
   所有编辑立即写入项目 INI，`Restore Defaults` 恢复默认 System 步骤。
+- File Encodings 页：`editor/encoding`（`SuProjectEncodingPreferencesPage`），位于
+  Project Properties。页面编辑项目编码覆盖 `gusu/editor/encoding/project` 和有序路径规则
+  `gusu/editor/encoding/rules`（JSON 数组，元素为 `pattern`/`encoding`）。规则使用 Find in
+  Files 的 glob 语义、相对项目根匹配、按表格顺序首个匹配生效；编码列是下拉框，支持
+  Add/Remove/Move Up/Move Down，空或非法规则不写入。`Restore Defaults` 清空项目编码覆盖和
+  规则。解码顺序是 BOM → 手动 Reopen → 路径规则 → 项目编码 → 工作区默认；修改规则只影响
+  之后打开或重新加载的文档。规则快照由 `SuTextEncoding::snapshot()` 提供给 Find in Files
+  的工作线程，编辑器/同步/搜索的读取共用同一解析。
 - Debugger 页：`cpp/build/debugger`、`rust/build/debugger`。页面包含
   `Override the workspace default debugger for this project` 开关和调试器下拉框；
   关闭覆盖时显示继承的 workspace 默认，打开覆盖时把所选 `SuDebuggerEntry` id 写入
@@ -667,7 +675,7 @@ Preferences 相关测试覆盖页面树、模型/存储/扫描、页面行为和
   在真实工具可用时覆盖 configure/build/clean。
 - `gusu_cpp_new_file_test`：File Naming 风格/后缀、显式后缀优先，以及 File > New 的创建行为。
 - `gusu_editor_settings_test`：公共 Editor 页、`editor/cpp` format-on-save、File Header 页、
-  编辑器外观页与 clangd 页的设置读写。
+  项目 File Encodings 页的编码覆盖与路径规则表、编辑器外观页与 clangd 页的设置读写。
 - `gusu_cpp_editor_plugin_test`、`gusu_cpp_project_plugins_test`、`gusu_rust_project_plugins_test`、
   `gusu_service_plugins_test`、`gusu_vcs_plugin_test`：页面和项目页的注册断言；`gusu_service_plugins_test`
   还断言通用 `build` 页不存在。

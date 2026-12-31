@@ -8,7 +8,9 @@
 #include "TestTools.h"
 #include "SuVcsServiceImpl.h"
 
+#include "SuEditorSettings.h"
 #include "SuProjectManager.h"
+#include "SuTextEncoding.h"
 #include "SuVcsService.h"
 #include "SuWorkspacePaths.h"
 #include "TestProjectCreator.h"
@@ -491,6 +493,16 @@ int main(int argc, char** argv)
     }
     check(writeFile(path(QStringLiteral("crlf.txt")), "a\r\nb\r\n"), QStringLiteral("crlf.txt has CRLF"));
 
+    // A project path rule applies to working-tree and historical content reads.
+    bool gbkEncoded = false;
+    const QByteArray gbkBytes =
+        SuTextEncoding::encode(QString::fromUtf8("中文\n"), QStringLiteral("GB18030"), false, &gbkEncoded);
+    check(gbkEncoded && commitFile(repository, QStringLiteral("gbk.txt"), gbkBytes),
+          QStringLiteral("the GB18030 fixture is committed"));
+    check(project->setSettingValue(QString(SuEditorSettings::EncodingRulesKey),
+                                   QStringLiteral(R"([{"pattern":"gbk.txt","encoding":"GB18030"}])")),
+          QStringLiteral("the project path rule is stored"));
+
     // A binary file (a NUL in the first 8 KiB) and an oversized working-tree file.
     if (!commitFile(repository, QStringLiteral("binary.bin"), QByteArray { "bin\0ary", 7 }))
     {
@@ -664,6 +676,12 @@ int main(int argc, char** argv)
 
     const SuVcsFileContent crlf = harness.read(root, path(QStringLiteral("crlf.txt")), SuVcsRevision::WorkTree);
     check(crlf.text == QStringLiteral("a\nb\n"), QStringLiteral("CRLF is normalized to LF; got: %1").arg(crlf.text));
+
+    const SuVcsFileContent gbkWorkTree = harness.read(root, path(QStringLiteral("gbk.txt")), SuVcsRevision::WorkTree);
+    const SuVcsFileContent gbkHead = harness.read(root, path(QStringLiteral("gbk.txt")), SuVcsRevision::Head);
+    check(gbkWorkTree.exists && gbkWorkTree.text == QString::fromUtf8("中文\n") && gbkHead.exists &&
+              gbkHead.text == QString::fromUtf8("中文\n"),
+          QStringLiteral("a project path rule decodes working-tree and HEAD content"));
 
     const SuVcsFileContent binary = harness.read(root, path(QStringLiteral("binary.bin")), SuVcsRevision::WorkTree);
     check(binary.binary && !binary.exists && binary.text.isEmpty(),

@@ -32,6 +32,9 @@ Screenshots from the current Linux build; click an image to open it at full reso
   syntax-tree highlighting for C/C++, Rust, CMake, Meson, Make, TOML, JSON, YAML, SQL, XML, HTML,
   CSS and shell scripts; lexical source highlighting and a live preview for Markdown. Images
   open in a read-only viewer.
+- **Text encodings:** UTF-8/16/32, Latin-1, the system locale and common legacy codecs, with
+  per-project ordered path rules, BOM detection and save-preserving re-encoding; build, run and
+  toolchain output use a separate configurable tool output encoding.
 - **Vim mode:** built-in optional modal editing for every text editor, off by default. Supports
   Normal, Insert, Replace, Visual, VisualLine, VisualBlock, OperatorPending and CommandLine
   modes; counts, motions, operators and text objects; named, numbered and clipboard registers;

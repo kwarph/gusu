@@ -9,6 +9,7 @@
 #include "SuGitStatusParser.h"
 #include "SuProject.h"
 #include "SuProjectManager.h"
+#include "SuTextEncoding.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -1528,13 +1529,17 @@ SuVcsFileContent SuVcsServiceImplPrivate::decodeContent(const SuVcsContentReques
         content.tooLarge = true;
         return content;
     }
-    if (looksBinary(bytes))
+    const QString fallback = SuTextEncoding::defaultForPath(request.path);
+    const QString bom = SuTextEncoding::bomEncoding(bytes);
+    const bool wide = SuTextEncoding::isWideEncoding(bom.isEmpty() ? fallback : bom);
+    if (looksBinary(bytes) && !wide)
     {
         content.binary = true;
         return content;
     }
 
-    QString text = QString::fromUtf8(bytes);
+    const SuTextEncoding::Decoded decoded = SuTextEncoding::decode(bytes, fallback, false);
+    QString text = decoded.text;
     text.replace(QStringLiteral("\r\n"), QStringLiteral("\n"));
     if (text.count(QLatin1Char { '\n' }) + 1 > SuVcsContentLimits::MaxLines)
     {

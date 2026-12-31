@@ -3,6 +3,8 @@
 
 #include "SuCppIncludeUpdater.h"
 
+#include "SuTextEncoding.h"
+
 #include "SuEditor.h"
 #include "SuEditorService.h"
 #include "SuSearchResultApplier.h"
@@ -14,7 +16,6 @@
 #include <QFileInfo>
 #include <QHash>
 #include <QSet>
-#include <QStringDecoder>
 
 QT_BEGIN_NAMESPACE
 
@@ -90,17 +91,13 @@ bool readText(const QString& path, QString* text)
         return false;
     }
 
-    QStringDecoder decoder { QStringDecoder::Utf8 };
-    QString value = decoder.decode(file.readAll());
-    if (decoder.hasError())
+    const SuTextEncoding::Decoded decoded =
+        SuTextEncoding::decode(file.readAll(), SuTextEncoding::defaultForPath(path), false);
+    if (!decoded.ok)
     {
         return false;
     }
-    if (value.startsWith(QChar { 0xFEFF }))
-    {
-        value.remove(0, 1);
-    }
-    *text = value;
+    *text = decoded.text;
     return true;
 }
 

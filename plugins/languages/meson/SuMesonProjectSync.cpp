@@ -7,6 +7,7 @@
 
 #include "SuBuildSettings.h"
 #include "SuDocument.h"
+#include "SuTextEncoding.h"
 #include "SuEditor.h"
 #include "SuEditorService.h"
 #include "SuProject.h"
@@ -359,11 +360,13 @@ QString SuMesonProjectSync::currentText(const QString& buildFile, bool* ok) cons
         }
         return {};
     }
+    const SuTextEncoding::Decoded decoded =
+        SuTextEncoding::decode(file.readAll(), SuTextEncoding::defaultForPath(buildFile), false);
     if (ok)
     {
-        *ok = true;
+        *ok = decoded.ok;
     }
-    return QString::fromUtf8(file.readAll());
+    return decoded.ok ? decoded.text : QString {};
 }
 
 QString SuMesonProjectSync::buildFileFor(const QString& path) const

@@ -3,6 +3,8 @@
 
 #include "SuClangdRootDiscovery.h"
 
+#include "SuTextEncoding.h"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -52,13 +54,15 @@ bool isFile(const QDir& directory, const QString& relativePath)
 /// the build/compile_commands.json at the repository root.
 bool isCMakeProject(const QDir& directory)
 {
-    QFile file { directory.filePath(QStringLiteral("CMakeLists.txt")) };
+    const QString cmakeLists = directory.filePath(QStringLiteral("CMakeLists.txt"));
+    QFile file { cmakeLists };
     if (!file.open(QIODevice::ReadOnly))
     {
         return false;
     }
 
-    const QString contents = QString::fromUtf8(file.read(64 * 1024));
+    const QString contents =
+        SuTextEncoding::decode(file.read(64 * 1024), SuTextEncoding::defaultForPath(cmakeLists), false).text;
     static const QRegularExpression projectCommand { QStringLiteral("(^|\\n)\\s*project\\s*\\("),
                                                      QRegularExpression::CaseInsensitiveOption };
     return projectCommand.match(contents).hasMatch();

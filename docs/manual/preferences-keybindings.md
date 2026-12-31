@@ -31,9 +31,10 @@ no `.clang-format` is found, clangd uses the fallback style selected on the clan
 default). **Editor > C/C++** owns the separate Format On Save switch; it is off by default. Rust
 has a manual Format command but no Format On Save switch in this release.
 
-A project can override the encoding under its **File Encodings** project settings page; the
-project value is used as the fallback for files without a BOM, and an individual document can
-still be reopened with another encoding from the editor context menu.
+A project can override the encoding and add ordered **Path encoding overrides** under its
+**File Encodings** project settings page. The project value is the fallback for files without a
+BOM; a matching path rule takes precedence, the first rule in the table wins, and an individual
+document can still be reopened with another encoding from the editor context menu.
 
 The **Appearance** pages choose the UI language (System Default, English, Simplified Chinese or
 Traditional Chinese), the UI theme and editor colors; the **Appearance > Version Control** page

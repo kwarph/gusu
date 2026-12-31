@@ -7,6 +7,7 @@
 
 #include "SuBuildSettings.h"
 #include "SuDocument.h"
+#include "SuTextEncoding.h"
 #include "SuEditor.h"
 #include "SuEditorService.h"
 #include "SuProblemManager.h"
@@ -895,8 +896,14 @@ bool SuCmakeProjectSync::mutate(const QString& buildFile,
     {
         return refuse(tr("The build file could not be read."));
     }
-    const QString text = normalizedText(QString::fromUtf8(file.readAll()));
+    const SuTextEncoding::Decoded decoded =
+        SuTextEncoding::decode(file.readAll(), SuTextEncoding::defaultForPath(buildFile), false);
     file.close();
+    if (!decoded.ok)
+    {
+        return refuse(tr("The build file could not be decoded with its encoding."));
+    }
+    const QString text = normalizedText(decoded.text);
 
     const SuCmakeFileModel model { text };
     QList<SuTextEdit> edits;

@@ -49,6 +49,8 @@ struct GUSU_EXPORT SuEditorSettings
     static constexpr QLatin1String DefaultEncodingKey { "gusu/editor/encoding/default" };
     /// Project override stored in the project INI; an empty value inherits the workspace default.
     static constexpr QLatin1String ProjectEncodingKey { "gusu/editor/encoding/project" };
+    /// Project-level path encoding rules as a JSON array under the same key in the project INI.
+    static constexpr QLatin1String EncodingRulesKey { "gusu/editor/encoding/rules" };
     /// Whether a new UTF-8 file is created with a BOM.
     static constexpr QLatin1String NewFileBomKey { "gusu/editor/encoding/newFileBom" };
     /// The newline convention for new files: "LF" or "CRLF".

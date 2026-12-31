@@ -34,6 +34,14 @@ chosen encoding cannot represent a character typed into a running program's stdi
 reports the error and sends nothing. This setting does not affect source-file encodings (see
 [Editors](editors.md)) or language-server protocol messages.
 
+## Find in Files skips a file
+
+Find in Files and Replace in Files decode files with the project encoding and its path rules.
+A file whose bytes do not decode with the effective encoding, a file above the per-file size
+limit and a binary file are skipped. If a legacy-encoded file is not searched, add a **Path
+encoding override** under the project's **File Encodings** page or set the workspace default on
+the Editor preferences page.
+
 ## A C/C++ project has no diagnostics or navigation
 
 Check the clangd executable on **Language Service > clangd** and the Processes view for the

@@ -4,9 +4,11 @@
 #pragma once
 
 #include "SuGlobal.h"
+#include "SuPathGlob.h"
 
 #include <QByteArray>
 #include <QLatin1String>
+#include <QList>
 #include <QString>
 #include <QStringList>
 #include <memory>
@@ -24,11 +26,34 @@ QT_BEGIN_NAMESPACE
  *
  * Detection order is: a BOM; the project or workspace default for an all-ASCII/empty file; a
  * UTF-16 NUL pattern; an explicit non-UTF-8 default; strict UTF-8 when the default is UTF-8;
- * then the default as fallback. A file that cannot be decoded stays read-only rather than being
- * guessed at.
+ * then the default as fallback. The project/workspace default for a path comes from
+ * defaultForPath(): the first matching project path rule, then the project encoding, then the
+ * workspace default. A file that cannot be decoded stays read-only rather than being guessed at.
  */
 struct GUSU_EXPORT SuTextEncoding
 {
+    /// One project path rule. Globs are matched against the project-relative path.
+    struct Rule
+    {
+        QString pattern;
+        QString encoding;
+        SuPathGlob glob;
+    };
+
+    /// One project's encoding fallback and path rules, captured for use without the project manager.
+    struct ProjectRules
+    {
+        QString root;
+        QString fallbackEncoding;
+        QList<Rule> rules;
+    };
+
+    /// A snapshot of every project's rules plus the workspace default; copyable across threads.
+    struct Snapshot
+    {
+        QString workspaceDefaultEncoding;
+        QList<ProjectRules> projects;
+    };
     /// The workspace setting for build, run and toolchain output.
     static constexpr QLatin1String ToolEncodingKey { "gusu/tools/encoding" };
 
@@ -50,6 +75,9 @@ struct GUSU_EXPORT SuTextEncoding
     /// @p name as shown in the UI; the System entry names the concrete locale codec.
     static QString displayName(const QString& name);
 
+    /// The canonical encoding named by a BOM at the start of @p bytes, or empty.
+    static QString bomEncoding(const QByteArray& bytes);
+
     /// Decodes @p bytes. @p forceEncoding uses @p fallbackEncoding without detection.
     static Decoded decode(const QByteArray& bytes, const QString& fallbackEncoding, bool forceEncoding = false);
 
@@ -57,7 +85,25 @@ struct GUSU_EXPORT SuTextEncoding
     static QByteArray
     encode(const QString& text, const QString& encoding, bool hasBom, bool* ok = nullptr, QString* error = nullptr);
 
-    /// The project encoding, else the workspace default, else UTF-8.
+    /// Parses the JSON rule array stored in a project setting; invalid entries are skipped.
+    static QList<Rule> parseRules(const QString& json);
+
+    /// Serializes @p rules as a compact JSON array, skipping invalid entries.
+    static QString serializeRules(const QList<Rule>& rules);
+
+    /// The first rule whose glob matches @p relativePath, or empty when none matches.
+    static QString encodingForRules(const QList<Rule>& rules, const QString& relativePath);
+
+    /// True for UTF-16 and UTF-32 encodings, whose byte stream contains NUL code units.
+    static bool isWideEncoding(const QString& encoding);
+
+    /// Captures the workspace default and every project's fallback and rules. Call on the GUI thread.
+    static Snapshot snapshot();
+
+    /// Resolves @p path against @p snapshot without touching QSettings or the project manager.
+    static QString encodingForPath(const Snapshot& snapshot, const QString& path);
+
+    /// The project rule/encoding, else the workspace default, else UTF-8.
     static QString defaultForPath(const QString& path);
 
     /// The workspace default encoding, or UTF-8 when it is unset/unknown.

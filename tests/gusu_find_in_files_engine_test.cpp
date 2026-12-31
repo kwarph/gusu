@@ -138,6 +138,9 @@ int main(int argc, char** argv)
           QStringLiteral("the CRLF fixture is written"));
     check(writeFile(pathOf(root, QStringLiteral("notes/other.cpp")), QByteArray { "TODO\n" }),
           QStringLiteral("other.cpp is written"));
+    check(writeFile(pathOf(root, QStringLiteral("notes/gbk.txt")),
+                    QByteArray::fromHex("d6d0cec4") + QByteArray { " TODO\n" }),
+          QStringLiteral("the GBK fixture is written"));
     check(writeFile(pathOf(root, QStringLiteral("src/override.cpp")), QByteArray { "old\n" }),
           QStringLiteral("the override fixture is written"));
 
@@ -148,10 +151,29 @@ int main(int argc, char** argv)
     query.maxFileBytes = 64;
 
     const ScanResult base = run(query);
+
+    // A path encoding supplied by the controller decodes a legacy file the UTF-8 default skips.
+    SuFindInFilesQuery gbkQuery = query;
+    gbkQuery.roots = { pathOf(root, QStringLiteral("notes")) };
+    gbkQuery.includeGlobs = { QStringLiteral("gbk.txt") };
+    gbkQuery.maxFileBytes = 1024;
+    gbkQuery.pattern = QString::fromUtf8("中文");
+    gbkQuery.encodingForPath = [](const QString&)
+    {
+        return QStringLiteral("GBK");
+    };
+    const ScanResult gbk = run(gbkQuery);
+    check(gbk.matches.size() == 1 && gbk.matches.first().lineText == QString::fromUtf8("中文 TODO") &&
+              gbk.matches.first().range.start.line == 0,
+          QStringLiteral("the injected path encoding decodes a GBK file for the search"));
+    gbkQuery.encodingForPath = {};
+    const ScanResult gbkAsUtf8 = run(gbkQuery);
+    check(gbkAsUtf8.matches.isEmpty() && gbkAsUtf8.finish.end.skippedFiles == 1,
+          QStringLiteral("without the resolver the GBK file is still skipped as invalid UTF-8"));
     check(base.finish.end.reason == SuSearchEnd::Reason::Completed, QStringLiteral("the base search completes"));
     check(base.matches.size() == 9, QStringLiteral("the base search finds 9 matches: %1").arg(base.matches.size()));
     check(
-        base.finish.end.skippedFiles == 3,
+        base.finish.end.skippedFiles == 4,
         QStringLiteral("binary, invalid UTF-8 and oversized files are skipped: %1").arg(base.finish.end.skippedFiles));
     check(countPath(base.matches, QStringLiteral("src/a.cpp")) == 3,
           QStringLiteral("a.cpp contributes three substring hits"));
