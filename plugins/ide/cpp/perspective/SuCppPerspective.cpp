@@ -112,21 +112,21 @@ void SuCppPerspective::createInitialLayout()
         }
     }
 
-    const auto [consoleView, consoleIcon] = getOrCreateView(QString(SuConsoleTypes::BuildConsole));
-    if (consoleView)
-    {
-        if (auto* bottomFolder = getFolder(SuNamedFolders::Bottom))
-        {
-            bottomFolder->addTab(consoleView, consoleView->windowTitle(), consoleIcon);
-        }
-    }
-
     const auto [vcsConsoleView, vcsConsoleIcon] = getOrCreateView(QString(SuVcsViewTypes::Console));
     if (vcsConsoleView)
     {
         if (auto* bottomFolder = getFolder(SuNamedFolders::Bottom))
         {
             bottomFolder->addTab(vcsConsoleView, vcsConsoleView->windowTitle(), vcsConsoleIcon);
+        }
+    }
+
+    const auto [consoleView, consoleIcon] = getOrCreateView(QString(SuConsoleTypes::BuildConsole));
+    if (consoleView)
+    {
+        if (auto* bottomFolder = getFolder(SuNamedFolders::Bottom))
+        {
+            bottomFolder->addTab(consoleView, consoleView->windowTitle(), consoleIcon);
         }
     }
 
