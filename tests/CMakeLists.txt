@@ -296,6 +296,8 @@ add_dependencies(gusu_project_filter_test gsgenericeditor gsyamleditor)
 gusu_add_test(gusu_project_link_test gusu_project_link_test.cpp TestProjectCreator.h)
 set_target_properties(gusu_project_link_test PROPERTIES AUTOMOC ON)
 gusu_add_test(gusu_document_test gusu_document_test.cpp)
+gusu_add_test(gusu_text_encoding_test gusu_text_encoding_test.cpp TestProjectCreator.h)
+set_target_properties(gusu_text_encoding_test PROPERTIES AUTOMOC ON)
 gusu_add_test(gusu_diff_engine_test gusu_diff_engine_test.cpp)
 gusu_add_test(gusu_vcs_status_parser_test gusu_vcs_status_parser_test.cpp
     ${CMAKE_SOURCE_DIR}/plugins/vcs/vcsservice/SuGitStatusParser.cpp)
@@ -447,6 +449,7 @@ target_compile_definitions(gusu_format_on_save_test PRIVATE
 gusu_add_test(gusu_editor_settings_test gusu_editor_settings_test.cpp
     ${CMAKE_SOURCE_DIR}/plugins/editorservice/SuEditorPreferencesPage.cpp
     ${CMAKE_SOURCE_DIR}/plugins/editorservice/SuEditorAppearancePreferencesPage.cpp
+    ${CMAKE_SOURCE_DIR}/plugins/editorservice/SuProjectEncodingPreferencesPage.cpp
     ${CMAKE_SOURCE_DIR}/plugins/ide/cpp/cppsupport/SuCppFileHeaderPreferencesPage.cpp
     ${CMAKE_SOURCE_DIR}/plugins/languages/cpp/cppeditor/SuCppEditorPreferencesPage.cpp
     ${CMAKE_SOURCE_DIR}/plugins/languages/cpp/clangd/SuClangdPreferencesPage.cpp

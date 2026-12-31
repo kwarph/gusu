@@ -78,6 +78,7 @@ target_sources(${TARGET}
         editor/SuSyntaxSelection.cpp
         editor/SuSyntaxTree.cpp
         editor/SuTextEditor.cpp
+        editor/SuTextEncoding.cpp
         editor/SuVimMode.cpp
         editor/SuTextViewer.cpp
         editor/SuTreeSitterHighlighter.cpp
@@ -262,6 +263,7 @@ target_sources(${TARGET}
             editor/SuSyntaxSelection.h
             editor/SuSyntaxTree.h
             editor/SuTextEditor.h
+            editor/SuTextEncoding.h
             editor/SuVimMode.h
             editor/SuTextHighlight.h
             editor/SuViewportHighlighter.h
@@ -371,6 +373,7 @@ target_link_libraries(${TARGET} PUBLIC
 target_link_libraries(${TARGET} PRIVATE
     Qt6::Svg
     Qt6::Concurrent
+    Qt6::Core5Compat
     treesitterruntime
 )
 

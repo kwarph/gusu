@@ -5,6 +5,7 @@
 
 #include "SuDocument.h"
 #include "SuDocumentSyntax.h"
+#include "SuTextEncoding.h"
 #include "SuBreakpointManager.h"
 #include "SuServices.h"
 #include "SuDebugService.h"
@@ -68,6 +69,8 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QWheelEvent>
+
+#include <functional>
 
 QT_BEGIN_NAMESPACE
 
@@ -328,6 +331,50 @@ void SuTextEditor::populateContextMenu(QMenu* menu)
 
     menu->addAction(impl->saveAction);
     menu->addAction(impl->saveAsAction);
+
+    auto* encodingMenu = menu->addMenu(tr("Encoding"));
+    encodingMenu->setObjectName(QStringLiteral("encodingMenu"));
+    encodingMenu->setEnabled(!isSnapshot());
+    const auto addEncodingMenu = [encodingMenu,
+                                  this](const QString& title, const QString& objectName,
+                                        const std::function<bool(const QString&, QString*)>& action) -> QMenu*
+    {
+        auto* submenu = encodingMenu->addMenu(title);
+        submenu->setObjectName(objectName);
+        for (const QString& encoding : SuTextEncoding::availableEncodings())
+        {
+            QAction* choice = submenu->addAction(SuTextEncoding::displayName(encoding));
+            choice->setObjectName(objectName + QLatin1Char('_') + encoding);
+            QObject::connect(choice, &QAction::triggered, this, [this, encoding, action, title]()
+            {
+                QString error;
+                if (!action(encoding, &error) && !error.isEmpty())
+                {
+                    QMessageBox::warning(this, title, error);
+                }
+            });
+        }
+        return submenu;
+    };
+    QMenu* reopenMenu = addEncodingMenu(tr("Reopen with Encoding"), QStringLiteral("reopenEncodingMenu"),
+                                        [this](const QString& encoding, QString* error)
+    {
+        return reopenWithEncoding(encoding, error);
+    });
+    reopenMenu->setEnabled(!isSnapshot() && !filePath().isEmpty());
+    QMenu* saveEncodingMenu = addEncodingMenu(tr("Save with Encoding"), QStringLiteral("saveEncodingMenu"),
+                                              [this](const QString& encoding, QString* error)
+    {
+        return saveWithEncoding(encoding, error);
+    });
+    saveEncodingMenu->setEnabled(!isSnapshot() && !isReadOnly() && !filePath().isEmpty());
+    QMenu* convertMenu = addEncodingMenu(tr("Convert to Encoding"), QStringLiteral("convertEncodingMenu"),
+                                         [this](const QString& encoding, QString* error)
+    {
+        return convertToEncoding(encoding, error);
+    });
+    convertMenu->setEnabled(!isSnapshot() && !isReadOnly());
+
     menu->addSeparator();
     menu->addAction(impl->undoAction);
     menu->addAction(impl->redoAction);
@@ -988,6 +1035,112 @@ bool SuTextEditor::reloadDocument(QString* error)
     {
         impl->vim->reset();
         impl->vimHideCommandLine();
+    }
+    impl->refreshBreakpointAnchors();
+    impl->updateStatus();
+    impl->updateActionStates();
+    return true;
+}
+
+QString SuTextEditor::textEncoding() const
+{
+    return impl && impl->document ? impl->document->encoding() : QString {};
+}
+
+bool SuTextEditor::reopenWithEncoding(const QString& encoding, QString* error)
+{
+    if (!impl || !impl->document)
+    {
+        return false;
+    }
+    if (impl->document->isSnapshot())
+    {
+        if (error)
+        {
+            *error = tr("A historical version cannot be reopened.");
+        }
+        return false;
+    }
+    if (impl->document->path().isEmpty())
+    {
+        if (error)
+        {
+            *error = tr("Save the file before changing its encoding.");
+        }
+        return false;
+    }
+    if (impl->document->isModified() &&
+        QMessageBox::warning(
+            this, tr("Reopen with Encoding"),
+            tr("Discard unsaved changes and reopen %1 as %2?")
+                .arg(QFileInfo { impl->document->path() }.fileName(), SuTextEncoding::displayName(encoding)),
+            QMessageBox::Discard | QMessageBox::Cancel, QMessageBox::Cancel) != QMessageBox::Discard)
+    {
+        return false;
+    }
+    if (!impl->document->reopenWithEncoding(encoding, error))
+    {
+        return false;
+    }
+    if (impl->vim)
+    {
+        impl->vim->reset();
+        impl->vimHideCommandLine();
+    }
+    impl->refreshBreakpointAnchors();
+    if (impl->viewer)
+    {
+        impl->viewer->setReadOnly(impl->document->isReadOnly());
+    }
+    impl->updateStatus();
+    impl->updateActionStates();
+    return true;
+}
+
+bool SuTextEditor::saveWithEncoding(const QString& encoding, QString* error)
+{
+    if (!impl || !impl->document)
+    {
+        return false;
+    }
+    if (impl->document->isSnapshot())
+    {
+        if (error)
+        {
+            *error = tr("A historical version cannot be saved.");
+        }
+        return false;
+    }
+    if (!impl->document->saveWithEncoding(encoding, error))
+    {
+        return false;
+    }
+    impl->refreshBreakpointAnchors();
+    impl->updateStatus();
+    impl->updateActionStates();
+    impl->publishEvent(SuEditorTopics::Saved);
+    documentSaved(impl->document->path());
+    emit saved();
+    return true;
+}
+
+bool SuTextEditor::convertToEncoding(const QString& encoding, QString* error)
+{
+    if (!impl || !impl->document)
+    {
+        return false;
+    }
+    if (impl->document->isSnapshot())
+    {
+        if (error)
+        {
+            *error = tr("A historical version cannot be changed.");
+        }
+        return false;
+    }
+    if (!impl->document->convertToEncoding(encoding, error))
+    {
+        return false;
     }
     impl->refreshBreakpointAnchors();
     impl->updateStatus();
@@ -1944,6 +2097,7 @@ SuTextEditorPrivate::SuTextEditorPrivate(SuTextEditor* owner) :
     vimLabel->hide();
     positionLabel = new QLabel { statusWidget };
     formatLabel = new QLabel { statusWidget };
+    formatLabel->setObjectName(QStringLiteral("editorFormatLabel"));
     stateLabel = new QLabel { statusWidget };
     fileDecorationLabel = new QLabel { statusWidget };
     fileDecorationLabel->setObjectName(QStringLiteral("editorFileDecorationLabel"));
@@ -3307,9 +3461,8 @@ void SuTextEditorPrivate::updateStatus()
     const QTextBlock block = cursor.block();
     positionLabel->setText(tr("Ln %1, Col %2").arg(block.blockNumber() + 1).arg(cursor.positionInBlock() + 1));
 
-    formatLabel->setText(
-        tr("UTF-8 %1")
-            .arg(document->newline() == SuDocument::Newline::CrLf ? tr("CRLF") : tr("LF")));
+    formatLabel->setText(tr("%1 %2").arg(document->encodingDisplayName(),
+                                         document->newline() == SuDocument::Newline::CrLf ? tr("CRLF") : tr("LF")));
 
     stateLabel->setText(document->isReadOnly() ? tr("Read-Only") :
                                                  (document->isModified() ? tr("Modified") : QString {}));

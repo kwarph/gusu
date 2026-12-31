@@ -19,6 +19,7 @@
 #include <QFrame>
 #include <QImage>
 #include <QLabel>
+#include <QMenu>
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QTextCharFormat>
@@ -567,12 +568,47 @@ int main(int argc, char** argv)
 
     // --- Read-only files ------------------------------------------------------------------
     const QString binaryPath = directory.path() + QStringLiteral("/binary.dat");
-    check(writeFile(binaryPath, QByteArray { "\xFF\xFE\x80\x00", 4 }), QStringLiteral("the binary fixture is written"));
+    check(writeFile(binaryPath, QByteArray { "\x80\x81\x82", 3 }), QStringLiteral("the binary fixture is written"));
     SuTextEditor binaryEditor;
     binaryEditor.openPath(binaryPath);
     error.clear();
     check(!binaryEditor.saveDocument(&error), QStringLiteral("a read-only editor refuses to save"));
     check(!error.isEmpty(), QStringLiteral("the refusal carries a reason"));
+
+    // --- Encoding actions, detection and status display -----------------------------------
+    const QString encodingPath = directory.path() + QStringLiteral("/encoding.txt");
+    check(writeFile(encodingPath, QStringLiteral("中文").toUtf8()), QStringLiteral("the encoding fixture is written"));
+    SuTextEditor encodingEditor;
+    encodingEditor.openPath(encodingPath);
+    check(encodingEditor.textEncoding() == QStringLiteral("UTF-8") && !encodingEditor.isReadOnly(),
+          QStringLiteral("a valid UTF-8 file opens with the UTF-8 encoding"));
+    auto* formatLabel = encodingEditor.statusBarWidget() ?
+                            encodingEditor.statusBarWidget()->findChild<QLabel*>(QStringLiteral("editorFormatLabel")) :
+                            nullptr;
+    check(formatLabel && formatLabel->text().startsWith(QStringLiteral("UTF-8")),
+          QStringLiteral("the status bar shows the document encoding"));
+    {
+        QMenu* menu = encodingEditor.createContextMenu();
+        auto* encodingMenu = menu ? menu->findChild<QMenu*>(QStringLiteral("encodingMenu")) : nullptr;
+        check(encodingMenu && encodingMenu->findChild<QMenu*>(QStringLiteral("reopenEncodingMenu")) &&
+                  encodingMenu->findChild<QMenu*>(QStringLiteral("saveEncodingMenu")) &&
+                  encodingMenu->findChild<QMenu*>(QStringLiteral("convertEncodingMenu")),
+              QStringLiteral("the editor context menu offers encoding actions"));
+        delete menu;
+    }
+    check(encodingEditor.convertToEncoding(QStringLiteral("UTF-16LE")) &&
+              encodingEditor.textEncoding() == QStringLiteral("UTF-16LE") && encodingEditor.isModified(),
+          QStringLiteral("convertToEncoding changes the encoding and marks the buffer modified"));
+
+    const QString gbkPath = directory.path() + QStringLiteral("/legacy.txt");
+    check(writeFile(gbkPath, QByteArray::fromHex("d6d0cec4")), QStringLiteral("the legacy fixture is written"));
+    SuTextEditor legacyEditor;
+    legacyEditor.openPath(gbkPath);
+    check(legacyEditor.isReadOnly(), QStringLiteral("a legacy file is read-only until an encoding is chosen"));
+    check(legacyEditor.reopenWithEncoding(QStringLiteral("GBK")) &&
+              legacyEditor.text() == QString::fromUtf8("中文") && !legacyEditor.isReadOnly(),
+          QStringLiteral("reopenWithEncoding decodes the file and makes it editable"));
+    check(legacyEditor.textEncoding() == QStringLiteral("GBK"), QStringLiteral("the chosen encoding is reported"));
 
     return failures == 0 ? 0 : 1;
 }

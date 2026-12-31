@@ -55,7 +55,7 @@ Screenshots from the current Linux build; click an image to open it at full reso
 ## Requirements
 
 - Linux with X11 or Wayland
-- Qt **6.10** or newer (Widgets, Concurrent, Svg) to build from source
+- Qt **6.10** or newer (Widgets, Concurrent, Svg, Core5Compat) to build from source
 - CMake 3.23 or newer, a C++17 compiler and Ninja
 - Git and the submodules under `thirdparty/`
 

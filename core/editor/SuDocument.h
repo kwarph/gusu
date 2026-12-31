@@ -18,11 +18,11 @@ class SuDocumentPrivate;
  * @class SuDocument
  * @brief The text of one file and its file semantics, independent of how it is displayed.
  *
- * @details Owns the QTextDocument, the file path, the byte order mark state and the newline
- * convention. Loading normalises the text to @c \\n for editing; saving writes it back with the
- * detected convention. Documents are read and written as UTF-8 and keep the BOM exactly as
- * found; a file that is not valid UTF-8, or one above the editable size limit, opens read-only
- * instead of being guessed at.
+ * @details Owns the QTextDocument, the file path, the text encoding, the byte order mark state
+ * and the newline convention. Loading normalises the text to @c \\n for editing; saving writes
+ * it back with the detected encoding, BOM and newline convention. An unknown or undecodable
+ * encoding, a file above the editable size limit or an unreadable file opens read-only instead
+ * of being guessed at.
  *
  * @par External changes
  * The file is watched while it has a path. After a short debounce a clean document reloads
@@ -79,6 +79,12 @@ public:
     bool hasByteOrderMark() const;
     Newline newline() const;
 
+    /// The canonical text encoding the current buffer was decoded with (for example "UTF-8", "GBK").
+    QString encoding() const;
+
+    /// The encoding as shown in the UI (the System entry names its concrete locale codec).
+    QString encodingDisplayName() const;
+
     /// Loads @p path, replacing the current text and watch. A missing or unreadable file leaves
     /// an empty, read-only document that keeps the path; callers use the return value to show
     /// the reason.
@@ -93,6 +99,15 @@ public:
     /// Reads the file at path() again, discarding unsaved changes. A read failure leaves the
     /// current buffer, modified state and path untouched and returns false.
     bool reload(QString* error = nullptr);
+
+    /// Re-reads path() with @p encoding as an explicit override, discarding unsaved changes.
+    bool reopenWithEncoding(const QString& encoding, QString* error = nullptr);
+
+    /// Writes the current text after changing the document encoding to @p encoding.
+    bool saveWithEncoding(const QString& encoding, QString* error = nullptr);
+
+    /// Changes the document encoding for the next save and marks the buffer modified.
+    bool convertToEncoding(const QString& encoding, QString* error = nullptr);
 
     /**
      * @brief Applies replacement edits to the buffer in one undo step.

@@ -609,6 +609,7 @@ $qtConfContent = "[Paths]`r`nPrefix = ..`r`nLibraries = bin`r`nPlugins = lib/qt6
 # binaries have no PE import from Qt6Concurrent.dll even though CMake links Qt6::Concurrent.
 $requiredQtDlls = @(
     "Qt6Core.dll",
+    "Qt6Core5Compat.dll",
     "Qt6Gui.dll",
     "Qt6Widgets.dll",
     "Qt6Svg.dll"

@@ -38,7 +38,8 @@ Rules:
 
 | Class | Layer | Responsibility | Persisted contract |
 |---|---|---|---|
-| `SuDocument` | core/editor | Text, path, modified state, save/saveAs/reload, UTF-8 + BOM, newline convention, read-only snapshots, file watch and external-change signal, expected-text replacement edits in one undo block (anchored on the first edit so undo returns the caret there) | no |
+| `SuDocument` | core/editor | Text, path, modified state, save/saveAs/reload, text encoding + BOM, newline convention, read-only snapshots, file watch and external-change signal, expected-text replacement edits in one undo block (anchored on the first edit so undo returns the caret there) | no |
+| `SuTextEncoding` | core/editor | Canonical encoding names, BOM/UTF-16 detection, decode/encode through Qt Core5Compat codecs, project/workspace default resolution and new-file BOM/line-ending policy | no |
 | `SuImageViewer` | core/editor | Generic image display widget: local load through QImageReader, fit-down painting, external-viewer context menu; shared by the Markdown lightbox and the image editor | no |
 | `SuTextViewer` | core/editor | Abstract `QWidget` that shows and edits a `QTextDocument`; cursor, editing primitives, read-only, font, word wrap, whitespace visibility, scroll-to-end, center-cursor, current-line highlight, view state, visible block range (`viewportChanged`); owner-keyed decorations, gutter marks, diagnostics column, tooltip-handler chain, line-change bars, inline annotations and overview-ruler marks | no |
 | `SuPlainTextViewer` | core/editor | The `QPlainTextEdit` implementation of `SuTextViewer`; installs the plain-text layout, starts on the system fixed font, draws the current-line highlight and owns the right-side `SuOverviewRuler` | no |
@@ -293,9 +294,12 @@ lines differ.
 
 Headless and offscreen, one executable per seam:
 
-- `gusu_document_test`: load/save, BOM and CRLF preservation, invalid UTF-8 opens read-only,
-  `saveAs`, `reload`, clean external reload, `applyTextEdits()` expected-text refusal and
-  single-undo grouping.
+- `gusu_document_test`: load/save, BOM and CRLF preservation, UTF-16/GBK decoding and round trips,
+  reload with encoding, conversion and new-file encoding/BOM/newline defaults, undecodable
+  files opening read-only, `saveAs`, `reload`, clean external reload, `applyTextEdits()`
+  expected-text refusal and single-undo grouping.
+- `gusu_text_encoding_test`: encoding names, BOM and UTF-16 detection, legacy codec round trips,
+  unrepresentable-character errors, and the workspace/project encoding defaults.
 - `gusu_file_type_registry_test`: exact-name and suffix mapping, association, default editor
   fallback, and the content-probe mechanism (highest score wins, no probe for suffixed paths,
   re-registration drops the old probe).
@@ -359,8 +363,15 @@ Headless and offscreen, one executable per seam:
 
 - Editing is single-cursor: there is no multi-cursor or column selection.
 - One process serves one workspace; multi-root workspaces are not supported.
-- Text is read and written as UTF-8. Invalid UTF-8 files open read-only, and non-UTF-8 editing is
-  not supported.
+- Text files support UTF-8, UTF-16/UTF-32, Latin-1, the system locale codec and the legacy
+  encodings exposed by Qt Core5Compat (GBK/GB18030, Big5, Shift-JIS, EUC-JP/KR, Windows-125x,
+  ...). A BOM selects the encoding; otherwise the project encoding then the workspace default
+  is used for plain ASCII/empty files and as the non-UTF-8 fallback, while strict UTF-8 is
+  detected when the default is UTF-8. A file that cannot be decoded opens read-only. The editor
+  context menu offers Reopen/Save/Convert with Encoding, and the status bar shows the encoding
+  and newline. New-file encoding, UTF-8 BOM and line ending are edited on the Editor
+  preferences page; a project can override the encoding on its File Encodings page.
+  Per-path encoding overrides and external-tool output codecs are separate follow-up work.
 - Unsaved buffers are not restored across sessions; a restored tab loads clean from disk. There
   is no crash recovery.
 - Large-file behavior:

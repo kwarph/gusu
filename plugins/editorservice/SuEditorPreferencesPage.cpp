@@ -4,8 +4,10 @@
 #include "SuEditorPreferencesPage.h"
 
 #include "SuEditorSettings.h"
+#include "SuTextEncoding.h"
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QFontDialog>
 #include <QFontInfo>
 #include <QFormLayout>
@@ -173,6 +175,41 @@ SuEditorPreferencesPage::SuEditorPreferencesPage(QWidget* parent) :
 
     mainLayout->addWidget(mDisplayGroupBox);
 
+    mEncodingGroupBox = new QGroupBox { tr("File encodings"), this };
+    mEncodingGroupBox->setObjectName(QStringLiteral("encodingGroupBox"));
+    auto* encodingLayout = new QVBoxLayout { mEncodingGroupBox };
+
+    mDefaultEncoding = new QComboBox { mEncodingGroupBox };
+    mDefaultEncoding->setObjectName(QStringLiteral("defaultEncoding"));
+    mDefaultEncodingLabel = new QLabel { tr("Default encoding:"), mEncodingGroupBox };
+    auto* encodingForm = new QFormLayout;
+    encodingForm->addRow(mDefaultEncodingLabel, mDefaultEncoding);
+    encodingLayout->addLayout(encodingForm);
+
+    mNewFileBom = new QCheckBox { tr("Write a BOM in new UTF-8 files"), mEncodingGroupBox };
+    mNewFileBom->setObjectName(QStringLiteral("newFileBom"));
+    mNewFileBom->setToolTip(tr("UTF-16 and UTF-32 files always start with a BOM."));
+    encodingLayout->addWidget(mNewFileBom);
+
+    mNewFileLineEnding = new QComboBox { mEncodingGroupBox };
+    mNewFileLineEnding->setObjectName(QStringLiteral("newFileLineEnding"));
+    mNewFileLineEnding->addItem(QStringLiteral("LF"), QStringLiteral("LF"));
+    mNewFileLineEnding->addItem(QStringLiteral("CRLF"), QStringLiteral("CRLF"));
+    mNewFileLineEndingLabel = new QLabel { tr("New file line ending:"), mEncodingGroupBox };
+    auto* lineEndingForm = new QFormLayout;
+    lineEndingForm->addRow(mNewFileLineEndingLabel, mNewFileLineEnding);
+    encodingLayout->addLayout(lineEndingForm);
+
+    mEncodingNote = new QLabel { tr("Existing files keep their detected encoding, BOM and line endings. "
+                                    "These defaults apply to new files and to files without a BOM or "
+                                    "declared encoding."),
+                                 mEncodingGroupBox };
+    mEncodingNote->setObjectName(QStringLiteral("encodingNote"));
+    mEncodingNote->setWordWrap(true);
+    encodingLayout->addWidget(mEncodingNote);
+
+    mainLayout->addWidget(mEncodingGroupBox);
+
     mainLayout->addStretch(1);
 
     connect(mFontButton, &QPushButton::clicked, this, &SuEditorPreferencesPage::chooseFont);
@@ -207,14 +244,23 @@ SuEditorPreferencesPage::SuEditorPreferencesPage(QWidget* parent) :
         writeSettings();
     });
     for (QCheckBox* box : { mAutoCompletion, mOverviewRuler, mProblemsInline, mProblemsGutter, mProblemLines,
-                            mInformationProblems, mEnableVim })
+                            mInformationProblems, mEnableVim, mNewFileBom })
     {
         connect(box, &QCheckBox::toggled, this, [this](bool)
         {
             writeSettings();
         });
     }
+    connect(mDefaultEncoding, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int)
+    {
+        writeSettings();
+    });
+    connect(mNewFileLineEnding, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int)
+    {
+        writeSettings();
+    });
 
+    populateEncodingCombo();
     loadSettings();
 }
 
@@ -251,6 +297,16 @@ void SuEditorPreferencesPage::retranslateUi()
     mProblemLines->setText(tr("Highlight error lines"));
     mInformationProblems->setText(tr("Underline information and notes"));
 
+    mEncodingGroupBox->setTitle(tr("File encodings"));
+    mDefaultEncodingLabel->setText(tr("Default encoding:"));
+    mNewFileBom->setText(tr("Write a BOM in new UTF-8 files"));
+    mNewFileBom->setToolTip(tr("UTF-16 and UTF-32 files always start with a BOM."));
+    mNewFileLineEndingLabel->setText(tr("New file line ending:"));
+    mEncodingNote->setText(tr("Existing files keep their detected encoding, BOM and line endings. "
+                              "These defaults apply to new files and to files without a BOM or "
+                              "declared encoding."));
+    populateEncodingCombo();
+
     // Recompute the font field's tooltip through its helper; it only reads the stored font
     // and leaves the control values untouched.
     updateFontDisplay();
@@ -282,6 +338,10 @@ bool SuEditorPreferencesPage::matchesFilter(const QString& filterText) const
                          mProblemsGutter->text(),
                          mProblemLines->text(),
                          mInformationProblems->text(),
+                         mNewFileBom->text(),
+                         tr("Default encoding"),
+                         tr("File encodings"),
+                         tr("New file line ending"),
                          tr("Font"),
                          tr("Select font"),
                          tr("System default"),
@@ -308,6 +368,9 @@ void SuEditorPreferencesPage::restoreDefaults()
     const QSignalBlocker problemsGutterBlocker { mProblemsGutter };
     const QSignalBlocker problemLinesBlocker { mProblemLines };
     const QSignalBlocker informationBlocker { mInformationProblems };
+    const QSignalBlocker defaultEncodingBlocker { mDefaultEncoding };
+    const QSignalBlocker newFileBomBlocker { mNewFileBom };
+    const QSignalBlocker newFileLineEndingBlocker { mNewFileLineEnding };
 
     mOnlyMonospacedFonts->setChecked(defaults.onlyMonospacedFonts);
     mEnableVim->setChecked(defaults.vim);
@@ -324,6 +387,9 @@ void SuEditorPreferencesPage::restoreDefaults()
     mProblemsGutter->setChecked(defaults.problemGutter);
     mProblemLines->setChecked(defaults.problemLines);
     mInformationProblems->setChecked(defaults.informationProblems);
+    mDefaultEncoding->setCurrentIndex(qMax(0, mDefaultEncoding->findData(defaults.defaultEncoding)));
+    mNewFileBom->setChecked(defaults.newFileBom);
+    mNewFileLineEnding->setCurrentIndex(qMax(0, mNewFileLineEnding->findData(defaults.newFileLineEnding)));
 
     SuEditorSettings::save(defaults);
     SuEditorSettings::publishChanged();
@@ -348,6 +414,9 @@ void SuEditorPreferencesPage::loadSettings()
     const QSignalBlocker problemsGutterBlocker { mProblemsGutter };
     const QSignalBlocker problemLinesBlocker { mProblemLines };
     const QSignalBlocker informationBlocker { mInformationProblems };
+    const QSignalBlocker defaultEncodingBlocker { mDefaultEncoding };
+    const QSignalBlocker newFileBomBlocker { mNewFileBom };
+    const QSignalBlocker newFileLineEndingBlocker { mNewFileLineEnding };
 
     mOnlyMonospacedFonts->setChecked(settings.onlyMonospacedFonts);
     mEnableVim->setChecked(settings.vim);
@@ -364,6 +433,9 @@ void SuEditorPreferencesPage::loadSettings()
     mProblemsGutter->setChecked(settings.problemGutter);
     mProblemLines->setChecked(settings.problemLines);
     mInformationProblems->setChecked(settings.informationProblems);
+    mDefaultEncoding->setCurrentIndex(qMax(0, mDefaultEncoding->findData(settings.defaultEncoding)));
+    mNewFileBom->setChecked(settings.newFileBom);
+    mNewFileLineEnding->setCurrentIndex(qMax(0, mNewFileLineEnding->findData(settings.newFileLineEnding)));
 
     updateFontDisplay();
 }
@@ -420,6 +492,22 @@ void SuEditorPreferencesPage::updateFontDisplay()
                                                   : font.toString());
 }
 
+void SuEditorPreferencesPage::populateEncodingCombo()
+{
+    const QString current = mDefaultEncoding->currentData().toString();
+    const QSignalBlocker blocker { mDefaultEncoding };
+    mDefaultEncoding->clear();
+    for (const QString& encoding : SuTextEncoding::availableEncodings())
+    {
+        mDefaultEncoding->addItem(SuTextEncoding::displayName(encoding), encoding);
+    }
+    const int index = mDefaultEncoding->findData(current);
+    if (index >= 0)
+    {
+        mDefaultEncoding->setCurrentIndex(index);
+    }
+}
+
 void SuEditorPreferencesPage::writeSettings()
 {
     // The font itself is written by chooseFont()/useSystemFont(); loading the current values
@@ -439,6 +527,9 @@ void SuEditorPreferencesPage::writeSettings()
     settings.problemGutter = mProblemsGutter->isChecked();
     settings.problemLines = mProblemLines->isChecked();
     settings.informationProblems = mInformationProblems->isChecked();
+    settings.defaultEncoding = mDefaultEncoding->currentData().toString();
+    settings.newFileBom = mNewFileBom->isChecked();
+    settings.newFileLineEnding = mNewFileLineEnding->currentData().toString();
 
     SuEditorSettings::save(settings);
     SuEditorSettings::publishChanged();

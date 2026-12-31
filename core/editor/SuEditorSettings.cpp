@@ -41,6 +41,9 @@ SuEditorSettings SuEditorSettings::load()
     result.problemGutter = settings.value(ProblemsGutterKey, result.problemGutter).toBool();
     result.problemLines = settings.value(ProblemLinesKey, result.problemLines).toBool();
     result.informationProblems = settings.value(InformationProblemsKey, result.informationProblems).toBool();
+    result.defaultEncoding = settings.value(DefaultEncodingKey, result.defaultEncoding).toString();
+    result.newFileBom = settings.value(NewFileBomKey, result.newFileBom).toBool();
+    result.newFileLineEnding = settings.value(NewFileLineEndingKey, result.newFileLineEnding).toString();
     return result;
 }
 
@@ -62,6 +65,9 @@ void SuEditorSettings::save(const SuEditorSettings& settings)
     store.setValue(ProblemsGutterKey, settings.problemGutter);
     store.setValue(ProblemLinesKey, settings.problemLines);
     store.setValue(InformationProblemsKey, settings.informationProblems);
+    store.setValue(DefaultEncodingKey, settings.defaultEncoding);
+    store.setValue(NewFileBomKey, settings.newFileBom);
+    store.setValue(NewFileLineEndingKey, settings.newFileLineEnding);
 }
 
 QFont SuEditorSettings::resolvedFont() const

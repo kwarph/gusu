@@ -44,7 +44,7 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: ${{ matrix.qt }}
-          modules: 'qtimageformats'
+          modules: 'qtimageformats qt5compat'
           cache: true
 
       - name: Install rust-analyzer
@@ -124,7 +124,7 @@ jobs:
         with:
           version: ${{ matrix.qt }}
           arch: 'win64_msvc2022_64'
-          modules: 'qtimageformats'
+          modules: 'qtimageformats qt5compat'
           cache: true
           # The action's default aqtinstall 3.3.0 does not understand the split
           # architecture folders used by the Qt 6.11+ Windows repository.

@@ -4,6 +4,7 @@ qt_add_plugin(${TARGET}
     PluginInfo.h
     SuEditorServiceProvider.h SuEditorServiceProvider.cpp
     SuEditorPreferencesPage.h SuEditorPreferencesPage.cpp
+    SuProjectEncodingPreferencesPage.h SuProjectEncodingPreferencesPage.cpp
     SuEditorAppearancePreferencesPage.h SuEditorAppearancePreferencesPage.cpp
     SuVcsEditorDecoration.h SuVcsEditorDecoration.cpp
     gseditorservice.json

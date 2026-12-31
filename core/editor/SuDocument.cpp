@@ -3,6 +3,8 @@
 
 #include "SuDocument.h"
 
+#include "SuTextEncoding.h"
+
 #include <QDateTime>
 #include <algorithm>
 #include <QDir>
@@ -10,7 +12,6 @@
 #include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QSaveFile>
-#include <QStringDecoder>
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
@@ -47,7 +48,7 @@ public:
     void watchPath();
     void scheduleExternalCheck();
     void handleExternalChange();
-    bool readFile(const QString& path, QString* error, bool preserveOnFailure);
+    bool readFile(const QString& path, QString* error, bool preserveOnFailure, const QString& forcedEncoding = {});
     bool writeFile(const QString& path, QString* error);
 
 public:
@@ -58,7 +59,9 @@ public:
     QString path;
     QString readOnlyReason;
     SuDocument::Newline newline { SuDocument::Newline::Lf };
+    QString encoding { QStringLiteral("UTF-8") };
     bool hasBom { false };
+    bool encodingExplicit { false };
     bool readOnly { false };
     bool snapshot { false };
     qint64 ignoreChangesUntilMs { 0 };
@@ -89,7 +92,10 @@ SuDocumentPrivate::SuDocumentPrivate(SuDocument* owner) :
     });
 }
 
-bool SuDocumentPrivate::readFile(const QString& filePath, QString* error, bool preserveOnFailure)
+bool SuDocumentPrivate::readFile(const QString& filePath,
+                                 QString* error,
+                                 bool preserveOnFailure,
+                                 const QString& forcedEncoding)
 {
     QFile file { filePath };
     if (!file.open(QIODevice::ReadOnly))
@@ -119,20 +125,22 @@ bool SuDocumentPrivate::readFile(const QString& filePath, QString* error, bool p
     file.close();
 
     const bool tooLarge = bytes.size() > MaxEditableBytes;
-    hasBom = bytes.startsWith("\xEF\xBB\xBF");
-    if (hasBom)
-    {
-        bytes.remove(0, 3);
-    }
-
-    QStringDecoder decoder { QStringDecoder::Utf8 };
-    QString text = decoder.decode(bytes);
-    const bool invalidUtf8 = decoder.hasError();
+    const QString fallback = forcedEncoding.isEmpty() ? SuTextEncoding::defaultForPath(filePath) : forcedEncoding;
+    const SuTextEncoding::Decoded decoded = SuTextEncoding::decode(bytes, fallback, !forcedEncoding.isEmpty());
+    QString text = decoded.text;
+    hasBom = decoded.hasBom;
+    encoding = decoded.encoding;
+    encodingExplicit = !forcedEncoding.isEmpty();
 
     const int crlfCount = text.count(QLatin1String { "\r\n" });
     const int totalLfCount = text.count(QLatin1Char { '\n' });
     const int lfCount = totalLfCount - crlfCount;
     newline = (crlfCount > 0 && crlfCount >= lfCount) ? SuDocument::Newline::CrLf : SuDocument::Newline::Lf;
+    if (bytes.isEmpty())
+    {
+        newline = SuTextEncoding::newFileLineEnding() == QLatin1String("CRLF") ? SuDocument::Newline::CrLf :
+                                                                                 SuDocument::Newline::Lf;
+    }
     if (crlfCount > 0)
     {
         text.replace(QLatin1String { "\r\n" }, QLatin1String { "\n" });
@@ -147,9 +155,10 @@ bool SuDocumentPrivate::readFile(const QString& filePath, QString* error, bool p
     }
     document->setModified(false);
 
-    if (invalidUtf8)
+    if (!decoded.ok)
     {
-        setReadOnlyState(true, SuDocument::tr("The file is not valid UTF-8, so it opens read-only."));
+        setReadOnlyState(true, SuDocument::tr("The file could not be decoded as %1, so it opens read-only.")
+                                   .arg(SuTextEncoding::displayName(decoded.encoding)));
     }
     else if (tooLarge)
     {
@@ -173,10 +182,16 @@ bool SuDocumentPrivate::writeFile(const QString& filePath, QString* error)
         text.replace(QLatin1String { "\n" }, QLatin1String { "\r\n" });
     }
 
-    QByteArray bytes = text.toUtf8();
-    if (hasBom)
+    bool encoded = false;
+    QString encodingError;
+    const QByteArray bytes = SuTextEncoding::encode(text, encoding, hasBom, &encoded, &encodingError);
+    if (!encoded)
     {
-        bytes.prepend("\xEF\xBB\xBF", 3);
+        if (error)
+        {
+            *error = encodingError;
+        }
+        return false;
     }
 
     QString writeError;
@@ -298,6 +313,9 @@ void SuDocumentPrivate::handleExternalChange()
 SuDocument::SuDocument(QObject* parent) :
     QObject { parent }, impl { new SuDocumentPrivate { this } }
 {
+    impl->encoding = SuTextEncoding::workspaceDefaultEncoding();
+    impl->newline = SuTextEncoding::newFileLineEnding() == QLatin1String("CRLF") ? Newline::CrLf : Newline::Lf;
+    impl->hasBom = SuTextEncoding::defaultBomForNewFile(impl->encoding);
 }
 
 SuDocument::~SuDocument()
@@ -348,6 +366,16 @@ bool SuDocument::hasByteOrderMark() const
 SuDocument::Newline SuDocument::newline() const
 {
     return impl->newline;
+}
+
+QString SuDocument::encoding() const
+{
+    return impl->encoding;
+}
+
+QString SuDocument::encodingDisplayName() const
+{
+    return SuTextEncoding::displayName(impl->encoding);
 }
 
 bool SuDocument::load(const QString& path)
@@ -415,8 +443,22 @@ bool SuDocument::saveAs(const QString& path, QString* error)
         return false;
     }
 
+    const bool untitled = impl->path.isEmpty();
+    const QString previousEncoding = impl->encoding;
+    const bool previousBom = impl->hasBom;
+    if (untitled && !impl->encodingExplicit)
+    {
+        impl->encoding = SuTextEncoding::defaultForPath(absolute);
+        impl->hasBom = SuTextEncoding::defaultBomForNewFile(impl->encoding);
+    }
+
     if (!impl->writeFile(absolute, error))
     {
+        if (untitled && !impl->encodingExplicit)
+        {
+            impl->encoding = previousEncoding;
+            impl->hasBom = previousBom;
+        }
         return false;
     }
 
@@ -596,7 +638,9 @@ void SuDocument::loadSnapshot(const QString& path, const QString& text, const QS
     emit aboutToReload();
     impl->snapshot = true;
     impl->path = absolutePath(path);
+    impl->encoding = QStringLiteral("UTF-8");
     impl->hasBom = false;
+    impl->encodingExplicit = false;
     impl->newline = Newline::Lf;
     impl->document->setPlainText(text);
     impl->document->setModified(false);
@@ -628,7 +672,106 @@ bool SuDocument::reload(QString* error)
         return false;
     }
 
-    return impl->readFile(impl->path, error, true);
+    return impl->readFile(impl->path, error, true, impl->encodingExplicit ? impl->encoding : QString {});
+}
+
+bool SuDocument::reopenWithEncoding(const QString& encoding, QString* error)
+{
+    if (impl->path.isEmpty())
+    {
+        if (error)
+        {
+            *error = tr("The document has no file path yet.");
+        }
+        return false;
+    }
+    const QString canonical = SuTextEncoding::canonicalName(encoding);
+    if (canonical.isEmpty())
+    {
+        if (error)
+        {
+            *error = tr("Unknown text encoding: %1").arg(encoding);
+        }
+        return false;
+    }
+    return impl->readFile(impl->path, error, true, canonical);
+}
+
+bool SuDocument::saveWithEncoding(const QString& encoding, QString* error)
+{
+    if (impl->path.isEmpty())
+    {
+        if (error)
+        {
+            *error = tr("The document has no file path yet.");
+        }
+        return false;
+    }
+    if (impl->readOnly)
+    {
+        if (error)
+        {
+            *error = impl->readOnlyReason;
+        }
+        return false;
+    }
+    const QString canonical = SuTextEncoding::canonicalName(encoding);
+    if (canonical.isEmpty())
+    {
+        if (error)
+        {
+            *error = tr("Unknown text encoding: %1").arg(encoding);
+        }
+        return false;
+    }
+
+    const QString previousEncoding = impl->encoding;
+    const bool previousBom = impl->hasBom;
+    const bool previousExplicit = impl->encodingExplicit;
+    impl->encoding = canonical;
+    if (canonical != previousEncoding)
+    {
+        impl->hasBom = SuTextEncoding::defaultBomForNewFile(canonical);
+    }
+    impl->encodingExplicit = true;
+    if (!impl->writeFile(impl->path, error))
+    {
+        impl->encoding = previousEncoding;
+        impl->hasBom = previousBom;
+        impl->encodingExplicit = previousExplicit;
+        return false;
+    }
+    return true;
+}
+
+bool SuDocument::convertToEncoding(const QString& encoding, QString* error)
+{
+    if (impl->readOnly)
+    {
+        if (error)
+        {
+            *error = impl->readOnlyReason;
+        }
+        return false;
+    }
+    const QString canonical = SuTextEncoding::canonicalName(encoding);
+    if (canonical.isEmpty())
+    {
+        if (error)
+        {
+            *error = tr("Unknown text encoding: %1").arg(encoding);
+        }
+        return false;
+    }
+    if (canonical == impl->encoding)
+    {
+        return false;
+    }
+    impl->encoding = canonical;
+    impl->hasBom = SuTextEncoding::defaultBomForNewFile(canonical);
+    impl->encodingExplicit = true;
+    impl->document->setModified(true);
+    return true;
 }
 
 QT_END_NAMESPACE

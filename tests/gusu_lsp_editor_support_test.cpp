@@ -808,7 +808,7 @@ int main(int argc, char** argv)
     }
 
     const QString binaryPath = directory.path() + QStringLiteral("/binary.cpp");
-    check(writeFile(binaryPath, QByteArray::fromHex("fffe00")), QStringLiteral("the binary fixture is written"));
+    check(writeFile(binaryPath, QByteArray::fromHex("808182")), QStringLiteral("the binary fixture is written"));
     FakeLanguageService binaryService;
     {
         SuDocument document;

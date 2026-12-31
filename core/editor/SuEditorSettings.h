@@ -7,6 +7,7 @@
 
 #include <QFont>
 #include <QLatin1String>
+#include <QString>
 
 QT_BEGIN_NAMESPACE
 
@@ -44,6 +45,14 @@ struct GUSU_EXPORT SuEditorSettings
     static constexpr QLatin1String ProblemsGutterKey { "gusu/editor/problems/gutter" };
     static constexpr QLatin1String ProblemLinesKey { "gusu/editor/problems/errorLine" };
     static constexpr QLatin1String InformationProblemsKey { "gusu/editor/problems/information" };
+    /// Workspace default text encoding for files without a project override.
+    static constexpr QLatin1String DefaultEncodingKey { "gusu/editor/encoding/default" };
+    /// Project override stored in the project INI; an empty value inherits the workspace default.
+    static constexpr QLatin1String ProjectEncodingKey { "gusu/editor/encoding/project" };
+    /// Whether a new UTF-8 file is created with a BOM.
+    static constexpr QLatin1String NewFileBomKey { "gusu/editor/encoding/newFileBom" };
+    /// The newline convention for new files: "LF" or "CRLF".
+    static constexpr QLatin1String NewFileLineEndingKey { "gusu/editor/encoding/newFileLineEnding" };
 
     /// The application topic published after a page changes the values.
     static constexpr QLatin1String ChangedTopic { "app/gusu/editor/settingsChanged" };
@@ -79,6 +88,12 @@ struct GUSU_EXPORT SuEditorSettings
     bool problemLines { false };
     /// Single underlines for information/note diagnostics (they are gutter/tooltip-only by default).
     bool informationProblems { false };
+    /// The text encoding used when a file needs a fallback (no BOM and not strict UTF-8).
+    QString defaultEncoding { QStringLiteral("UTF-8") };
+    /// Write a BOM when creating a new UTF-8 file.
+    bool newFileBom { false };
+    /// "LF" or "CRLF" for newly created files.
+    QString newFileLineEnding { QStringLiteral("LF") };
 
     static SuEditorSettings defaults();
     static SuEditorSettings load();

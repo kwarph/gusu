@@ -7,6 +7,8 @@
 #include "SuVcsEditorDecoration.h"
 #include "SuEditorAppearancePreferencesPage.h"
 #include "SuEditorPreferencesPage.h"
+#include "SuProjectEncodingPreferencesPage.h"
+#include "SuProjectPreferences.h"
 #include "PluginInfo.h"
 
 #include <QTimer>
@@ -41,6 +43,13 @@ void SuEditorServiceProvider::doRegisterContributions()
     }
 
     SuServices::add<SuEditorService>(std::make_unique<SuEditorService>());
+
+    SuProjectPreferences::registerPage(
+        QStringLiteral("editor/encoding"),
+        [](SuProject*, QWidget* parent) -> QcwPreferencesPage*
+    {
+        return new SuProjectEncodingPreferencesPage { parent };
+    });
 
     // The VCS tab/line decoration is an editor-side connector: it consumes SuVcsService and
     // owns no VCS state. Create it after every eager service has started so the VCS service is

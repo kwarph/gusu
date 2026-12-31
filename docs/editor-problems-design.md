@@ -411,7 +411,7 @@ read the same store.
 | Save As / rename / project move | `SuDocument::pathChanged` clears the old projection and reseeds the new path; the language session does didClose(old)+didOpen(new); old build records are not cleared by the editor (see §4.5) |
 | Clean external reload | `setPlainText` emits a text change while the document is clean → remap without untrusting; the language session syncs and republishes; build marks keep their previous trust (metadata limitation, §10) |
 | Deleted on disk, dirty buffer | same as dirty; the close prompt/Save As flow is unchanged; unmappable records are dropped with a count |
-| Read-only (invalid UTF-8, >32 MB) | no language sync; build marks are shown and cannot become stale through editing |
+| Read-only (undecodable encoding, >32 MB) | no language sync; build marks are shown and cannot become stale through editing |
 | File >2 MiB | the language server is not synchronized (no language-server marks); build marks still project |
 | Session restore | tabs are rebuilt clean from disk; the store starts empty in a new process, so only producers active in this session contribute; a subsequent build or language publication fills the projection |
 | Application shutdown | services stop before windows/tabs; the language session clears its owners; projections may outlive the service but only read the store, which is process-level and alive; destruction order is projection → viewer → document |

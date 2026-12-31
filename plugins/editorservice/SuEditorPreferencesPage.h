@@ -8,6 +8,7 @@
 QT_BEGIN_NAMESPACE
 
 class QCheckBox;
+class QComboBox;
 class QGroupBox;
 class QLabel;
 class QLineEdit;
@@ -41,6 +42,7 @@ private:
     void chooseFont();
     void useSystemFont();
     void updateFontDisplay();
+    void populateEncodingCombo();
     void writeSettings();
 
     QGroupBox* mFontGroupBox { nullptr };
@@ -48,9 +50,13 @@ private:
     QGroupBox* mCompletionGroupBox { nullptr };
     QGroupBox* mVimGroupBox { nullptr };
     QGroupBox* mDisplayGroupBox { nullptr };
+    QGroupBox* mEncodingGroupBox { nullptr };
     QLabel* mTabWidthLabel { nullptr };
     QLabel* mCompletionMinCharsLabel { nullptr };
     QLabel* mVimHint { nullptr };
+    QLabel* mDefaultEncodingLabel { nullptr };
+    QLabel* mNewFileLineEndingLabel { nullptr };
+    QLabel* mEncodingNote { nullptr };
     QLineEdit* mFontEdit { nullptr };
     QPushButton* mFontButton { nullptr };
     QPushButton* mSystemFontButton { nullptr };
@@ -68,6 +74,9 @@ private:
     QCheckBox* mProblemsGutter { nullptr };
     QCheckBox* mProblemLines { nullptr };
     QCheckBox* mInformationProblems { nullptr };
+    QCheckBox* mNewFileBom { nullptr };
+    QComboBox* mDefaultEncoding { nullptr };
+    QComboBox* mNewFileLineEnding { nullptr };
 };
 
 QT_END_NAMESPACE

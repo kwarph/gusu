@@ -17,7 +17,7 @@ full license texts sit next to the vendored code.
 
 ## Qt
 
-gusu links against Qt 6 (Widgets, Concurrent, Svg). Preview packages include the Qt runtime and
+gusu links against Qt 6 (Widgets, Concurrent, Svg, Core5Compat). Preview packages include the Qt runtime and
 selected Qt plugins. Qt is available under the GNU LGPLv3, GNU GPLv3 or a commercial license;
 see <https://www.qt.io/licensing/>. Binary distributors should follow the applicable Qt
 license terms, including dynamic linking and license/notice distribution.

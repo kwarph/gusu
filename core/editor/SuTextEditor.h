@@ -77,6 +77,14 @@ public:
     int currentOffset() const override;
     bool saveDocument(QString* error = nullptr) override;
     bool reloadDocument(QString* error = nullptr) override;
+    /// The document's canonical text encoding (for example "UTF-8" or "GBK").
+    QString textEncoding() const;
+    /// Re-reads the file using @p encoding as an explicit override; discards unsaved changes.
+    bool reopenWithEncoding(const QString& encoding, QString* error = nullptr);
+    /// Changes the encoding and writes the current buffer immediately.
+    bool saveWithEncoding(const QString& encoding, QString* error = nullptr);
+    /// Changes the encoding for the next save; the buffer becomes modified.
+    bool convertToEncoding(const QString& encoding, QString* error = nullptr);
     bool isModified() const override;
     bool isReadOnly() const override;
     bool isSnapshot() const override;

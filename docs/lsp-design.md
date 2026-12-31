@@ -144,7 +144,7 @@ Limits and eligibility:
 
 - a read-only document is not synchronized;
 - a document above 2 MiB is not synchronized;
-- invalid UTF-8 and files above 32 MiB are read-only in the editor;
+- files that cannot be decoded with their encoding and files above 32 MiB are read-only in the editor;
 - a restored session loads the document clean from disk and sends `didOpen` normally.
 
 Path changes (Save As, project rename/move) are `didClose(old)` + `didOpen(new)`; LSP has no

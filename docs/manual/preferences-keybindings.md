@@ -13,6 +13,7 @@ The **Editor** page controls:
 - monospaced-only font listing;
 - tab width and Insert spaces;
 - the overview ruler;
+- the default text encoding, UTF-8 BOM for new files and new-file line ending;
 - automatic completion and the completion character threshold;
 - inline Problems, gutter marks, full error-line tint and information diagnostics;
 - Vim mode.
@@ -21,6 +22,10 @@ Formatting style is not stored here. The project's `.clang-format` remains autho
 no `.clang-format` is found, clangd uses the fallback style selected on the clangd page (LLVM by
 default). **Editor > C/C++** owns the separate Format On Save switch; it is off by default. Rust
 has a manual Format command but no Format On Save switch in this release.
+
+A project can override the encoding under its **File Encodings** project settings page; the
+project value is used as the fallback for files without a BOM, and an individual document can
+still be reopened with another encoding from the editor context menu.
 
 The **Appearance** pages choose the UI language (System Default, English, Simplified Chinese or
 Traditional Chinese), the UI theme and editor colors; the **Appearance > Version Control** page

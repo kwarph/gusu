@@ -292,14 +292,20 @@ Workspace-level editor settings live under `gusu/editor/*`:
 | `problems/gutter` | true | Severity column and marks in the gutter. |
 | `problems/errorLine` | false | Full-line background on every error line, even when the range is precise. |
 | `problems/information` | false | Wave underlines for information/note diagnostics (gutter/tooltip-only by default). |
+| `encoding/default` | UTF-8 | Workspace default text encoding for files without a project override. The editor detects a BOM first, then uses this encoding for plain ASCII/empty files and as the non-UTF-8 fallback. |
+| `encoding/newFileBom` | false | Write a BOM when creating a new UTF-8 file. UTF-16 and UTF-32 new files always get a BOM. |
+| `encoding/newFileLineEnding` | LF | Newline convention for new files: `LF` or `CRLF`. |
 | `cpp/formatOnSave` | false | C/C++ editor: after a successful save, ask the language server for formatting and save again when edits were applied. Edited on the C/C++ page. |
 
 `SuEditorPreferencesPage` (contributed by `gseditorservice` under **Editor**) edits the keys
-above except `cpp/formatOnSave`, which the C/C++ page edits. The page groups the controls as
-Font / Insertion / Completion / Vim / Display; the font row is a read-only summary plus Select
-Font... / System Default, so the editor font is one workspace-level choice applied to every
-editor kind. An invalid or empty stored font
-falls back to the system fixed font instead of failing to load.
+above except `cpp/formatOnSave`, which the C/C++ page edits, and the project encoding override,
+which the project **File Encodings** page edits. The page groups the controls as
+Font / Insertion / Completion / Vim / Display / File encodings; the font row is a read-only
+summary plus Select Font... / System Default, so the editor font is one workspace-level choice
+applied to every editor kind. An invalid or empty stored font falls back to the system fixed
+font instead of failing to load. The editor context menu's **Encoding** submenu reopens, saves
+or converts the current document with another encoding; the status bar shows the active
+encoding and newline.
 Every `SuTextEditor` loads the values and subscribes to
 `app/gusu/editor/settingsChanged`, so open editors update immediately. The font and tab width
 also reach the other code surfaces: `SuConsole` (Build/Run/Debugger consoles) and both

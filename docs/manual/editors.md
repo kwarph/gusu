@@ -78,8 +78,16 @@ brace/comment ranges where the language uses braces and indentation ranges for t
 indentation-oriented formats. Global Fold All, Unfold All and Fold Comments commands are
 disabled above 20,000 blocks, but local fold markers still work.
 
-Documents above 32 MB open read-only. A non-UTF-8 file also opens read-only with an explanation.
-Saves preserve the detected BOM and CRLF/LF convention.
+Documents above 32 MB open read-only. Files that cannot be decoded with their encoding also open
+read-only with an explanation; use **Encoding > Reopen with Encoding** from the editor context
+menu to try another encoding. Saves preserve the detected encoding, BOM and CRLF/LF convention.
+
+The editor supports UTF-8, UTF-16/UTF-32, Latin-1, the system locale codec and common legacy
+encodings (GBK/GB18030, Big5, Shift-JIS, EUC-JP, EUC-KR and others). The status bar shows the
+current encoding and line ending. **Encoding > Save with Encoding** writes the buffer in another
+encoding immediately, and **Encoding > Convert to Encoding** changes the encoding for the next
+save. New-file defaults (encoding, UTF-8 BOM and line ending) are under **Preferences > Editor**;
+a project can override the encoding under its **File Encodings** project settings page.
 
 ### Language services
 

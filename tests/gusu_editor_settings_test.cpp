@@ -11,6 +11,7 @@
 #include "SuCppFileHeaderPreferencesPage.h"
 #include "SuCppEditorPreferencesPage.h"
 #include "SuEditorPreferencesPage.h"
+#include "SuProjectEncodingPreferencesPage.h"
 #include "SuEditorSettings.h"
 #include "SuEditorThemeManager.h"
 #include "SuFileHeader.h"
@@ -40,6 +41,7 @@
 #include <QTextCursor>
 #include <QProcess>
 #include <QTextStream>
+#include <QTemporaryDir>
 
 #include <QcwTranslations.h>
 
@@ -249,13 +251,17 @@ int main(int argc, char** argv)
     custom.problemGutter = false;
     custom.problemLines = true;
     custom.informationProblems = true;
+    custom.defaultEncoding = QStringLiteral("GBK");
+    custom.newFileBom = true;
+    custom.newFileLineEnding = QStringLiteral("CRLF");
     SuEditorSettings::save(custom);
     const SuEditorSettings loaded = SuEditorSettings::load();
     check(loaded.font == custom.font && !loaded.onlyMonospacedFonts && loaded.tabWidth == 3 &&
               !loaded.insertSpaces && loaded.wordWrap && loaded.showWhitespace &&
               !loaded.lineNumbers && !loaded.overviewRuler && !loaded.autoCompletion &&
               loaded.completionMinChars == 5 && !loaded.problemsInline && !loaded.problemGutter &&
-              loaded.problemLines && loaded.informationProblems,
+              loaded.problemLines && loaded.informationProblems && loaded.defaultEncoding == QStringLiteral("GBK") &&
+              loaded.newFileBom && loaded.newFileLineEnding == QStringLiteral("CRLF"),
           QStringLiteral("editor settings round-trip through QcwSettings"));
 
     SuEditorSettings vimSettings = custom;
@@ -299,6 +305,9 @@ int main(int argc, char** argv)
     SuEditorPreferencesPage page;
     const QList<QSpinBox*> spins = page.findChildren<QSpinBox*>();
     const QList<QCheckBox*> boxes = page.findChildren<QCheckBox*>();
+    auto* defaultEncoding = page.findChild<QComboBox*>(QStringLiteral("defaultEncoding"));
+    auto* newFileBom = page.findChild<QCheckBox*>(QStringLiteral("newFileBom"));
+    auto* newFileLineEnding = page.findChild<QComboBox*>(QStringLiteral("newFileLineEnding"));
     auto* fontEdit = page.findChild<QLineEdit*>(QStringLiteral("mFontEdit"));
     auto* fontButton = page.findChild<QPushButton*>(QStringLiteral("fontButton"));
     auto* systemFontButton = page.findChild<QPushButton*>(QStringLiteral("defaultFontButton"));
@@ -317,13 +326,25 @@ int main(int argc, char** argv)
             hasFormatOnSave = true;
         }
     }
-    check(boxes.size() == 12 && !hasFormatOnSave,
+    check(boxes.size() == 13 && !hasFormatOnSave,
           QStringLiteral("the generic Editor page has presentation, completion, Vim and Problems controls"));
     check(fontEdit && fontEdit->text().contains(QStringLiteral("20")),
           QStringLiteral("the page shows the configured font family and size: %1")
               .arg(fontEdit ? fontEdit->text() : QString {}));
     check(onlyMonospaced && !onlyMonospaced->isChecked(),
           QStringLiteral("the page loads the monospaced-only filter"));
+    check(defaultEncoding && defaultEncoding->findData(QStringLiteral("UTF-8")) >= 0 && newFileBom &&
+              newFileLineEnding && defaultEncoding->findData(QStringLiteral("GBK")) >= 0,
+          QStringLiteral("the Editor page offers text encoding and new-file defaults"));
+    if (defaultEncoding && newFileBom && newFileLineEnding)
+    {
+        defaultEncoding->setCurrentIndex(defaultEncoding->findData(QStringLiteral("GBK")));
+        newFileBom->setChecked(true);
+        newFileLineEnding->setCurrentIndex(newFileLineEnding->findData(QStringLiteral("CRLF")));
+        check(SuEditorSettings::load().defaultEncoding == QStringLiteral("GBK") &&
+                  SuEditorSettings::load().newFileBom && SuEditorSettings::load().newFileLineEnding == QStringLiteral("CRLF"),
+              QStringLiteral("encoding and new-file defaults are persisted"));
+    }
     auto* vimBox = page.findChild<QCheckBox*>(QStringLiteral("enableVimMode"));
     check(vimBox && !vimBox->isChecked(), QStringLiteral("the page starts with Vim mode off"));
     auto* whitespaceBox = page.findChild<QCheckBox*>(QStringLiteral("mShowWhitespace"));
@@ -399,8 +420,35 @@ int main(int argc, char** argv)
     check(restored.tabWidth == 4 && restored.font.isEmpty() && restored.onlyMonospacedFonts && !restored.vim &&
               restored.autoCompletion && !restored.showWhitespace &&
               restored.completionMinChars == 3 && restored.problemsInline && restored.problemGutter &&
-              !restored.problemLines && !restored.informationProblems,
+              !restored.problemLines && !restored.informationProblems &&
+              restored.defaultEncoding == QStringLiteral("UTF-8") && !restored.newFileBom &&
+              restored.newFileLineEnding == QStringLiteral("LF"),
           QStringLiteral("Restore Defaults writes the defaults back"));
+
+    {
+        QTemporaryDir projectStore;
+        const QString storePath = projectStore.path() + QStringLiteral("/project.ini");
+        SuProjectEncodingPreferencesPage projectEncodingPage;
+        projectEncodingPage.setSettingsProvider([storePath]()
+        {
+            return QSettings { storePath, QSettings::IniFormat };
+        });
+        projectEncodingPage.loadSettings();
+        auto* projectEncoding = projectEncodingPage.findChild<QComboBox*>(QStringLiteral("projectEncoding"));
+        check(projectEncoding && projectEncoding->currentData().toString().isEmpty() &&
+                  projectEncoding->findData(QStringLiteral("GBK")) >= 0,
+              QStringLiteral("the project File Encodings page starts by inheriting the workspace default"));
+        if (projectEncoding)
+        {
+            projectEncoding->setCurrentIndex(projectEncoding->findData(QStringLiteral("GBK")));
+            QSettings stored { storePath, QSettings::IniFormat };
+            check(stored.value(QStringLiteral("gusu/editor/encoding/project")).toString() == QStringLiteral("GBK"),
+                  QStringLiteral("the project File Encodings page writes the project override"));
+            projectEncodingPage.restoreDefaults();
+            check(!stored.value(QStringLiteral("gusu/editor/encoding/project")).isValid(),
+                  QStringLiteral("Restore Defaults removes the project encoding override"));
+        }
+    }
 
     // Semantic color roles are shared by Problems, VCS and editor marks; the appearance page
     // edits the subset that belongs to the editor.

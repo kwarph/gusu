@@ -4,6 +4,7 @@
 // SuDocument: loading, encoding and newline policy, save/saveAs/reload, external changes.
 
 #include "SuDocument.h"
+#include "SuEditorSettings.h"
 
 #include <QApplication>
 #include <QElapsedTimer>
@@ -204,7 +205,7 @@ int main(int argc, char** argv)
 
     // --- Invalid UTF-8 -------------------------------------------------------------------
     const QString binaryPath = directory.path() + QStringLiteral("/binary.dat");
-    check(writeBytes(binaryPath, QByteArray { "\xFF\xFE\x80\x00", 4 }),
+    check(writeBytes(binaryPath, QByteArray { "\x80\x81\x82", 3 }),
           QStringLiteral("the binary fixture is written"));
 
     SuDocument binaryDocument;
@@ -212,6 +213,67 @@ int main(int argc, char** argv)
     check(binaryDocument.isReadOnly(), QStringLiteral("a non-UTF-8 file opens read-only"));
     check(!binaryDocument.readOnlyReason().isEmpty(), QStringLiteral("the read-only reason is reported"));
     check(!binaryDocument.save(&error), QStringLiteral("saving a read-only document is refused"));
+
+    // --- UTF-16 and legacy encodings -----------------------------------------------------
+    const QString utf16Path = directory.path() + QStringLiteral("/utf16.txt");
+    const QByteArray utf16Bytes = QByteArray::fromHex("fffe6100");
+    check(writeBytes(utf16Path, utf16Bytes), QStringLiteral("the UTF-16 fixture is written"));
+    SuDocument utf16Document;
+    check(utf16Document.load(utf16Path), QStringLiteral("the UTF-16 file loads"));
+    check(utf16Document.encoding() == QStringLiteral("UTF-16LE") && utf16Document.hasByteOrderMark(),
+          QStringLiteral("the UTF-16LE BOM selects the encoding"));
+    check(textOf(utf16Document) == QStringLiteral("a") && !utf16Document.isReadOnly(),
+          QStringLiteral("the UTF-16 text is decoded and editable"));
+    check(utf16Document.save() && readBytes(utf16Path) == utf16Bytes,
+          QStringLiteral("saving keeps the UTF-16 encoding and BOM"));
+
+    const QString gbkPath = directory.path() + QStringLiteral("/gbk.txt");
+    const QByteArray gbkBytes = QByteArray::fromHex("d6d0cec4");
+    check(writeBytes(gbkPath, gbkBytes), QStringLiteral("the GBK fixture is written"));
+    SuDocument gbkDocument;
+    check(gbkDocument.load(gbkPath), QStringLiteral("the GBK file loads as an undecodable document"));
+    check(gbkDocument.isReadOnly() && gbkDocument.encoding() == QStringLiteral("UTF-8"),
+          QStringLiteral("invalid UTF-8 without a fallback stays read-only"));
+    QString reopenError;
+    check(gbkDocument.reopenWithEncoding(QStringLiteral("GBK"), &reopenError),
+          QStringLiteral("reopening with GBK succeeds: %1").arg(reopenError));
+    check(gbkDocument.encoding() == QStringLiteral("GBK") && !gbkDocument.isReadOnly() &&
+              textOf(gbkDocument) == QString::fromUtf8("中文"),
+          QStringLiteral("GBK decoding produces the original text and makes it editable"));
+    check(gbkDocument.save() && readBytes(gbkPath) == gbkBytes,
+          QStringLiteral("saving preserves the GBK bytes"));
+
+    const QString convertPath = directory.path() + QStringLiteral("/convert.txt");
+    check(writeBytes(convertPath, QStringLiteral("中文").toUtf8()),
+          QStringLiteral("the UTF-8 conversion fixture is written"));
+    SuDocument convertDocument;
+    check(convertDocument.load(convertPath), QStringLiteral("the conversion fixture loads"));
+    check(convertDocument.convertToEncoding(QStringLiteral("GBK")) && convertDocument.isModified() &&
+              convertDocument.encoding() == QStringLiteral("GBK"),
+          QStringLiteral("converting changes the encoding and marks the buffer modified"));
+    check(convertDocument.save() && readBytes(convertPath) == gbkBytes,
+          QStringLiteral("converting writes the GBK representation on save"));
+
+    // New empty files use the configured default encoding, BOM and newline convention.
+    const SuEditorSettings savedSettings = SuEditorSettings::load();
+    SuEditorSettings newFileSettings = savedSettings;
+    newFileSettings.defaultEncoding = QStringLiteral("UTF-16LE");
+    newFileSettings.newFileLineEnding = QStringLiteral("CRLF");
+    SuEditorSettings::save(newFileSettings);
+    const QString emptyPath = directory.path() + QStringLiteral("/empty.txt");
+    check(writeBytes(emptyPath, QByteArray {}), QStringLiteral("the empty new-file fixture is written"));
+    SuDocument emptyDocument;
+    check(emptyDocument.load(emptyPath), QStringLiteral("the empty file loads"));
+    check(emptyDocument.encoding() == QStringLiteral("UTF-16LE") && emptyDocument.hasByteOrderMark() &&
+              emptyDocument.newline() == SuDocument::Newline::CrLf,
+          QStringLiteral("a new empty file takes the configured encoding, BOM and newline defaults"));
+    {
+        QTextCursor cursor { emptyDocument.document() };
+        cursor.insertText(QStringLiteral("hi\n"));
+    }
+    check(emptyDocument.save() && readBytes(emptyPath) == QByteArray::fromHex("fffe680069000d000a00"),
+          QStringLiteral("saving a new UTF-16LE file writes BOM and CRLF"));
+    SuEditorSettings::save(savedSettings);
 
     // --- A missing file ------------------------------------------------------------------
     SuDocument missingDocument;

@@ -85,7 +85,7 @@ option(GUSU_BUILD_TESTS "Build the test suite" ON)
 set(QCW_PREFIX "$ENV{HOME}/Libs" CACHE PATH "QCW installation prefix (GUSU_USE_SYSTEM_QCW=ON only)")
 option(GUSU_USE_SYSTEM_QCW "Use an installed qcw instead of the bundled submodule" OFF)
 
-find_package(Qt6 6.10 REQUIRED COMPONENTS Widgets Concurrent Svg)
+find_package(Qt6 6.10 REQUIRED COMPONENTS Widgets Concurrent Svg Core5Compat)
 
 if(GUSU_USE_SYSTEM_QCW)
     # QCW 2.0 moved the docking widgets into the standalone qcw-docking project, which installs

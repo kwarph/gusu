@@ -38,7 +38,8 @@ generate compile commands.
 Above 128 KiB the tree-sitter parser is not run. C/C++, Rust, Python, JSON and YAML have a lexical
 fallback; XML, HTML, CSS, Shell, CMake and Meson fall back to plain text for highlighting and use
 approximate folding (braces for C-like formats, indentation for the others). Files above 32 MB
-or invalid UTF-8 open read-only. The status bar explains the read-only state.
+or files that cannot be decoded with their encoding open read-only. The status bar explains the
+read-only state.
 
 ## A file changed on disk
 

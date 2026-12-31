@@ -3590,40 +3590,49 @@
 <context>
     <name>SuDocument</name>
     <message>
-        <location filename="../core/editor/SuDocument.cpp" line="+97"/>
+        <location filename="../core/editor/SuDocument.cpp" line="+103"/>
         <source>Cannot read %1: %2</source>
         <translation>無法讀取 %1：%2</translation>
     </message>
     <message>
-        <location line="+55"/>
-        <source>The file is not valid UTF-8, so it opens read-only.</source>
-        <translation>檔案不是有效的 UTF-8，因此以只讀方式開啟。</translation>
+        <location line="+57"/>
+        <source>The file could not be decoded as %1, so it opens read-only.</source>
+        <translation>無法按 %1 解碼此檔案，因此以唯讀方式開啟。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>The file is larger than 32 MB, so it opens read-only.</source>
         <translation>檔案大於 32 MB，因此以只讀方式開啟。</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+64"/>
         <source>Cannot write %1: %2</source>
         <translation>無法寫入 %1：%2</translation>
     </message>
     <message>
-        <location line="+162"/>
-        <location line="+249"/>
+        <location line="+175"/>
+        <location line="+265"/>
+        <location line="+15"/>
+        <location line="+22"/>
         <source>The document has no file path yet.</source>
         <translation>文件尚無檔案路徑。</translation>
     </message>
     <message>
-        <location line="-223"/>
+        <location line="-276"/>
         <source>The file path is empty.</source>
         <translation>檔案路徑為空。</translation>
     </message>
     <message>
-        <location line="+214"/>
+        <location line="+230"/>
         <source>A historical version cannot be reloaded.</source>
         <translation>無法重新載入歷史版本。</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <location line="+30"/>
+        <location line="+39"/>
+        <source>Unknown text encoding: %1</source>
+        <translation>未知的文字編碼：%1</translation>
     </message>
 </context>
 <context>
@@ -3701,163 +3710,210 @@
 <context>
     <name>SuEditorPreferencesPage</name>
     <message>
-        <location filename="../plugins/editorservice/SuEditorPreferencesPage.cpp" line="+40"/>
-        <location line="+183"/>
-        <location line="+62"/>
+        <location filename="../plugins/editorservice/SuEditorPreferencesPage.cpp" line="+42"/>
+        <location line="+227"/>
+        <location line="+76"/>
         <source>Font</source>
         <translation>字型</translation>
     </message>
     <message>
-        <location line="-235"/>
-        <location line="+174"/>
+        <location line="-293"/>
+        <location line="+218"/>
         <source>Select &amp;Font...</source>
         <translation>選擇字型(&amp;F)...</translation>
     </message>
     <message>
-        <location line="-170"/>
-        <location line="+171"/>
+        <location line="-214"/>
+        <location line="+215"/>
         <source>System Default</source>
         <translation>系統預設</translation>
     </message>
     <message>
-        <location line="-169"/>
-        <location line="+170"/>
+        <location line="-213"/>
+        <location line="+214"/>
         <source>Reset to the system fixed-pitch font.</source>
         <translation>重置為系統等寬字型。</translation>
     </message>
     <message>
-        <location line="-165"/>
-        <location line="+166"/>
+        <location line="-209"/>
+        <location line="+210"/>
         <source>Only use monospaced fonts</source>
         <translation>僅使用等寬字型</translation>
     </message>
     <message>
-        <location line="-164"/>
-        <location line="+165"/>
+        <location line="-208"/>
+        <location line="+209"/>
         <source>Show only fixed-pitch families in the font dialog.</source>
         <translation>在字型對話方塊中僅顯示等寬字型族。</translation>
     </message>
     <message>
-        <location line="-159"/>
-        <location line="+161"/>
+        <location line="-203"/>
+        <location line="+205"/>
         <source>Insertion</source>
         <translation>插入</translation>
     </message>
     <message>
-        <location line="-157"/>
-        <location line="+158"/>
+        <location line="-201"/>
+        <location line="+202"/>
         <source>Insert spaces instead of tabs</source>
         <translation>使用空格代替製表符</translation>
     </message>
     <message>
-        <location line="-145"/>
-        <location line="+146"/>
+        <location line="-189"/>
+        <location line="+190"/>
         <source>Tab width:</source>
         <translation>製表符寬度：</translation>
     </message>
     <message>
-        <location line="-139"/>
-        <location line="+141"/>
+        <location line="-183"/>
+        <location line="+185"/>
         <source>Completion</source>
         <translation>補全</translation>
     </message>
     <message>
-        <location line="-137"/>
-        <location line="+138"/>
+        <location line="-181"/>
+        <location line="+182"/>
         <source>Show completion suggestions while typing</source>
         <translation>鍵入時顯示補全建議</translation>
     </message>
     <message>
-        <location line="-126"/>
-        <location line="+127"/>
+        <location line="-170"/>
+        <location line="+171"/>
         <source>Characters before suggesting a word:</source>
         <translation>建議單詞前的最少字元數：</translation>
     </message>
     <message>
-        <location line="-120"/>
-        <location line="+122"/>
+        <location line="-164"/>
+        <location line="+166"/>
         <source>Vim</source>
         <translation>Vim</translation>
     </message>
     <message>
-        <location line="-118"/>
-        <location line="+119"/>
+        <location line="-162"/>
+        <location line="+163"/>
         <source>Enable Vim mode</source>
         <translation>啟用 Vim 模式</translation>
     </message>
     <message>
-        <location line="-117"/>
-        <location line="+118"/>
+        <location line="-161"/>
+        <location line="+162"/>
         <source>Modal editing: the editor starts in NORMAL mode; Esc returns from INSERT.</source>
         <translation>模態編輯：編輯器以 NORMAL 模式啟動；按 Esc 從 INSERT 返回。</translation>
     </message>
     <message>
-        <location line="-115"/>
-        <location line="+116"/>
+        <location line="-159"/>
+        <location line="+160"/>
         <source>Off by default. Switching it on applies to every open editor from the next key press; switching it off returns the editor to the normal typing mode.</source>
         <translation>預設關閉。開啟後從下一次按鍵起對每個已開啟的編輯器生效；關閉後編輯器返回普通輸入模式。</translation>
     </message>
     <message>
-        <location line="-107"/>
-        <location line="+110"/>
+        <location line="-151"/>
+        <location line="+154"/>
         <source>Display</source>
         <translation>顯示</translation>
     </message>
     <message>
-        <location line="-106"/>
-        <location line="+107"/>
+        <location line="-150"/>
+        <location line="+151"/>
         <source>Wrap long lines</source>
         <translation>自動換行</translation>
     </message>
     <message>
-        <location line="-103"/>
-        <location line="+104"/>
+        <location line="-147"/>
+        <location line="+148"/>
         <source>Show whitespace characters</source>
         <translation>顯示空白字元</translation>
     </message>
     <message>
-        <location line="-100"/>
-        <location line="+101"/>
+        <location line="-144"/>
+        <location line="+145"/>
         <source>Show line numbers</source>
         <translation>顯示行號</translation>
     </message>
     <message>
-        <location line="-96"/>
-        <location line="+97"/>
+        <location line="-140"/>
+        <location line="+141"/>
         <source>Show the overview ruler</source>
         <translation>顯示概覽標尺</translation>
     </message>
     <message>
-        <location line="-92"/>
-        <location line="+93"/>
+        <location line="-136"/>
+        <location line="+137"/>
         <source>Show problems in the editor</source>
         <translation>在編輯器中顯示問題</translation>
     </message>
     <message>
-        <location line="-88"/>
-        <location line="+89"/>
+        <location line="-132"/>
+        <location line="+133"/>
         <source>Show problem markers in the gutter</source>
         <translation>在裝訂線中顯示問題標記</translation>
     </message>
     <message>
-        <location line="-84"/>
-        <location line="+85"/>
+        <location line="-128"/>
+        <location line="+129"/>
         <source>Highlight error lines</source>
         <translation>高亮錯誤行</translation>
     </message>
     <message>
-        <location line="-81"/>
-        <location line="+82"/>
+        <location line="-125"/>
+        <location line="+126"/>
         <source>Underline information and notes</source>
         <translation>為資訊和備註新增下劃線</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="-120"/>
+        <location line="+122"/>
+        <location line="+43"/>
+        <source>File encodings</source>
+        <translation>檔案編碼</translation>
+    </message>
+    <message>
+        <location line="-159"/>
+        <location line="+117"/>
+        <source>Default encoding:</source>
+        <translation>預設編碼：</translation>
+    </message>
+    <message>
+        <location line="-112"/>
+        <location line="+113"/>
+        <source>Write a BOM in new UTF-8 files</source>
+        <translation>新建 UTF-8 檔案時寫入 BOM</translation>
+    </message>
+    <message>
+        <location line="-111"/>
+        <location line="+112"/>
+        <source>UTF-16 and UTF-32 files always start with a BOM.</source>
+        <translation>UTF-16 與 UTF-32 檔案一律以 BOM 開頭。</translation>
+    </message>
+    <message>
+        <location line="-105"/>
+        <location line="+106"/>
+        <source>New file line ending:</source>
+        <translation>新建檔案換行符號：</translation>
+    </message>
+    <message>
+        <location line="-101"/>
+        <location line="+102"/>
+        <source>Existing files keep their detected encoding, BOM and line endings. These defaults apply to new files and to files without a BOM or declared encoding.</source>
+        <translation>現有檔案保留偵測到的編碼、BOM 與換行符號。這些預設值適用於新建檔案以及沒有 BOM 或宣告編碼的檔案。</translation>
+    </message>
+    <message>
+        <location line="+17"/>
         <source>Editor</source>
         <translation>編輯器</translation>
     </message>
     <message>
         <location line="+20"/>
+        <source>Default encoding</source>
+        <translation>預設編碼</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>New file line ending</source>
+        <translation>新建檔案換行符號</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Select font</source>
         <translation>選擇字型</translation>
     </message>
@@ -3877,7 +3933,7 @@
         <translation>建議單詞前的最少字元數</translation>
     </message>
     <message>
-        <location line="+94"/>
+        <location line="+106"/>
         <source>Select Editor Font</source>
         <translation>選擇編輯器字型</translation>
     </message>
@@ -6006,6 +6062,51 @@ This version is read-only.</source>
         <location line="+28"/>
         <source>Choose Project Directory</source>
         <translation>選擇專案目錄</translation>
+    </message>
+</context>
+<context>
+    <name>SuProjectEncodingPreferencesPage</name>
+    <message>
+        <location filename="../plugins/editorservice/SuProjectEncodingPreferencesPage.cpp" line="+23"/>
+        <location line="+46"/>
+        <source>Project encoding:</source>
+        <translation>專案編碼：</translation>
+    </message>
+    <message>
+        <location line="-41"/>
+        <location line="+42"/>
+        <source>The project encoding is the fallback for files without a BOM that are not valid UTF-8. A document can be reopened with another encoding from its editor.</source>
+        <translation>對於沒有 BOM 且不是有效 UTF-8 的檔案，專案編碼作為後備編碼。可在編輯器中用其他編碼重新開啟文件。</translation>
+    </message>
+    <message>
+        <location line="-13"/>
+        <source>File Encodings</source>
+        <translation>檔案編碼</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>encoding</source>
+        <translation>編碼</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>text encoding</source>
+        <translation>文字編碼</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>UTF-8</source>
+        <translation>UTF-8</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>file encoding</source>
+        <translation>檔案編碼</translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>Inherit workspace default (%1)</source>
+        <translation>繼承工作區預設值（%1）</translation>
     </message>
 </context>
 <context>
@@ -8541,7 +8642,7 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuTextEditor</name>
     <message>
-        <location filename="../core/editor/SuTextEditor.cpp" line="+659"/>
+        <location filename="../core/editor/SuTextEditor.cpp" line="+706"/>
         <source>File Changed</source>
         <translation>檔案已更改</translation>
     </message>
@@ -8573,24 +8674,24 @@ Size: %1 bytes, Last modified: %2</source>
     <message>
         <location line="+20"/>
         <location line="+19"/>
-        <location line="+689"/>
+        <location line="+795"/>
         <location line="+2962"/>
         <source>Save File</source>
         <translation>儲存檔案</translation>
     </message>
     <message>
-        <location line="-3661"/>
-        <location line="+3651"/>
+        <location line="-3767"/>
+        <location line="+3757"/>
         <source>Save As</source>
         <translation>另存為</translation>
     </message>
     <message>
-        <location line="-3381"/>
+        <location line="-3487"/>
         <source>A historical version cannot be reloaded.</source>
         <translation>無法重新載入歷史版本。</translation>
     </message>
     <message>
-        <location line="+413"/>
+        <location line="+519"/>
         <source>Unsaved Changes</source>
         <translation>未儲存的更改</translation>
     </message>
@@ -8610,7 +8711,7 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>是否刪除 %1？其未儲存的更改將被丟棄。</translation>
     </message>
     <message>
-        <location line="+943"/>
+        <location line="+944"/>
         <source>1 occurrence</source>
         <translation>1 處</translation>
     </message>
@@ -8650,170 +8751,221 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>%1 個搜尋命中：%2</translation>
     </message>
     <message>
-        <location line="-852"/>
-        <location line="+1279"/>
+        <location line="-853"/>
+        <location line="+1280"/>
         <source>&amp;Save</source>
         <translation>儲存(&amp;S)</translation>
     </message>
     <message>
-        <location line="-1278"/>
-        <location line="+1285"/>
+        <location line="-2741"/>
+        <source>Encoding</source>
+        <translation>編碼</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <location line="+715"/>
+        <source>Reopen with Encoding</source>
+        <translation>以指定編碼重新開啟</translation>
+    </message>
+    <message>
+        <location line="-709"/>
+        <source>Save with Encoding</source>
+        <translation>以指定編碼儲存</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Convert to Encoding</source>
+        <translation>轉換為指定編碼</translation>
+    </message>
+    <message>
+        <location line="+689"/>
+        <source>A historical version cannot be reopened.</source>
+        <translation>歷史版本無法重新開啟。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Save the file before changing its encoding.</source>
+        <translation>請先儲存檔案再變更編碼。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Discard unsaved changes and reopen %1 as %2?</source>
+        <translation>放棄未儲存的變更並以 %2 重新開啟 %1 嗎？</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>A historical version cannot be saved.</source>
+        <translation>歷史版本無法儲存。</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>A historical version cannot be changed.</source>
+        <translation>歷史版本無法變更。</translation>
+    </message>
+    <message>
+        <location line="+660"/>
+        <location line="+1286"/>
         <source>Save &amp;As...</source>
         <translation>另存為(&amp;A)...</translation>
     </message>
     <message>
-        <location line="-1284"/>
-        <location line="+1302"/>
+        <location line="-1285"/>
+        <location line="+1303"/>
         <source>&amp;Undo</source>
         <translation>撤銷(&amp;U)</translation>
     </message>
     <message>
-        <location line="-1301"/>
-        <location line="+1305"/>
+        <location line="-1302"/>
+        <location line="+1306"/>
         <source>&amp;Redo</source>
         <translation>重做(&amp;R)</translation>
     </message>
     <message>
-        <location line="-1304"/>
-        <location line="+1308"/>
+        <location line="-1305"/>
+        <location line="+1309"/>
         <source>Cu&amp;t</source>
         <translation>剪下(&amp;T)</translation>
     </message>
     <message>
-        <location line="-1307"/>
-        <location line="+1311"/>
+        <location line="-1308"/>
+        <location line="+1312"/>
         <source>&amp;Copy</source>
         <translation>複製(&amp;C)</translation>
     </message>
     <message>
-        <location line="-1310"/>
-        <location line="+1314"/>
+        <location line="-1311"/>
+        <location line="+1315"/>
         <source>&amp;Paste</source>
         <translation>貼上(&amp;P)</translation>
     </message>
     <message>
-        <location line="-1313"/>
-        <location line="+1317"/>
+        <location line="-1314"/>
+        <location line="+1318"/>
         <source>&amp;Delete</source>
         <translation>刪除(&amp;D)</translation>
     </message>
     <message>
-        <location line="-1316"/>
-        <location line="+1320"/>
+        <location line="-1317"/>
+        <location line="+1321"/>
         <source>Toggle Co&amp;mment</source>
         <translation>切換註釋(&amp;M)</translation>
     </message>
     <message>
-        <location line="-1319"/>
-        <location line="+1321"/>
+        <location line="-1320"/>
+        <location line="+1322"/>
         <source>Toggle End-of-Line Comment</source>
         <translation>切換行尾註釋</translation>
     </message>
     <message>
-        <location line="-1320"/>
-        <location line="+1322"/>
+        <location line="-1321"/>
+        <location line="+1323"/>
         <source>Add Block Co&amp;mment</source>
         <translation>新增塊註釋(&amp;M)</translation>
     </message>
     <message>
-        <location line="-1321"/>
-        <location line="+1323"/>
+        <location line="-1322"/>
+        <location line="+1324"/>
         <source>Remove Block Co&amp;mment</source>
         <translation>移除塊註釋(&amp;M)</translation>
     </message>
     <message>
-        <location line="-1322"/>
-        <location line="+1327"/>
+        <location line="-1323"/>
+        <location line="+1328"/>
         <source>Fold &amp;All</source>
         <translation>全部摺疊(&amp;A)</translation>
     </message>
     <message>
-        <location line="-1326"/>
-        <location line="+1339"/>
+        <location line="-1327"/>
+        <location line="+1340"/>
         <source>&amp;Unfold All</source>
         <translation>全部展開(&amp;U)</translation>
     </message>
     <message>
-        <location line="-1338"/>
-        <location line="+1350"/>
+        <location line="-1339"/>
+        <location line="+1351"/>
         <source>Fold All &amp;Comments</source>
         <translation>摺疊所有註釋(&amp;C)</translation>
     </message>
     <message>
-        <location line="-1349"/>
-        <location line="+1362"/>
+        <location line="-1350"/>
+        <location line="+1363"/>
         <source>Unfold All C&amp;omments</source>
         <translation>展開所有註釋(&amp;O)</translation>
     </message>
     <message>
-        <location line="-1361"/>
-        <location line="+1373"/>
+        <location line="-1362"/>
+        <location line="+1374"/>
         <source>Select &amp;All</source>
         <translation>全選(&amp;A)</translation>
     </message>
     <message>
-        <location line="-1369"/>
-        <location line="+1397"/>
+        <location line="-1370"/>
+        <location line="+1398"/>
         <source>E&amp;xpand Selection</source>
         <translation>擴充套件選區(&amp;X)</translation>
     </message>
     <message>
-        <location line="-1396"/>
-        <location line="+1398"/>
+        <location line="-1397"/>
+        <location line="+1399"/>
         <source>S&amp;hrink Selection</source>
         <translation>縮小選區(&amp;H)</translation>
     </message>
     <message>
-        <location line="-1397"/>
-        <location line="+1400"/>
+        <location line="-1398"/>
+        <location line="+1401"/>
         <source>&amp;Find...</source>
         <translation>查詢(&amp;F)...</translation>
     </message>
     <message>
-        <location line="-1399"/>
-        <location line="+1408"/>
+        <location line="-1400"/>
+        <location line="+1409"/>
         <source>&amp;Replace...</source>
         <translation>替換(&amp;R)...</translation>
     </message>
     <message>
-        <location line="-1407"/>
-        <location line="+1416"/>
+        <location line="-1408"/>
+        <location line="+1417"/>
         <source>Find &amp;Next</source>
         <translation>查詢下一個(&amp;N)</translation>
     </message>
     <message>
-        <location line="-1415"/>
-        <location line="+1424"/>
+        <location line="-1416"/>
+        <location line="+1425"/>
         <source>Find &amp;Previous</source>
         <translation>查詢上一個(&amp;P)</translation>
     </message>
     <message>
-        <location line="-1423"/>
-        <location line="+1434"/>
+        <location line="-1424"/>
+        <location line="+1435"/>
         <source>&amp;Next Problem</source>
         <translation>下一個問題(&amp;N)</translation>
     </message>
     <message>
-        <location line="-1433"/>
-        <location line="+1441"/>
+        <location line="-1434"/>
+        <location line="+1442"/>
         <source>Previous &amp;Problem</source>
         <translation>上一個問題(&amp;P)</translation>
     </message>
     <message>
-        <location line="-1451"/>
-        <location line="+1378"/>
+        <location line="+199"/>
+        <source>%1 %2</source>
+        <translation>%1 %2</translation>
+    </message>
+    <message>
+        <location line="-1651"/>
+        <location line="+1379"/>
         <source>Zoom &amp;In</source>
         <translation>放大(&amp;I)</translation>
     </message>
     <message>
-        <location line="-1377"/>
-        <location line="+1385"/>
+        <location line="-1378"/>
+        <location line="+1386"/>
         <source>Zoom &amp;Out</source>
         <translation>縮小(&amp;O)</translation>
     </message>
     <message>
-        <location line="-1384"/>
-        <location line="+1391"/>
+        <location line="-1385"/>
+        <location line="+1392"/>
         <source>&amp;Reset Zoom</source>
         <translation>重設縮放(&amp;R)</translation>
     </message>
@@ -8829,11 +8981,6 @@ Size: %1 bytes, Last modified: %2</source>
     </message>
     <message>
         <location line="+3"/>
-        <source>UTF-8 %1</source>
-        <translation>UTF-8 %1</translation>
-    </message>
-    <message>
-        <location line="+1"/>
         <source>CRLF</source>
         <translation>CRLF</translation>
     </message>
@@ -8991,6 +9138,24 @@ Size: %1 bytes, Last modified: %2</source>
         <location line="+1"/>
         <source>Breakpoint at line %1: %2</source>
         <translation>第 %1 行的斷點：%2</translation>
+    </message>
+</context>
+<context>
+    <name>SuTextEncoding</name>
+    <message>
+        <location filename="../core/editor/SuTextEncoding.cpp" line="+199"/>
+        <source>System Default (%1)</source>
+        <translation>系統預設（%1）</translation>
+    </message>
+    <message>
+        <location line="+87"/>
+        <source>Unknown text encoding: %1</source>
+        <translation>未知的文字編碼：%1</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>The text contains characters that cannot be encoded as %1.</source>
+        <translation>文字包含無法編碼為 %1 的字元。</translation>
     </message>
 </context>
 <context>
