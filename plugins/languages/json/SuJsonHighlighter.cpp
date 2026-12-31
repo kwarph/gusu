@@ -92,6 +92,7 @@ void SuJsonHighlighter::highlightBlock(const QString& text)
     // default -1) is important: assigning 0 would look like a state change to QSyntaxHighlighter
     // and make every rehighlightBlock() walk the rest of the document.
     scanBlock(text, formatRoles);
+    SuHighlighter::highlightBlock(text);
 }
 
 void SuJsonHighlighter::scanBlock(const QString& text, bool formatRoles)

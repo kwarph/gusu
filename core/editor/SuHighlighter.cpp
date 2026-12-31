@@ -4,6 +4,7 @@
 #include "SuHighlighter.h"
 
 #include <QTextBlock>
+#include <QTextCharFormat>
 #include <QTextDocument>
 
 QT_BEGIN_NAMESPACE
@@ -102,6 +103,31 @@ void SuHighlighter::refreshVisibleBlocks()
             break;
         }
         block = block.next();
+    }
+}
+
+void SuHighlighter::highlightBlock(const QString& text)
+{
+    if (!formatsBlock(currentBlock().blockNumber()))
+    {
+        return;
+    }
+
+    const QColor color = mTheme.color(SuHighlightRole::Comment);
+    if (!color.isValid())
+    {
+        return;
+    }
+
+    QTextCharFormat format;
+    format.setForeground(color);
+    for (int index = 0; index < text.size(); ++index)
+    {
+        const QChar character = text.at(index);
+        if (character == QLatin1Char { ' ' } || character == QLatin1Char { '\t' } || character == QChar::Nbsp)
+        {
+            setFormat(index, 1, format);
+        }
     }
 }
 

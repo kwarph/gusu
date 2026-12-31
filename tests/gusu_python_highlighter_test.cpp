@@ -7,6 +7,7 @@
 #include "SuDocumentSyntax.h"
 #include "SuEditorTheme.h"
 #include "SuFoldingController.h"
+#include "SuHighlighter.h"
 #include "SuPythonHighlighter.h"
 #include "SuPythonTreeSitterHighlighter.h"
 #include "SuTreeSitterLanguage.h"
@@ -256,6 +257,8 @@ int main(int argc, char** argv)
           QStringLiteral("attribute access uses the Field role"));
     check(colorAt(document, 15, QStringLiteral("lambda")) == theme.color(SuHighlightRole::Keyword),
           QStringLiteral("lambda is a keyword"));
+    check(colorAt(document, 3, QStringLiteral(" ")) == theme.color(SuHighlightRole::Comment),
+          QStringLiteral("visible whitespace uses the faded comment colour"));
 
     // Lexical fallback: triple-quoted strings span blocks and comments inside them stay String.
     QTextDocument fallbackDocument;
@@ -286,6 +289,15 @@ int main(int argc, char** argv)
     check(colorAt(fallbackDocument, 8, QStringLiteral("MAX")) == theme.color(SuHighlightRole::Builtin),
           QStringLiteral("the fallback colors SCREAMING_SNAKE constants as Builtin"));
     check(fallbackDocument.toPlainText() == fallbackSource, QStringLiteral("highlighting does not change the text"));
+
+    // The generic plain-text editor uses the base highlighter with no syntax roles; visible
+    // whitespace still gets the faded comment colour.
+    QTextDocument plainDocument;
+    plainDocument.setPlainText(QStringLiteral("plain text"));
+    SuHighlighter plain { &plainDocument };
+    plain.setTheme(theme);
+    check(colorAt(plainDocument, 1, QStringLiteral(" ")) == theme.color(SuHighlightRole::Comment),
+          QStringLiteral("the base highlighter fades visible whitespace"));
 
     return failures == 0 ? 0 : 1;
 }

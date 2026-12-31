@@ -174,6 +174,7 @@ void SuTreeSitterHighlighter::highlightBlock(const QString& text)
     {
         setRoleFormat(span.start, span.length, span.role);
     }
+    SuHighlighter::highlightBlock(text);
 }
 
 // -----------------------------------------------------------------------------

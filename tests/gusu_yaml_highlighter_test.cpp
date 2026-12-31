@@ -49,7 +49,23 @@ QColor colorAt(const QTextBlock& block, int position)
 
 bool hasFormat(const QTextBlock& block)
 {
-    return block.isValid() && block.layout() && !block.layout()->formats().isEmpty();
+    if (!block.isValid() || !block.layout())
+    {
+        return false;
+    }
+    const QString text = block.text();
+    for (const QTextLayout::FormatRange& range : block.layout()->formats())
+    {
+        for (int index = range.start; index < range.start + range.length && index < text.size(); ++index)
+        {
+            // Highlighters now always tint visible whitespace glyphs; that is not a syntax role.
+            if (!text.at(index).isSpace())
+            {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 } // namespace

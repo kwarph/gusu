@@ -308,17 +308,20 @@ void SuYamlHighlighter::highlightBlock(const QString& text)
 {
     if (text.trimmed().isEmpty())
     {
+        SuHighlighter::highlightBlock(text);
         return;
     }
     if (isBlockScalarContent(currentBlock().blockNumber()))
     {
         // Block scalar bodies are literal text; leave the block unformatted.
+        SuHighlighter::highlightBlock(text);
         return;
     }
     const bool formatRoles = formatsBlock(currentBlock().blockNumber());
     // Leave the block state untouched (default -1): a stateless fallback must not report a
     // state change, or QSyntaxHighlighter would walk the rest of the document on each refresh.
     scanBlock(text, formatRoles);
+    SuHighlighter::highlightBlock(text);
 }
 
 bool SuYamlHighlighter::isBlockScalarContent(int blockNumber)

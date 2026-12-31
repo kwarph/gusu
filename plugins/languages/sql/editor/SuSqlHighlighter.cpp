@@ -176,6 +176,7 @@ SuSqlHighlighter::SuSqlHighlighter(QTextDocument* document) :
 void SuSqlHighlighter::highlightBlock(const QString& text)
 {
     scanBlock(text, formatsBlock(currentBlock().blockNumber()));
+    SuHighlighter::highlightBlock(text);
 }
 
 void SuSqlHighlighter::scanBlock(const QString& text, bool formatRoles)

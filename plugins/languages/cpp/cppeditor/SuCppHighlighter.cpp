@@ -246,6 +246,7 @@ void SuCppHighlighter::highlightBlock(const QString& text)
 {
     const bool formatRoles = formatsBlock(currentBlock().blockNumber());
     setCurrentBlockState(scanBlock(text, previousBlockState(), formatRoles));
+    SuHighlighter::highlightBlock(text);
 }
 
 int SuCppHighlighter::scanBlock(const QString& text, int initialState, bool formatRoles)

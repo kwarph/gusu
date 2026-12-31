@@ -215,6 +215,7 @@ void SuMarkdownHighlighter::highlightBlock(const QString& text)
             setRoleFormat(0, text.size(), SuHighlightRole::String);
         }
         setCurrentBlockState(fence ? 0 : FenceState);
+        SuHighlighter::highlightBlock(text);
         return;
     }
 
@@ -225,6 +226,7 @@ void SuMarkdownHighlighter::highlightBlock(const QString& text)
             setRoleFormat(0, text.size(), SuHighlightRole::Comment);
         }
         setCurrentBlockState(FenceState);
+        SuHighlighter::highlightBlock(text);
         return;
     }
     setCurrentBlockState(0);
@@ -245,6 +247,7 @@ void SuMarkdownHighlighter::highlightBlock(const QString& text)
             }
         }
         highlightInline(text, textStart, textEnd, format, true, SuHighlightRole::Type);
+        SuHighlighter::highlightBlock(text);
         return;
     }
 
@@ -254,6 +257,7 @@ void SuMarkdownHighlighter::highlightBlock(const QString& text)
         {
             setRoleFormat(0, text.size(), SuHighlightRole::Keyword);
         }
+        SuHighlighter::highlightBlock(text);
         return;
     }
 
@@ -272,6 +276,7 @@ void SuMarkdownHighlighter::highlightBlock(const QString& text)
                 setRoleFormat(quoteStart + 1, text.size() - quoteStart - 1, SuHighlightRole::Comment);
             }
         }
+        SuHighlighter::highlightBlock(text);
         return;
     }
 
@@ -285,10 +290,12 @@ void SuMarkdownHighlighter::highlightBlock(const QString& text)
             setRoleFormat(listStart, listEnd - listStart, SuHighlightRole::Keyword);
         }
         highlightInline(text, contentStart, text.size(), format);
+        SuHighlighter::highlightBlock(text);
         return;
     }
 
     highlightInline(text, 0, text.size(), format);
+    SuHighlighter::highlightBlock(text);
 }
 
 void SuMarkdownHighlighter::highlightStrong(int start, int length, bool format, SuHighlightRole baseRole)

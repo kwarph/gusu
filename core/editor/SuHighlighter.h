@@ -72,6 +72,17 @@ public:
     SuTextHighlightSpans highlightPass();
 
 protected:
+    /**
+     * @brief Applies the whitespace glyph colour for @p text.
+     *
+     * @details Qt paints visible spaces/tabs with the character format of the whitespace
+     * itself. Language highlighters call this after their syntax roles so every visible
+     * whitespace glyph uses the faded comment colour; the language role stays on the
+     * surrounding tokens. The format is not recorded as a role span (diff snapshots only
+     * replay syntax roles).
+     */
+    void highlightBlock(const QString& text) override;
+
     /// Applies @p role's format to a UTF-16 range; empty/invalid ranges are ignored.
     void setRoleFormat(int start, int length, SuHighlightRole role);
 

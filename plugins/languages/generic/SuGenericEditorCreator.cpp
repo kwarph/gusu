@@ -8,13 +8,18 @@
 
 #include "SuEditorService.h"
 #include "SuEditorViewTypes.h"
+#include "SuEditorTheme.h"
+#include "SuEditorThemeManager.h"
 #include "SuFileTypeRegistry.h"
+#include "SuHighlighter.h"
 #include "SuServices.h"
 
 #include "SuIconNames.h"
 #include "SuIcons.h"
 
+#include <QApplication>
 #include <QFileInfo>
+#include <QcwTopicService.h>
 
 QT_BEGIN_NAMESPACE
 
@@ -41,6 +46,21 @@ QcwView* SuGenericEditorCreator::doCreate(QWidget* parent, const QList<QVariant>
     }
 
     auto* editor = new SuTextEditor { parent };
+    if (QTextDocument* document = editor->document())
+    {
+        // The plain text fallback has no syntax roles, but the viewer still paints visible
+        // whitespace using the character format. A base highlighter gives it the same faded
+        // whitespace colour the language editors use and follows the editor theme.
+        auto* whitespace = new SuHighlighter { document };
+        whitespace->setTheme(SuEditorTheme::fromPalette(QApplication::palette()));
+        if (auto* topics = QcwTopicService::forApplication())
+        {
+            topics->subscribe(QString(SuEditorThemeManager::ChangedTopic), whitespace, [whitespace](const QVariantMap&)
+            {
+                whitespace->setTheme(SuEditorTheme::fromPalette(QApplication::palette()));
+            });
+        }
+    }
 
     const QString path = args.isEmpty() ? QString() : args.first().toString();
     if (!path.isEmpty() && !QFileInfo { path }.isFile())
