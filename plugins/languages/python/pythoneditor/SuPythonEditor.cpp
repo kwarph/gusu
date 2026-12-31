@@ -19,9 +19,13 @@
 #include "SuPythonOutlineModel.h"
 #include "SuPythonOutlineProxyModel.h"
 #include "SuPythonSnapshotHighlighter.h"
+#include "SuPythonTool.h"
 #include "SuPythonTreeSitterHighlighter.h"
 #include "SuPythonTreeSitter.h"
+#include "SuProject.h"
+#include "SuProjectManager.h"
 #include "SuServices.h"
+#include "SuTextTypes.h"
 #include "SuTypeHierarchyTypes.h"
 #include "SuTextViewer.h"
 #include "SuViewportHighlighter.h"
@@ -33,7 +37,9 @@
 #include <QAction>
 #include <QApplication>
 #include <QEvent>
+#include <QFileInfo>
 #include <QMenu>
+#include <QProcess>
 #include <QStatusBar>
 #include <QStringList>
 #include <QTextBlock>
@@ -268,17 +274,17 @@ SuPythonEditor::SuPythonEditor(QWidget* parent) :
     {
         mSupport->showCodeActions();
     });
-    mFormatHandler = makeHandler([this]()
+    auto* formatHandler = new QcwLambdaCommandHandler { this };
+    formatHandler->onExecute([this](const QVariantMap&)
     {
-        if (selectedText().isEmpty())
-        {
-            mSupport->formatDocument();
-        }
-        else
-        {
-            mSupport->formatSelection();
-        }
+        formatDocumentWithFormatter();
     });
+    formatHandler->onEnabled([this]()
+    {
+        // The external formatter does not depend on a language server being available.
+        return !isSnapshot() && !isReadOnly() && !filePath().isEmpty();
+    });
+    mFormatHandler = formatHandler;
 
     const auto makeAction = [this](QcwCommandHandler* handler, const QString& text)
     {
@@ -368,6 +374,134 @@ bool SuPythonEditor::runCurrentFile(bool debug)
         }
     }
     return started;
+}
+
+void SuPythonEditor::formatDocumentWithFormatter()
+{
+    if (mFormatProcess)
+    {
+        if (QcwWindow* window = owningWindow())
+        {
+            window->statusBar()->showMessage(tr("A formatting request is already running."), 5000);
+        }
+        return;
+    }
+
+    const QString path = filePath();
+    if (path.isEmpty() || isSnapshot())
+    {
+        return;
+    }
+
+    SuProject* project = nullptr;
+    if (SuProjectManager* manager = SuProjectManager::instance())
+    {
+        project = manager->containingProject(path);
+    }
+    const QString projectDirectory = project ? project->location() : QFileInfo { path }.absolutePath();
+    const SuInterpreterEntry interpreter = SuPythonExecution::resolveInterpreter(project, QString {}, projectDirectory);
+    const SuPythonToolLocation location = SuPythonTool::locateFormatter(interpreter, projectDirectory);
+    if (!location.isValid())
+    {
+        // Servers that advertise formatting still work when no Ruff/Black executable is found.
+        if (mSupport && mSupport->languageService() && mSupport->languageService()->isAvailable() &&
+            mSupport->isSynchronizing())
+        {
+            if (selectedText().isEmpty())
+            {
+                mSupport->formatDocument();
+            }
+            else
+            {
+                mSupport->formatSelection();
+            }
+            return;
+        }
+        if (QcwWindow* window = owningWindow())
+        {
+            window->statusBar()->showMessage(tr("No Python formatter is available. Install Ruff or Black."), 5000);
+        }
+        return;
+    }
+
+    const QString source = text();
+    auto* process = new QProcess { this };
+    mFormatProcess = process;
+    process->setWorkingDirectory(projectDirectory);
+    process->setProcessChannelMode(QProcess::SeparateChannels);
+    connect(process, &QProcess::started, this, [process, source]()
+    {
+        process->write(source.toUtf8());
+        process->closeWriteChannel();
+    });
+    connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+            [this, process, source](int exitCode, QProcess::ExitStatus exitStatus)
+    {
+        if (process != mFormatProcess)
+        {
+            return;
+        }
+        mFormatProcess = nullptr;
+        const QByteArray errors = process->readAllStandardError().trimmed();
+        const QByteArray output = process->readAllStandardOutput();
+        process->deleteLater();
+
+        if (exitStatus != QProcess::NormalExit || exitCode != 0)
+        {
+            if (QcwWindow* window = owningWindow())
+            {
+                const QString detail = !errors.isEmpty() ? QString::fromUtf8(errors) : tr("exit code %1").arg(exitCode);
+                window->statusBar()->showMessage(tr("Python formatting failed: %1").arg(detail), 8000);
+            }
+            return;
+        }
+        if (text() != source)
+        {
+            if (QcwWindow* window = owningWindow())
+            {
+                window->statusBar()->showMessage(tr("The file changed while formatting was in flight."), 5000);
+            }
+            return;
+        }
+
+        const QString formatted = QString::fromUtf8(output);
+        if (formatted == source)
+        {
+            return;
+        }
+
+        SuTextEdit edit;
+        edit.range.start = SuTextPosition { 0, 0 };
+        edit.range.end.line = source.count(QLatin1Char { '\n' });
+        edit.range.end.character = source.size() - (source.lastIndexOf(QLatin1Char { '\n' }) + 1);
+        edit.expected = source;
+        edit.replacement = formatted;
+        if (applyTextEdits({ edit }) == 0)
+        {
+            if (QcwWindow* window = owningWindow())
+            {
+                window->statusBar()->showMessage(tr("The formatted text could not be applied."), 5000);
+            }
+        }
+    });
+    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error)
+    {
+        if (process != mFormatProcess || error != QProcess::FailedToStart)
+        {
+            return;
+        }
+        mFormatProcess = nullptr;
+        const QString message = process->errorString();
+        process->deleteLater();
+        if (QcwWindow* window = owningWindow())
+        {
+            window->statusBar()->showMessage(tr("The Python formatter could not start: %1").arg(message), 8000);
+        }
+    });
+
+    QStringList arguments = location.arguments;
+    arguments << QStringLiteral("--stdin-filename") << path << QStringLiteral("-");
+    process->start(location.program, arguments);
 }
 
 QString SuPythonEditor::stringLineBreakInsertion(const QString& text, int position) const

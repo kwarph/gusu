@@ -13,6 +13,7 @@ QT_BEGIN_NAMESPACE
 
 class QAction;
 class QMenu;
+class QProcess;
 class QToolBar;
 class QcwCommandHandler;
 class SuHighlighter;
@@ -74,6 +75,7 @@ private:
     void installSyntaxForDocument();
     void reloadTheme();
     void requestTypeHierarchy();
+    void formatDocumentWithFormatter();
 
     SuLspEditorSupport* mSupport { nullptr };
     SuHighlighter* mHighlighter { nullptr };
@@ -98,6 +100,7 @@ private:
     QAction* mRunAction { nullptr };
     QAction* mDebugAction { nullptr };
     QToolBar* mRunToolBar { nullptr };
+    QProcess* mFormatProcess { nullptr };
 };
 
 QT_END_NAMESPACE

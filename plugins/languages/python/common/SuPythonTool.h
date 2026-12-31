@@ -16,9 +16,8 @@ QT_BEGIN_NAMESPACE
  * @brief One external Python tool, using PyCharm's Env -> PATH -> uvx lookup model.
  *
  * @details The type checkers are language servers: basedpyright, pyright, pyrefly and ty.
- * Ruff/Black descriptors reserve the formatter/linter model; the first version connects the
- * selected type checker to SuPythonLanguageService and uses the interpreter itself for
- * debugpy.
+ * Ruff and Black are external formatters (`SuPythonTool::locateFormatter()`). The selected
+ * type checker feeds SuPythonLanguageService, and the interpreter itself runs debugpy.
  */
 struct SuPythonToolSpec
 {
@@ -27,6 +26,7 @@ struct SuPythonToolSpec
     QString description;
     QStringList executableNames;
     QStringList arguments;
+    QStringList formatArguments; ///< Subcommand/options that select formatting mode.
     QString uvxPackage;
     QStringList uvxArguments;
     bool typeChecker { false };
@@ -59,6 +59,8 @@ struct SuPythonToolSettings
     static void setTypeCheckerId(const QString& id);
     static QStringList extraArguments();
     static void setExtraArguments(const QStringList& arguments);
+    static QString formatterId();
+    static void setFormatterId(const QString& id);
     static QString executableOverride(const QString& toolId);
     static void setExecutableOverride(const QString& toolId, const QString& path);
     static QString executableKey(const QString& toolId);
@@ -72,12 +74,23 @@ struct SuPythonTool
 {
     static QList<SuPythonToolSpec> all();
     static QList<SuPythonToolSpec> typeCheckers();
+    static QList<SuPythonToolSpec> formatters();
     static SuPythonToolSpec typeChecker(const QString& id);
+    static SuPythonToolSpec formatter(const QString& id);
     static SuPythonToolSpec selectedTypeChecker();
+    static SuPythonToolSpec selectedFormatter();
 
     /// Env -> PATH -> uvx, with an explicit configured executable winning first.
     static SuPythonToolLocation
     locate(const SuPythonToolSpec& spec, const SuInterpreterEntry& interpreter, const QString& projectDirectory = {});
+
+    /**
+     * @brief Finds the selected formatter, falling back to the other formatter when it is absent.
+     * @details The returned arguments already include the formatter's stdin mode (Ruff needs
+     * `format`); the caller appends `--stdin-filename <path> -`.
+     */
+    static SuPythonToolLocation locateFormatter(const SuInterpreterEntry& interpreter,
+                                                const QString& projectDirectory = {});
 
     /// The DAP adapter command for the selected interpreter (`python -m debugpy.adapter`).
     static SuPythonToolLocation debugAdapter(const SuInterpreterEntry& interpreter);

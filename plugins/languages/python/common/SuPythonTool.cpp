@@ -102,6 +102,16 @@ void SuPythonToolSettings::setExtraArguments(const QStringList& arguments)
     QcwSettings::get().setValue(QStringLiteral("gusu/python/lsp/extraArguments"), arguments);
 }
 
+QString SuPythonToolSettings::formatterId()
+{
+    return QcwSettings::get().value(QStringLiteral("gusu/python/tools/formatter")).toString().trimmed();
+}
+
+void SuPythonToolSettings::setFormatterId(const QString& id)
+{
+    QcwSettings::get().setValue(QStringLiteral("gusu/python/tools/formatter"), id);
+}
+
 QString SuPythonToolSettings::executableOverride(const QString& toolId)
 {
     return QcwSettings::get().value(executableKey(toolId)).toString();
@@ -168,6 +178,7 @@ QList<SuPythonToolSpec> SuPythonTool::all()
     ruff.displayName = QStringLiteral("Ruff");
     ruff.description = QStringLiteral("Fast Python linter and formatter.");
     ruff.executableNames = { QStringLiteral("ruff") };
+    ruff.formatArguments = { QStringLiteral("format") };
     ruff.uvxPackage = QStringLiteral("ruff");
     ruff.uvxArguments = { QStringLiteral("ruff") };
     ruff.formatter = true;
@@ -197,9 +208,34 @@ QList<SuPythonToolSpec> SuPythonTool::typeCheckers()
     return result;
 }
 
+QList<SuPythonToolSpec> SuPythonTool::formatters()
+{
+    QList<SuPythonToolSpec> result;
+    for (const SuPythonToolSpec& spec : all())
+    {
+        if (spec.formatter)
+        {
+            result.append(spec);
+        }
+    }
+    return result;
+}
+
 SuPythonToolSpec SuPythonTool::typeChecker(const QString& id)
 {
     for (const SuPythonToolSpec& spec : typeCheckers())
+    {
+        if (spec.id == id)
+        {
+            return spec;
+        }
+    }
+    return {};
+}
+
+SuPythonToolSpec SuPythonTool::formatter(const QString& id)
+{
+    for (const SuPythonToolSpec& spec : formatters())
     {
         if (spec.id == id)
         {
@@ -217,6 +253,16 @@ SuPythonToolSpec SuPythonTool::selectedTypeChecker()
         return spec;
     }
     return typeChecker(QStringLiteral("basedpyright"));
+}
+
+SuPythonToolSpec SuPythonTool::selectedFormatter()
+{
+    const SuPythonToolSpec spec = formatter(SuPythonToolSettings::formatterId());
+    if (!spec.id.isEmpty())
+    {
+        return spec;
+    }
+    return formatter(QStringLiteral("ruff"));
 }
 
 SuPythonToolLocation SuPythonTool::locate(const SuPythonToolSpec& spec,
@@ -278,6 +324,35 @@ SuPythonToolLocation SuPythonTool::locate(const SuPythonToolSpec& spec,
     if (!uvx.isEmpty())
     {
         return { uvx, prefix + spec.uvxArguments, QStringLiteral("uvx") };
+    }
+    return {};
+}
+
+SuPythonToolLocation SuPythonTool::locateFormatter(const SuInterpreterEntry& interpreter,
+                                                   const QString& projectDirectory)
+{
+    const SuPythonToolSpec preferred = selectedFormatter();
+    QList<SuPythonToolSpec> candidates;
+    if (!preferred.id.isEmpty())
+    {
+        candidates.append(preferred);
+    }
+    for (const SuPythonToolSpec& spec : formatters())
+    {
+        if (spec.id != preferred.id)
+        {
+            candidates.append(spec);
+        }
+    }
+
+    for (const SuPythonToolSpec& spec : candidates)
+    {
+        SuPythonToolLocation location = locate(spec, interpreter, projectDirectory);
+        if (location.isValid())
+        {
+            location.arguments += spec.formatArguments;
+            return location;
+        }
     }
     return {};
 }

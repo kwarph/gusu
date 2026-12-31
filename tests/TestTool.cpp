@@ -103,6 +103,14 @@ QString toolVersion(const QString& base)
         }
         return QStringLiteral("lldb version 18.1.0\n");
     }
+    if (base == QLatin1String("ruff"))
+    {
+        return QStringLiteral("ruff 0.14.0\n");
+    }
+    if (base == QLatin1String("black"))
+    {
+        return QStringLiteral("black, 25.9.0 (compiled: yes)\n");
+    }
     return {};
 }
 
@@ -159,6 +167,20 @@ int emulateTool(const QString& base, const QStringList& arguments)
         {
             writeText(stdout, toolVersion(base));
         }
+        return 0;
+    }
+
+    if (base == QLatin1String("ruff") || base == QLatin1String("black"))
+    {
+        if (arguments.contains(QStringLiteral("--version")))
+        {
+            writeText(stdout, toolVersion(base));
+            return 0;
+        }
+        std::string input((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());
+        QString text = QString::fromUtf8(input.c_str(), int(input.size()));
+        text.replace(QLatin1Char { '\t' }, QStringLiteral("    "));
+        writeText(stdout, text);
         return 0;
     }
 

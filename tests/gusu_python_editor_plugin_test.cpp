@@ -5,7 +5,9 @@
 // lexical fallback above the tree-sitter cap.
 
 #include "TestPluginPaths.h"
+#include "TestTools.h"
 #include "SuDocumentSyntax.h"
+#include "SuEditorActionIds.h"
 #include "SuEditorService.h"
 #include "SuEditorTheme.h"
 #include "SuEditorViewTypes.h"
@@ -19,10 +21,14 @@
 #include <QApplication>
 #include <QColor>
 #include <QDir>
+#include <QElapsedTimer>
+#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QKeyEvent>
+#include <QSettings>
 #include <QTemporaryDir>
+#include <QThread>
 #include <QTextBlock>
 #include <QTextCursor>
 #include <QTextDocument>
@@ -30,6 +36,7 @@
 #include <QTextStream>
 
 #include <QcwPluginLoader.h>
+#include <QcwCommandHandler.h>
 #include <QcwTabFolder.h>
 #include <QcwWindow.h>
 
@@ -248,6 +255,51 @@ int main(int argc, char** argv)
                   QStringLiteral("the lexical fallback splits a string in a size-capped file"));
         }
     }
+
+    // The Format command uses the installed Ruff/Black executable instead of the type-checker
+    // language server (which does not implement textDocument/formatting).
+    const QString formatter = gusuTestInstallTool(directory.path(), QStringLiteral("ruff"));
+    check(!formatter.isEmpty(), QStringLiteral("the formatter fixture is installed"));
+    {
+        QSettings settings;
+        settings.setValue(QStringLiteral("gusu/python/tools/formatter"), QStringLiteral("ruff"));
+        settings.setValue(QStringLiteral("gusu/python/tools/ruff/executable"), formatter);
+        settings.sync();
+    }
+    const QString formatPath = directory.path() + QStringLiteral("/src/format.py");
+    check(writeFile(formatPath, QByteArrayLiteral("def f():\n\treturn 1\n")),
+          QStringLiteral("the unformatted Python fixture is written"));
+    const QString logPath = directory.path() + QStringLiteral("/formatter.log");
+    qputenv("GUSU_TEST_TOOL_LOG", logPath.toUtf8());
+
+    auto* formatEditor = service->openFile(&window, formatPath);
+    auto* formatText = qobject_cast<SuTextEditor*>(formatEditor);
+    check(formatText != nullptr, QStringLiteral("the formatter fixture opens in the Python editor"));
+    if (formatText)
+    {
+        QcwCommandHandler* handler = formatText->commandHandlers().value(QString(SuEditorActionIds::Format));
+        check(handler != nullptr && handler->isEnabled(),
+              QStringLiteral("Format is available without a Python language server"));
+        if (handler)
+        {
+            handler->execute({});
+            QElapsedTimer timer;
+            timer.start();
+            const QString expected = QStringLiteral("def f():\n    return 1\n");
+            while (formatText->text() != expected && timer.elapsed() < 5000)
+            {
+                QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+                QThread::msleep(5);
+            }
+            check(formatText->text() == expected, QStringLiteral("the formatter rewrites the Python document"));
+        }
+        QFile log { logPath };
+        const QString transcript = log.open(QIODevice::ReadOnly) ? QString::fromUtf8(log.readAll()) : QString {};
+        check(transcript.contains(QStringLiteral("format")) &&
+                  transcript.contains(QStringLiteral("--stdin-filename")) && transcript.contains(formatPath),
+              QStringLiteral("the formatter receives its stdin-mode arguments: %1").arg(transcript));
+    }
+    qunsetenv("GUSU_TEST_TOOL_LOG");
 
     return failures == 0 ? 0 : 1;
 }
