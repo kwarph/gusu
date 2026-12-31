@@ -11,6 +11,8 @@ int main(int argc, char* argv[])
 {
     QApplication app { argc, argv };
 
+    qputenv("GUSU_IDE_TYPE", "Rust");
+
     SuWorkbench workbench { SuRustWindowTypes::Window,
                             QStringList { QStringLiteral("gusucommon"), QStringLiteral("gusurust") } };
     if (!workbench.initialize(QStringLiteral("gusu_rust"), QStringLiteral("Gusu Rust IDE"), QStringLiteral("gusu.org"),

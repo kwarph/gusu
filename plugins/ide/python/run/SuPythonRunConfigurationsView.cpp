@@ -122,6 +122,7 @@ void SuPythonRunConfigurationsView::buildUi()
     mTree->setContextMenuPolicy(Qt::CustomContextMenu);
     mTree->setSortingEnabled(true);
     mTree->setAccessibleName(tr("Python run configurations"));
+    mTree->setFrameShape(QFrame::NoFrame);
     SuItemViewDefaults::apply(mTree, this);
     mTree->header()->setStretchLastSection(true);
 

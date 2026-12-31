@@ -11,6 +11,8 @@ int main(int argc, char* argv[])
 {
     QApplication app { argc, argv };
 
+    qputenv("GUSU_IDE_TYPE", "C/C++");
+
     SuWorkbench workbench { SuCppWindowTypes::Window,
                             QStringList { QStringLiteral("gusucommon"), QStringLiteral("gusucpp") } };
     if (!workbench.initialize(QStringLiteral("gusu_cpp"), QStringLiteral("Gusu C/C++ IDE"), QStringLiteral("gusu.org"),

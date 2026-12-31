@@ -52,23 +52,23 @@
         <translation>複製版本資訊</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+55"/>
         <source>Version not set</source>
         <translation>未設定版本</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <location line="+137"/>
+        <location line="+0"/>
+        <location line="+139"/>
         <source>Version %1</source>
         <translation>版本 %1</translation>
     </message>
     <message>
-        <location line="-132"/>
-        <source>A native desktop IDE for C/C++ and Rust, built with Qt 6 Widgets and the QCW workbench.</source>
-        <translation>面向 C/C++ 與 Rust 的原生桌面 IDE，基於 Qt 6 Widgets 和 QCW 工作臺構建。</translation>
+        <location line="-134"/>
+        <source>A native desktop IDE for %1, built with Qt %2 Widgets and the &lt;a href=&quot;https://github.com/kwarph/qcw&quot;&gt;QCW workbench&lt;/a&gt;.</source>
+        <translation>面向 %1 的原生桌面 IDE，基於 Qt %2 Widgets 和 &lt;a href=&quot;https://github.com/kwarph/qcw&quot;&gt;QCW 工作臺&lt;/a&gt; 構建。</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+29"/>
         <source>Qt</source>
         <translation>Qt</translation>
     </message>
@@ -90,7 +90,7 @@
     <message>
         <location line="+9"/>
         <source>Repository:</source>
-        <translation>倉庫：</translation>
+        <translation>倉庫:</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -4775,45 +4775,6 @@ This version is read-only.</source>
     </message>
 </context>
 <context>
-    <name>SuHtmlView</name>
-    <message>
-        <location filename="../htmlview/SuHtmlView.cpp" line="+518"/>
-        <location line="+777"/>
-        <source>Copy</source>
-        <translation>複製</translation>
-    </message>
-    <message>
-        <location line="-763"/>
-        <location line="+764"/>
-        <source>Select All</source>
-        <translation>全選</translation>
-    </message>
-    <message>
-        <location line="-757"/>
-        <location line="+758"/>
-        <source>Find...</source>
-        <translation>查詢...</translation>
-    </message>
-    <message>
-        <location line="-748"/>
-        <location line="+749"/>
-        <source>Zoom &amp;In</source>
-        <translation>放大(&amp;I)</translation>
-    </message>
-    <message>
-        <location line="-741"/>
-        <location line="+742"/>
-        <source>Zoom &amp;Out</source>
-        <translation>縮小(&amp;O)</translation>
-    </message>
-    <message>
-        <location line="-735"/>
-        <location line="+736"/>
-        <source>&amp;Reset Zoom</source>
-        <translation>重設縮放(&amp;R)</translation>
-    </message>
-</context>
-<context>
     <name>SuIdeWindow</name>
     <message>
         <location filename="../plugins/ide/common/SuIdeWindow.cpp" line="+231"/>
@@ -7124,31 +7085,31 @@ Size: %1 bytes, Last modified: %2</source>
     <name>SuPythonRunConfigurationsView</name>
     <message>
         <location filename="../plugins/ide/python/run/SuPythonRunConfigurationsView.cpp" line="+118"/>
-        <location line="+418"/>
+        <location line="+419"/>
         <source>Name</source>
         <translation>名稱</translation>
     </message>
     <message>
-        <location line="-418"/>
-        <location line="+418"/>
+        <location line="-419"/>
+        <location line="+419"/>
         <source>Kind</source>
         <translation>類型</translation>
     </message>
     <message>
-        <location line="-418"/>
-        <location line="+418"/>
+        <location line="-419"/>
+        <location line="+419"/>
         <source>Target</source>
         <translation>目標</translation>
     </message>
     <message>
-        <location line="-418"/>
-        <location line="+418"/>
+        <location line="-419"/>
+        <location line="+419"/>
         <source>Interpreter</source>
         <translation>解譯器</translation>
     </message>
     <message>
-        <location line="-412"/>
-        <location line="+413"/>
+        <location line="-413"/>
+        <location line="+414"/>
         <source>Python run configurations</source>
         <translation>Python 執行設定</translation>
     </message>

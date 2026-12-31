@@ -157,17 +157,22 @@ QWidget* SuAboutDialog::createAboutPage()
     titleLayout->addWidget(nameLabel);
 
     const QString applicationVersion = QApplication::applicationVersion();
-    auto* versionLabel = new QLabel { applicationVersion.isEmpty() ? tr("Version not set") :
-                                                                      tr("Version %1").arg(applicationVersion),
-                                       page };
+    auto* versionLabel =
+        new QLabel { applicationVersion.isEmpty() ? tr("Version not set") : tr("Version %1").arg(applicationVersion),
+                     page };
     versionLabel->setObjectName(QStringLiteral("aboutVersion"));
     titleLayout->addWidget(versionLabel);
 
-    auto* tagline = new QLabel { tr("A native desktop IDE for C/C++ and Rust, built with Qt 6 Widgets and "
-                                    "the QCW workbench."),
-                                page };
+    auto* tagline = new QLabel { tr("A native desktop IDE for %1, built with Qt %2 Widgets and "
+                                    "the <a href=\"https://github.com/kwarph/qcw\">QCW workbench</a>.")
+                                     .arg(qEnvironmentVariable("GUSU_IDE_TYPE"))
+                                     .arg(QT_VERSION_MAJOR),
+                                 page };
     tagline->setObjectName(QStringLiteral("aboutTagline"));
     tagline->setWordWrap(true);
+    tagline->setTextFormat(Qt::RichText);
+    tagline->setTextInteractionFlags(Qt::TextBrowserInteraction);
+    tagline->setOpenExternalLinks(true);
     titleLayout->addSpacing(6);
     titleLayout->addWidget(tagline);
     header->addLayout(titleLayout, 1);
@@ -177,8 +182,8 @@ QWidget* SuAboutDialog::createAboutPage()
     details->setHorizontalSpacing(16);
     details->setVerticalSpacing(6);
     details->setColumnStretch(1, 1);
-    const auto addDetail = [page, details](int row, const QString& label, const QString& value,
-                                           const QString& valueObjectName)
+    const auto addDetail =
+        [page, details](int row, const QString& label, const QString& value, const QString& valueObjectName)
     {
         auto* labelWidget = new QLabel { label + QLatin1Char { ':' }, page };
         labelWidget->setAlignment(Qt::AlignRight | Qt::AlignTop);
@@ -268,8 +273,8 @@ QWidget* SuAboutDialog::createPluginsPage()
         });
         for (QcwPlugin* plugin : list)
         {
-            auto* item = new QTreeWidgetItem { categoryItem,
-                                               { plugin->type(), plugin->version(), plugin->provider() } };
+            auto* item =
+                new QTreeWidgetItem { categoryItem, { plugin->type(), plugin->version(), plugin->provider() } };
             const QString tooltip = pluginTooltip(plugin);
             if (!tooltip.isEmpty())
             {
