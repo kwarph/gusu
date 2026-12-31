@@ -18,7 +18,7 @@ context menu offers Copy, Select All and Find.... The preview also has its own z
 of the source editor: Ctrl++/Ctrl+=, Ctrl+-, Ctrl+0, Ctrl+wheel and the context-menu Zoom
 actions. The status-bar percentage still refers to the source editor.
 
-The rendered preview is GitHub-like: headings, tables, fenced code blocks, task lists,
+The rendered preview is code-host-style: headings, tables, fenced code blocks, task lists,
 blockquotes, inline code and links are styled from the current editor theme. Heading ids are
 generated for in-page anchors. Links to local files open in the IDE; local images open in the
 lightbox or image viewer. Remote images are not fetched. The preview does not use a browser

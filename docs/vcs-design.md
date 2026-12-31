@@ -1568,7 +1568,7 @@ and treats null as "VCS is not installed".
 
 ## 24. History view
 
-The History view is a docked view in the shape of Eclipse's History view: one per window,
+The History view is a docked view in the shape of the reference IDE's History view: one per window,
 pre-created in the main perspectives' bottom folder, retargeted by `Vcs > Log File`.
 
 ### 24.1 Layout and plugin boundary

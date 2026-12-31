@@ -13,7 +13,7 @@ QT_BEGIN_NAMESPACE
 
 /**
  * @struct SuPythonToolSpec
- * @brief One external Python tool, using PyCharm's Env -> PATH -> uvx lookup model.
+ * @brief One external Python tool, using the Env -> PATH -> uvx lookup model.
  *
  * @details The type checkers are language servers: basedpyright, pyright, pyrefly and ty.
  * Ruff and Black are external formatters (`SuPythonTool::locateFormatter()`). The selected

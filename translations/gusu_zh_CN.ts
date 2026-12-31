@@ -6781,8 +6781,8 @@ Size: %1 bytes, Last modified: %2</source>
     <message>
         <location line="-184"/>
         <location line="+189"/>
-        <source>The tools are looked up in the selected interpreter&apos;s environment first, then PATH, then uvx — the same order PyCharm uses. The project&apos;s selected Python interpreter is passed to the type checker as pythonPath.</source>
-        <translation>工具首先在所选解释器的环境中查找，然后依次查找 PATH 和 uvx——与 PyCharm 的顺序一致。项目选择的 Python 解释器会以 pythonPath 传给类型检查器。</translation>
+        <source>The tools are looked up in the selected interpreter&apos;s environment first, then PATH, then uvx. The project&apos;s selected Python interpreter is passed to the type checker as pythonPath.</source>
+        <translation>工具首先在所选解释器的环境中查找，然后依次查找 PATH 和 uvx。项目选择的 Python 解释器会以 pythonPath 传给类型检查器。</translation>
     </message>
     <message>
         <location line="-148"/>

@@ -39,7 +39,7 @@ since the reference query, nothing is written.
 The Markdown and HTML editors show the source and a rendered preview. Their top-right toolbar
 offers **Editor Only**, **Editor and Preview** and **Preview Only**; **Preview Only** is the
 default. The chosen mode is stored with the tab. The preview is read-only and offline: it does
-not run JavaScript or fetch remote resources. Markdown uses md4c and a GitHub-like stylesheet;
+not run JavaScript or fetch remote resources. Markdown uses md4c and a code-host-style stylesheet;
 HTML renders the document's own HTML and embedded CSS through the same static HTML view. In Preview Only mode,
 or when the preview has focus, Find searches the rendered preview in its own find strip. When the
 preview has focus, Ctrl+C copies the preview selection, Ctrl+A selects the rendered preview and

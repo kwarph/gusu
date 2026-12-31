@@ -99,8 +99,8 @@ SuPythonAnalyzerPreferencesPage::SuPythonAnalyzerPreferencesPage(QWidget* parent
     form->addRow(QString {}, mFormatterStatus);
 
     mNote = new QLabel { tr("The tools are looked up in the selected interpreter's environment first, "
-                            "then PATH, then uvx — the same order PyCharm uses. The project's "
-                            "selected Python interpreter is passed to the type checker as pythonPath."),
+                            "then PATH, then uvx. The project's selected Python interpreter is passed "
+                            "to the type checker as pythonPath."),
                          this };
     mNote->setObjectName(QStringLiteral("pythonToolsNote"));
     mNote->setWordWrap(true);
@@ -288,8 +288,8 @@ void SuPythonAnalyzerPreferencesPage::retranslateUi()
     mBrowseButton->setText(tr("Browse..."));
     mFormatterBrowseButton->setText(tr("Browse..."));
     mNote->setText(tr("The tools are looked up in the selected interpreter's environment first, "
-                      "then PATH, then uvx — the same order PyCharm uses. The project's "
-                      "selected Python interpreter is passed to the type checker as pythonPath."));
+                      "then PATH, then uvx. The project's selected Python interpreter is passed "
+                      "to the type checker as pythonPath."));
     updateStatus();
     updateFormatterStatus();
 }

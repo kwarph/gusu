@@ -17,7 +17,7 @@ class SuProject;
  * @struct SuLaunchConfiguration
  * @brief The run/debug settings one executable target shares.
  *
- * @details Qt Creator keeps a launch configuration per target; gusu keeps the arguments,
+ * @details The reference IDE keeps a launch configuration per target; gusu keeps the arguments,
  * working directory and environment in the project's own INI so Run and Debug read the same
  * values. Debugger-only switches (stop at main, stop on entry, adapter) stay in the debug
  * dialog's QSettings entry, because they do not describe how the program is launched.

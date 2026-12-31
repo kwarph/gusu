@@ -20,8 +20,8 @@ class QPushButton;
  *
  * @details Selects the primary type checker (basedpyright, pyright, pyrefly or ty), an optional
  * executable override and extra arguments, and selects the code formatter (Ruff or Black) with
- * its own executable override. Without an override a tool is resolved in PyCharm's order: the
- * selected interpreter's environment, then PATH, then uvx.
+ * its own executable override. Without an override a tool is resolved in the selected
+ * interpreter's environment, then PATH, then uvx.
  */
 class SuPythonAnalyzerPreferencesPage : public SuPreferencesPage
 {

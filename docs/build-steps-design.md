@@ -2,7 +2,7 @@
 
 ## 1. Shape
 
-Build Steps follow Qt Creator's Projects > Build Settings, mapped onto gusu's configuration model:
+Build Steps follow the reference IDE's Projects > Build Settings, mapped onto gusu's configuration model:
 each build configuration owns one ordered step list per action, and `SuBuildServiceImpl` expands
 those lists instead of a fixed command sequence.
 

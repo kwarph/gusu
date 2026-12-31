@@ -65,7 +65,7 @@ public:
      * @brief A display preview of the build system's own build command for a configuration.
      *
      * @details The project's Build Steps page labels its System step with this command, the
-     * way Qt Creator shows the Make step. Each entry is one command line (`program args`). The
+     * way the reference IDE shows the Make step. Each entry is one command line (`program args`). The
      * default implementation returns nothing, so a consumer never has to special-case a build
      * service that does not implement it.
      */

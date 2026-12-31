@@ -9,7 +9,7 @@
     <rect x="238" y="206" width="36" height="58" rx="4" fill="#E05A3A"/>
   </g>
   <!-- 字标 -->
-  <text x="188" y="88" font-family="'JetBrains Mono', 'IBM Plex Mono', ui-monospace, monospace"
+  <text x="188" y="88" font-family="'IBM Plex Mono', ui-monospace, monospace"
         font-size="62" font-weight="700" letter-spacing="-2" fill="#172026">gusu</text>
   <text x="190" y="122" font-family="Inter, system-ui, sans-serif"
         font-size="13" font-weight="600" letter-spacing="3.6" fill="#2E7D6E">OPEN SOURCE C/C++ IDE</text>

@@ -13,7 +13,7 @@ QT_BEGIN_NAMESPACE
  *
  * @details The Outline uses the declaration style — <tt>name : type</tt> for data and
  * <tt>name(params) const : returnType</tt> for callables — because it is the established IDE
- * outline convention (Eclipse CDT, CLion) and because @c -> already means member access in C++,
+ * outline convention (reference C/C++ IDEs) and because @c -> already means member access in C++,
  * so "mListView -> QListView" would read as an expression rather than as a type.
  *
  * clangd gives the type, not the declaration: a field's detail is its type ("Extra *"), a

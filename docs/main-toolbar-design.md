@@ -42,7 +42,7 @@ perspective tool bar 之前。窗口级、每次窗口创建一次；perspective
 - 导航的 Back/Forward 两个按钮是 `SuSplitToolButton`：普通动作按钮执行 action，右侧带箭头的菜单按钮
   弹出对应方向的历史列表。两者各自使用 `backwardEntries()`/`forwardEntries()`（最近优先，最多 10 项，
   相邻同文件条目折叠为 `<路径> (N locations)`）。Previous/Next Edit Location 是普通命令按钮，
-  没有下拉：Eclipse 的 `GotoLastEditPositionAction`/`GotoNextEditPositionAction` 本身就没有历史
+  没有下拉：经典 IDE 的 `GotoLastEditPositionAction`/`GotoNextEditPositionAction` 本身就没有历史
   列表。Navigate 菜单里的 "Recently Visited"/"Recent Edits" 子菜单保留，作为完整列表的便捷入口。
 - Vim Mode、Word Wrap 与 Show Whitespace 按钮分别和 Edit 菜单共享同一个 checkable action，
   checked 状态来自 `gusu/editor/vim`、`gusu/editor/wordWrap` 与 `gusu/editor/showWhitespace`。

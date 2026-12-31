@@ -23,7 +23,7 @@ enum class SuPythonRunTargetKind
 
 /**
  * @struct SuPythonRunConfiguration
- * @brief One saved Python run/debug configuration, PyCharm-style.
+ * @brief One saved Python run/debug configuration.
  *
  * @details A configuration names either a script path or a module, plus optional arguments,
  * working directory, environment and an interpreter override. The project setting

@@ -145,7 +145,7 @@ QList<SuPythonToolSpec> SuPythonTool::all()
     SuPythonToolSpec pyright;
     pyright.id = QStringLiteral("pyright");
     pyright.displayName = QStringLiteral("Pyright");
-    pyright.description = QStringLiteral("Microsoft's Python static type checker.");
+    pyright.description = QStringLiteral("Python static type checker.");
     pyright.executableNames = { QStringLiteral("pyright-langserver") };
     pyright.arguments = { QStringLiteral("--stdio") };
     pyright.uvxPackage = QStringLiteral("pyright");

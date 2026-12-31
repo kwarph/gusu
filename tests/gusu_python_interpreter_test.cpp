@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Cheng Lei <kwarph@users.noreply.github.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Python interpreter model: probing, project environments, the interpreter store, PyCharm-style
+// Python interpreter model: probing, project environments, the interpreter store, environment-first
 // tool lookup (Env -> PATH -> uvx), and root discovery.
 
 #include "SuPythonRootDiscovery.h"

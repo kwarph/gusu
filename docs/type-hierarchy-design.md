@@ -1,6 +1,6 @@
 # Type Hierarchy View
 
-Eclipse-style type hierarchy for the C/C++ and Rust editors, backed by the language-service
+classic IDE-style type hierarchy for the C/C++ and Rust editors, backed by the language-service
 contract.
 
 ## 1. Scope

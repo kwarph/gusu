@@ -67,7 +67,7 @@ enum class SuBuildStepKind
 {
     /// The build system's own build command, kept at this position in the list.
     System,
-    /// A user command; Qt Creator calls this a "Custom Process Step".
+    /// A user command; common IDEs call this a "Custom Process Step".
     Command
 };
 
@@ -75,7 +75,7 @@ enum class SuBuildStepKind
  * @struct SuBuildStep
  * @brief One ordered entry of a configuration's Build Steps.
  *
- * @details The list is edited per build configuration (Qt Creator's Build Steps) and stored in
+ * @details The list is edited per build configuration (the reference IDE's Build Steps) and stored in
  * the project settings under `build/configuration/<id>/steps`. A Command step runs without a
  * shell: @c arguments go verbatim, an empty @c workingDirectory means the project directory,
  * and @c environment overrides single variables of the build environment. A step's output goes

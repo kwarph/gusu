@@ -64,7 +64,7 @@ struct SuDebugVariable
  *
  * @details The session turns DAP events into a small, UI-friendly model: on `stopped` it asks
  * for threads, then the selected thread's stack, then the selected frame's scopes. Stacks are
- * cached per thread so the Eclipse-style threads tree can expand any thread without losing the
+ * cached per thread so classic IDE-style threads tree can expand any thread without losing the
  * selected one, while run control still uses one current thread. Variables are fetched lazily
  * per reference and cached until the next stop. Stale responses are dropped with a generation
  * counter. The session borrows the SuDapClient; SuDebugService owns both.

@@ -467,7 +467,7 @@ void SuDapClientPrivate::requestLaunch()
     if (attach)
     {
         // DAP does not standardize attach arguments: GDB's DAP (and cdt-gdb-adapter) read `pid`
-        // and reject a request that only carries VS Code's `processId`. Send both; an adapter
+        // and reject a request that only carries the DAP's `processId`. Send both; an adapter
         // ignores the key it does not know.
         const double pid = static_cast<double>(launchRequest.processId);
         arguments.insert(QStringLiteral("pid"), pid);

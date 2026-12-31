@@ -69,7 +69,7 @@ The link never steals focus: it uses the selection model and `scrollTo`, not `se
 ## 5. Limits
 
 - A file under a hard-filtered folder stays hidden; the link does not temporarily reveal it.
-  (Eclipse behaves the same for filtered resources.) The same holds for a file hidden by its own
+  (the reference IDE behaves the same for filtered resources.) The same holds for a file hidden by its own
   pattern: the proxy has no row for it, so the link leaves the current selection alone. An
   active dynamic filter text can hide the row as well; the link does not clear what the user
   typed.

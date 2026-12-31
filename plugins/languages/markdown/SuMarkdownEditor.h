@@ -28,13 +28,13 @@ class SuOutlineProxyModel;
 
 /**
  * @class SuMarkdownEditor
- * @brief The CLion-style Markdown editor: source, live preview and a heading Outline.
+ * @brief The Markdown editor: source, live preview and a heading Outline.
  *
  * @details The view shows the Markdown source in the shared text editor and a rendered preview
  * beside it. The top-right toolbar switches between editor-only, editor-and-preview and
  * preview-only modes (preview-only is the default). The preview follows the source after
  * a short debounce: md4c renders the Markdown to HTML and SuHtmlView (litehtml + QPainter) lays it
- * out with the GitHub-like preview stylesheet. The Outline lists the ATX/setext headings and
+ * out with the code-host-style preview stylesheet. The Outline lists the ATX/setext headings and
  * follows the caret inside its section. There is no Markdown language service.
  */
 class SuMarkdownEditor : public SuTextEditor

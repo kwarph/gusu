@@ -7,7 +7,7 @@ hosts debuggee output is described in `docs/run-design.md`.
 
 ## 1. Goals and non-goals
 
-Goal: a C/C++ and Rust debugger that feels native to gusu without reimplementing Eclipse CDT.
+Goal: a C/C++ and Rust debugger that feels native to gusu without reimplementing reference C/C++ IDE.
 The scope is:
 
 - launch a local executable and attach to a local process;
@@ -25,7 +25,7 @@ stdin. These are product boundaries, not missing pieces of the client protocol.
 
 ## 2. Why DAP, not GDB/MI or a DSF port
 
-Eclipse CDT's desktop debugger is DSF-GDB speaking GDB/MI directly; that design is powerful but
+reference C/C++ IDE's desktop debugger is DSF-GDB speaking GDB/MI directly; that design is powerful but
 large (service model, MI command objects, separate thread/stack/variable services). Copying it
 would cost more than the rest of gusu's debugger and would tie the product to GDB.
 
@@ -177,7 +177,7 @@ QStringList adapterArguments;
 DAP `launch` arguments map directly to `program` (or `module` when `moduleName` is set),
 `args`, `cwd`, `env`, `stopOnEntry` and (when set) `python`;
 `attach` sends both `pid` and `processId`. DAP does not standardize attach arguments, and
-GDB's DAP (also `cdt-gdb-adapter`) rejects a request that only carries VS Code's `processId`
+GDB's DAP (also `cdt-gdb-adapter`) rejects a request that only carries the DAP's `processId`
 (`attach requires either 'pid', 'target', or 'coreFile'`), so the client sends both and each
 adapter ignores the key it does not know. Environment is merged over the adapter process
 environment by the adapter, not by a shell. No command string is ever passed through `/bin/sh`.

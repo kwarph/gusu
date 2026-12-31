@@ -91,7 +91,7 @@ def main():
                 event("exited", {"exitCode": 0})
                 event("terminated")
         elif command == "attach":
-            # GDB's DAP reads `pid`; a request that only carries VS Code's `processId` is
+            # GDB's DAP reads `pid`; a request that only carries the DAP's `processId` is
             # rejected exactly like the real adapter does (DBG-003).
             arguments = request.get("arguments", {})
             process_id = arguments.get("pid", 0)

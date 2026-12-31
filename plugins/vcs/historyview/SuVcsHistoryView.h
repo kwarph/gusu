@@ -26,7 +26,7 @@ class SuVcsService;
  * @class SuVcsHistoryView
  * @brief The commit history of one file, with the selected commit's details, files and diff.
  *
- * @details The view follows the shape of Eclipse's History view: a commit table (id with its
+ * @details The view follows the shape of the reference IDE's History view: a commit table (id with its
  * refs, subject, author, authored date, committer, committed date), the list of files that
  * commit touched and a diff of the selected file against the commit's first parent. There is
  * no separate details pane: the complete commit text is the id cell's tooltip and Copy Commit

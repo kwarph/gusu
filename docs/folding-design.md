@@ -17,7 +17,7 @@ SuDocumentSyntax                     one tree per document, one writer, generati
   with the plugin, next to `highlights.scm`.
 - Both ends stay visible: folding hides `startBlock + 1` through `endBlock - 1` with
   `QTextBlock::setVisible(false)`, so a braced construct keeps its opening `{` line and its
-  closing `}` line on screen (the Qt Creator behavior). A range with no line between the two
+  closing `}` line on screen (the reference IDE's behavior). A range with no line between the two
   ends is not foldable. `QPlainTextDocumentLayout` honours block visibility, so folding needs no
   custom layout or painting of the text.
 - The controller never edits text and never touches the undo stack; folding is presentation

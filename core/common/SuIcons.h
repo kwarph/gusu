@@ -17,8 +17,8 @@ QT_BEGIN_NAMESPACE
  * @struct SuIcons
  * @brief Bundled codicon SVG icons, colored from the application palette.
  *
- * @details The codicons shipped with Visual Studio Code (license: CC-BY-4.0, see
- * `core/resources/icons/codicons/README.md`) are compiled into the core library under
+ * @details The vendored codicon set (license: CC-BY-4.0, see
+ * `core/resources/icons/codicons/README.md`) is compiled into the core library under
  * `:/gusu/icons/codicons/<name>.svg`. Icons deliberately do not depend on the desktop icon
  * theme: the same names resolve on every platform, and the glyphs follow QPalette instead of
  * the icon theme, so light/dark switching keeps working without reloading anything.

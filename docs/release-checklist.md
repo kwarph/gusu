@@ -21,9 +21,9 @@ history.
 - The Windows package bundles the same application data. Because the Windows loader does not
   search `lib/` for an executable's imports, the Qt, gusu and QCW DLLs are in `bin/`; the gusu
   and Qt plugin buckets remain under `lib/`. Both packages include `bin/qt.conf`.
-- With an MSVC build, the package carries the Visual C++ runtime DLLs in `bin/` (copied from
-  the Visual Studio redistributable folder; app-local deployment). It does not ship the Visual C++
-  Redistributable installer, and no machine-wide runtime installation is required. The Universal
+- With an MSVC build, the package carries the MSVC runtime DLLs in `bin/` (copied from
+  the MSVC redistributable folder; app-local deployment). It does not ship the MSVC
+  redistributable installer, and no machine-wide runtime installation is required. The Universal
   CRT is part of Windows 10 and 11.
 
 ## Pre-release verification
@@ -47,9 +47,9 @@ history.
   `lib/qt6/plugins/`.
 - [ ] A package starts from an extracted directory on a machine without the build tree; the
   Windows package starts without a Qt installation in `PATH`.
-- [ ] The Windows package starts on a clean Windows 10/11 machine without the Visual C++
-  Redistributable installed (the MSVC runtime DLLs are app-local in `bin/`).
-- [ ] If the Windows package is an MSVC build, verify `bin/` contains the Visual C++ runtime
+- [ ] The Windows package starts on a clean Windows 10/11 machine without the MSVC
+  redistributable installed (the MSVC runtime DLLs are app-local in `bin/`).
+- [ ] If the Windows package is an MSVC build, verify `bin/` contains the MSVC runtime
   DLLs (at least `vcruntime140.dll` and `msvcp140.dll`), contains no `vc_redist*.exe`, and has
   no runtime prerequisite left to document.
 - [ ] The manual builds with MkDocs and all navigation entries resolve.
@@ -82,7 +82,7 @@ ctest --test-dir build/release -j6 --output-on-failure
 scripts/package-linux.sh --build-dir build/release
 ```
 
-Windows (from a Visual Studio developer environment):
+Windows (from an MSVC developer environment):
 
 ```powershell
 cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=Release -DGUSU_BUILD_TESTS=OFF -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl

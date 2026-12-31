@@ -313,7 +313,7 @@ int main(int argc, char** argv)
               style.contains(QStringLiteral("max-width: 100%")) && style.contains(QStringLiteral("overflow-x: auto")) &&
               style.contains(QStringLiteral("overflow-y: auto")) &&
               style.contains(QStringLiteral("max-height: 60vh")) && style.contains(QStringLiteral("white-space: pre")),
-          QStringLiteral("the preview uses the GitHub-like stylesheet and scrollable code blocks"));
+          QStringLiteral("the preview uses the code-host-style stylesheet and scrollable code blocks"));
     check(style.contains(preview->palette().color(QPalette::Base).name()),
           QStringLiteral("the preview stylesheet follows the palette background"));
     check(style.contains(QStringLiteral("::selection")) &&

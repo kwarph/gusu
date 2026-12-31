@@ -11,9 +11,9 @@ class QPalette;
 
 /**
  * @class SuMarkdownPreviewStyle
- * @brief The GitHub-like CSS used by the Markdown preview.
+ * @brief The code-host-style CSS used by the Markdown preview.
  *
- * @details The stylesheet is generated from the preview palette (body background, GitHub-like
+ * @details The stylesheet is generated from the preview palette (body background, code-host-style
  * light/dark text, border, link and code-tint colors). It targets litehtml's CSS subset: no CSS
  * custom properties, no grid, and only widely supported selectors/properties. Palette changes
  * are reflected by regenerating and re-applying the stylesheet.

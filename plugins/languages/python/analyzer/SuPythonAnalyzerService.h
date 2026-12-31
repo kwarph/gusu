@@ -18,7 +18,7 @@ QT_BEGIN_NAMESPACE
  * @class SuPythonAnalyzerService
  * @brief The Python language-server policy on top of SuLspSessionService.
  *
- * @details The selected type checker (basedpyright by default) is resolved with PyCharm's
+ * @details The selected type checker (basedpyright by default) is resolved with the
  * Env -> PATH -> uvx lookup using the project's selected Python interpreter. The service passes
  * that interpreter to the server through `workspace/configuration` (`python.pythonPath`) and
  * uses the same interpreter for diagnostics, navigation and refactoring requests.

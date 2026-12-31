@@ -113,7 +113,7 @@ QString absolutePathFor(const QString& root, const QString& relative)
     return cleanedPath(QDir { root }.absoluteFilePath(relative));
 }
 
-/// Paints the id column the way the Eclipse History view does: a commit icon, the short hash
+/// Paints the id column the way the reference IDE's History view does: a commit icon, the short hash
 /// in the link colour and one rounded label per ref. The row's display text is still the short
 /// hash, so sorting and accessibility keep working without the delegate.
 class RefPillDelegate : public QStyledItemDelegate

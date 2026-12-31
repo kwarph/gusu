@@ -125,7 +125,7 @@ void SuNavigationHistory::recordEdit(const SuNavigationEntry& entry)
         return;
     }
 
-    // Eclipse's addOrReplace() removes every co-located entry (not only the newest one), then
+    // The reference IDE's addOrReplace() removes every co-located entry (not only the newest one), then
     // appends the new location. Editing near an old location moves that location to the newest
     // end, so the bounded list stays a set of distinct regions.
     for (int index = mEdits.size() - 1; index >= 0; --index)
@@ -142,7 +142,7 @@ void SuNavigationHistory::recordEdit(const SuNavigationEntry& entry)
         mEdits.removeFirst();
     }
 
-    // A new edit is always the newest location and resets the anchor there. Eclipse does the
+    // A new edit is always the newest location and resets the anchor there. The reference IDE does the
     // same in HistoryTracker::addLast().
     mEditIndex = mEdits.size() - 1;
     mEditTraversal = EditTraversal::None;

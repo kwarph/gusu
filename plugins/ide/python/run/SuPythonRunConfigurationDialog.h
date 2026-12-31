@@ -18,7 +18,7 @@ class SuPythonRunConfigurationDialogPrivate;
  *
  * @details The dialog owns no persistence: the caller stores the returned configuration through
  * SuPythonRunConfigurationStore. Script/module target, arguments, working directory,
- * environment and an interpreter override follow PyCharm's Python run-configuration form.
+ * environment and an interpreter override follow the Python run-configuration form.
  */
 class SuPythonRunConfigurationDialog : public QDialog
 {

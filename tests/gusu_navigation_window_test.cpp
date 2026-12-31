@@ -156,7 +156,7 @@ int main(int argc, char** argv)
     check(forwardTrail.actions().size() == 1 && !forwardTrail.actions().constFirst()->isEnabled(),
           QStringLiteral("the Forward menu is empty at the newest location"));
 
-    // Adjacent locations in one file collapse into one item with the Eclipse "(N locations)"
+    // Adjacent locations in one file collapse into one item with the reference IDE "(N locations)"
     // annotation; the menu label keeps the project-qualified path.
     const QList<SuNavigationEntry> adjacent {
         SuNavigationEntry { c->filePath(), 1, 3 },
@@ -270,7 +270,7 @@ int main(int argc, char** argv)
 
     // A cross-file navigation that activates and reveals in the same turn replaces the target
     // editor's provisional activation entry, so Back returns to the source file instead of
-    // stopping on the target file's initial line (Eclipse's markEditor() workaround).
+    // stopping on the target file's initial line (the reference IDE's markEditor() workaround).
     window->revealView(a);
     QCoreApplication::processEvents();
     check(qobject_cast<SuEditor*>(window->currentView()) == a, QStringLiteral("A is current again"));

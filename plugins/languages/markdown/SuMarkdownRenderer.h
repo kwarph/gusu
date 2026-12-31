@@ -11,8 +11,8 @@
  * @class SuMarkdownRenderer
  * @brief Renders Markdown source to HTML with md4c, ready for SuHtmlView.
  *
- * @details Uses md4c's GitHub dialect: tables, task lists, strikethrough, permissive autolinks,
- * admonitions and footnotes, with raw HTML passed through as GitHub does. A single md4c parse
+ * @details Uses md4c's extended CommonMark features: tables, task lists, strikethrough, permissive autolinks,
+ * admonitions and footnotes, with raw HTML passed through. A single md4c parse
  * produces both the HTML and the Markdown heading metadata consumed by the Outline:
  *
  * - every Markdown heading is reported with its level, rendered text, generated `id` and source

@@ -125,7 +125,7 @@ The Linux script requires `patchelf`. It writes `dist/gusu-<version>-Linux-<arch
 the Qt libraries in `lib/`, the selected Qt plugins in `lib/qt6/plugins/`, Qt and gusu
 translations in `share/gusu/translations/`, and `bin/qt.conf`. The package still relies on the
 target's C/C++ runtime and graphics/display-driver stack (OpenGL, EGL, GLX and Vulkan); other
-shared-library dependencies are bundled. Windows releases are built from a Visual Studio
+shared-library dependencies are bundled. Windows releases are built from an MSVC developer
 environment with:
 
 ```powershell
@@ -136,9 +136,9 @@ cmake --build build/release -j6
 
 On Windows the Qt, gusu and QCW DLLs are placed next to the executables in `bin/` because the
 Windows loader does not search `lib/` for an executable's imports; the gusu and Qt plugins stay
-under `lib/`. With an MSVC build, the script copies the Visual C++ runtime DLLs from the Visual
-Studio redistributable folder into `bin/` (app-local deployment), so the package does not
-require installing or updating the machine-wide Visual C++ Redistributable. The Universal CRT
+under `lib/`. With an MSVC build, the script copies the MSVC runtime DLLs from the MSVC
+redistributable folder into `bin/` (app-local deployment), so the package does not require
+installing or updating the machine-wide MSVC redistributable. The Universal CRT
 is part of Windows 10 and Windows 11. The scripts run packaged smoke tests and validate the
 staged layout before creating the archive.
 

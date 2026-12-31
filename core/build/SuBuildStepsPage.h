@@ -18,7 +18,7 @@ class SuBuildStepsPagePrivate;
  * @class SuBuildStepsPage
  * @brief Project page that edits one build configuration's steps for every build action.
  *
- * @details The page follows Qt Creator's Projects > Build Settings: a configuration selector,
+ * @details The page follows the reference IDE's Projects > Build Settings: a configuration selector,
  * then one tab per action (Configure, Build, Install, Clean), each an ordered list whose first
  * entry is the build system's own command (the System step) and whose remaining entries are
  * user commands. A details form edits the selected step. All four lists are stored as one JSON

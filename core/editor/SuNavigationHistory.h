@@ -18,7 +18,7 @@ QT_BEGIN_NAMESPACE
  * @details `line` and `column` are 1-based, the same convention `SuEditorService::openFileAt()`
  * uses, so an entry can be replayed without converting anything. `offset` is the 0-based
  * QTextDocument character offset when the producer knew it; the Back/Forward history only needs
- * line/column, while the edit history uses the offset for Eclipse's proximity merge. `-1` means
+ * line/column, while the edit history uses the offset for the reference IDE's proximity merge. `-1` means
  * "unknown". `isValid()` is the only precondition the history applies; an empty path is how
  * "nowhere" is spelled.
  *
@@ -52,37 +52,37 @@ struct GUSU_EXPORT SuNavigationEntry
  * @class SuNavigationHistory
  * @brief The window's Back/Forward navigation history and its edit-location history.
  *
- * @details The two lists follow Eclipse's text editors, not a generic undo stack:
+ * @details The two lists follow the reference IDE's text editors, not a generic undo stack:
  *
  * - **Navigation (Back/Forward).** A list of *locations* (path + caret), oldest first, with a
  *   cursor. Every significant location change is recorded: opening/switching an editor and a
  *   navigation inside one file both add an entry, so a file may appear several times at
  *   different positions. `recordNavigation()` first drops the entries ahead of the cursor (a
- *   new action after Back, exactly like Eclipse's `removeForwardEntries()`), then appends the
+ *   new action after Back, exactly like the reference IDE's `removeForwardEntries()`), then appends the
  *   new location; recording the location that is already current is a no-op, which keeps the
  *   forward tail intact when the window observes a jump it just replayed. `goBack()` and
  *   `goForward()` only move the cursor and return the location to restore; the window updates
  *   the current entry to the caret it is leaving before moving. The list holds at most
- *   `VisitLimit` (50) locations, Eclipse's workbench navigation-history capacity.
+ *   `VisitLimit` (50) locations, the reference IDE's workbench navigation-history capacity.
  *
  * - **Edit locations (Previous/Next Edit Location).** A linear, append-only list of at most
- *   `EditLimit` (15) edit positions, oldest first, with a browse anchor. Eclipse's
+ *   `EditLimit` (15) edit positions, oldest first, with a browse anchor. The reference IDE's
  *   `HistoryTracker` semantics apply: a new edit is always appended at the newest end (it never
  *   truncates the entries ahead of the anchor), the anchor moves to the new edit, and existing
  *   entries within `EditProximity` (30 characters) of the new position are removed first, so a
  *   nearby edit moves an old location to the newest end instead of adding noise. Previous walks
  *   the anchor towards older locations; Next towards newer ones. At either end the action stays
  *   on the current location, and both actions are enabled whenever the list is not empty.
- *   `resetEditTraversal()` marks a plain cursor movement: the anchor stays where it is (Eclipse
+ *   `resetEditTraversal()` marks a plain cursor movement: the anchor stays where it is (the reference IDE
  *   keeps it for exploring that region), but the next Previous/Next starts from the anchor again
  *   instead of continuing in the previous direction.
  *
  * The class knows nothing about tabs, windows or editors: it stores paths, positions and
  * publishes `changed()` so the owner can refresh its actions and menus.
  *
- * @note Eclipse keeps the edit history application-wide; gusu keeps it per window because
+ * @note The reference IDE keeps the edit history application-wide; gusu keeps it per window because
  *       `SuNavigationHistory` belongs to the window. The Back/Forward history is per window in
- *       both (Eclipse's is per workbench page).
+ *       both (the reference IDE's is per workbench page).
  *
  * @see SuNavigationEntry, SuWindow
  */
@@ -90,13 +90,13 @@ class GUSU_EXPORT SuNavigationHistory : public QObject
 {
     Q_OBJECT
 public:
-    /// Navigation locations kept; Eclipse's workbench navigation history capacity.
+    /// Navigation locations kept; the reference IDE's workbench navigation history capacity.
     static constexpr int VisitLimit = 50;
 
-    /// Edit locations kept; Eclipse's EDIT_LOCATION_HISTORY_SIZE.
+    /// Edit locations kept; the reference IDE's EDIT_LOCATION_HISTORY_SIZE.
     static constexpr int EditLimit = 15;
 
-    /// Eclipse's EditPosition::PROXIMITY_THRESHOLD, in UTF-16 characters.
+    /// The reference IDE's EditPosition::PROXIMITY_THRESHOLD, in UTF-16 characters.
     static constexpr int EditProximity = 30;
 
     explicit SuNavigationHistory(QObject* parent = nullptr);
@@ -112,7 +112,7 @@ public:
 
     /**
      * @brief Updates the active navigation entry to @p entry's position.
-     * @details Used when the window leaves an editor: Eclipse updates the current location to
+     * @details Used when the window leaves an editor: the reference IDE updates the current location to
      * the caret being left, so Forward later returns there. Silently ignores a different path.
      */
     void updateCurrentNavigation(const SuNavigationEntry& entry);
@@ -125,10 +125,10 @@ public:
     SuNavigationEntry goBack(int steps = 1);
     SuNavigationEntry goForward(int steps = 1);
 
-    /// The Back dropdown: entries before the cursor, nearest first (Eclipse restore order).
+    /// The Back dropdown: entries before the cursor, nearest first (the reference IDE's restore order).
     QList<SuNavigationEntry> backwardEntries() const;
 
-    /// The Forward dropdown: entries after the cursor, nearest first (Eclipse restore order).
+    /// The Forward dropdown: entries after the cursor, nearest first (the reference IDE's restore order).
     QList<SuNavigationEntry> forwardEntries() const;
 
     /// Records an edit location (appends at the newest end and merges nearby entries).
@@ -168,7 +168,7 @@ private:
         Forward
     };
 
-    /// Eclipse's EditPosition::areCoLocated(): the same file and caret centers less than
+    /// The reference IDE's EditPosition::areCoLocated(): the same file and caret centers less than
     /// EditProximity characters apart.
     static bool areCoLocated(const SuNavigationEntry& left, const SuNavigationEntry& right);
     void trimNavigations();

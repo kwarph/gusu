@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Cheng Lei <kwarph@users.noreply.github.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-// md4c -> HTML renderer: GitHub dialect extensions, heading ids, code-block copy wrappers and
+// md4c -> HTML renderer: extended CommonMark features, heading ids, code-block copy wrappers and
 // HTML pass-through.
 
 #include "SuMarkdownRenderer.h"
@@ -52,7 +52,7 @@ int main()
     check(html.contains(QStringLiteral("id=\"title-1\"")), QStringLiteral("a duplicate heading gets a numeric suffix"));
     check(html.contains(QStringLiteral("id=\"bold-code\"")), QStringLiteral("heading id uses the rendered text"));
     check(html.contains(QStringLiteral("task-list-item-checkbox")), QStringLiteral("task list checkbox is emitted"));
-    check(html.contains(QStringLiteral("<table>")), QStringLiteral("GFM table is rendered"));
+    check(html.contains(QStringLiteral("<table>")), QStringLiteral("Markdown table is rendered"));
     check(html.contains(QStringLiteral("<div class=\"gusu-table-wrap\"><table>")) &&
               html.contains(QStringLiteral("</table></div>")),
           QStringLiteral("tables are wrapped in a horizontal scroller"));

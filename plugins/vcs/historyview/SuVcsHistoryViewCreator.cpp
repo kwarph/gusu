@@ -43,7 +43,7 @@ QIcon SuVcsHistoryViewCreator::defaultViewIcon() const
 
 bool SuVcsHistoryViewCreator::singleInstancePerWindow() const
 {
-    // One History view per window: the Git menu retargets it the way Eclipse's view follows
+    // One History view per window: the Git menu retargets it the way the reference IDE's view follows
     // the selected file.
     return true;
 }

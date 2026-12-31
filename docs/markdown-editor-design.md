@@ -1,6 +1,6 @@
 # Markdown Editor
 
-CLion-style Markdown editing: source highlighting, live rendered preview (md4c + litehtml),
+Markdown editing: source highlighting, live rendered preview (md4c + litehtml),
 three view modes and a heading Outline.
 
 ## 1. Plugin and file type
@@ -67,7 +67,7 @@ md4c parse (whichever refreshes first parses; the other reuses the result).
 
 ### 4.1 HTML pipeline
 
-`SuMarkdownRenderer` uses md4c's GitHub dialect (tables, task lists, strikethrough, permissive
+`SuMarkdownRenderer` uses md4c's extended CommonMark features (tables, task lists, strikethrough, permissive
 autolinks, admonitions, footnotes) with raw HTML passed through. One md4c parse produces both the
 HTML and `Result::headings` through the local md4c heading-observer extension (see
 `thirdparty/md4c/UPSTREAM`); each Markdown heading carries its level, rendered text, generated id
@@ -92,8 +92,8 @@ directory, and fragment-only links resolve to the same document with a fragment.
 
 ### 4.2 Stylesheet
 
-`SuMarkdownPreviewStyle::styleSheet(preview->palette())` generates a small GitHub-like stylesheet
-from the palette (body background, GitHub light/dark text, muted text, border, link and
+`SuMarkdownPreviewStyle::styleSheet(preview->palette())` generates a small code-host-style stylesheet
+from the palette (body background, light/dark text, muted text, border, link and
 palette-tinted code colours):
 
 - body: 16 px text, 1.6 line height, 32 px page padding;
@@ -114,7 +114,7 @@ palette-tinted code colours):
 The stylesheet only uses properties litehtml supports (no CSS custom properties or grid). The
 preview palette is built from the effective `SuEditorTheme` background/foreground and selection
 colors, so a pinned editor theme (with Follow the UI theme off) drives the preview's light/dark
-base and code tint; the GitHub-like accent colors are chosen from that background's
+base and code tint; the code-host-style accent colors are chosen from that background's
 lightness. Palette changes and the `SuEditorThemeManager::ChangedTopic` publish re-render the
 preview and regenerate the stylesheet. Headings, `strong` and table headers use weight 700 so a
 font without a 600 face still renders them bold, and the generated `::selection` rule uses the
@@ -200,7 +200,7 @@ through `SuEditor::revealRange/revealPosition` and therefore also moves the prev
 
 | Test | What it pins |
 |---|---|
-| `gusu_markdown_renderer_test` | md4c -> HTML: GFM table and its horizontal-scroller wrapper, task list, strikethrough, autolink, fenced code language class, raw HTML pass-through, heading ids (duplicates and markup-derived text), one-pass heading metadata (positions, rendered text, levels; formatted, blockquote/list and setext headings; raw HTML exclusion; BOM), code-block copy wrappers and decoded block text |
+| `gusu_markdown_renderer_test` | md4c -> HTML: Markdown table and its horizontal-scroller wrapper, task list, strikethrough, autolink, fenced code language class, raw HTML pass-through, heading ids (duplicates and markup-derived text), one-pass heading metadata (positions, rendered text, levels; formatted, blockquote/list and setext headings; raw HTML exclusion; BOM), code-block copy wrappers and decoded block text |
 | `gusu_markdown_editor_plugin_test` | file-type claim, view creation, the three modes, rendered heading/table/code preview, content-based table columns with the scroller, palette stylesheet, painted preview content, code copy via the injected link, image-click lightbox, resolved in-page and file links with the preview preserved, Outline navigation scrolling the preview, live preview update, independent editor/preview Find, source highlighting, snapshot provider, heading Outline nesting/fence skipping and caret following |
 | `gusu_html_view_test` | the library itself: CJK wrapping, local/remote images, selection/copy, plain text, search counts/whole-word/highlight scrolling, anchors, synthetic link click, image click and Ctrl+click on a linked image, Shift+wheel inner horizontal scrolling, vertical inner scrolling with page chain, wrapped inline-code background alignment, md4c end-to-end |
 

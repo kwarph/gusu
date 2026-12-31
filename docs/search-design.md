@@ -545,9 +545,9 @@ streaming session; `showSearchResults()` is the one-call snapshot entry.
 
 ### 8.2 Scope
 
-The dialog offers four Eclipse-style scopes and remembers the last one (`scope`):
+The dialog offers four classic IDE-style scopes and remembers the last one (`scope`):
 
-- **Open projects** (the equivalent of Eclipse's Workspace): every **opened** project root,
+- **Open projects** (the equivalent of the reference IDE's Workspace): every **opened** project root,
   deduplicated and with nested roots dropped. Closed projects and the workspace configuration
   directory are never searched. A root that disappeared since the snapshot is skipped.
 - **Enclosing project**: the project of the file shown by the window's current editor, through

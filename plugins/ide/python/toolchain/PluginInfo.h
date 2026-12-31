@@ -7,4 +7,4 @@
 #define QCW_PLUGIN_PROVIDER "Cheng Lei <kwarph@users.noreply.github.com>"
 #define QCW_PLUGIN_UPDATE_TIME "2026-12-30 20:00:00 CST"
 #define QCW_PLUGIN_DESCRIPTION "Python toolchain provider"
-#define QCW_PLUGIN_DETAILS "Discovers and selects Python interpreters using PyCharm-style environment kinds."
+#define QCW_PLUGIN_DETAILS "Discovers and selects Python interpreters by environment kind."

@@ -158,7 +158,7 @@ bool isObjectId(const QString& id)
 }
 
 /// Turns Git's `%D` decoration list into the labels the history list shows: no "HEAD -> "
-/// arrow, no "tag: " prefix, no duplicates, and HEAD last (the order Eclipse's History view
+/// arrow, no "tag: " prefix, no duplicates, and HEAD last (the order the reference IDE's History view
 /// uses). "origin/HEAD -> origin/main" keeps both names.
 QStringList parseRefs(const QString& decorations)
 {

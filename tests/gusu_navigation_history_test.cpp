@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Cheng Lei <kwarph@users.noreply.github.com>
 // SPDX-License-Identifier: BSD-3-Clause
 
-// SuNavigationHistory: Eclipse's position-based Back/Forward list (one entry per recorded
+// SuNavigationHistory: the reference IDE's position-based Back/Forward list (one entry per recorded
 // location, forward tail dropped by a new navigation) and its append-only edit-location list
 // (15 entries, proximity merge, anchor reset by a new edit, Previous/Next traversal).
 

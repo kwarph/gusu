@@ -16,7 +16,7 @@ QT_BEGIN_NAMESPACE
 namespace
 {
 
-/// Eclipse paints the branch decoration warm brown. Keep that hue, but pick a tone that reads
+/// The reference IDE paints the branch decoration warm brown. Keep that hue, but pick a tone that reads
 /// on the current palette: a light brown on dark themes (and on a dark selection highlight),
 /// a dark brown on light themes. The colour is derived from the text colour's lightness, so a
 /// seeded selected row follows the same rule.

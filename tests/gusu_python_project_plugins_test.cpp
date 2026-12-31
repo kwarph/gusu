@@ -108,9 +108,9 @@ int main(int argc, char** argv)
                   note->text() == QCoreApplication::translate("SuPythonAnalyzerPreferencesPage",
                                                               "The tools are looked up in the selected "
                                                               "interpreter's environment first, then PATH, "
-                                                              "then uvx — the same order PyCharm uses. The "
-                                                              "project's selected Python interpreter is "
-                                                              "passed to the type checker as pythonPath."),
+                                                              "then uvx. The project's selected "
+                                                              "Python interpreter is passed to the "
+                                                              "type checker as pythonPath."),
               QStringLiteral("the Python Tools page starts in the current language"));
         QcwTranslations::setLanguage(QStringLiteral("en"));
         QEvent languageChange { QEvent::LanguageChange };

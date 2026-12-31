@@ -42,7 +42,7 @@ SuPythonToolLocation locateTypeChecker(const SuInterpreterEntry& interpreter, co
         return location;
     }
     // A project may have a different type checker installed than the workspace default. Fall
-    // back in PyCharm's tool order instead of disabling the language service.
+    // back through the standard tool order instead of disabling the language service.
     for (const SuPythonToolSpec& spec : SuPythonTool::typeCheckers())
     {
         if (spec.id == selected.id)

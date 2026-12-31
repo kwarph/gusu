@@ -334,7 +334,7 @@ public:
     /// A newly activated editor's location is provisional for one event-loop turn. When a
     /// navigation targets that editor in the same turn (Open Declaration, a Problems/Search
     /// hit), its arrival replaces the provisional activation instead of leaving an extra
-    /// "target file, line 1" entry behind, mirroring Eclipse's markEditor() workaround.
+    /// "target file, line 1" entry behind, mirroring the reference IDE's markEditor() workaround.
     bool navigationActivationPending { false };
     QcwLambdaCommandHandler* backHandler { nullptr };
     QcwLambdaCommandHandler* vimModeHandler { nullptr };
@@ -1811,7 +1811,7 @@ void SuWindowPrivate::connectNavigationHistory()
     }
 
     // The editor reports a navigation's takeoff and arrival as window topics; the window owns
-    // the history, exactly like Eclipse's workbench NavigationHistory owning the locations its
+    // the history, exactly like the reference IDE's workbench NavigationHistory owning the locations its
     // editors create. A plain cursor move publishes only SelectionTopic, which ends an edit
     // traversal but does not add a navigation entry.
     if (auto* topics = QcwTopicService::forApplication())
@@ -1917,7 +1917,7 @@ void SuWindowPrivate::handleCurrentViewChangeForNavigation()
         return;
     }
 
-    // The caret may have moved since the active entry was recorded. Eclipse updates the current
+    // The caret may have moved since the active entry was recorded. The reference IDE updates the current
     // location before adding the next one, so Forward returns to where the user actually left.
     if (navigationEditor && navigationHistory)
     {
@@ -2004,7 +2004,7 @@ void SuWindowPrivate::recordNavigationFromPayload(const QVariantMap& payload, bo
         return;
     }
 
-    // Eclipse's selectAndReveal() does not mark a takeoff at document offset 0. Keep the
+    // The reference IDE's selectAndReveal() does not mark a takeoff at document offset 0. Keep the
     // provisional activation in that case so the arrival can replace it; any later takeoff is a
     // real stop, so the arrival appends after it.
     if (entry.line > 1 || entry.column > 1)
@@ -2067,7 +2067,7 @@ void SuWindowPrivate::jumpToNavigationEntry(const SuNavigationEntry& entry)
     }
 
     // Back/Forward restore the recorded caret even when the file is already open; that is the
-    // Eclipse behavior and the reason a file may appear several times in the history. The replay
+    // The reference IDE's behavior and the reason a file may appear several times in the history. The replay
     // opens/activates the editor and publishes the topics, which must not rewrite the history.
     const bool wasReplaying = replayingNavigation;
     replayingNavigation = true;
@@ -2135,7 +2135,7 @@ void SuWindow::fillHistoryMenu(QMenu* menu, const QList<SuNavigationEntry>& entr
         return;
     }
 
-    // Eclipse's NavigationHistoryAction collapses adjacent entries that share the same editor
+    // The reference IDE's NavigationHistoryAction collapses adjacent entries that share the same editor
     // into one item labelled "<title> (N locations)". The item jumps to the nearest entry of
     // the run, which is what shiftCurrentEntry() does for the retained first entry.
     constexpr int MaxEntries = 10;

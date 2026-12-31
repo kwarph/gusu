@@ -42,7 +42,7 @@ protected:
     /// derived window's toolbar menus. Every entry replays its exact line/column.
     void fillNavigateList(QMenu* menu, const QList<SuNavigationEntry>& entries);
 
-    /// Fills a Back/Forward pulldown with entries in Eclipse restore order (nearest first).
+    /// Fills a Back/Forward pulldown with entries in the reference IDE's restore order (nearest first).
     /// Adjacent entries in one file collapse into "<path> (N locations)".
     void fillHistoryMenu(QMenu* menu, const QList<SuNavigationEntry>& entries, bool forward);
 

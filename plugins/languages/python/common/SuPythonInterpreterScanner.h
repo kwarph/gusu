@@ -12,7 +12,7 @@ QT_BEGIN_NAMESPACE
 
 /**
  * @class SuPythonInterpreterScanner
- * @brief Finds Python interpreters using the PyCharm environment model.
+ * @brief Finds Python interpreters using the environment-based model.
  *
  * @details The scanner discovers system interpreters, project environments (`.venv`, `venv`,
  * `env`), conda environments and the project environments of pipenv/Poetry/uv/hatch. It only

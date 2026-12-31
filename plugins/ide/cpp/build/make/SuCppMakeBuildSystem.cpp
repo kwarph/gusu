@@ -333,7 +333,7 @@ QString SuCppMakeBuildSystem::defaultBuildDirectory(const QString& projectDirect
                                                    const QString& configurationId) const
 {
     // Generated Make projects are out-of-tree: each configuration has its own build/<id>/
-    // Makefile and sources.mk. Eclipse-style existing projects use Debug/Release, and a
+    // Makefile and sources.mk. classic IDE-style existing projects use Debug/Release, and a
     // hand-written project with a root Makefile stays in the project directory.
     return configurationBuildDirectory(projectDirectory, configurationId);
 }

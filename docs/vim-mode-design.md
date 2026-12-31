@@ -17,7 +17,7 @@ gusu has a **Vim-like modal editing layer**, not an embedded Vim:
 - **Curated subset.** gusu implements a daily-use subset: motions, operators, text objects, visual
   modes, literal `/` and `?` search, `:` commands, repeat, macros, registers and folds. It is not a
   complete Vim reimplementation; unsupported Vim features are listed in §7.
-- **No Neovim `--embed`/RPC.** The editing model stays inside `SuDocument`/`SuTextEditor`, so LSP,
+- **No embedded editor `--embed`/RPC.** The editing model stays inside `SuDocument`/`SuTextEditor`, so LSP,
   selection topics, folding, Problems and VCS decorations keep working through their existing seams.
 - **Reuse editor primitives.** Commands call `SuTextEditor`/`SuTextViewer`/`SuFoldingController`/
   `SuFindController` and `QTextCursor`; the Vim layer only adds mode state, registers, counts,
@@ -225,7 +225,7 @@ the Vim-flavored subset documented here so the two do not silently diverge.
 - complete Vim regex/magic levels; `:` uses the documented subset;
 - multi-cursor, block-wise paste/insert, `g` commands beyond `gg`/`g*`/`g#`/`gv`, text-object
   extensions (function/class/tag), surround and Vim omnifunc;
-- Neovim RPC, Vim's undo tree, persistent registers/marks and per-editor configuration overrides;
+- embedded editor RPC, Vim's undo tree, persistent registers/marks and per-editor configuration overrides;
 - a configurable keymap UI; the Vim defaults are fixed;
 - recording of visual-mode changes for `.` and of command-line input in macros.
 

@@ -6,7 +6,7 @@ occurrences 三个 owner；设置键 `gusu/editor/overviewRuler`。本文件记�
 
 ## 1. 目的
 
-在编辑器右侧提供一条窄条（Eclipse 的 overview ruler），把"整份文件里的问题位置"一屏可见地画出来，
+在编辑器右侧提供一条窄条（经典 IDE 的 overview ruler），把"整份文件里的问题位置"一屏可见地画出来，
 点击即可跳转。它回答三个问题：哪里有问题、哪里有搜索命中、当前 symbol 在哪里出现。
 
 ## 2. 位置与尺寸
@@ -23,7 +23,7 @@ occurrences 三个 owner；设置键 `gusu/editor/overviewRuler`。本文件记�
   右侧 viewport margin；左侧行号/诊断列/折叠列仍由 `setViewportMargins(left, 0, 0, 0)` 负责。
   - 好处：不动 `SuPlainTextEdit` 的 margin/resize 代码，ruler 可独立绘制与测试；
   - overlay scrollbar 仍挂在 edit 上，按 viewport 几何定位，自然落在文本与 ruler 之间，观感与
-    Eclipse 一致。
+    经典 IDE 一致。
 - 宽度固定 12px，不做可拖拽；设置项 `gusu/editor/overviewRuler`（默认开）控制显示。
 - 隐藏时不占位；开启时即使暂时没有 mark 也保留 12px，避免搜索到达时文本宽度跳动。
 - 高度与 viewer 一致，不参与滚动；它按行号比例定位标记，不随滚动改变。
@@ -73,7 +73,7 @@ struct SuOverviewMark
 - Search/Occurrence 的动态文本先做 HTML 转义，再用 `<span>...</span>` 包成明确的富文本；这样
   viewer 的 `mightBeRichText()` 判定为真、不会二次转义或把代码里的 `<`、`&` 解释成标记。
 - 位置：`y = block / max(1, blockCount - 1) * (height - markHeight)`，按**行号**比例而不是按像素布局；
-  折叠掉的行仍然出现在它们原本的比例位置（折叠区的标记会挤在一起，这是 Eclipse 的行为，可接受）。
+  折叠掉的行仍然出现在它们原本的比例位置（折叠区的标记会挤在一起，这是经典 IDE 的行为，可接受）。
 - 高度：每个标记 4px；宽度 8px（12px 轨道左右各留 2px），鼠标命中容差 6px。
 - 点击：取该 y 最近的标记（容差 6px），`emit overviewMarkClicked(block, position)`；每个 mark
   携带其来源 range 的字符偏移（problems 取诊断起点，search 取首个命中起点，occurrence 取该行

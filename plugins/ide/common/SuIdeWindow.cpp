@@ -355,8 +355,8 @@ void SuIdeWindow::setupMainToolBar()
 
     mMainToolBar->addSeparator();
 
-    // Navigate: Back/Forward have the Eclipse directional pulldowns. Previous/Next Edit
-    // Location are plain buttons, like Eclipse's GotoLast/NextEditPositionAction, which have no
+    // Navigate: Back/Forward have the reference IDE's directional pulldowns. Previous/Next Edit
+    // Location are plain buttons, like the reference IDE's GotoLast/NextEditPositionAction, which have no
     // menu; a shared "recent edits" list on both arrows would repeat the Back/Forward mistake.
     mToolBarBackMenu = new QMenu { tr("Back History"), this };
     mToolBarForwardMenu = new QMenu { tr("Forward History"), this };

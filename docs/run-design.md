@@ -241,7 +241,7 @@ The codemodel provides:
   artifact paths for that configuration.
 
 The parser therefore iterates `configurations[] -> targets[] -> jsonFile`, not a single flat
-target list. This is why a multi-config generator (`Ninja Multi-Config`, Visual Studio) yields
+target list. This is why a multi-config generator (`Ninja Multi-Config`, multi-config IDE generators) yields
 `Debug/app`, `Release/app`, ... with the right configuration and no path guessing. Artifact
 paths are relative to the top-level build directory and are resolved against it before the
 existence check. A multi-config reply can contain several configurations; the build service
@@ -682,7 +682,7 @@ The interpreter is chosen in the main toolbar. The selector lists the machine-wi
 `SuInterpreterStore` entries plus **Auto (project environment)** and writes the active project's
 `build/python/defaultToolchain`. Python has no Debug/Release build configurations.
 
-`SuPythonRunConfiguration` (in `gusuPythonCommon`) is the PyCharm-style target model:
+`SuPythonRunConfiguration` (in `gusuPythonCommon`) is the script/module target model:
 
 - script path or module name;
 - arguments, working directory and KEY=VALUE environment;

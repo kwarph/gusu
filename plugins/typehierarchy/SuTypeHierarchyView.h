@@ -21,7 +21,7 @@ class SuTypeHierarchyModel;
 
 /**
  * @class SuTypeHierarchyView
- * @brief The Eclipse-style type hierarchy panel.
+ * @brief The classic IDE-style type hierarchy panel.
  *
  * @details The view owns no document. An editor that has a language service publishes the
  * cursor position on SuTypeHierarchyTypes::RequestTopic; the view asks the language service for

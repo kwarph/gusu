@@ -7,15 +7,15 @@ base URL.
 
 ## 1. Why this exists
 
-The Markdown preview needs deterministic CommonMark/GFM HTML and a usable CSS cascade: Qt's
+The Markdown preview needs deterministic CommonMark HTML with common extensions and a usable CSS cascade: Qt's
 rich-text model has no usable CSS cascade on that path, and Qt's Markdown reader is not
-CommonMark/GFM-complete. The preview therefore splits the problem into two independent stages:
+extended-Markdown-complete. The preview therefore splits the problem into two independent stages:
 
 ```
 Markdown source --md4c--> HTML fragment --litehtml--> positioned boxes --SuHtmlView--> QPainter
 ```
 
-- **md4c** parses CommonMark + GitHub extensions and produces deterministic HTML. It is a small C
+- **md4c** parses extended CommonMark and produces deterministic HTML. It is a small C
   library (MIT).
 - **litehtml** parses HTML, applies CSS, lays out the page and handles hit testing/text selection.
   It paints through a `litehtml::document_container`; it does not depend on any GUI toolkit.
@@ -189,7 +189,7 @@ is not selected for Ctrl+C.
 3. `setHtml(html)`, restore the previous vertical scroll position (clamped), refresh an open
    preview find strip.
 
-`SuMarkdownRenderer` uses md4c's GitHub dialect (tables, task lists, strikethrough, permissive
+`SuMarkdownRenderer` uses md4c's extended CommonMark features (tables, task lists, strikethrough, permissive
 autolinks, admonitions, footnotes; raw HTML passes through). One md4c parse produces both HTML
 and the Markdown heading metadata; md4c-html's local heading-observer extension tags Markdown
 headings with a temporary index attribute so the post-pass can associate the reported source
@@ -210,7 +210,7 @@ post-passes are deterministic:
   `codeBlocks`. The editor handles the custom scheme in `handlePreviewLink()` and copies the
   mapping entry. The control is a visible "Copy" link at the top-right of the block.
 
-`SuMarkdownPreviewStyle` produces a small GitHub-like stylesheet from a palette built from the
+`SuMarkdownPreviewStyle` produces a small code-host-style stylesheet from a palette built from the
 effective editor theme (background/foreground and selection colors; pinned themes are included):
 32 px page padding, 16 px body text with 1.6 line height, 2em/1.5em/1.25em/1em/0.875em/0.85em headings,
 h1/h2 bottom rules, muted blockquote with a left rail, content-sized tables with automatic column
@@ -276,7 +276,7 @@ derive from the same heading list.
 
 ## 7. Tests and manual inspection
 
-- `gusu_markdown_renderer_test` — md4c -> HTML: GFM table, task list, strikethrough, autolink,
+- `gusu_markdown_renderer_test` — md4c -> HTML: Markdown table, task list, strikethrough, autolink,
   fenced code language class, raw HTML pass-through, heading ids (including duplicate suffixes and
   ids from rendered inline markup), heading metadata positions/text/levels in UTF-16 coordinates
   (including formatted, blockquote/list and setext headings), raw HTML heading exclusion, BOM

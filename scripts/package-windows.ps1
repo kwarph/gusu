@@ -11,8 +11,8 @@ param(
 # On Windows the Qt/gusu/QCW DLLs must live next to the executables: the Windows loader does
 # not search lib/ for an executable's import table, and qt.conf does not affect that lookup.
 # windeployqt therefore deploys Qt DLLs into bin/; the gusu plugin buckets and Qt plugins stay
-# under lib/.  An MSVC Release package also copies the Visual C++ runtime DLLs from the Visual
-# Studio redistributable folder into bin/ (app-local deployment), so no VC redistributable
+# under lib/.  An MSVC Release package also copies the MSVC runtime DLLs from the MSVC
+# redistributable folder into bin/ (app-local deployment), so no VC redistributable
 # installer is shipped or required.  The script also writes bin/qt.conf and verifies the staged
 # tree before zipping.
 
@@ -92,7 +92,7 @@ function Resolve-MsvcCrtDirectory {
         default { $Architecture.ToLowerInvariant() }
     }
 
-    # A Visual Studio developer environment sets VCToolsRedistDir; VCINSTALLDIR is the
+    # An MSVC developer environment sets VCToolsRedistDir; VCINSTALLDIR is the
     # fallback for environments that only export the install root.
     $roots = @()
     if ($env:VCToolsRedistDir) {
@@ -133,7 +133,7 @@ function Resolve-MsvcCrtDirectory {
         }
     }
 
-    # Last resort for a shell that did not run vcvars: ask Visual Studio where it is installed.
+    # Last resort for a shell that did not run vcvars: ask vswhere where the tools are installed.
     $vswhere = $null
     if (${env:ProgramFiles(x86)}) {
         $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
@@ -162,7 +162,7 @@ function Resolve-MsvcCrtDirectory {
         }
     }
 
-    Fail "could not find the Visual C++ runtime DLLs ($redistArch\Microsoft.VC*.CRT). Run the packaging from a Visual Studio developer environment and make sure the MSVC redistributable component is installed."
+    Fail "could not find the MSVC runtime DLLs ($redistArch\Microsoft.VC*.CRT). Run the packaging from an MSVC developer environment and make sure the MSVC redistributable component is installed."
 }
 
 function Find-WindeployQt {
@@ -559,12 +559,12 @@ foreach ($compilerFile in $compilerFiles) {
 }
 
 if ($isMsvcBuild -and -not $isDebugConfig) {
-    # Microsoft supports deploying the redistributable CRT DLLs in the application-local folder.
+    # The redistributable CRT DLLs can be deployed in the application-local folder.
     # Windows searches the executable's directory before System32, so this makes the package
-    # self-contained without installing or updating the machine-wide Visual C++ Redistributable.
+    # self-contained without installing or updating the machine-wide MSVC redistributable.
     # The Universal CRT is part of the supported Windows 10/11 systems.
     $msvcRuntimeDirectory = Resolve-MsvcCrtDirectory -Architecture $arch
-    Note "Bundling the Visual C++ runtime DLLs from $msvcRuntimeDirectory into bin/"
+    Note "Bundling the MSVC runtime DLLs from $msvcRuntimeDirectory into bin/"
     Copy-Item -Path (Join-Path $msvcRuntimeDirectory "*.dll") -Destination $binDir -Force
     # windeployqt's default MSVC compiler-runtime deployment copies vc_redist.x64.exe. The
     # app-local DLLs above replace it, so remove the installer to keep the package unambiguous.
@@ -582,13 +582,13 @@ if ($isMsvcBuild) {
             Warn "the Debug package has no MSVC debug runtime DLLs in bin/; it is not intended for redistribution"
         }
     } else {
-        Assert-File (Join-Path $binDir "vcruntime140.dll") "bundled Visual C++ runtime DLL"
-        Assert-File (Join-Path $binDir "msvcp140.dll") "bundled Visual C++ runtime DLL"
+        Assert-File (Join-Path $binDir "vcruntime140.dll") "bundled MSVC runtime DLL"
+        Assert-File (Join-Path $binDir "msvcp140.dll") "bundled MSVC runtime DLL"
         $redistInstallers = @(Get-ChildItem -LiteralPath $binDir -File -ErrorAction SilentlyContinue | Where-Object {
             $_.Name -match '^(vc_redist|vcredist).*\.exe$'
         })
         if ($redistInstallers.Count -gt 0) {
-            Fail "the MSVC package still contains the Visual C++ Redistributable installer; the runtime must be bundled app-locally"
+            Fail "the MSVC package still contains the MSVC redistributable installer; the runtime must be bundled app-locally"
         }
     }
 } else {

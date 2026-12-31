@@ -19,7 +19,7 @@ QStringList makefileNames()
     return { QStringLiteral("GNUmakefile"), QStringLiteral("Makefile"), QStringLiteral("makefile") };
 }
 
-/// Existing Make projects come in several layouts: a root Makefile, Eclipse/CDT-style
+/// Existing Make projects come in several layouts: a root Makefile, classic IDE-style
 /// Debug/Release directories, or gusu's build/debug, build/release output. Return every
 /// Makefile we can start from, in a stable order.
 QStringList existingMakefiles(const QString& location)

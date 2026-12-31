@@ -270,7 +270,7 @@ struct SuBuildConfiguration
 
 A project may have several named configurations. One configuration is active at a time.
 
-The step lists are the per-configuration Build Steps (Qt Creator's Build Settings): one list
+The step lists are the per-configuration Build Steps (the reference IDE's Build Settings): one list
 per action, with the build system's own command as the System step and user commands in list
 order. They are stored under `build/configuration/<id>/steps` and resolved with the other
 build settings; the build service expands them instead of a fixed
@@ -691,7 +691,7 @@ the Bear-wrapped build keep source `compiler`, not `make`.
 Working directory: `SuBuildSystem::defaultBuildDirectory` selects, in order, an existing
 `build/<configuration-id>/`, `build/<Configuration>/`, `<Configuration>/` or
 `<configuration-id>/` directory that contains a Makefile; otherwise it falls back to the project
-directory. The generated project layout is `build/debug` and `build/release`; Eclipse/CDT-style
+directory. The generated project layout is `build/debug` and `build/release`; classic IDE-style
 `Debug`/`Release` directories are recognized, and a project with only a root Makefile keeps
 building in the project root. An explicit project `buildDirectory` setting wins.
 

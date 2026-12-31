@@ -242,7 +242,7 @@ void SuMarkdownHighlighter::highlightBlock(const QString& text)
             setRoleFormat(markerStart, markerLength, SuHighlightRole::Keyword);
             if (textEnd > textStart)
             {
-                // GitHub-style headings are bold; keep the Type colour and add weight.
+                // code-host-style headings are bold; keep the Type colour and add weight.
                 setRoleFormat(textStart, textEnd - textStart, SuHighlightRole::Type, true);
             }
         }
