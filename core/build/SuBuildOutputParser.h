@@ -5,6 +5,7 @@
 
 #include "SuBuildDiagnosticParser.h"
 #include "SuGlobal.h"
+#include "SuTextEncoding.h"
 
 #include <QByteArray>
 #include <QList>
@@ -16,9 +17,10 @@ QT_BEGIN_NAMESPACE
  * @class SuBuildOutputParser
  * @brief Extracts compiler/build-system diagnostics from stdout or stderr chunks.
  *
- * @details The parser buffers incomplete lines and never changes the raw output; console and
- * log consumers still receive the original chunks. It recognizes the common GNU-style
- * diagnostic shape; adapters extend parseLine() for build-system-specific lines.
+ * @details The parser decodes each stream with the configured tool output encoding and buffers
+ * incomplete lines. Console and log consumers still receive the decoded output separately.
+ * It recognizes the common GNU-style diagnostic shape; adapters extend parseLine() for
+ * build-system-specific lines.
  */
 class GUSU_EXPORT SuBuildOutputParser : public SuBuildDiagnosticParser
 {
@@ -53,8 +55,10 @@ protected:
 private:
     QString mProjectDirectory;
     QString mSourceId;
-    QByteArray mStdout;
-    QByteArray mStderr;
+    SuTextStreamDecoder mStdoutDecoder { SuTextEncoding::toolEncoding() };
+    SuTextStreamDecoder mStderrDecoder { SuTextEncoding::toolEncoding() };
+    QString mStdout;
+    QString mStderr;
 };
 
 QT_END_NAMESPACE

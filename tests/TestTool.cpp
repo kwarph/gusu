@@ -351,6 +351,19 @@ int genericCommand(const QStringList& arguments)
             }
             writeText(stdout, prefix + QString::fromLocal8Bit(line.c_str()));
         }
+        else if (argument == QLatin1String("--read-line-raw") && index + 1 < arguments.size())
+        {
+            const QByteArray prefix = arguments.at(++index).toUtf8();
+            std::string line;
+            std::getline(std::cin, line);
+            if (!line.empty() && line.back() == '\r')
+            {
+                line.pop_back();
+            }
+            std::fwrite(prefix.constData(), 1, size_t(prefix.size()), stdout);
+            std::fwrite(line.data(), 1, line.size(), stdout);
+            std::fflush(stdout);
+        }
         else if (argument == QLatin1String("--stdin"))
         {
             std::string input((std::istreambuf_iterator<char>(std::cin)), std::istreambuf_iterator<char>());

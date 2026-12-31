@@ -9,6 +9,7 @@
 QT_BEGIN_NAMESPACE
 
 class QCheckBox;
+class QComboBox;
 class QLabel;
 class QSpinBox;
 
@@ -43,6 +44,7 @@ protected:
 
 private:
     void writeSettings();
+    void populateToolEncodingCombo();
 
     QCheckBox* mAskAtStartup { nullptr };
     QCheckBox* mSaveBeforeBuild { nullptr };
@@ -50,6 +52,8 @@ private:
     QCheckBox* mAutosaveEnabled { nullptr };
     QSpinBox* mAutosaveInterval { nullptr };
     QLabel* mAutosaveIntervalLabel { nullptr };
+    QLabel* mToolEncodingLabel { nullptr };
+    QComboBox* mToolEncoding { nullptr };
     QLabel* mNote { nullptr };
 };
 

@@ -870,23 +870,34 @@ identity.
 ```text
 process stdout/stderr bytes
   -> SuProcessRunner channel callback
-  -> SuBuildOutput event (raw text) -> Build console
+  -> per-stream decoder -> SuBuildOutput event (decoded text) -> Build console
   -> adapter parser (per stream, complete lines)
        -> SuBuildDiagnostic -> Problems store
 ```
 
 Rules:
 
-- output is forwarded to consumers as UTF-8 text chunks while the parser receives the raw
-  bytes;
+- each output stream is decoded by its own stateful `SuTextStreamDecoder` with the configured
+  tool output encoding (`gusu/tools/encoding` on the Global preferences page; `System` means the
+  locale codec). Each job creates its decoders once, so a changed setting applies to the next
+  build;
+- the parser owns a separate decoder per stream and decodes the same bytes again, so the console
+  and the diagnostic parser both preserve multi-byte characters split across process chunks;
+- `System` is the default and matches the previous platform-local behavior; legacy encodings
+  such as `GBK` are available for tools that emit the console code page on Windows;
 - the parser buffers incomplete lines per stream and consumes complete lines;
-- ANSI escapes are stripped only for parser matching; the output event keeps the raw chunk;
+- ANSI escapes are stripped only for parser matching; the output event keeps them;
 - the adapter supplies one parser per job; a null parser falls back to the generic
   `SuBuildOutputParser`;
 - a parser keeps state across chunks, and each matching line produces diagnostics;
 - raw output reaches consumers regardless of parser results;
 - build-owned diagnostics for a project are cleared when a new build enters `Preparing`, never
   editor or language-server problems.
+
+The compiler, debugger and interpreter scanners that probe tool versions use the same setting
+through `SuTextEncoding::decodeToolOutput()`. MSVC builds also compile gusu's own C++ sources with
+`/utf-8`, so source and narrow-string execution character sets do not depend on the Windows
+code page; tool diagnostics are still decoded through the setting above.
 
 ### 10.1 Compiler/linker parser
 
@@ -1216,7 +1227,8 @@ During a build:
 
 The build subsystem is covered by headless tests:
 
-- `gusu_build_parser_test`: generic GCC/Clang and MSVC diagnostic shapes (compile and linker),
+- `gusu_build_parser_test`: generic GCC/Clang and MSVC diagnostic shapes (compile and linker)
+  plus a configured GBK diagnostic split across process chunks,
   ANSI stripping, chunk boundaries and configure/build source attribution;
 - `gusu_build_manager_test`: request resolution and setting precedence, compiler-entry toolchain
   resolution, save-before-build, preflight failures, output/diagnostic delivery and rejection of a

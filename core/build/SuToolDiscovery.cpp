@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include "SuToolDiscovery.h"
+#include "SuTextEncoding.h"
 
 #include <QDir>
 #include <QFileInfo>
@@ -114,7 +115,7 @@ SuToolCandidate SuToolDiscovery::probe(const QString& path, const SuBuildToolSpe
         return candidate;
     }
 
-    const QString output = QString::fromLocal8Bit(process.readAllStandardOutput()).trimmed();
+    const QString output = SuTextEncoding::decodeToolOutput(process.readAllStandardOutput()).trimmed();
     candidate.version = output.section(QLatin1Char('\n'), 0, 0).trimmed();
     return candidate;
 }

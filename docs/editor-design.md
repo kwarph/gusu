@@ -39,7 +39,7 @@ Rules:
 | Class | Layer | Responsibility | Persisted contract |
 |---|---|---|---|
 | `SuDocument` | core/editor | Text, path, modified state, save/saveAs/reload, text encoding + BOM, newline convention, read-only snapshots, file watch and external-change signal, expected-text replacement edits in one undo block (anchored on the first edit so undo returns the caret there) | no |
-| `SuTextEncoding` | core/editor | Canonical encoding names, BOM/UTF-16 detection, decode/encode through Qt Core5Compat codecs, project/workspace default resolution and new-file BOM/line-ending policy | no |
+| `SuTextEncoding` | core/editor | Canonical encoding names, BOM/UTF-16 detection, decode/encode through Qt Core5Compat codecs, project/workspace default resolution, new-file BOM/line-ending policy and the tool output encoding with its per-stream decoder | no |
 | `SuImageViewer` | core/editor | Generic image display widget: local load through QImageReader, fit-down painting, external-viewer context menu; shared by the Markdown lightbox and the image editor | no |
 | `SuTextViewer` | core/editor | Abstract `QWidget` that shows and edits a `QTextDocument`; cursor, editing primitives, read-only, font, word wrap, whitespace visibility, scroll-to-end, center-cursor, current-line highlight, view state, visible block range (`viewportChanged`); owner-keyed decorations, gutter marks, diagnostics column, tooltip-handler chain, line-change bars, inline annotations and overview-ruler marks | no |
 | `SuPlainTextViewer` | core/editor | The `QPlainTextEdit` implementation of `SuTextViewer`; installs the plain-text layout, starts on the system fixed font, draws the current-line highlight and owns the right-side `SuOverviewRuler` | no |
@@ -299,7 +299,8 @@ Headless and offscreen, one executable per seam:
   files opening read-only, `saveAs`, `reload`, clean external reload, `applyTextEdits()`
   expected-text refusal and single-undo grouping.
 - `gusu_text_encoding_test`: encoding names, BOM and UTF-16 detection, legacy codec round trips,
-  unrepresentable-character errors, and the workspace/project encoding defaults.
+  unrepresentable-character errors, the workspace/project encoding defaults, the configured tool
+  output encoding and its stateful chunk decoder.
 - `gusu_file_type_registry_test`: exact-name and suffix mapping, association, default editor
   fallback, and the content-probe mechanism (highest score wins, no probe for suffixed paths,
   re-registration drops the old probe).
@@ -371,7 +372,9 @@ Headless and offscreen, one executable per seam:
   context menu offers Reopen/Save/Convert with Encoding, and the status bar shows the encoding
   and newline. New-file encoding, UTF-8 BOM and line ending are edited on the Editor
   preferences page; a project can override the encoding on its File Encodings page.
-  Per-path encoding overrides and external-tool output codecs are separate follow-up work.
+  Per-path encoding overrides remain follow-up work. Build, run and toolchain-scanner output
+  uses the Global **Tool output encoding** preference (`gusu/tools/encoding`); see
+  [`build-system-design.md`](build-system-design.md) and [`run-design.md`](run-design.md).
 - Unsaved buffers are not restored across sessions; a restored tab loads clean from disk. There
   is no crash recovery.
 - Large-file behavior:

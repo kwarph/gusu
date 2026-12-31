@@ -757,7 +757,7 @@ struct SuRunOutput
 {
     QString runId;
     SuRunStream stream { SuRunStream::Stdout };
-    QString text;                // UTF-8 decoded
+    QString text;                // decoded with the tool output encoding
     qint64 sequence { 0 };
     QDateTime timestamp;
 };
@@ -891,10 +891,12 @@ when the process ends.
 
 `SuRunServiceImpl` opens the child's stdin (`Command::stdinOpen = true`) and
 `SuRunService::writeInput(runId, bytes, error)` writes through the job's runner. The Run console
-uses it from the page's bottom input row: Enter sends the UTF-8 line plus a newline, and the
-page locally echoes it because the child's stdin is a pipe rather than a terminal. Input is
-enabled only while the run is Running, takes focus when shown, and is hidden on debug pages,
-whose stdin belongs to the DAP adapter. See `docs/process-management-design.md` §5.
+uses it from the page's bottom input row: Enter encodes the line plus a newline with the
+configured tool output encoding (the Global page's setting; `System` by default) and sends those
+bytes. When the encoding cannot represent a character, the error is shown and nothing is sent.
+The page locally echoes the line because the child's stdin is a pipe rather than a terminal.
+Input is enabled only while the run is Running, takes focus when shown, and is hidden on debug
+pages, whose stdin belongs to the DAP adapter. See `docs/process-management-design.md` §5.
 
 ### 6.7 Service tests
 
@@ -1033,6 +1035,9 @@ Host `canClose(callback)` (used for tab close, perspective close and window clos
 
 - `output` is appended to the matching page only; the page follows the output only when the
   viewport was already at the bottom (`SuConsole` policy).
+- stdout and stderr are decoded by separate stateful decoders with the configured tool output
+  encoding, so a multi-byte character split across process chunks is preserved; the setting is
+  captured when the run starts.
 - `stateChanged` updates the page's active flag, the tab's green/gray status dot, the input
   row and the host's Stop action color/enablement.
 - `finished` appends the result marker, marks the page finished, records finish time and

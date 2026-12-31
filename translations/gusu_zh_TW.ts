@@ -367,7 +367,7 @@
 <context>
     <name>SuBuildServiceImpl</name>
     <message>
-        <location filename="../plugins/buildservice/SuBuildServiceImpl.cpp" line="+274"/>
+        <location filename="../plugins/buildservice/SuBuildServiceImpl.cpp" line="+277"/>
         <source>The project files could not be saved before building:
 %1</source>
         <translation>構建前無法儲存專案檔案：
@@ -380,40 +380,40 @@
     </message>
     <message>
         <location line="+30"/>
-        <location line="+893"/>
+        <location line="+894"/>
         <source>Configure</source>
         <translation>配置</translation>
     </message>
     <message>
-        <location line="-891"/>
+        <location line="-892"/>
         <source>Rebuild</source>
         <translation>重新構建</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+891"/>
+        <location line="+892"/>
         <source>Clean</source>
         <translation>清理</translation>
     </message>
     <message>
-        <location line="-889"/>
-        <location line="+890"/>
+        <location line="-890"/>
+        <location line="+891"/>
         <source>Install</source>
         <translation>安裝</translation>
     </message>
     <message>
-        <location line="-886"/>
-        <location line="+884"/>
+        <location line="-887"/>
+        <location line="+885"/>
         <source>Build</source>
         <translation>構建</translation>
     </message>
     <message>
-        <location line="-882"/>
+        <location line="-883"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="+37"/>
         <location line="+1044"/>
         <source>Build canceled.</source>
         <translation>構建已取消。</translation>
@@ -4680,44 +4680,56 @@ This version is read-only.</source>
 <context>
     <name>SuGlobalPreferencesPage</name>
     <message>
-        <location filename="../core/workbench/SuGlobalPreferencesPage.cpp" line="+30"/>
-        <location line="+63"/>
+        <location filename="../core/workbench/SuGlobalPreferencesPage.cpp" line="+32"/>
+        <location line="+75"/>
         <source>Ask me to choose a workspace at startup</source>
         <translation>啟動時讓我選擇工作區</translation>
     </message>
     <message>
-        <location line="-62"/>
-        <location line="+63"/>
+        <location line="-74"/>
+        <location line="+75"/>
         <source>Save unsaved files before building</source>
         <translation>構建前儲存未儲存的檔案</translation>
     </message>
     <message>
-        <location line="-62"/>
-        <location line="+63"/>
+        <location line="-74"/>
+        <location line="+75"/>
         <source>Build before running or debugging</source>
         <translation>執行或除錯前構建</translation>
     </message>
     <message>
-        <location line="-62"/>
-        <location line="+63"/>
+        <location line="-74"/>
+        <location line="+75"/>
         <source>Enable autosave</source>
         <translation>啟用自動儲存</translation>
     </message>
     <message>
-        <location line="-54"/>
-        <location line="+55"/>
+        <location line="-66"/>
+        <location line="+67"/>
         <source> s</source>
         <translation> 秒</translation>
     </message>
     <message>
-        <location line="-48"/>
-        <location line="+49"/>
+        <location line="-62"/>
+        <location line="+66"/>
+        <source>Decodes build, run and toolchain output. System Default follows the current locale.</source>
+        <translation>解碼建置、執行與工具鏈輸出。系統預設跟隨目前的區域設定。</translation>
+    </message>
+    <message>
+        <location line="-59"/>
+        <location line="+56"/>
         <source>Autosave interval:</source>
         <translation>自動儲存間隔：</translation>
     </message>
     <message>
-        <location line="-46"/>
-        <location line="+47"/>
+        <location line="-54"/>
+        <location line="+55"/>
+        <source>Tool output encoding:</source>
+        <translation>工具輸出編碼：</translation>
+    </message>
+    <message>
+        <location line="-52"/>
+        <location line="+56"/>
         <source>Autosave settings are stored, but automatic saving is not active; files are not saved automatically.</source>
         <translation>自動儲存設定已儲存，但自動儲存未啟用；檔案不會自動儲存。</translation>
     </message>
@@ -4730,6 +4742,11 @@ This version is read-only.</source>
         <location line="+10"/>
         <source>Autosave interval</source>
         <translation>自動儲存間隔</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tool output encoding</source>
+        <translation>工具輸出編碼</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7835,7 +7852,7 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuRunConsoleHost</name>
     <message>
-        <location filename="../plugins/console/runconsole/SuRunConsoleHost.cpp" line="+56"/>
+        <location filename="../plugins/console/runconsole/SuRunConsoleHost.cpp" line="+57"/>
         <location line="+1"/>
         <source>Run</source>
         <translation>執行</translation>
@@ -7847,38 +7864,38 @@ Size: %1 bytes, Last modified: %2</source>
     </message>
     <message>
         <location line="+21"/>
-        <location line="+896"/>
+        <location line="+904"/>
         <source>Run pages</source>
         <translation>執行頁面</translation>
     </message>
     <message>
-        <location line="-879"/>
-        <location line="+845"/>
+        <location line="-887"/>
+        <location line="+853"/>
         <location line="+1"/>
         <source>Run Again</source>
         <translation>再次執行</translation>
     </message>
     <message>
-        <location line="-839"/>
-        <location line="+844"/>
+        <location line="-847"/>
+        <location line="+852"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location line="-816"/>
-        <location line="+822"/>
+        <location line="-824"/>
+        <location line="+830"/>
         <source>Clear</source>
         <translation>清除</translation>
     </message>
     <message>
-        <location line="-810"/>
-        <location line="+816"/>
+        <location line="-818"/>
+        <location line="+824"/>
         <location line="+1"/>
         <source>Close Page</source>
         <translation>關閉頁面</translation>
     </message>
     <message>
-        <location line="-674"/>
+        <location line="-682"/>
         <source>Debug</source>
         <translation>除錯</translation>
     </message>
@@ -7907,7 +7924,7 @@ Size: %1 bytes, Last modified: %2</source>
 </translation>
     </message>
     <message>
-        <location line="+367"/>
+        <location line="+375"/>
         <source>Close Run Page</source>
         <translation>關閉執行頁面</translation>
     </message>
@@ -8014,7 +8031,7 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuRunServiceImpl</name>
     <message>
-        <location filename="../plugins/runservice/SuRunServiceImpl.cpp" line="+126"/>
+        <location filename="../plugins/runservice/SuRunServiceImpl.cpp" line="+129"/>
         <source>The process could not be started.</source>
         <translation>無法啟動程序。</translation>
     </message>
@@ -8044,7 +8061,7 @@ Size: %1 bytes, Last modified: %2</source>
         <translation>執行：%1</translation>
     </message>
     <message>
-        <location line="+82"/>
+        <location line="+83"/>
         <source>The run is not active.</source>
         <translation>該執行未處於活動狀態。</translation>
     </message>
@@ -9143,7 +9160,7 @@ Size: %1 bytes, Last modified: %2</source>
 <context>
     <name>SuTextEncoding</name>
     <message>
-        <location filename="../core/editor/SuTextEncoding.cpp" line="+199"/>
+        <location filename="../core/editor/SuTextEncoding.cpp" line="+226"/>
         <source>System Default (%1)</source>
         <translation>系統預設（%1）</translation>
     </message>

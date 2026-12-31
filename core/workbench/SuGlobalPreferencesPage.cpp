@@ -4,9 +4,11 @@
 #include "SuGlobalPreferencesPage.h"
 
 #include "SuBuildSettings.h"
+#include "SuTextEncoding.h"
 #include "SuWorkspaceSettings.h"
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QFont>
 #include <QFormLayout>
 #include <QLabel>
@@ -41,6 +43,11 @@ SuGlobalPreferencesPage::SuGlobalPreferencesPage(QWidget* parent) :
     mAutosaveInterval->setRange(5, 3600);
     mAutosaveInterval->setSuffix(tr(" s"));
 
+    mToolEncoding = new QComboBox { this };
+    mToolEncoding->setObjectName(QStringLiteral("globalToolEncoding"));
+    mToolEncoding->setToolTip(
+        tr("Decodes build, run and toolchain output. System Default follows the current locale."));
+
     auto* form = new QFormLayout;
     form->addRow(QString {}, mAskAtStartup);
     form->addRow(QString {}, mSaveBeforeBuild);
@@ -48,6 +55,8 @@ SuGlobalPreferencesPage::SuGlobalPreferencesPage(QWidget* parent) :
     form->addRow(QString {}, mAutosaveEnabled);
     mAutosaveIntervalLabel = new QLabel { tr("Autosave interval:"), this };
     form->addRow(mAutosaveIntervalLabel, mAutosaveInterval);
+    mToolEncodingLabel = new QLabel { tr("Tool output encoding:"), this };
+    form->addRow(mToolEncodingLabel, mToolEncoding);
 
     mNote = new QLabel { tr("Autosave settings are stored, but automatic saving is not active; "
                             "files are not saved automatically."),
@@ -84,7 +93,12 @@ SuGlobalPreferencesPage::SuGlobalPreferencesPage(QWidget* parent) :
     {
         writeSettings();
     });
+    connect(mToolEncoding, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int)
+    {
+        writeSettings();
+    });
 
+    populateToolEncodingCombo();
     loadSettings();
 }
 
@@ -96,6 +110,10 @@ void SuGlobalPreferencesPage::retranslateUi()
     mAutosaveEnabled->setText(tr("Enable autosave"));
     mAutosaveInterval->setSuffix(tr(" s"));
     mAutosaveIntervalLabel->setText(tr("Autosave interval:"));
+    mToolEncodingLabel->setText(tr("Tool output encoding:"));
+    mToolEncoding->setToolTip(
+        tr("Decodes build, run and toolchain output. System Default follows the current locale."));
+    populateToolEncodingCombo();
     mNote->setText(tr("Autosave settings are stored, but automatic saving is not active; "
                       "files are not saved automatically."));
 }
@@ -118,6 +136,7 @@ bool SuGlobalPreferencesPage::matchesFilter(const QString& filterText) const
                          mBuildBeforeRun->text(),
                          mAutosaveEnabled->text(),
                          tr("Autosave interval"),
+                         tr("Tool output encoding"),
                          tr("workspace startup"),
                          tr("autosave") }
         .join(QLatin1Char(' '))
@@ -131,6 +150,7 @@ void SuGlobalPreferencesPage::loadSettings()
     const QSignalBlocker runBlocker { mBuildBeforeRun };
     const QSignalBlocker autosaveBlocker { mAutosaveEnabled };
     const QSignalBlocker intervalBlocker { mAutosaveInterval };
+    const QSignalBlocker toolEncodingBlocker { mToolEncoding };
 
     mAskAtStartup->setChecked(SuWorkspaceSettings::askAtStartup());
 
@@ -141,6 +161,9 @@ void SuGlobalPreferencesPage::loadSettings()
         store.value(SuBuildSettings::BuildBeforeRunKey, SuBuildSettings::defaultBuildBeforeRun()).toBool());
     mAutosaveEnabled->setChecked(store.value(AutosaveEnabledKey, false).toBool());
     mAutosaveInterval->setValue(store.value(AutosaveIntervalKey, DefaultAutosaveIntervalSeconds).toInt());
+    const QString toolEncoding = SuTextEncoding::canonicalName(store.value(SuTextEncoding::ToolEncodingKey).toString());
+    mToolEncoding->setCurrentIndex(
+        qMax(0, mToolEncoding->findData(toolEncoding.isEmpty() ? QStringLiteral("System") : toolEncoding)));
     mAutosaveInterval->setEnabled(mAutosaveEnabled->isChecked());
 }
 
@@ -151,6 +174,7 @@ void SuGlobalPreferencesPage::writeSettings()
     store.setValue(SuBuildSettings::BuildBeforeRunKey, mBuildBeforeRun->isChecked());
     store.setValue(AutosaveEnabledKey, mAutosaveEnabled->isChecked());
     store.setValue(AutosaveIntervalKey, mAutosaveInterval->value());
+    store.setValue(SuTextEncoding::ToolEncodingKey, mToolEncoding->currentData().toString());
 }
 
 void SuGlobalPreferencesPage::restoreDefaults()
@@ -160,15 +184,33 @@ void SuGlobalPreferencesPage::restoreDefaults()
     const QSignalBlocker runBlocker { mBuildBeforeRun };
     const QSignalBlocker autosaveBlocker { mAutosaveEnabled };
     const QSignalBlocker intervalBlocker { mAutosaveInterval };
+    const QSignalBlocker toolEncodingBlocker { mToolEncoding };
 
     mAskAtStartup->setChecked(false);
     mSaveBeforeBuild->setChecked(SuBuildSettings::defaultSaveBeforeBuild());
     mBuildBeforeRun->setChecked(SuBuildSettings::defaultBuildBeforeRun());
     mAutosaveEnabled->setChecked(false);
     mAutosaveInterval->setValue(DefaultAutosaveIntervalSeconds);
+    mToolEncoding->setCurrentIndex(qMax(0, mToolEncoding->findData(QStringLiteral("System"))));
 
     SuWorkspaceSettings::setAskAtStartup(false);
     writeSettings();
+}
+
+void SuGlobalPreferencesPage::populateToolEncodingCombo()
+{
+    const QString current = mToolEncoding->currentData().toString();
+    const QSignalBlocker blocker { mToolEncoding };
+    mToolEncoding->clear();
+    for (const QString& encoding : SuTextEncoding::availableEncodings())
+    {
+        mToolEncoding->addItem(SuTextEncoding::displayName(encoding), encoding);
+    }
+    const int index = mToolEncoding->findData(current);
+    if (index >= 0)
+    {
+        mToolEncoding->setCurrentIndex(index);
+    }
 }
 
 QT_END_NAMESPACE

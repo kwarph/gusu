@@ -24,6 +24,16 @@ than crashing:
    `install -D`, `lib<name>.so`/`.a`); those generated projects target Linux-style toolchains in
    this preview.
 
+## Build or run output is garbled
+
+Set **Global > Tool output encoding** to the encoding the tool emits. **System Default** follows
+the current locale; a Windows compiler or tool writing to a pipe usually uses the console code
+page (for example GBK/CP936 in Chinese Windows). Some tools, including recent MSBuild versions,
+write UTF-8 to a pipe even on another locale, so try UTF-8 if System Default is wrong. When the
+chosen encoding cannot represent a character typed into a running program's stdin, the IDE
+reports the error and sends nothing. This setting does not affect source-file encodings (see
+[Editors](editors.md)) or language-server protocol messages.
+
 ## A C/C++ project has no diagnostics or navigation
 
 Check the clangd executable on **Language Service > clangd** and the Processes view for the

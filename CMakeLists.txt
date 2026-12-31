@@ -68,6 +68,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
     add_compile_options(
         $<$<COMPILE_LANGUAGE:CXX>:/we4700>
         $<$<COMPILE_LANGUAGE:CXX>:/we4715>
+        $<$<COMPILE_LANGUAGE:CXX>:/utf-8>
     )
 else()
     add_compile_options(

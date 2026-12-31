@@ -63,6 +63,7 @@ Key Bindings                   keys                           QcwKeysPreferences
 | Global | `gusu/global/askAtStartup` | **平台 QSettings**，workspace 选定前读取；其余 Global 键走 QcwSettings |
 | Global | `gusu/build/saveBeforeBuild`、`gusu/build/buildBeforeRun` | 构建前保存、运行/调试前构建 |
 | Global | `gusu/editor/autosave/enabled`、`intervalSeconds` | **只存设置，没有消费者** |
+| Global | `gusu/tools/encoding` | 构建、运行和工具链扫描的输出解码；默认 `System`（当前 locale 编码） |
 | C/C++ | `gusu/toolchain/cpp/entries` | 编译器列表 JSON（`SuCompilerEntry`） |
 | C/C++ | `gusu/build/cmake/*` | 含 `parallelJobs`、`buildArguments`、`defaultToolchain`、generator、`configureAfterSave`（是否维护 target 源列表是项目级开关，见 ProjectView 右键 `Manage Project Files`） |
 | C/C++ | `gusu/build/meson/*`、`gusu/build/make/*` | 含 `parallelJobs`、`buildArguments`、`defaultToolchain`；Meson 另有 backend/defaultLibrary/werror/wrapMode/nativeFile/crossFile/configureArguments，Make 另有 `makefile`、`exportCompileCommands`、`bearArguments` |

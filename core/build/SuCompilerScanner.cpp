@@ -3,6 +3,7 @@
 
 #include "SuCompilerScanner.h"
 
+#include "SuTextEncoding.h"
 #include "SuToolDiscovery.h"
 
 #include <QDir>
@@ -38,10 +39,10 @@ QString runTool(const QString& program, const QStringList& arguments)
         process.waitForFinished(ProbeTimeoutMs);
         return {};
     }
-    QString output = QString::fromLocal8Bit(process.readAll());
+    QString output = SuTextEncoding::decodeToolOutput(process.readAll());
     if (output.trimmed().isEmpty())
     {
-        output = QString::fromLocal8Bit(process.readAllStandardError());
+        output = SuTextEncoding::decodeToolOutput(process.readAllStandardError());
     }
     return output.trimmed();
 }

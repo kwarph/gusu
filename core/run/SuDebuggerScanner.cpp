@@ -3,6 +3,7 @@
 
 #include "SuDebuggerScanner.h"
 
+#include "SuTextEncoding.h"
 #include "SuToolDiscovery.h"
 
 #include <QDir>
@@ -36,7 +37,7 @@ QString runTool(const QString& program, const QStringList& arguments)
         process.waitForFinished(ProbeTimeoutMs);
         return {};
     }
-    return QString::fromLocal8Bit(process.readAll()).trimmed();
+    return SuTextEncoding::decodeToolOutput(process.readAll()).trimmed();
 }
 
 QString normalizedExecutable(const QString& path)

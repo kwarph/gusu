@@ -9,6 +9,7 @@
 #include "SuEditorSettings.h"
 #include "SuRunConsole.h"
 #include "SuRunService.h"
+#include "SuTextEncoding.h"
 
 #include "SuServices.h"
 
@@ -538,7 +539,15 @@ void SuRunConsoleHost::createPage(const SuRunInfo& info, const QString& key)
             return;
         }
         QString error;
-        if (!mService->writeInput(target->runId, text.toUtf8() + '\n', &error))
+        bool encoded = false;
+        const QByteArray input =
+            SuTextEncoding::encode(text + QLatin1Char('\n'), SuTextEncoding::toolEncoding(), false, &encoded, &error);
+        if (!encoded)
+        {
+            console->append(error + QLatin1Char { '\n' });
+            return;
+        }
+        if (!mService->writeInput(target->runId, input, &error))
         {
             console->append(error + QLatin1Char { '\n' });
         }

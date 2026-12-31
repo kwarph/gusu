@@ -23,6 +23,11 @@ The **Global** preferences can save modified editors before a build and can buil
 before a Run or Debug launch. A build refuses to start if saving fails, and a second build request
 while one is active is rejected rather than silently cancelling the first.
 
+**Global > Tool output encoding** decodes build, run and toolchain output, and encodes stdin text
+sent to a running program. **System Default** follows the machine's locale; choose a legacy
+encoding such as GBK when a Windows tool writes its output in the console code page. The setting
+does not change the encoding of the project's source files.
+
 ## Language toolchains
 
 C/C++ toolchains are discovered from GCC, Clang, MinGW and MSVC installations and can also be

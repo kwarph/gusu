@@ -5,6 +5,14 @@ Rust, Editor, Language Service, Notifications, Version Control and Key Bindings.
 has a filter box; a group with no page of its own opens an overview page with links to its
 children. Changes are saved as you edit them.
 
+## Global preferences
+
+The **Global** page controls whether the workspace chooser appears at startup, whether modified
+files are saved before a build, whether Run and Debug build first, and whether autosave is
+enabled (stored but not active in this release). It also sets the **Tool output encoding** used
+for build, run and toolchain output. **System Default** follows the current locale; choose the
+encoding your tools emit when their output appears garbled.
+
 ## Editor preferences
 
 The **Editor** page controls:

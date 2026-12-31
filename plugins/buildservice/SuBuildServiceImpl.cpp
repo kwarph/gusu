@@ -20,6 +20,7 @@
 #include "SuProjectCreator.h"
 #include "SuProjectManager.h"
 #include "SuServices.h"
+#include "SuTextEncoding.h"
 
 #include <QcwPluginManager.h>
 
@@ -130,6 +131,8 @@ public:
         /// only applies when at least one of them ran; user steps may not create a build tree.
         int systemConfigureCommands { 0 };
         std::unique_ptr<SuBuildDiagnosticParser> parser;
+        SuTextStreamDecoder stdoutDecoder { SuTextEncoding::toolEncoding() };
+        SuTextStreamDecoder stderrDecoder { SuTextEncoding::toolEncoding() };
         QElapsedTimer timer;
         qint64 sequence { 0 };
         bool canceled { false };
@@ -360,7 +363,8 @@ bool SuBuildServiceImplPrivate::runNextCommand()
 
         const SuBuildStream stream =
             channel == SuProcessRunner::Channel::Stdout ? SuBuildStream::Stdout : SuBuildStream::Stderr;
-        const QString text = QString::fromUtf8(data);
+        const QString text = channel == SuProcessRunner::Channel::Stdout ? job->stdoutDecoder.decode(data) :
+                                                                           job->stderrDecoder.decode(data);
         const auto& current = job->commands.at(job->commandIndex);
         emitOutput(stream, current.phase, text);
         if (!current.parseDiagnostics)

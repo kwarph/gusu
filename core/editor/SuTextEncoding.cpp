@@ -10,6 +10,7 @@
 #include <QCoreApplication>
 #include <QStringDecoder>
 #include <QTextCodec>
+#include <QcwSettings.h>
 
 QT_BEGIN_NAMESPACE
 
@@ -155,6 +156,32 @@ bool decodeWith(const QByteArray& bytes, const QString& encoding, QString* text)
     return state.invalidChars == 0;
 }
 } // namespace
+
+class SuTextStreamDecoderPrivate
+{
+public:
+    explicit SuTextStreamDecoderPrivate(const QString& requested)
+    {
+        const QString canonical = SuTextEncoding::canonicalName(requested);
+        encoding = canonical.isEmpty() ? QStringLiteral("System") : canonical;
+        codec = codecFor(encoding);
+        if (!codec)
+        {
+            encoding = QStringLiteral("System");
+            codec = codecFor(encoding);
+        }
+        reset();
+    }
+
+    void reset()
+    {
+        decoder = codec ? std::make_unique<QTextDecoder>(codec) : nullptr;
+    }
+
+    QString encoding;
+    QTextCodec* codec { nullptr };
+    std::unique_ptr<QTextDecoder> decoder;
+};
 
 QStringList SuTextEncoding::availableEncodings()
 {
@@ -368,6 +395,47 @@ QString SuTextEncoding::newFileLineEnding()
     const QString configured = SuEditorSettings::load().newFileLineEnding;
     return configured.compare(QLatin1String("CRLF"), Qt::CaseInsensitive) == 0 ? QStringLiteral("CRLF") :
                                                                                  QStringLiteral("LF");
+}
+
+QString SuTextEncoding::toolEncoding()
+{
+    const QString configured = QcwSettings::get().value(ToolEncodingKey).toString();
+    const QString canonical = canonicalName(configured);
+    return canonical.isEmpty() ? QStringLiteral("System") : canonical;
+}
+
+QString SuTextEncoding::decodeToolOutput(const QByteArray& bytes)
+{
+    return SuTextEncoding::decode(bytes, toolEncoding(), true).text;
+}
+
+SuTextStreamDecoder::SuTextStreamDecoder(const QString& encoding) :
+    impl { std::make_unique<SuTextStreamDecoderPrivate>(encoding) }
+{
+}
+
+SuTextStreamDecoder::~SuTextStreamDecoder() = default;
+
+void SuTextStreamDecoder::reset()
+{
+    if (impl)
+    {
+        impl->reset();
+    }
+}
+
+QString SuTextStreamDecoder::decode(const QByteArray& bytes)
+{
+    if (!impl || !impl->decoder)
+    {
+        return {};
+    }
+    return impl->decoder->toUnicode(bytes);
+}
+
+QString SuTextStreamDecoder::encoding() const
+{
+    return impl ? impl->encoding : QString {};
 }
 
 QT_END_NAMESPACE

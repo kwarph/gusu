@@ -129,7 +129,9 @@ for normal pages:
   - visible/enabled only while the run state is `Running`;
   - when it becomes visible (run starts or the page is shown) it takes focus, without stealing
     focus from a hidden or inactive run page;
-  - Enter sends UTF-8 text plus `\n`;
+  - Enter encodes the text plus `\n` with the configured tool output encoding (`System` by
+    default) and sends those bytes; an unrepresentable character shows an error and sends
+    nothing;
   - the console echoes the entered line because a pipe is not a terminal and the child does not
     echo it (the `>` is the input-row prompt);
   - the field is disabled/cleared on Stopping/Finished and on page reuse;

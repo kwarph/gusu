@@ -5,9 +5,13 @@
 
 #include "SuBuildOutputParser.h"
 #include "SuBuildDiagnosticParser.h"
+#include "SuTextEncoding.h"
 
 #include <QCoreApplication>
+#include <QSettings>
 #include <QTextStream>
+
+#include <QcwSettings.h>
 
 #include <memory>
 
@@ -137,6 +141,33 @@ int main(int argc, char** argv)
     check(diagnostics.size() == 1 && diagnostics.first().source == QStringLiteral("cmake") &&
               diagnostics.first().category == QStringLiteral("configure"),
           QStringLiteral("MSVC shapes follow the configure-phase source/category"));
+
+    // A non-UTF-8 MSVC diagnostic is decoded with the configured tool output encoding, and a
+    // multi-byte character split across process chunks survives the parser's stream decoder.
+    QSettings toolStore { QcwSettings::get() };
+    const QVariant previousToolEncoding = toolStore.value(SuTextEncoding::ToolEncodingKey);
+    toolStore.setValue(SuTextEncoding::ToolEncodingKey, QStringLiteral("GBK"));
+    auto gbkParser = std::make_unique<SuBuildOutputParser>(QStringLiteral("/project"));
+    if (previousToolEncoding.isValid() && !previousToolEncoding.toString().isEmpty())
+    {
+        toolStore.setValue(SuTextEncoding::ToolEncodingKey, previousToolEncoding);
+    }
+    else
+    {
+        toolStore.remove(SuTextEncoding::ToolEncodingKey);
+    }
+    bool encoded = false;
+    const QByteArray gbkLine = SuTextEncoding::encode(QString::fromUtf8("main.cpp(1): error C2001: 中文\n"),
+                                                      QStringLiteral("GBK"), false, &encoded);
+    check(encoded && gbkLine.contains(QByteArray::fromHex("d6d0")),
+          QStringLiteral("the GBK parser fixture is encoded"));
+    const int split = gbkLine.indexOf(QByteArray::fromHex("d6d0")) + 1;
+    check(feed(*gbkParser, SuBuildStream::Stdout, SuBuildPhase::Building, gbkLine.left(split)).isEmpty(),
+          QStringLiteral("a chunk ending inside a GBK character produces no diagnostic yet"));
+    diagnostics = feed(*gbkParser, SuBuildStream::Stdout, SuBuildPhase::Building, gbkLine.mid(split));
+    check(diagnostics.size() == 1 && diagnostics.first().path == QStringLiteral("/project/main.cpp") &&
+              diagnostics.first().message == QString::fromUtf8("中文"),
+          QStringLiteral("a GBK MSVC diagnostic decodes across chunk boundaries"));
 
     if (failures == 0)
     {

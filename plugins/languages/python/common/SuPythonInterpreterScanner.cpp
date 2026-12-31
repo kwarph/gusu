@@ -5,6 +5,7 @@
 
 #include "SuDebuggerScanner.h"
 #include "SuInterpreterStore.h"
+#include "SuTextEncoding.h"
 #include "SuToolDiscovery.h"
 
 #include <QDir>
@@ -53,7 +54,7 @@ QString runCommand(const QString& program,
     {
         *exitCode = process.exitCode();
     }
-    return QString::fromLocal8Bit(process.readAll()).trimmed();
+    return SuTextEncoding::decodeToolOutput(process.readAll()).trimmed();
 }
 
 bool isFileExecutable(const QString& path)

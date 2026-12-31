@@ -10,6 +10,7 @@
 #include "SuRunConsole.h"
 #include "SuRunConsoleHost.h"
 #include "SuRunServiceImpl.h"
+#include "SuTextEncoding.h"
 #include "TestTools.h"
 
 #include "SuServices.h"
@@ -20,11 +21,13 @@
 #include <QEventLoop>
 #include <QIcon>
 #include <QLineEdit>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QTextStream>
 #include <QTimer>
 #include <QcwTabFolder.h>
 #include <QcwView.h>
+#include <QcwSettings.h>
 
 namespace
 {
@@ -348,6 +351,67 @@ int main(int argc, char** argv)
         auto* input = activeConsole ? activeConsole->findChild<QLineEdit*>(QStringLiteral("runConsoleInput")) : nullptr;
         check(input != nullptr && !input->isEnabled(),
               QStringLiteral("the input field disables when the run finishes"));
+
+        // The configured tool encoding applies to both directions: stdin is encoded before it
+        // reaches the child, and the child's stdout is decoded back into the console.
+        {
+            QSettings toolStore { QcwSettings::get() };
+            const QVariant previousEncoding = toolStore.value(SuTextEncoding::ToolEncodingKey);
+            toolStore.setValue(SuTextEncoding::ToolEncodingKey, QStringLiteral("GBK"));
+
+            QEventLoop encodingLoop;
+            QString encodingRunId;
+            bool encodingInput = false;
+            QTimer::singleShot(5000, &encodingLoop, &QEventLoop::quit);
+            QObject::connect(service, &SuRunService::started, &encodingLoop, [&](const SuRunInfo& info)
+            {
+                encodingRunId = info.runId;
+            });
+            QObject::connect(service, &SuRunService::stateChanged, &encodingLoop,
+                             [&](const QString& id, SuRunState state)
+            {
+                if (id != encodingRunId || state != SuRunState::Running || encodingInput)
+                {
+                    return;
+                }
+                auto* currentConsole = tabs ? qobject_cast<SuRunConsole*>(tabs->currentWidget()) : nullptr;
+                auto* field =
+                    currentConsole ? currentConsole->findChild<QLineEdit*>(QStringLiteral("runConsoleInput")) : nullptr;
+                if (field)
+                {
+                    encodingInput = true;
+                    field->setText(QString::fromUtf8("中文"));
+                    QMetaObject::invokeMethod(field, "returnPressed");
+                }
+            });
+            QObject::connect(service, &SuRunService::finished, &encodingLoop, [&encodingLoop](const SuRunResult&)
+            {
+                encodingLoop.quit();
+            });
+            QString encodingError;
+            const QString encodingRunIdResult = service->start(
+                requestFor({ QStringLiteral("--read-line-raw"), QStringLiteral("got:") }, temporary.path()), host,
+                &encodingError);
+            check(!encodingRunIdResult.isEmpty(), QStringLiteral("the GBK stdin run starts: %1").arg(encodingError));
+            if (!encodingRunIdResult.isEmpty())
+            {
+                encodingLoop.exec();
+            }
+            const QList<SuRunConsole*> encodingPages = host->findChildren<SuRunConsole*>();
+            const QString encodingText = encodingPages.isEmpty() ? QString {} : encodingPages.constLast()->text();
+            check(encodingInput && encodingText.contains(QString::fromUtf8("got:中文")) &&
+                      encodingText.count(QString::fromUtf8("中文")) >= 2,
+                  QStringLiteral("GBK stdin is encoded and child output resolved: %1").arg(encodingText));
+
+            if (previousEncoding.isValid() && !previousEncoding.toString().isEmpty())
+            {
+                toolStore.setValue(SuTextEncoding::ToolEncodingKey, previousEncoding);
+            }
+            else
+            {
+                toolStore.remove(SuTextEncoding::ToolEncodingKey);
+            }
+        }
     }
 
     SuServices::resetForTesting();

@@ -116,13 +116,14 @@ group：`global`，标签 `Global`，workspace 级。
 | `Build before running or debugging` | `gusu/build/buildBeforeRun` | `true` | `SuBuildGate` 在运行/调试前构建 |
 | `Enable autosave` | `gusu/editor/autosave/enabled` | `false` | 只存设置，没有消费者 |
 | `Autosave interval`（秒） | `gusu/editor/autosave/intervalSeconds` | `60`（范围 5–3600） | 只存设置，没有消费者 |
+| `Tool output encoding` | `gusu/tools/encoding` | `System` | 构建/运行输出、运行 stdin 与编译器/调试器/解释器扫描使用该编码；完整编码列表来自 `SuTextEncoding::availableEncodings()` |
 
 要点：
 
 - `askAtStartup` 必须留在平台 `QSettings`：workspace 选定之前 `QcwSettings` 还不存在。
   页面直接调用 `SuWorkspaceSettings`，其余键走页面自己的 `settings()`。
 - 键按“谁消费”归属：`saveBeforeBuild` / `buildBeforeRun` 在 `gusu/build/*`，
-  autosave 在 `gusu/editor/*`；页面 group 只决定 UI 位置。
+  autosave 在 `gusu/editor/*`，工具输出编码在 `gusu/tools/*`；页面 group 只决定 UI 位置。
 - 控件变化立即写入设置；`Restore Defaults` 把各项恢复默认值，并把 `askAtStartup` 写回 `false`。
 - autosave 的两个键只有存储，不启动任何自动保存；关闭启用开关时时间间隔控件禁用。
 
@@ -540,6 +541,7 @@ Rust 没有上述四个设置页；C/C++ 子树承载这些页面。
 | Global | `gusu/global/askAtStartup` | 平台 QSettings，workspace 选定前读取 |
 | Global | `gusu/build/saveBeforeBuild`、`gusu/build/buildBeforeRun` | 构建前保存、运行/调试前构建 |
 | Global | `gusu/editor/autosave/enabled`、`gusu/editor/autosave/intervalSeconds` | 只存设置，没有消费者 |
+| Global | `gusu/tools/encoding` | 构建/运行输出与工具链扫描的解码编码（默认 `System`） |
 | C/C++ | `gusu/toolchain/cpp/entries` | 编译器列表 JSON（`SuCompilerEntry`） |
 | C/C++ | `gusu/build/cmake/*` | 含 `parallelJobs`、`buildArguments`、`defaultToolchain`、generator、`configureAfterSave`、`exportCompileCommands` 等 |
 | C/C++ | `gusu/build/meson/*` | 含 `parallelJobs`、`buildArguments`、`defaultToolchain`、backend/defaultLibrary/werror/wrapMode/nativeFile/crossFile/configureArguments |

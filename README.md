@@ -59,6 +59,9 @@ Screenshots from the current Linux build; click an image to open it at full reso
 - CMake 3.23 or newer, a C++17 compiler and Ninja
 - Git and the submodules under `thirdparty/`
 
+On Windows, gusu builds with MSVC and compiles its C++ sources as UTF-8 (`/utf-8`). Build, run
+and toolchain output is decoded with the configurable **Tool output encoding** preference.
+
 The official preview packages bundle Qt **6.12.x**, so running them does not require a
 separately installed Qt. Qt 6.10 is the source-build API compatibility floor.
 

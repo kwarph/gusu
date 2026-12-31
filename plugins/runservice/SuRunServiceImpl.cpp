@@ -9,6 +9,7 @@
 #include "SuProblemsTypes.h"
 #include "SuProcessRunner.h"
 #include "SuRunViewTypes.h"
+#include "SuTextEncoding.h"
 
 #include <QcwPluginManager.h>
 #include <QcwTabFolder.h>
@@ -85,6 +86,8 @@ public:
         qint64 sequence { 0 };
         bool canceled { false };
         bool finished { false };
+        SuTextStreamDecoder stdoutDecoder { SuTextEncoding::toolEncoding() };
+        SuTextStreamDecoder stderrDecoder { SuTextEncoding::toolEncoding() };
     };
 
     explicit SuRunServiceImplPrivate(SuRunServiceImpl* interface) :
@@ -337,7 +340,8 @@ QString SuRunServiceImpl::start(const SuRunRequest& request, QWidget* origin, QS
         SuRunOutput output;
         output.runId = runId;
         output.stream = channel == SuProcessRunner::Channel::Stdout ? SuRunStream::Stdout : SuRunStream::Stderr;
-        output.text = QString::fromUtf8(data);
+        output.text = channel == SuProcessRunner::Channel::Stdout ? current->stdoutDecoder.decode(data) :
+                                                                    current->stderrDecoder.decode(data);
         output.sequence = ++current->sequence;
         output.timestamp = QDateTime::currentDateTimeUtc();
         emit this->output(output);

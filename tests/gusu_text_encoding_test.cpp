@@ -4,6 +4,7 @@
 // Text encoding names, BOM/UTF detection, codec round trips and the project/workspace defaults.
 
 #include "SuEditorSettings.h"
+#include "SuGlobalPreferencesPage.h"
 #include "SuProject.h"
 #include "SuProjectManager.h"
 #include "SuTextEncoding.h"
@@ -11,12 +12,15 @@
 #include "TestProjectCreator.h"
 
 #include <QApplication>
+#include <QComboBox>
 #include <QDir>
 #include <QFile>
+#include <QSettings>
 #include <QTemporaryDir>
 #include <QTextStream>
 
 #include <QcwPluginManager.h>
+#include <QcwSettings.h>
 
 namespace
 {
@@ -96,6 +100,73 @@ int main(int argc, char** argv)
                   .isEmpty() &&
               !encodedOk && !error.isEmpty(),
           QStringLiteral("an unrepresentable character reports an encoding error"));
+
+    // --- Tool output encoding: the setting, a stateful chunk decoder and tool input -------------
+    QSettings toolStore { QcwSettings::get() };
+    const QVariant previousToolEncoding = toolStore.value(SuTextEncoding::ToolEncodingKey);
+    toolStore.remove(SuTextEncoding::ToolEncodingKey);
+    check(SuTextEncoding::toolEncoding() == QStringLiteral("System"),
+          QStringLiteral("tool output follows the system locale by default"));
+    toolStore.setValue(SuTextEncoding::ToolEncodingKey, QStringLiteral("gbk"));
+    check(SuTextEncoding::toolEncoding() == QStringLiteral("GBK"),
+          QStringLiteral("the tool output encoding setting is canonicalized"));
+    check(SuTextEncoding::decodeToolOutput(QByteArray::fromHex("d6d0cec4")) == QString::fromUtf8("中文"),
+          QStringLiteral("tool output is decoded with the configured encoding"));
+    toolStore.setValue(SuTextEncoding::ToolEncodingKey, QStringLiteral("not-a-codec"));
+    check(SuTextEncoding::toolEncoding() == QStringLiteral("System"),
+          QStringLiteral("an unknown tool output encoding falls back to the system locale"));
+
+    SuTextStreamDecoder utf8Decoder { QStringLiteral("UTF-8") };
+    const QByteArray utf8Text = QString::fromUtf8("中文测试").toUtf8();
+    QString reassembled;
+    for (const char byte : utf8Text)
+    {
+        reassembled.append(utf8Decoder.decode(QByteArray(1, byte)));
+    }
+    check(reassembled == QString::fromUtf8("中文测试"),
+          QStringLiteral("a multi-byte UTF-8 character split across chunks is decoded"));
+
+    SuTextStreamDecoder gbkDecoder { QStringLiteral("GBK") };
+    const QByteArray gbkText = QByteArray::fromHex("d6d0cec4");
+    const QString gbkFirst = gbkDecoder.decode(gbkText.left(3));
+    const QString gbkSecond = gbkDecoder.decode(gbkText.mid(3));
+    check(gbkFirst + gbkSecond == QString::fromUtf8("中文"),
+          QStringLiteral("a GBK character split across chunks is decoded"));
+
+    SuTextStreamDecoder resetDecoder { QStringLiteral("GBK") };
+    resetDecoder.decode(QByteArray::fromHex("d6"));
+    resetDecoder.reset();
+    check(resetDecoder.decode(gbkText) == QString::fromUtf8("中文"),
+          QStringLiteral("reset discards the incomplete multi-byte state"));
+
+    SuTextStreamDecoder unknownDecoder { QStringLiteral("not-a-codec") };
+    check(unknownDecoder.encoding() == QStringLiteral("System"),
+          QStringLiteral("an unknown decoder encoding falls back to System"));
+
+    {
+        QSettings store { QcwSettings::get() };
+        store.remove(SuTextEncoding::ToolEncodingKey);
+        SuGlobalPreferencesPage page;
+        auto* encodingCombo = page.findChild<QComboBox*>(QStringLiteral("globalToolEncoding"));
+        check(encodingCombo != nullptr, QStringLiteral("the Global page offers a tool output encoding combo"));
+        if (encodingCombo)
+        {
+            check(encodingCombo->currentData().toString() == QStringLiteral("System"),
+                  QStringLiteral("the Global page defaults the tool output encoding to System"));
+            encodingCombo->setCurrentIndex(encodingCombo->findData(QStringLiteral("GBK")));
+            check(SuTextEncoding::toolEncoding() == QStringLiteral("GBK"),
+                  QStringLiteral("changing the combo stores the tool output encoding"));
+        }
+    }
+
+    if (previousToolEncoding.isValid() && !previousToolEncoding.toString().isEmpty())
+    {
+        toolStore.setValue(SuTextEncoding::ToolEncodingKey, previousToolEncoding);
+    }
+    else
+    {
+        toolStore.remove(SuTextEncoding::ToolEncodingKey);
+    }
 
     const SuEditorSettings defaults = SuEditorSettings::defaults();
     SuEditorSettings settings = defaults;

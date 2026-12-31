@@ -6,8 +6,10 @@
 #include "SuGlobal.h"
 
 #include <QByteArray>
+#include <QLatin1String>
 #include <QString>
 #include <QStringList>
+#include <memory>
 
 QT_BEGIN_NAMESPACE
 
@@ -27,6 +29,9 @@ QT_BEGIN_NAMESPACE
  */
 struct GUSU_EXPORT SuTextEncoding
 {
+    /// The workspace setting for build, run and toolchain output.
+    static constexpr QLatin1String ToolEncodingKey { "gusu/tools/encoding" };
+
     /// The result of decoding a file: the text plus the encoding and BOM that produced it.
     struct Decoded
     {
@@ -63,6 +68,36 @@ struct GUSU_EXPORT SuTextEncoding
 
     /// The configured newline convention for new files: "LF" or "CRLF".
     static QString newFileLineEnding();
+
+    /// The encoding used for build/run/toolchain output; the system locale codec unless configured.
+    static QString toolEncoding();
+
+    /// Decodes one complete tool output chunk with @ref toolEncoding().
+    static QString decodeToolOutput(const QByteArray& bytes);
+};
+
+class SuTextStreamDecoderPrivate;
+
+/**
+ * @class SuTextStreamDecoder
+ * @brief Stateful decoder for the byte chunks of build/run/toolchain output.
+ *
+ * @details QProcess delivers stdout/stderr in arbitrary chunks; a multi-byte character can
+ * span two chunks. The decoder keeps the codec state between decode() calls. Each stream
+ * needs its own instance so interleaved stdout/stderr bytes never share decoder state.
+ */
+class GUSU_EXPORT SuTextStreamDecoder
+{
+public:
+    explicit SuTextStreamDecoder(const QString& encoding);
+    ~SuTextStreamDecoder();
+
+    void reset();
+    QString decode(const QByteArray& bytes);
+    QString encoding() const;
+
+private:
+    std::unique_ptr<SuTextStreamDecoderPrivate> impl;
 };
 
 QT_END_NAMESPACE

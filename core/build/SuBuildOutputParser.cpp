@@ -45,30 +45,33 @@ void SuBuildOutputParser::reset()
 {
     mStdout.clear();
     mStderr.clear();
+    mStdoutDecoder.reset();
+    mStderrDecoder.reset();
 }
 
 QList<SuBuildDiagnostic> SuBuildOutputParser::consume(SuBuildStream stream, SuBuildPhase phase, const QByteArray& data)
 {
-    QByteArray& buffer = stream == SuBuildStream::Stdout ? mStdout : mStderr;
-    buffer.append(data);
+    QString& buffer = stream == SuBuildStream::Stdout ? mStdout : mStderr;
+    SuTextStreamDecoder& decoder = stream == SuBuildStream::Stdout ? mStdoutDecoder : mStderrDecoder;
+    buffer.append(decoder.decode(data));
 
     QList<SuBuildDiagnostic> diagnostics;
     int lineStart = 0;
     for (;;)
     {
-        const int newline = buffer.indexOf('\n', lineStart);
+        const int newline = buffer.indexOf(QLatin1Char('\n'), lineStart);
         if (newline < 0)
         {
             break;
         }
 
-        QByteArray line = buffer.mid(lineStart, newline - lineStart);
-        if (line.endsWith('\r'))
+        QString line = buffer.mid(lineStart, newline - lineStart);
+        if (line.endsWith(QLatin1Char('\r')))
         {
             line.chop(1);
         }
 
-        diagnostics.append(parseLine(QString::fromUtf8(line), phase));
+        diagnostics.append(parseLine(line, phase));
         lineStart = newline + 1;
     }
 
