@@ -84,8 +84,10 @@ SuEditorAppearancePreferencesPage::SuEditorAppearancePreferencesPage(QWidget* pa
                 }
             }
         });
-        form->addRow(SuColorScheme::label(role), button);
-        mRows.append({ static_cast<int>(role), button });
+        auto* label = new QLabel { SuColorScheme::label(role), mColorsGroup };
+        label->setObjectName(QStringLiteral("colorLabel_%1").arg(id));
+        form->addRow(label, button);
+        mRows.append({ static_cast<int>(role), button, label });
     }
     colorsLayout->addWidget(mColorsHint);
     colorsLayout->addLayout(form);
@@ -135,8 +137,12 @@ void SuEditorAppearancePreferencesPage::retranslateUi()
     mColorsGroup->setTitle(tr("Problem and search colors"));
     mColorsHint->setText(tr("These colors mark errors, warnings, search matches and occurrences in the editor "
                             "and Problems view. Click a color swatch to choose a new color."));
-    for (const ColorRow& row : mRows)
+    for (ColorRow& row : mRows)
     {
+        if (row.label)
+        {
+            row.label->setText(SuColorScheme::label(static_cast<SuColorRole>(row.role)));
+        }
         if (row.button)
         {
             row.button->setToolTip(tr("Click to choose a color."));

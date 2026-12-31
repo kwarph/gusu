@@ -2249,42 +2249,42 @@
 <context>
     <name>SuCppOutlineFilters</name>
     <message>
-        <location filename="../plugins/contracts/SuCppOutlineFilters.h" line="+119"/>
+        <location filename="../plugins/contracts/SuCppOutlineFilters.h" line="+110"/>
         <source>Namespaces</source>
         <translation>命名空间</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Classes and structs</source>
         <translation>类和结构体</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Enums</source>
         <translation>枚举</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Functions and methods</source>
         <translation>函数和方法</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Variables and fields</source>
         <translation>变量和字段</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Private members</source>
         <translation>私有成员</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Protected members</source>
         <translation>受保护成员</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+4"/>
         <source>Macros</source>
         <translation>宏</translation>
     </message>
@@ -2306,7 +2306,7 @@
         <translation>未勾选的种类会从所有 C/C++ 大纲中消失。相同选项也可在大纲视图的过滤对话框中使用。</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+16"/>
         <source>Outline</source>
         <translation>大纲</translation>
     </message>
@@ -3630,55 +3630,55 @@
     <name>SuEditorAppearancePreferencesPage</name>
     <message>
         <location filename="../plugins/editorservice/SuEditorAppearancePreferencesPage.cpp" line="+34"/>
-        <location line="+94"/>
+        <location line="+96"/>
         <source>Syntax theme</source>
         <translation>语法主题</translation>
     </message>
     <message>
-        <location line="-92"/>
-        <location line="+93"/>
+        <location line="-94"/>
+        <location line="+95"/>
         <source>Follow the UI theme</source>
         <translation>跟随界面主题</translation>
     </message>
     <message>
-        <location line="-91"/>
-        <location line="+92"/>
+        <location line="-93"/>
+        <location line="+94"/>
         <source>Use the Light/Dark syntax theme that matches the current UI palette.</source>
         <translation>使用与当前界面配色一致的浅色/深色语法主题。</translation>
     </message>
     <message>
-        <location line="-83"/>
-        <location line="+84"/>
+        <location line="-85"/>
+        <location line="+86"/>
         <source>Light theme:</source>
         <translation>浅色主题：</translation>
     </message>
     <message>
-        <location line="-83"/>
-        <location line="+84"/>
+        <location line="-85"/>
+        <location line="+86"/>
         <source>Dark theme:</source>
         <translation>深色主题：</translation>
     </message>
     <message>
-        <location line="-83"/>
-        <location line="+84"/>
+        <location line="-85"/>
+        <location line="+86"/>
         <source>Theme (when not following):</source>
         <translation>主题（不跟随时）：</translation>
     </message>
     <message>
-        <location line="-77"/>
-        <location line="+79"/>
+        <location line="-79"/>
+        <location line="+81"/>
         <source>Problem and search colors</source>
         <translation>问题与搜索颜色</translation>
     </message>
     <message>
-        <location line="-73"/>
-        <location line="+74"/>
+        <location line="-75"/>
+        <location line="+76"/>
         <source>These colors mark errors, warnings, search matches and occurrences in the editor and Problems view. Click a color swatch to choose a new color.</source>
         <translation>这些颜色用于标记编辑器和“问题”视图中的错误、警告、搜索匹配项和出现位置。单击色块可选择新颜色。</translation>
     </message>
     <message>
-        <location line="-61"/>
-        <location line="+67"/>
+        <location line="-63"/>
+        <location line="+73"/>
         <source>Click to choose a color.</source>
         <translation>单击以选择颜色。</translation>
     </message>

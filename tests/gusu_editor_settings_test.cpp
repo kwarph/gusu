@@ -23,6 +23,7 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDir>
+#include <QEvent>
 #include <QFile>
 #include <QFont>
 #include <QFontDatabase>
@@ -39,6 +40,8 @@
 #include <QTextCursor>
 #include <QProcess>
 #include <QTextStream>
+
+#include <QcwTranslations.h>
 
 namespace
 {
@@ -74,6 +77,8 @@ int main(int argc, char** argv)
     QApplication app { argc, argv };
     QCoreApplication::setApplicationName(QStringLiteral("gusu-editor-settings-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
+    QcwTranslations::setCatalogDirectories({ QStringLiteral(GUSU_TRANSLATIONS_DIR) });
+    QcwTranslations::registerCatalogBase(QStringLiteral("gusu"));
 
     {
         QSettings settings;
@@ -407,6 +412,7 @@ int main(int argc, char** argv)
 
     SuEditorAppearancePreferencesPage appearancePage;
     auto* errorButton = appearancePage.findChild<QPushButton*>(QStringLiteral("colorButton_problem-error"));
+    auto* errorLabel = appearancePage.findChild<QLabel*>(QStringLiteral("colorLabel_problem-error"));
     check(errorButton != nullptr && errorButton->text() == QStringLiteral("#d21414"),
           QStringLiteral("the appearance page shows the effective semantic color"));
     auto* colorsGroup = appearancePage.findChild<QGroupBox*>(QStringLiteral("semanticColorsGroup"));
@@ -414,6 +420,16 @@ int main(int argc, char** argv)
     check(colorsGroup && colorsHint && !colorsHint->text().isEmpty() && colorsGroup->isAncestorOf(errorButton) &&
               errorButton->cursor().shape() == Qt::PointingHandCursor,
           QStringLiteral("the appearance colors live in an explained group with clickable swatches"));
+    QcwTranslations::setLanguage(QStringLiteral("zh_CN"));
+    QEvent languageChange { QEvent::LanguageChange };
+    QCoreApplication::sendEvent(&appearancePage, &languageChange);
+    check(errorLabel && errorLabel->text() == SuColorScheme::label(SuColorRole::ProblemError) &&
+              errorLabel->text() != QStringLiteral("Errors"),
+          QStringLiteral("the appearance color labels follow a live language switch"));
+    QcwTranslations::setLanguage(QStringLiteral("en"));
+    QCoreApplication::sendEvent(&appearancePage, &languageChange);
+    check(errorLabel && errorLabel->text() == QStringLiteral("Errors"),
+          QStringLiteral("the appearance color labels return to English"));
     auto* followUi = appearancePage.findChild<QCheckBox*>(QStringLiteral("followUiTheme"));
     auto* lightTheme = appearancePage.findChild<QComboBox*>(QStringLiteral("editorLightTheme"));
     auto* darkTheme = appearancePage.findChild<QComboBox*>(QStringLiteral("editorDarkTheme"));

@@ -55,6 +55,11 @@ void SuCppOutlinePreferencesPage::retranslateUi()
 {
     mNote->setText(tr("Unchecked kinds disappear from every C/C++ Outline. The same values are "
                       "available from the Outline view's filter dialog."));
+    mItems = SuCppOutlineFilters::items();
+    for (int index = 0; index < mItems.size() && index < mChecks.size(); ++index)
+    {
+        mChecks.at(index)->setText(mItems.at(index).name);
+    }
 }
 
 QString SuCppOutlinePreferencesPage::settingsGroup() const

@@ -452,6 +452,9 @@ gusu_add_test(gusu_editor_settings_test gusu_editor_settings_test.cpp
     ${CMAKE_SOURCE_DIR}/plugins/languages/cpp/clangd/SuClangdPreferencesPage.cpp
     ${CMAKE_SOURCE_DIR}/plugins/languages/cpp/clangd/SuClangdSettings.cpp
     ${CMAKE_SOURCE_DIR}/plugins/vcs/vcsservice/SuVcsColorsPreferencesPage.cpp)
+target_compile_definitions(gusu_editor_settings_test PRIVATE
+    GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations"
+)
 target_include_directories(gusu_editor_settings_test PRIVATE
     ${CMAKE_SOURCE_DIR}/plugins/editorservice
     ${CMAKE_SOURCE_DIR}/plugins/ide/cpp/cppsupport
@@ -988,6 +991,7 @@ add_dependencies(gusu_diffview_plugin_test gsdiffview gscppeditor)
     gusu_add_test(gusu_cpp_editor_plugin_test gusu_cpp_editor_plugin_test.cpp)
     target_compile_definitions(gusu_cpp_editor_plugin_test PRIVATE
         GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}"
+        GUSU_TRANSLATIONS_DIR="${CMAKE_SOURCE_DIR}/translations"
     )
     target_link_libraries(gusu_cpp_editor_plugin_test PRIVATE gusuplugincontracts)
     add_dependencies(gusu_cpp_editor_plugin_test gscppeditor gscppsupport gsgenericeditor gscppclangd gseditorservice)

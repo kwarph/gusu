@@ -27,6 +27,7 @@
 #include <QColor>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QEvent>
 #include <QFile>
 #include <QHelpEvent>
 #include <QKeyEvent>
@@ -53,6 +54,7 @@
 #include <QcwPluginLoader.h>
 #include <QcwShortcutRegistry.h>
 #include <QcwTabFolder.h>
+#include <QcwTranslations.h>
 #include <QcwWindow.h>
 
 #include <memory>
@@ -168,6 +170,8 @@ int main(int argc, char** argv)
     QApplication app { argc, argv };
     QCoreApplication::setApplicationName(QStringLiteral("gusu-cpp-editor-plugin-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
+    QcwTranslations::setCatalogDirectories({ QStringLiteral(GUSU_TRANSLATIONS_DIR) });
+    QcwTranslations::registerCatalogBase(QStringLiteral("gusu"));
     {
         QSettings settings;
         settings.remove(QStringLiteral("gusu/cpp/outline"));
@@ -208,6 +212,17 @@ int main(int argc, char** argv)
               QStringLiteral("the Outline page starts with functions enabled"));
         if (functions)
         {
+            const QString english = functions->text();
+            QcwTranslations::setLanguage(QStringLiteral("zh_CN"));
+            QEvent languageChange { QEvent::LanguageChange };
+            QCoreApplication::sendEvent(outlinePage, &languageChange);
+            check(functions->text() != english &&
+                      functions->text() ==
+                          QCoreApplication::translate("SuCppOutlineFilters", "Functions and methods"),
+                  QStringLiteral("the Outline filter labels follow a live language switch"));
+            QcwTranslations::setLanguage(QStringLiteral("en"));
+            QCoreApplication::sendEvent(outlinePage, &languageChange);
+            check(functions->text() == english, QStringLiteral("the Outline filter labels return to English"));
             functions->setChecked(false);
             check(!isOutlineFilterEnabled(QString(SuCppOutlineFilters::FunctionsKey)),
                   QStringLiteral("unchecking an Outline filter writes the shared key"));

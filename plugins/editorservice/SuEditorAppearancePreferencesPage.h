@@ -43,6 +43,7 @@ private:
     {
         int role { 0 };
         QPushButton* button { nullptr };
+        QLabel* label { nullptr };
     };
 
     void updateButton(const ColorRow& row);

@@ -103,6 +103,43 @@ inline QLatin1String keyForKind(int kind)
     }
 }
 
+inline QString translatedName(QLatin1String key)
+{
+    if (key == SuCppOutlineFilters::NamespacesKey)
+    {
+        return QCoreApplication::translate("SuCppOutlineFilters", "Namespaces");
+    }
+    if (key == SuCppOutlineFilters::ClassesKey)
+    {
+        return QCoreApplication::translate("SuCppOutlineFilters", "Classes and structs");
+    }
+    if (key == SuCppOutlineFilters::EnumsKey)
+    {
+        return QCoreApplication::translate("SuCppOutlineFilters", "Enums");
+    }
+    if (key == SuCppOutlineFilters::FunctionsKey)
+    {
+        return QCoreApplication::translate("SuCppOutlineFilters", "Functions and methods");
+    }
+    if (key == SuCppOutlineFilters::VariablesKey)
+    {
+        return QCoreApplication::translate("SuCppOutlineFilters", "Variables and fields");
+    }
+    if (key == SuCppOutlineFilters::PrivateMembersKey)
+    {
+        return QCoreApplication::translate("SuCppOutlineFilters", "Private members");
+    }
+    if (key == SuCppOutlineFilters::ProtectedMembersKey)
+    {
+        return QCoreApplication::translate("SuCppOutlineFilters", "Protected members");
+    }
+    if (key == SuCppOutlineFilters::MacrosKey)
+    {
+        return QCoreApplication::translate("SuCppOutlineFilters", "Macros");
+    }
+    return {};
+}
+
 inline QList<SuOutlineFilterItem> buildItems()
 {
     // The icons are bundled codicons, so the dialog looks the same on every platform.
@@ -116,21 +153,21 @@ inline QList<SuOutlineFilterItem> buildItems()
     };
 
     return {
-        item(SuCppOutlineFilters::NamespacesKey, QCoreApplication::translate("SuCppOutlineFilters", "Namespaces"),
+        item(SuCppOutlineFilters::NamespacesKey, translatedName(SuCppOutlineFilters::NamespacesKey),
              SuIconNames::SymbolNamespace),
-        item(SuCppOutlineFilters::ClassesKey, QCoreApplication::translate("SuCppOutlineFilters", "Classes and structs"),
+        item(SuCppOutlineFilters::ClassesKey, translatedName(SuCppOutlineFilters::ClassesKey),
              SuIconNames::SymbolClass),
-        item(SuCppOutlineFilters::EnumsKey, QCoreApplication::translate("SuCppOutlineFilters", "Enums"),
+        item(SuCppOutlineFilters::EnumsKey, translatedName(SuCppOutlineFilters::EnumsKey),
              SuIconNames::SymbolEnum),
-        item(SuCppOutlineFilters::FunctionsKey,
-             QCoreApplication::translate("SuCppOutlineFilters", "Functions and methods"), SuIconNames::SymbolMethod),
-        item(SuCppOutlineFilters::VariablesKey,
-             QCoreApplication::translate("SuCppOutlineFilters", "Variables and fields"), SuIconNames::SymbolVariable),
-        item(SuCppOutlineFilters::PrivateMembersKey,
-             QCoreApplication::translate("SuCppOutlineFilters", "Private members"), SuIconNames::AccessPrivate),
-        item(SuCppOutlineFilters::ProtectedMembersKey,
-             QCoreApplication::translate("SuCppOutlineFilters", "Protected members"), SuIconNames::AccessProtected),
-        item(SuCppOutlineFilters::MacrosKey, QCoreApplication::translate("SuCppOutlineFilters", "Macros"),
+        item(SuCppOutlineFilters::FunctionsKey, translatedName(SuCppOutlineFilters::FunctionsKey),
+             SuIconNames::SymbolMethod),
+        item(SuCppOutlineFilters::VariablesKey, translatedName(SuCppOutlineFilters::VariablesKey),
+             SuIconNames::SymbolVariable),
+        item(SuCppOutlineFilters::PrivateMembersKey, translatedName(SuCppOutlineFilters::PrivateMembersKey),
+             SuIconNames::AccessPrivate),
+        item(SuCppOutlineFilters::ProtectedMembersKey, translatedName(SuCppOutlineFilters::ProtectedMembersKey),
+             SuIconNames::AccessProtected),
+        item(SuCppOutlineFilters::MacrosKey, translatedName(SuCppOutlineFilters::MacrosKey),
              SuIconNames::SymbolMisc),
     };
 }
@@ -144,7 +181,12 @@ inline const QList<SuOutlineFilterItem>& allItems()
 
 inline QList<SuOutlineFilterItem> SuCppOutlineFilters::items()
 {
-    return allItems();
+    QList<SuOutlineFilterItem> result = allItems();
+    for (SuOutlineFilterItem& item : result)
+    {
+        item.name = translatedName(item.settingKey);
+    }
+    return result;
 }
 
 inline const SuOutlineFilterItem* SuCppOutlineFilters::itemForKind(int kind)
