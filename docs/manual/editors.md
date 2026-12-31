@@ -118,6 +118,11 @@ lines or fewer stay unfolded. A standalone multiline triple-quoted string expres
 class or function docstring) folds as a comment block that keeps only its first line. Strings
 assigned to variables or passed as arguments are not treated as comments.
 
+**Format** (`Ctrl+Shift+I`, also in the Edit menu and main toolbar) runs Ruff or Black on the
+current Python file when one is installed (the selected interpreter's environment, then PATH,
+then uvx); Ruff is preferred and Black is the fallback. Without an external formatter it falls
+back to the language server's `textDocument/formatting` support.
+
 ### Open With
 
 The Project view's **Open With** menu is the escape hatch when the default editor is not what

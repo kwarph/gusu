@@ -283,7 +283,7 @@ Workspace-level editor settings live under `gusu/editor/*`:
 | `insertSpaces` | true | Tab/indent inserts spaces instead of `\t`. |
 | `vim` | false | Modal Vim editing: the editor starts in NORMAL, `Esc` returns from INSERT, and the status bar shows the mode. Also toggled by the checkable Edit > Vim Mode action and its main-tool-bar button. Off by default. See [`vim-mode-design.md`](vim-mode-design.md). |
 | `wordWrap` | false | Viewer wraps long lines at the viewport width; continuation rows show the `word-wrap` glyph in the line-number gutter. Also toggled by Edit > Word Wrap, the main-tool-bar button, and each `SuTextViewer` view's top-right Word Wrap button; followed by consoles and the unified diff pane (side-by-side diff stays unwrapped for row alignment). |
-| `showWhitespace` | false | Paint spaces and tabs as visible glyphs in the editor viewer. Also toggled by Edit > Show Whitespace and the main-tool-bar button. |
+| `showWhitespace` | false | Paint spaces and tabs as visible glyphs in the editor viewer. The glyphs use the theme's faded Comment colour, so they stay quieter than normal text. Also toggled by Edit > Show Whitespace and the main-tool-bar button. |
 | `lineNumbers` | true | Line-number gutter. |
 | `overviewRuler` | true | Right-side overview rail with Problems, search-match and occurrence marks. |
 | `completion/auto` | true | Show completion automatically on member access and after the word threshold. Manual Completion always works. |
