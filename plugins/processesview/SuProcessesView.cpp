@@ -13,12 +13,21 @@
 #include <QcwTableView.h>
 
 #include <QAction>
+#include <QColor>
 #include <QHeaderView>
 #include <QItemSelectionModel>
 #include <QMenu>
 #include <QToolBar>
 
 QT_BEGIN_NAMESPACE
+
+namespace
+{
+// The same fixed process-state colors the Run/Build consoles and Debug view use: a red Stop
+// while there is a process to stop, the idle gray when the toolbar offers nothing to stop.
+const QColor StopColor { 0xe5, 0x48, 0x4d };
+const QColor IdleColor { 0x8a, 0x8a, 0x8a };
+} // namespace
 
 SuProcessesView::SuProcessesView(QWidget* parent) :
     SuTableView { parent }
@@ -31,7 +40,7 @@ SuProcessesView::SuProcessesView(QWidget* parent) :
 
     mStopAction = new QAction { tr("Stop"), this };
     mStopAction->setObjectName(QStringLiteral("processesStop"));
-    mStopAction->setIcon(SuIcons::icon(SuIconNames::Stop));
+    mStopAction->setIcon(SuIcons::icon(SuIconNames::Stop, IdleColor));
     connect(mStopAction, &QAction::triggered, this, [this]()
     {
         stopSelected(false);
@@ -165,6 +174,7 @@ void SuProcessesView::updateProcessActions()
     if (mStopAction)
     {
         mStopAction->setEnabled(selected);
+        mStopAction->setIcon(SuIcons::icon(SuIconNames::Stop, selected ? StopColor : IdleColor));
     }
     if (mKillAction)
     {

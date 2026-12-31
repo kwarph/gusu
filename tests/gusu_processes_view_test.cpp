@@ -10,6 +10,9 @@
 #include <QApplication>
 #include <QAction>
 #include <QAbstractItemModel>
+#include <QColor>
+#include <QIcon>
+#include <QImage>
 #include <QTableView>
 #include <QTextStream>
 #include <QcwPluginLoader.h>
@@ -29,6 +32,24 @@ void check(bool condition, const QString& message)
     {
         ++failures;
     }
+}
+
+bool iconPaintsColor(const QIcon& icon, const QColor& expected)
+{
+    const QImage image = icon.pixmap(16, 16).toImage();
+    for (int y = 0; y < image.height(); ++y)
+    {
+        for (int x = 0; x < image.width(); ++x)
+        {
+            const QColor pixel = image.pixelColor(x, y);
+            if (pixel.alpha() > 0 && qAbs(pixel.red() - expected.red()) < 24 &&
+                qAbs(pixel.green() - expected.green()) < 24 && qAbs(pixel.blue() - expected.blue()) < 24)
+            {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 } // namespace
 
@@ -57,6 +78,10 @@ int main(int argc, char** argv)
         return 1;
     }
     check(table->model()->rowCount() == 0, QStringLiteral("the view starts with no processes"));
+    const QColor stopRed { 0xe5, 0x48, 0x4d };
+    const QColor idleGray { 0x8a, 0x8a, 0x8a };
+    check(!stop->isEnabled() && iconPaintsColor(stop->icon(), idleGray) && !iconPaintsColor(stop->icon(), stopRed),
+          QStringLiteral("Stop is gray while no process is selected"));
 
     bool stopped = false;
     bool forced = false;
@@ -78,6 +103,7 @@ int main(int argc, char** argv)
     table->setCurrentIndex(table->model()->index(0, 0));
     QCoreApplication::processEvents();
     check(stop->isEnabled() && kill->isEnabled(), QStringLiteral("Stop and Kill enable for a selected process"));
+    check(iconPaintsColor(stop->icon(), stopRed), QStringLiteral("Stop turns red for a selected process"));
     stop->trigger();
     check(stopped && !forced, QStringLiteral("Stop uses the graceful callback"));
     stopped = false;
@@ -86,6 +112,8 @@ int main(int argc, char** argv)
 
     SuProcessRegistry::instance()->removeProcess(id);
     check(table->model()->rowCount() == 0, QStringLiteral("a removed process leaves the table"));
+    check(!stop->isEnabled() && iconPaintsColor(stop->icon(), idleGray),
+          QStringLiteral("Stop returns to gray when the selected process is gone"));
 
     return failures == 0 ? 0 : 1;
 }
