@@ -20,6 +20,9 @@ GUSU_EXPORT QUrl userManualUrl();
 /// The project's public source repository.
 GUSU_EXPORT QUrl projectUrl();
 
+/// The project's public issue tracker.
+GUSU_EXPORT QUrl issueTrackerUrl();
+
 /// Opens userManualUrl() with the desktop's URL handler. Returns false and reports the failure
 /// when the URL handler rejects it.
 GUSU_EXPORT bool openUserManual(QWidget* parent = nullptr);

@@ -11,10 +11,10 @@ int main(int argc, char* argv[])
 {
     QApplication app { argc, argv };
 
-    qputenv("GUSU_IDE_TYPE", "Python");
-
-    SuWorkbench workbench { SuPythonWindowTypes::Window,
-                            QStringList { QStringLiteral("gusucommon"), QStringLiteral("gusupython") } };
+    SuWorkbench workbench {
+        SuProductInfo { QString(SuPythonWindowTypes::ProductId), QString(SuPythonWindowTypes::LanguageName) },
+        SuPythonWindowTypes::Window, QStringList { QStringLiteral("gusucommon"), QStringLiteral("gusupython") }
+    };
     if (!workbench.initialize(QStringLiteral("gusu_python"), QStringLiteral("Gusu Python IDE"),
                               QStringLiteral("gusu.org"), QStringLiteral("gusu"), gusuVersion(), true, true))
     {

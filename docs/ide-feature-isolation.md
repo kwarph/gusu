@@ -179,6 +179,10 @@ Profile-specific window-level controls enter the main toolbar through
 
 - Each product uses its own application identity (`gusu_cpp`, `gusu_rust`, `gusu_python`). This keeps
   settings, window state and workspaces separate.
+- The application shell declares the product identity as a `SuProductInfo` (`id` and user-visible
+  `language`) and passes it to `SuWorkbench`. Core UI such as the About dialog and the
+  shared-folder quick-start page reads it through `SuProduct::info()`; it must not read environment
+  variables or infer the product from the display name.
 - Project types, project creation and build/run integration belong to the product's IDE
   profile.
 - A C++ workspace may contain Rust files; those files use Rust language support if available.

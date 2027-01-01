@@ -17,6 +17,12 @@ QT_BEGIN_NAMESPACE
 struct SuCppWindowTypes
 {
     static constexpr QLatin1String Window { "gusu.SuCppWindow" };
+
+    /// Stable machine id of the C/C++ product.
+    static constexpr QLatin1String ProductId { "cpp" };
+
+    /// User-visible language name used in product copy.
+    static constexpr QLatin1String LanguageName { "C/C++" };
 };
 
 QT_END_NAMESPACE

@@ -43,6 +43,11 @@ QUrl SuHelp::projectUrl()
     return QUrl { QString { ProjectUrl } };
 }
 
+QUrl SuHelp::issueTrackerUrl()
+{
+    return QUrl { QString { ProjectUrl } + QStringLiteral("/issues") };
+}
+
 bool SuHelp::openUserManual(QWidget* parent)
 {
     const QUrl url = userManualUrl();

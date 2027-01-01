@@ -6,6 +6,7 @@
 #include "SuHelp.h"
 #include "SuIconNames.h"
 #include "SuIcons.h"
+#include "SuProductInfo.h"
 
 #include <QAbstractItemView>
 #include <QApplication>
@@ -163,10 +164,10 @@ QWidget* SuAboutDialog::createAboutPage()
     versionLabel->setObjectName(QStringLiteral("aboutVersion"));
     titleLayout->addWidget(versionLabel);
 
+    const QString language = SuProduct::info().language.isEmpty() ? applicationTitle() : SuProduct::info().language;
     auto* tagline = new QLabel { tr("A native desktop IDE for %1, built with Qt %2 Widgets and "
                                     "the <a href=\"https://github.com/kwarph/qcw\">QCW workbench</a>.")
-                                     .arg(qEnvironmentVariable("GUSU_IDE_TYPE"))
-                                     .arg(QT_VERSION_MAJOR),
+                                     .arg(language, QString::number(QT_VERSION_MAJOR)),
                                  page };
     tagline->setObjectName(QStringLiteral("aboutTagline"));
     tagline->setWordWrap(true);

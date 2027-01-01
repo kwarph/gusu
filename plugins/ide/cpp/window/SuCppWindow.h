@@ -24,6 +24,7 @@ public:
     explicit SuCppWindow(QWidget* parent = nullptr);
 
 protected:
+    QString welcomeSummary() const override;
     QLatin1String defaultPerspectiveType() const override;
     QLatin1String debugPerspectiveType() const override;
     QString buildSettingsPagePrefix() const override;

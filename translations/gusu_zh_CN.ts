@@ -17,7 +17,7 @@
 <context>
     <name>SuAboutDialog</name>
     <message>
-        <location filename="../core/workbench/SuAboutDialog.cpp" line="+60"/>
+        <location filename="../core/workbench/SuAboutDialog.cpp" line="+61"/>
         <source>Qt %1 (built with %2)</source>
         <translation>Qt %1（使用 %2 构建）</translation>
     </message>
@@ -63,12 +63,12 @@
         <translation>版本 %1</translation>
     </message>
     <message>
-        <location line="-137"/>
+        <location line="-136"/>
         <source>A native desktop IDE for %1, built with Qt %2 Widgets and the &lt;a href=&quot;https://github.com/kwarph/qcw&quot;&gt;QCW workbench&lt;/a&gt;.</source>
         <translation>面向 %1 的原生桌面 IDE，基于 Qt %2 Widgets 和 &lt;a href=&quot;https://github.com/kwarph/qcw&quot;&gt;QCW 工作台&lt;/a&gt; 构建。</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+31"/>
         <source>Qt</source>
         <translation>Qt</translation>
     </message>
@@ -2509,7 +2509,12 @@
 <context>
     <name>SuCppWindow</name>
     <message>
-        <location filename="../plugins/ide/cpp/window/SuCppWindow.cpp" line="+117"/>
+        <location filename="../plugins/ide/cpp/window/SuCppWindow.cpp" line="+104"/>
+        <source>A native C/C++ IDE with CMake, Meson and Make projects, clangd and GDB/LLDB.</source>
+        <translation>面向 C/C++ 的原生 IDE，支持 CMake、Meson、Make 项目、clangd 以及 GDB/LLDB。</translation>
+    </message>
+    <message>
+        <location line="+18"/>
         <source>Switch &amp;Header/Source</source>
         <translation>切换头文件/源文件(&amp;H)</translation>
     </message>
@@ -4758,7 +4763,7 @@ This version is read-only.</source>
 <context>
     <name>SuHelp</name>
     <message>
-        <location filename="../core/workbench/SuHelp.cpp" line="+55"/>
+        <location filename="../core/workbench/SuHelp.cpp" line="+60"/>
         <source>User Manual</source>
         <translation>用户手册</translation>
     </message>
@@ -7697,12 +7702,17 @@ Size: %1 bytes, Last modified: %2</source>
     <name>SuPythonWindow</name>
     <message>
         <location filename="../plugins/ide/python/window/SuPythonWindow.cpp" line="+88"/>
-        <location line="+228"/>
+        <location line="+233"/>
         <source>Python:</source>
         <translation>Python：</translation>
     </message>
     <message>
-        <location line="-206"/>
+        <location line="-221"/>
+        <source>A native Python IDE with interpreter selection, run configurations and debugpy debugging.</source>
+        <translation>面向 Python 的原生 IDE，支持解释器选择、运行配置与 debugpy 调试。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
         <source>Run Current &amp;File</source>
         <translation>运行当前文件(&amp;F)</translation>
     </message>
@@ -8518,6 +8528,14 @@ Size: %1 bytes, Last modified: %2</source>
         <location line="+1"/>
         <source>Optional explicit rustc; rustup&apos;s default toolchain is used when empty.</source>
         <translation>可选的显式 rustc；留空时使用 rustup 的默认工具链。</translation>
+    </message>
+</context>
+<context>
+    <name>SuRustWindow</name>
+    <message>
+        <location filename="../plugins/ide/rust/window/SuRustWindow.cpp" line="+22"/>
+        <source>A native Rust IDE with Cargo projects, rust-analyzer and lldb-dap.</source>
+        <translation>面向 Rust 的原生 IDE，支持 Cargo 项目、rust-analyzer 与 lldb-dap。</translation>
     </message>
 </context>
 <context>
@@ -11797,45 +11815,103 @@ The commit itself is not changed.</source>
     </message>
 </context>
 <context>
+    <name>SuWelcomePage</name>
+    <message>
+        <location filename="../core/workbench/SuWelcomePage.cpp" line="+183"/>
+        <source>Welcome to %1</source>
+        <translation>欢迎使用 %1</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>A native desktop IDE.</source>
+        <translation>原生桌面 IDE。</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>A native desktop IDE for %1.</source>
+        <translation>面向 %1 的原生桌面 IDE。</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Quick Start</source>
+        <translation>快速开始</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Recent Files</source>
+        <translation>最近文件</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>Help</source>
+        <translation>帮助</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>User Manual</source>
+        <translation>用户手册</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Project Home</source>
+        <translation>项目主页</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Report an Issue</source>
+        <translation>报告问题</translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>New Project...</source>
+        <translation>新建项目...</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>No recent files</source>
+        <translation>没有最近文件</translation>
+    </message>
+</context>
+<context>
     <name>SuWindow</name>
     <message>
-        <location filename="../core/workbench/SuWindow.cpp" line="+400"/>
-        <location line="+157"/>
+        <location filename="../core/workbench/SuWindow.cpp" line="+402"/>
+        <location line="+172"/>
         <source>Workspace</source>
         <translation>工作区</translation>
     </message>
     <message>
-        <location line="-157"/>
-        <location line="+157"/>
+        <location line="-172"/>
+        <location line="+172"/>
         <source>Workspace [%1]</source>
         <translation>工作区 [%1]</translation>
     </message>
     <message>
-        <location line="-113"/>
-        <location line="+105"/>
+        <location line="-128"/>
+        <location line="+120"/>
         <source>New</source>
         <translation>新建</translation>
     </message>
     <message>
-        <location line="-102"/>
-        <location line="+103"/>
+        <location line="-117"/>
+        <location line="+118"/>
         <source>Open Recent Files</source>
         <translation>打开最近文件</translation>
     </message>
     <message>
-        <location line="-99"/>
-        <location line="+100"/>
+        <location line="-114"/>
+        <location line="+115"/>
         <source>Clear History</source>
         <translation>清除历史</translation>
     </message>
     <message>
-        <location line="-98"/>
-        <location line="+99"/>
+        <location line="-113"/>
+        <location line="+114"/>
         <source>Remove every file from the Open Recent Files list</source>
         <translation>从“打开最近文件”列表中移除所有文件</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+52"/>
         <source>&amp;Open File...</source>
         <translation>打开文件(&amp;O)...</translation>
     </message>
@@ -11855,7 +11931,7 @@ The commit itself is not changed.</source>
         <translation>以只读差异并排显示两个文件</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+116"/>
         <source>Project...</source>
         <translation>项目...</translation>
     </message>
@@ -12136,20 +12212,20 @@ The commit itself is not changed.</source>
         <translation>没有最近文件</translation>
     </message>
     <message>
-        <location line="-994"/>
-        <location line="+1066"/>
+        <location line="-1003"/>
+        <location line="+1075"/>
         <source>&amp;Navigate</source>
         <translation>导航(&amp;N)</translation>
     </message>
     <message>
-        <location line="-1062"/>
-        <location line="+1067"/>
+        <location line="-1071"/>
+        <location line="+1076"/>
         <source>Recently &amp;Visited</source>
         <translation>最近访问(&amp;V)</translation>
     </message>
     <message>
-        <location line="-1063"/>
-        <location line="+1064"/>
+        <location line="-1072"/>
+        <location line="+1073"/>
         <source>Recent &amp;Edits</source>
         <translation>最近编辑(&amp;E)</translation>
     </message>
@@ -12215,8 +12291,8 @@ The commit itself is not changed.</source>
         <translation>%1（%2 个位置）</translation>
     </message>
     <message>
-        <location line="-1581"/>
-        <location line="+1611"/>
+        <location line="-1590"/>
+        <location line="+1620"/>
         <source>&amp;Vcs</source>
         <translation>版本控制(&amp;V)</translation>
     </message>
@@ -12553,7 +12629,7 @@ The commit itself is not changed.</source>
 <context>
     <name>SuWorkbench</name>
     <message>
-        <location filename="../core/workbench/SuWorkbench.cpp" line="+167"/>
+        <location filename="../core/workbench/SuWorkbench.cpp" line="+170"/>
         <location line="+37"/>
         <location line="+61"/>
         <location line="+8"/>

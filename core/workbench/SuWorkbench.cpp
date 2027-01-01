@@ -104,9 +104,12 @@ public:
 
 // -----------------------------------------------------------------------------
 
-SuWorkbench::SuWorkbench(const QLatin1String& mainWindowType, const QStringList& pluginBuckets) :
+SuWorkbench::SuWorkbench(const SuProductInfo& product,
+                         const QLatin1String& mainWindowType,
+                         const QStringList& pluginBuckets) :
     impl { new SuWorkbenchPrivate { this } }
 {
+    SuProduct::setInfo(product);
     impl->windowType = mainWindowType;
     impl->pluginBuckets = pluginBuckets;
 }

@@ -50,7 +50,7 @@ cmake --build build/debug -j6
 # 运行 Python IDE
 ./build/debug/bin/gusu_python --workspace gusu
 
-# 全量测试（188 个 ctest）
+# 全量测试（189 个 ctest）
 ctest --test-dir build/debug -j6 --output-on-failure
 
 # 单个测试
@@ -151,6 +151,7 @@ QT_QPA_PLATFORM=offscreen \
 | `docs/navigation-design.md` | Navigate 菜单、Back/Forward 访问历史、编辑位置列表、导航主题接缝 |
 | `docs/main-toolbar-design.md` | MainToolBar 的条目、来源、图标与插件贡献方式 |
 | `docs/help-design.md` | Help 菜单与 About 对话框：User Manual（安装的 HTML 手册优先，否则在线手册）、About/About Plugins 两个 QCW 命令的 gusu handler、`SuAboutDialog` 的 About/Plugins 两页与 `SuHelp` URL 解析 |
+| `docs/welcome-page-design.md` | SharedFolder 欢迎页：产品标题/描述、Quick Start 与 Help 链接、最近文件列表、命令与语言切换接缝 |
 | `docs/translations.md` | gusu 的 zh_CN/zh_TW 目录、QCW catalog base 注册与部署、lupdate/lrelease 流程、`tr()` context 约定 |
 | `docs/editor-overview-ruler-design.md` | 编辑器右侧 ruler 的位置、标记模型、颜色角色 |
 | `docs/editor-colors-design.md` | 编辑器语义色角色、`gusu/colors/*`、Appearance/VCS Colors 页 |
@@ -218,7 +219,7 @@ QT_QPA_PLATFORM=offscreen \
 | 视图外观 | 树/表统一 26px 行高（`QcwFixedRowHeightItemDelegate::RowHeight`）、16px 图标、树缩进 16px（`QcwTreeView::Indentation`）、overlay scrollbar；树/表由 `QcwTreeView`/`QcwTableView` 构造时给默认值，子类自绘 delegate 必须派生自 `QcwFixedRowHeightItemDelegate`；不在 Su 家族的对话框视图（`QTreeWidget`/`QListWidget`）调 `SuItemViewDefaults::apply()`；`SuTreeView` 的 pane 用 `QcwSplitter`；`sortable=false` 的 `SuTreeView` 必须清掉 QcwTreeView 继承来的 column-0 排序，保持模型行序。`gusu_view_defaults_test` 守护这些不变量 |
 | 图标 | 统一用 vendored codicons（`core/resources/icons/codicons/`，659 个 16×16 SVG）+ `SuIcons` palette 着色；例外：`vim.svg` 是 vendored Teenyicons Vim 线框图标（MIT，文件头保留通知），不是 codicon；名字契约在 `core/contracts/SuIconNames.h`；不依赖桌面图标主题，不新增 `QIcon::fromTheme`/`:/gusu/icons/*.svg`（应用 logo 例外）。诊断严重级用固定色 `SuIcons::pixmap/icon`。view toolbar 显式 16，主题 `QToolBar { icon-size: 16px; }` 兜底 |
 | 界面翻译 | gusu 自带 `translations/gusu_zh_CN.ts/.qm` 与 `gusu_zh_TW.ts/.qm`；`SuWorkbench::configureResourcePaths()` 注册 catalog base `gusu`，QCW 在创建插件/窗口前应用 `appearance/language`；CMake 把 catalogs 复制到 `share/gusu/translations`，构建树、安装与打包共用。`tr()` 的 context 由 `Q_OBJECT` 决定；私有 helper 用 `Q_DECLARE_TR_FUNCTIONS(Owner)`，不要用 `owner->tr()`，否则 lupdate 提取不到。实时切换：偏好页经 `SuPreferencesPage` 虚钩子 `retranslateUi()`；`SuWindow`/`SuIdeWindow` 覆盖 `QcwWindow::retranslateUi()` 重注册命令元数据并重设菜单/工具栏；`QcwView` 子类只覆盖 `retranslateUi()`；`SuWorkbench::retranslateGlobalActions()` 重注册偏好类别与 overview。模态对话框阻断语言切换，下次打开即用新语言；non-modal 的 Find In Files 与 Preferences 对话框实时刷新。详见 `docs/translations.md`；`gusu_translations_test` 与 `gusu_rust_window_test` 守护目录发现、真实页面事件路径和已打开主窗口的实时切换 |
-| 测试 | `GUSU_BUILD_TESTS` 默认 ON；测试是普通可执行、打印 `ok:`/`FAIL:`；ctest 共 188 个测试。真实 Git/clangd/gdb/lldb/meson/make 测试在工具缺失时 skip；不依赖网络 |
+| 测试 | `GUSU_BUILD_TESTS` 默认 ON；测试是普通可执行、打印 `ok:`/`FAIL:`；ctest 共 189 个测试。真实 Git/clangd/gdb/lldb/meson/make 测试在工具缺失时 skip；不依赖网络 |
 
 ## 5. 仓库布局
 
@@ -337,10 +338,10 @@ docs/                 设计文档；见 §3
 
 ## 9. 测试
 
-ctest 共 **188 个测试**，覆盖 services、problems、build/artifact/CMake/Meson/Make、project/workspace、
+ctest 共 **189 个测试**，覆盖 services、problems、build/artifact/CMake/Meson/Make、project/workspace、
 views、editor/highlight/folding/diff、search/run/debug/VCS、语言编辑器（C/C++、Rust、Python、CMake、Meson、
 Makefile、TOML、JSON、YAML、XML、HTML、CSS、Shell、Markdown、SQL）、Type Hierarchy、Rust/SQL/Python 语言服务、
-app smoke/restore、Help 菜单与 About dialog。测试要点：
+app smoke/restore、Help 菜单与 About dialog、SharedFolder 欢迎页。测试要点：
 
 - 测试必须 hermetic：临时 workspace/仓库、独立配置根、`QT_QPA_PLATFORM=offscreen`；涉及 Git 的
   测试设置 `GIT_CONFIG_GLOBAL`/`GIT_CONFIG_SYSTEM` 与本地 bare remote。Windows 也使用同一套

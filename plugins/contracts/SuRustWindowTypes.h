@@ -20,6 +20,12 @@ struct SuRustWindowTypes
     /// The main window type of the Rust IDE product.
     static constexpr QLatin1String Window { "gusu.SuRustWindow" };
 
+    /// Stable machine id of the Rust product.
+    static constexpr QLatin1String ProductId { "rust" };
+
+    /// User-visible language name used in product copy.
+    static constexpr QLatin1String LanguageName { "Rust" };
+
     /// The project category Rust project creators report.
     static constexpr QLatin1String ProjectCategory { "Rust" };
 };

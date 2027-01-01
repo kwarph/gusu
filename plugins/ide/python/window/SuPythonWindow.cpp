@@ -95,6 +95,11 @@ QLatin1String SuPythonWindow::defaultPerspectiveType() const
     return SuPythonPerspectiveTypes::Python;
 }
 
+QString SuPythonWindow::welcomeSummary() const
+{
+    return tr("A native Python IDE with interpreter selection, run configurations and debugpy debugging.");
+}
+
 QLatin1String SuPythonWindow::debugPerspectiveType() const
 {
     return SuPythonPerspectiveTypes::PythonDebug;

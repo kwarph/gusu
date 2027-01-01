@@ -7,11 +7,14 @@
 
 #include <QcwWindow.h>
 
+#include <QList>
+
 QT_BEGIN_NAMESPACE
 
 class QMenu;
 
 class SuNavigationHistory;
+class SuWelcomePage;
 struct SuNavigationEntry;
 class SuWindowPrivate;
 
@@ -26,11 +29,20 @@ public:
     /// context menu, so both expose the same contributed commands.
     QMenu* newMenu() const;
 
+    /// The files in the persistent Open Recent Files list, newest first.
+    QStringList recentFiles() const;
+
+    /// Opens @p path through the same existence-checked path as File > Open Recent Files.
+    void openRecentFile(const QString& path);
+
 protected:
     QcwTabFolder* createSharedFolder() override;
     void postSetupUi() override;
     bool eventFilter(QObject* watched, QEvent* event) override;
     void retranslateUi() override;
+
+    /// One-line product summary shown on the shared-folder welcome page.
+    virtual QString welcomeSummary() const;
 
     /// The Vcs menu's insertion point for derived windows that add menus of their own.
     QMenu* navigateMenu() const;
@@ -49,6 +61,7 @@ protected:
 private:
     SuWindowPrivate* impl;
     friend class SuWindowPrivate;
+    friend class SuWelcomePage;
 };
 
 QT_END_NAMESPACE

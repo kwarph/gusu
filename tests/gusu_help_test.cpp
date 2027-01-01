@@ -9,6 +9,7 @@
 #include "SuIconNames.h"
 #include "SuIcons.h"
 #include "SuProjectManager.h"
+#include "SuProductInfo.h"
 #include "SuWindow.h"
 #include "SuWindowActionIds.h"
 #include "SuWorkspacePaths.h"
@@ -72,6 +73,7 @@ int main(int argc, char** argv)
     QCoreApplication::setApplicationVersion(QStringLiteral("0.9.1"));
     QApplication::setApplicationDisplayName(QStringLiteral("Gusu Help Test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
+    SuProduct::setInfo(SuProductInfo { QStringLiteral("cpp"), QStringLiteral("C/C++") });
 
     const QString workspaceName = QStringLiteral("help-test");
     QString workspaceError;
@@ -109,6 +111,9 @@ int main(int argc, char** argv)
     auto* repository = dialog.findChild<QLabel*>(QStringLiteral("aboutRepositoryValue"));
     check(repository && repository->text().contains(QStringLiteral("github.com/kwarph/gusu")),
           QStringLiteral("the About tab links the source repository"));
+    auto* tagline = dialog.findChild<QLabel*>(QStringLiteral("aboutTagline"));
+    check(tagline && tagline->text().contains(QStringLiteral("C/C++")),
+          QStringLiteral("the About tagline uses the process product identity"));
 
     auto* manualButton = dialog.findChild<QPushButton*>(QStringLiteral("aboutUserManualButton"));
     auto* copyButton = dialog.findChild<QPushButton*>(QStringLiteral("aboutCopyButton"));
@@ -136,6 +141,8 @@ int main(int argc, char** argv)
           QStringLiteral("the manual falls back to the published online manual"));
     check(SuHelp::projectUrl() == QUrl { QStringLiteral("https://github.com/kwarph/gusu") },
           QStringLiteral("the source repository URL is stable"));
+    check(SuHelp::issueTrackerUrl() == QUrl { QStringLiteral("https://github.com/kwarph/gusu/issues") },
+          QStringLiteral("the issue tracker URL is stable"));
 
     SuWindow window;
     window.setId(QStringLiteral("help-test"));

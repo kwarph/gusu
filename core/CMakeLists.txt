@@ -147,11 +147,13 @@ target_sources(${TARGET}
         workbench/SuPerspective.cpp
         workbench/SuAboutDialog.cpp
         workbench/SuHelp.cpp
+        workbench/SuProductInfo.cpp
         workbench/SuWindow.cpp
         workbench/SuWorkbench.cpp
         workbench/SuGlobalPreferencesPage.cpp
         workbench/SuPreferenceCategories.cpp
         workbench/SuPreferencesOverviewPage.cpp
+        workbench/SuWelcomePage.cpp
 
         ${CMAKE_CURRENT_BINARY_DIR}/SuVersion.h
 )
@@ -358,8 +360,10 @@ target_sources(${TARGET}
             workbench/SuPerspective.h
             workbench/SuAboutDialog.h
             workbench/SuHelp.h
+            workbench/SuProductInfo.h
             workbench/SuWindowCreator.h
             workbench/SuWindow.h
+            workbench/SuWelcomePage.h
             workbench/SuWorkbench.h
             workbench/SuGlobalPreferencesPage.h
             workbench/SuPreferenceCategories.h

@@ -4,6 +4,7 @@
 #pragma once
 
 #include "SuGlobal.h"
+#include "SuProductInfo.h"
 
 #include <QcwWorkbench.h>
 
@@ -27,7 +28,9 @@ class GUSU_EXPORT SuWorkbench : public QcwWorkbench
 {
     Q_OBJECT
 public:
-    explicit SuWorkbench(const QLatin1String& mainWindowType, const QStringList& pluginBuckets);
+    explicit SuWorkbench(const SuProductInfo& product,
+                         const QLatin1String& mainWindowType,
+                         const QStringList& pluginBuckets);
     ~SuWorkbench() override;
 
     QLatin1String mainWindowType() const;

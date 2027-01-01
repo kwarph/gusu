@@ -17,6 +17,11 @@ QLatin1String SuRustWindow::defaultPerspectiveType() const
     return SuRustPerspectiveTypes::Rust;
 }
 
+QString SuRustWindow::welcomeSummary() const
+{
+    return tr("A native Rust IDE with Cargo projects, rust-analyzer and lldb-dap.");
+}
+
 QLatin1String SuRustWindow::debugPerspectiveType() const
 {
     return SuRustPerspectiveTypes::RustDebug;

@@ -32,6 +32,7 @@ public:
     explicit SuPythonWindow(QWidget* parent = nullptr);
 
 protected:
+    QString welcomeSummary() const override;
     void postSetupUi() override;
     void retranslateUi() override;
     QLatin1String defaultPerspectiveType() const override;

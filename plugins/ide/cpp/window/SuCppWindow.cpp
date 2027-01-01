@@ -99,6 +99,11 @@ QLatin1String SuCppWindow::defaultPerspectiveType() const
     return SuCppPerspectiveTypes::Cpp;
 }
 
+QString SuCppWindow::welcomeSummary() const
+{
+    return tr("A native C/C++ IDE with CMake, Meson and Make projects, clangd and GDB/LLDB.");
+}
+
 QLatin1String SuCppWindow::debugPerspectiveType() const
 {
     return SuCppPerspectiveTypes::CppDebug;

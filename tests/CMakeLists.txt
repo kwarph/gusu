@@ -560,6 +560,11 @@ target_link_libraries(gusu_help_test PRIVATE QCW::qcw gusuplugincontracts)
 target_compile_definitions(gusu_help_test PRIVATE
     GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
 add_dependencies(gusu_help_test gsgenericeditor)
+gusu_add_test(gusu_welcome_page_test gusu_welcome_page_test.cpp)
+target_link_libraries(gusu_welcome_page_test PRIVATE QCW::qcw gusuplugincontracts)
+target_compile_definitions(gusu_welcome_page_test PRIVATE
+    GUSU_PLUGIN_DIR="${GUSU_COMMON_PLUGIN_DIR}")
+add_dependencies(gusu_welcome_page_test gsgenericeditor)
 gusu_add_test(gusu_workspace_settings_test gusu_workspace_settings_test.cpp)
 gusu_add_test(gusu_bool_utils_test gusu_bool_utils_test.cpp)
 gusu_add_test(gusu_contracts_test gusu_contracts_test.cpp)

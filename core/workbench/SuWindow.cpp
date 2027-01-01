@@ -34,6 +34,7 @@
 #include "SuVcsRepositoryController.h"
 #include "SuVcsService.h"
 #include "SuVcsViewTypes.h"
+#include "SuWelcomePage.h"
 #include "SuWindowActionIds.h"
 
 #include <QcwCommand.h>
@@ -315,6 +316,7 @@ public:
     QAction* clearRecentAction { nullptr };
     QLabel* workspaceLabel { nullptr };
     QcwCommandHandler* findInFilesHandler { nullptr };
+    SuWelcomePage* welcomePage { nullptr };
 
     QMenu* navigateMenu { nullptr };
     QMenu* recentVisitedMenu { nullptr };
@@ -532,6 +534,21 @@ QMenu* SuWindow::newMenu() const
     return impl->newMenu;
 }
 
+QStringList SuWindow::recentFiles() const
+{
+    return loadRecentFiles();
+}
+
+void SuWindow::openRecentFile(const QString& path)
+{
+    impl->openRecentFile(path);
+}
+
+QString SuWindow::welcomeSummary() const
+{
+    return {};
+}
+
 void SuWindow::postSetupUi()
 {
     QcwWindow::postSetupUi();
@@ -579,6 +596,11 @@ void SuWindow::retranslateUi()
 
     impl->retranslateCommands();
     impl->applyBuiltinIcons();
+
+    if (impl->welcomePage)
+    {
+        impl->welcomePage->retranslateUi();
+    }
 }
 
 QMenu* SuWindow::navigateMenu() const
@@ -662,7 +684,11 @@ void SuWindowPrivate::registerCompareFilesCommand()
 
 QcwTabFolder* SuWindow::createSharedFolder()
 {
-    return new QcwTabFolder { this };
+    auto* folder = new QcwTabFolder { this };
+    auto* welcome = new SuWelcomePage { this, folder };
+    folder->setPlaceholder(welcome);
+    impl->welcomePage = welcome;
+    return folder;
 }
 
 bool SuWindow::eventFilter(QObject* watched, QEvent* event)
