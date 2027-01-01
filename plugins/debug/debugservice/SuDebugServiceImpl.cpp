@@ -16,6 +16,7 @@
 #include "SuProjectManager.h"
 #include "SuServices.h"
 
+#include <QFileInfo>
 #include <QSettings>
 #include <QStringList>
 #include <QWidget>
@@ -210,6 +211,17 @@ bool SuDebugServiceImpl::startSession(QWidget* origin, const SuDebugLaunchReques
     {
         config.environment.insert(QStringLiteral("DEBUGINFOD_URLS"), QString());
     }
+#if defined(Q_OS_WIN)
+    // Official LLVM lldb-dap builds for Windows (19+) hang while their embedded Python
+    // initialises sys.stdout through BufferedWriter::tell() on a pipe. Unbuffered stdio skips
+    // that path and lets the adapter reach the DAP handshake. See LLVM issues #121722/#147039.
+    const QString adapterName = QFileInfo { config.program }.fileName();
+    if (adapterName.startsWith(QStringLiteral("lldb-dap"), Qt::CaseInsensitive) ||
+        adapterName.startsWith(QStringLiteral("lldb-vscode"), Qt::CaseInsensitive))
+    {
+        config.environment.insert(QStringLiteral("PYTHONUNBUFFERED"), QStringLiteral("1"));
+    }
+#endif
     config.workingDirectory = request.workingDirectory;
 
     auto* client = new SuDapClient { this };

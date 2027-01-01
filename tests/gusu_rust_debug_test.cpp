@@ -145,6 +145,7 @@ int main(int argc, char** argv)
     bool stopped = false;
     bool continued = false;
     QStringList errors;
+    QStringList output;
     QObject::connect(service, &SuDebugService::sessionStarted, &app, [&started]()
     {
         started = true;
@@ -164,6 +165,10 @@ int main(int argc, char** argv)
     QObject::connect(service, &SuDebugService::errorOccurred, &app, [&errors](const QString& message)
     {
         errors.append(message);
+    });
+    QObject::connect(service, &SuDebugService::output, &app, [&output](const QString&, const QString& text)
+    {
+        output.append(text);
     });
 
     auto* breakpoints = service->breakpoints();
@@ -191,12 +196,16 @@ int main(int argc, char** argv)
     const SuDebuggerEntry discovered = SuDebuggerStore::defaultEntry(QStringLiteral("rust"));
     check(discovered.type == QStringLiteral("LLDB") && discovered.dapSupported,
           QStringLiteral("the lazy discovery picks lldb-dap for Rust: %1").arg(discovered.name));
-    check(waitFor(
-              [&started]()
+    const bool sessionStarted = waitFor([&started]()
     {
         return started;
-    }, 20000),
+    }, 20000);
+    check(sessionStarted,
           QStringLiteral("the Rust lldb-dap session starts (errors: %1)").arg(errors.join(QStringLiteral(" | "))));
+    if (!sessionStarted)
+    {
+        QTextStream { stderr } << "lldb-dap output: " << output.join(QString()).right(2000) << '\n';
+    }
     check(errors.isEmpty(), QStringLiteral("no Rust debug session error: %1").arg(errors.join(QStringLiteral(" | "))));
     check(waitFor(
               [&stopped]()

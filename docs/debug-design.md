@@ -141,6 +141,11 @@ is true. Many distributions export it, and a slow or unreachable debuginfod serv
 LLDB/GDB wait many seconds before the first stop; keeping symbol lookup local is the default.
 The Debugger preferences page exposes the opt-in.
 
+On Windows, official LLVM `lldb-dap` builds (19+) can hang before the DAP handshake while their
+embedded Python initialises `sys.stdout` through `BufferedWriter.tell()` on a pipe (LLVM issues
+#121722 and #147039). The service launches Windows `lldb-dap`/`lldb-vscode` adapters with
+`PYTHONUNBUFFERED=1`, which skips that buffered `tell()` path without changing the DAP transport.
+
 `SuDebugService` emits `sessionStarting` after the adapter process is accepted and before
 `sessionStarted`; the Debug view shows `Starting debugger...` and enables Stop during this
 window. This matters for `lldb-dap`, which can spend several seconds loading modules/symbols

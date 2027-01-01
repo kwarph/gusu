@@ -143,13 +143,16 @@ int main(int argc, char** argv)
     request.adapterScope = QStringLiteral("cpp");
     request.debuggerId = debugger.id;
     check(service->startSession(nullptr, request), QStringLiteral("the service accepts an lldb-dap launch"));
-    check(waitFor(
-              [&started]()
+    const bool sessionStarted = waitFor([&started]()
     {
         return started;
-    },
-          15000),
+    }, 15000);
+    check(sessionStarted,
           QStringLiteral("the lldb-dap session starts (errors: %1)").arg(errors.join(QStringLiteral(" | "))));
+    if (!sessionStarted)
+    {
+        QTextStream { stderr } << "lldb-dap output: " << output.join(QString()).right(2000) << '\n';
+    }
     check(errors.isEmpty(), QStringLiteral("no lldb-dap session error: %1").arg(errors.join(QStringLiteral(" | "))));
     check(waitFor(
               [&stopped]()
