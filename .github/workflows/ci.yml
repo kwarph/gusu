@@ -138,6 +138,21 @@ jobs:
         shell: pwsh
         run: cmake --build build/ci -j2
 
+      # Official LLVM 20 Windows lldb-dap binaries load python310.dll; windows-latest only
+      # preinstalls Python 3.11+. Without Python 3.10 the adapter can hang before the DAP
+      # handshake.
+      - name: Install Python 3.10 for LLDB
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.10'
+          architecture: x64
+
+      - name: Verify Python 3.10 for LLDB
+        shell: pwsh
+        run: |
+          python --version
+          where.exe python310.dll
+
       - name: Test
         shell: pwsh
         run: ctest --test-dir build/ci -j2 --output-on-failure

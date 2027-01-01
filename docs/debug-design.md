@@ -145,6 +145,9 @@ On Windows, official LLVM `lldb-dap` builds (19+) can hang before the DAP handsh
 embedded Python initialises `sys.stdout` through `BufferedWriter.tell()` on a pipe (LLVM issues
 #121722 and #147039). The service launches Windows `lldb-dap`/`lldb-vscode` adapters with
 `PYTHONUNBUFFERED=1`, which skips that buffered `tell()` path without changing the DAP transport.
+LLVM 20's official Windows LLDB binaries also load Python 3.10 dynamically (`python310.dll`);
+the Windows CI job installs Python 3.10 for the CTest step because `windows-latest` only
+preinstalls newer Python versions.
 
 `SuDebugService` emits `sessionStarting` after the adapter process is accepted and before
 `sessionStarted`; the Debug view shows `Starting debugger...` and enables Stop during this
