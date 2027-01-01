@@ -1177,13 +1177,16 @@ bool SuBuildServiceImpl::build(const SuBuildRequest& request, QString* error)
         return true;
     }
 
-    if (!QDir {}.mkpath(resolved.configuration.buildDirectory))
+    // Cargo creates its target directory itself and writes CACHEDIR.TAG there; pre-creating it
+    // would make Cargo treat it as a foreign directory and reject `cargo clean`.
+    if (buildSystem->serviceCreatesBuildDirectory() && !QDir {}.mkpath(resolved.configuration.buildDirectory))
     {
         return fail(tr("The build directory could not be created: %1").arg(resolved.configuration.buildDirectory));
     }
 
     const QFileInfo buildDirectoryInfo { resolved.configuration.buildDirectory };
-    if (!buildDirectoryInfo.isDir() || !buildDirectoryInfo.isWritable())
+    if (buildSystem->serviceCreatesBuildDirectory() &&
+        (!buildDirectoryInfo.isDir() || !buildDirectoryInfo.isWritable()))
     {
         return fail(tr("The build directory is not writable: %1").arg(resolved.configuration.buildDirectory));
     }

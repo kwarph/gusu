@@ -174,6 +174,8 @@ int main(int argc, char** argv)
           QStringLiteral("hard filter matching is case-insensitive"));
     check(state.matchesName(QStringLiteral("build-release"), false),
           QStringLiteral("build-* matches a build directory variant"));
+    check(state.matchesName(QStringLiteral("target"), false),
+          QStringLiteral("a Cargo target directory matches the build output"));
     check(state.matchesName(QStringLiteral("Debug"), false),
           QStringLiteral("a top-level Debug build directory matches"));
     check(!state.matchesName(QStringLiteral("buildtools"), false),

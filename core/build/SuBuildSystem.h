@@ -58,6 +58,19 @@ public:
     }
 
     /**
+     * @brief Whether the build service creates and validates the build directory before commands.
+     *
+     * @details Cargo returns false: the cargo tool creates its target directory itself and writes
+     * CACHEDIR.TAG there, which `cargo clean` requires before it deletes a target directory. If
+     * the service pre-created the directory, Cargo would treat it as foreign and Clean would
+     * abort. An adapter returning false must ensure its own commands create the directory.
+     */
+    virtual bool serviceCreatesBuildDirectory() const
+    {
+        return true;
+    }
+
+    /**
      * @brief Adapter-specific request validation, after tools and toolchain are resolved.
      *
      * @details A false return rejects the request before a job is created, and @p error is

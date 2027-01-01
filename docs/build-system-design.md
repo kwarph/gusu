@@ -759,12 +759,19 @@ with `--root <buildDirectory>` when a build directory is configured. The configu
 `buildType` selects `--release` when no explicit profile is set; the Cargo page can override it
 with `profile`, and adds features/target/locked/offline options.
 
-The Cargo adapter's default build directory is `<project>/build`, not the core
+The Cargo adapter's default build directory is `<project>/target`, not the core
 `<project>/build/<configuration-id>` default. Cargo appends its own profile directory
 (`debug`, `release` or a custom profile) below `--target-dir`; using the core default would
-produce `build/debug/debug` and `build/release/release`. With the adapter default the standard
-configurations produce `build/debug` and `build/release`, and an explicit project
-`buildDirectory` wins.
+produce `target/debug/debug` and `target/release/release`. With the adapter default the standard
+configurations produce `target/debug` and `target/release`, and an explicit project
+`buildDirectory` wins. `target` is also Cargo's conventional directory, so existing Rust
+`.gitignore` files cover it and it does not collide with a project's generic `build/` tree.
+
+The adapter returns false from `SuBuildSystem::serviceCreatesBuildDirectory()`, so the build
+service does not pre-create the target directory. Cargo creates it and writes `CACHEDIR.TAG`
+there; `cargo clean` refuses to delete a target directory without that file, so a
+service-created directory would make every Clean fail. Clean on a directory that does not
+exist yet succeeds with `Removed 0 files`.
 
 Cargo has no CTest-style test file. `SuCargoTestRegistry` reads Cargo's own fingerprint
 metadata instead: a test unit is named `test-<kind>-<target>` and shares the unit hash with
@@ -1111,7 +1118,7 @@ for example `build/debug` and `build/release`. The path contains no build-system
 prefix; those are properties of the configuration, not of the directory name. A project may
 override `buildDirectory` explicitly. `SuBuildSystem::defaultBuildDirectory` lets an adapter
 replace the default: the Make adapter returns an existing configuration directory that contains
-a Makefile or the project directory, and the Cargo adapter returns `<project>/build` because
+a Makefile or the project directory, and the Cargo adapter returns `<project>/target` because
 Cargo adds the profile directory itself. An explicit project `buildDirectory` setting wins.
 
 Rules:

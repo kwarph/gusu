@@ -380,46 +380,46 @@
     </message>
     <message>
         <location line="+30"/>
-        <location line="+894"/>
+        <location line="+897"/>
         <source>Configure</source>
         <translation>配置</translation>
     </message>
     <message>
-        <location line="-892"/>
+        <location line="-895"/>
         <source>Rebuild</source>
         <translation>重新構建</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+892"/>
+        <location line="+895"/>
         <source>Clean</source>
         <translation>清理</translation>
     </message>
     <message>
-        <location line="-890"/>
-        <location line="+891"/>
+        <location line="-893"/>
+        <location line="+894"/>
         <source>Install</source>
         <translation>安裝</translation>
     </message>
     <message>
-        <location line="-887"/>
-        <location line="+885"/>
+        <location line="-890"/>
+        <location line="+888"/>
         <source>Build</source>
         <translation>構建</translation>
     </message>
     <message>
-        <location line="-883"/>
+        <location line="-886"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
         <location line="+37"/>
-        <location line="+1044"/>
+        <location line="+1047"/>
         <source>Build canceled.</source>
         <translation>構建已取消。</translation>
     </message>
     <message>
-        <location line="-1034"/>
+        <location line="-1037"/>
         <source>The build process could not be started.</source>
         <translation>無法啟動構建程序。</translation>
     </message>
@@ -515,17 +515,17 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+142"/>
+        <location line="+145"/>
         <source>Nothing to clean.</source>
         <translation>沒有可清理的內容。</translation>
     </message>
     <message>
-        <location line="-132"/>
+        <location line="-133"/>
         <source>The build directory could not be created: %1</source>
         <translation>無法建立構建目錄：%1</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>The build directory is not writable: %1</source>
         <translation>構建目錄不可寫：%1</translation>
     </message>
@@ -2851,7 +2851,7 @@
 <context>
     <name>SuDebugServiceImpl</name>
     <message>
-        <location filename="../plugins/debug/debugservice/SuDebugServiceImpl.cpp" line="+140"/>
+        <location filename="../plugins/debug/debugservice/SuDebugServiceImpl.cpp" line="+141"/>
         <source>A debug session is already active.</source>
         <translation>已有除錯會話處於活動狀態。</translation>
     </message>
@@ -2871,7 +2871,7 @@
         <translation>所選偵錯程式不支援 DAP：%1</translation>
     </message>
     <message>
-        <location line="+119"/>
+        <location line="+130"/>
         <source>The debug adapter could not be started.</source>
         <translation>無法啟動除錯介面卡。</translation>
     </message>
@@ -6375,8 +6375,8 @@ This version is read-only.</source>
     </message>
     <message>
         <location line="+1"/>
-        <source>Build directories directly under the project root, such as build, build-release, &lt;br/&gt;Debug, Release and out. Source folders with the same name deeper in the tree (for example core/build) stay visible.</source>
-        <translation>位於專案根目錄正下方的構建目錄，例如 build、build-release、&lt;br/&gt;Debug、Release 和 out。樹中更深處同名的原始檔夾（例如 core/build）仍會顯示。</translation>
+        <source>Build directories directly under the project root, such as build, target, build-release, &lt;br/&gt;Debug, Release and out. Source folders with the same name deeper in the tree (for example core/build) stay visible.</source>
+        <translation>位於專案根目錄正下方的構建目錄，例如 build、target、build-release、&lt;br/&gt;Debug、Release 和 out。樹中更深處同名的原始檔夾（例如 core/build）仍會顯示。</translation>
     </message>
     <message>
         <location line="+10"/>

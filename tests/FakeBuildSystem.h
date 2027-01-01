@@ -41,6 +41,10 @@ public:
     /// build tree (for example a launcher that runs the real tool in the background).
     bool reportsConfigured { true };
 
+    /// True models Cargo: the tool creates its build/target directory itself (and writes
+    /// CACHEDIR.TAG), so the build service must not pre-create it.
+    bool createsBuildDirectory { false };
+
     /// Non-empty makes the manager's adapter-validation step reject the request.
     QString validationError;
 
@@ -167,6 +171,11 @@ public:
     bool isConfigured(const SuBuildRequest&) const override
     {
         return reportsConfigured;
+    }
+
+    bool serviceCreatesBuildDirectory() const override
+    {
+        return !createsBuildDirectory;
     }
 
     QString defaultBuildDirectory(const QString&, const QString&) const override

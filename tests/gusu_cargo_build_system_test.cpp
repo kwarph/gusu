@@ -104,10 +104,12 @@ int main(int argc, char** argv)
     QTemporaryDir directory;
     const QString projectDirectory = directory.path() + QStringLiteral("/project");
     const QString buildDirectory = directory.path() + QStringLiteral("/target");
-    const QString cargoDefaultDirectory = projectDirectory + QStringLiteral("/build");
+    const QString cargoDefaultDirectory = projectDirectory + QStringLiteral("/target");
     check(adapter.defaultBuildDirectory(projectDirectory, QStringLiteral("debug")) == cargoDefaultDirectory &&
               adapter.defaultBuildDirectory(projectDirectory, QStringLiteral("release")) == cargoDefaultDirectory,
-          QStringLiteral("Cargo places the profile directly under the project build directory"));
+          QStringLiteral("Cargo places the profile directly under the project target directory"));
+    check(!adapter.serviceCreatesBuildDirectory(),
+          QStringLiteral("Cargo creates its target directory itself so it owns CACHEDIR.TAG"));
     check(writeFile(projectDirectory + QStringLiteral("/Cargo.toml"),
                     QByteArrayLiteral("[package]\nname = \"demo\"\nversion = \"0.1.0\"\nedition = \"2024\"\n")),
           QStringLiteral("the Cargo.toml fixture is written"));
@@ -362,6 +364,8 @@ int main(int argc, char** argv)
     const QString realTarget = QDir { buildDirectory + QStringLiteral("/debug") }.filePath(QStringLiteral("demo") +
                                                                                            gusuTestExecutableSuffix());
     check(QFileInfo::exists(realTarget), QStringLiteral("Cargo produced the debug executable"));
+    check(QFileInfo::exists(buildDirectory + QStringLiteral("/CACHEDIR.TAG")),
+          QStringLiteral("Cargo created the target directory and wrote CACHEDIR.TAG"));
 
     // Real test metadata: Cargo's fingerprints must mark the unit and integration harnesses,
     // and the harness under Cargo's build/ layout must survive the artifact filter.

@@ -34,6 +34,10 @@ public:
     QList<SuBuildCommand> cleanCommands(const SuBuildRequest& request) const override;
     QList<SuBuildCommand> installCommands(const SuBuildRequest& request) const override;
     QString defaultBuildDirectory(const QString& projectDirectory, const QString& configurationId) const override;
+    bool serviceCreatesBuildDirectory() const override
+    {
+        return false;
+    }
     QList<SuBuildArtifact> artifacts(const SuBuildRequest& request) const override;
     QHash<QString, QStringList> testExecutables(const SuBuildRequest& request) const override;
     bool artifactsAreAuthoritative() const override

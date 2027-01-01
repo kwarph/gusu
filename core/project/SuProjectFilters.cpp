@@ -98,13 +98,13 @@ QList<SuProjectFilterItem> SuProjectFilterState::items()
                false },
              { BuildOutputId,
                tr("Build output"),
-               tr("Build directories directly under the project root, such as build, build-release, <br/>"
+               tr("Build directories directly under the project root, such as build, target, build-release, <br/>"
                   "Debug, Release and out. Source folders with the same name deeper in the tree "
                   "(for example core/build) stay visible."),
-               { QStringLiteral("build"), QStringLiteral("build-*"), QStringLiteral("_build"), QStringLiteral("out"),
-                 QStringLiteral("cmake-build-*"), QStringLiteral("CMakeFiles"), QStringLiteral("CMakeCache.txt"),
-                 QStringLiteral("cmake_install.cmake"), QStringLiteral("Debug"), QStringLiteral("Release"),
-                 QStringLiteral("RelWithDebInfo"), QStringLiteral("MinSizeRel") },
+               { QStringLiteral("build"), QStringLiteral("target"), QStringLiteral("build-*"), QStringLiteral("_build"),
+                 QStringLiteral("out"), QStringLiteral("cmake-build-*"), QStringLiteral("CMakeFiles"),
+                 QStringLiteral("CMakeCache.txt"), QStringLiteral("cmake_install.cmake"), QStringLiteral("Debug"),
+                 QStringLiteral("Release"), QStringLiteral("RelWithDebInfo"), QStringLiteral("MinSizeRel") },
                SuProjectFilterTarget::Both,
                false },
              { CompiledArtifactsId,

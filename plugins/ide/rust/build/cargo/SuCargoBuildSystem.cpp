@@ -317,8 +317,10 @@ QString SuCargoBuildSystem::defaultBuildDirectory(const QString& projectDirector
     // Cargo appends its own profile directory (debug, release, a custom profile) below
     // --target-dir. Using <project>/build/<configuration-id> as the target dir would make the
     // standard configurations produce build/debug/debug and build/release/release; the shared
-    // Cargo target directory keeps the profile as the only layer under build/.
-    return QDir { projectDirectory }.filePath(QStringLiteral("build"));
+    // Cargo target directory keeps the profile as the only layer under target/. "target" is
+    // also Cargo's conventional directory, so existing Rust .gitignore files cover it and it
+    // does not collide with a project's generic build/ directory.
+    return QDir { projectDirectory }.filePath(QStringLiteral("target"));
 }
 
 bool SuCargoBuildSystem::isConfigured(const SuBuildRequest&) const

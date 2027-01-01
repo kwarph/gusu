@@ -519,6 +519,38 @@ int main(int argc, char** argv)
           QStringLiteral("the no-op configure explains itself"));
     buildSystem.hasConfigureStep = true;
 
+    // A tool that creates its own build directory (Cargo writes CACHEDIR.TAG) opts out of the
+    // service pre-creating it. Clean on a missing target directory must not create one first.
+    {
+        const QString ownedDirectory =
+            QDir { QFileInfo { location }.absoluteFilePath() }.filePath(QStringLiteral("owned-target"));
+        QDir { ownedDirectory }.removeRecursively();
+        buildSystem.createsBuildDirectory = true;
+        buildSystem.successLogPath = QDir { temporary.path() }.filePath(QStringLiteral("owned-phases.log"));
+        finished = false;
+        result = {};
+        output.clear();
+        error.clear();
+        lastState = SuBuildState::Idle;
+
+        SuBuildRequest ownedRequest = request;
+        ownedRequest.action = SuBuildAction::Clean;
+        ownedRequest.configuration.buildDirectory = ownedDirectory;
+        check(manager.build(ownedRequest, &error),
+              QStringLiteral("clean for a tool-owned build directory starts: %1").arg(error));
+        if (!finished)
+        {
+            loop.exec();
+        }
+        check(finished && result.success && lastState == SuBuildState::Succeeded,
+              QStringLiteral("clean for a tool-owned build directory succeeds"));
+        check(!QFileInfo::exists(ownedDirectory),
+              QStringLiteral("the build service leaves a tool-owned build directory to the tool"));
+
+        buildSystem.createsBuildDirectory = false;
+        buildSystem.successLogPath.clear();
+    }
+
     SuProjectManager::instance()->remove(QStringLiteral("project"), false);
     QcwPluginManager::instance()->removePlugin(QStringLiteral("gusu.TestProject"));
     QcwPluginManager::instance()->removePlugin(QStringLiteral("gusu.TestBuildSystem"));
