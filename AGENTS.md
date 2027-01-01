@@ -96,6 +96,7 @@ QT_QPA_PLATFORM=offscreen \
   再 `cmake --build build/debug -j6`；只有增量构建出现无法解释的陈旧符号、链接错误或 ABI 崩溃时，
   才追加 `--clean-first`。修改现有源文件、在已有 target 中新增源文件、修改公共头文件或
   `Q_OBJECT`/继承关系，默认都由 CMake/ninja 的依赖关系增量处理，不要预先 clean。
+- 所有 plugin 头文件中的类或函数前 **不要加 GUSU_EXPORT** 宏，否则在 Windows 下会链接失败。
 
 ## 3. 权威文档
 

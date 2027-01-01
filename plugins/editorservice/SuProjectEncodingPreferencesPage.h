@@ -25,7 +25,7 @@ class QTableWidget;
  * project-relative path overrides the project fallback. BOM detection and a document's
  * explicit Reopen with Encoding still take precedence.
  */
-class GUSU_EXPORT SuProjectEncodingPreferencesPage : public SuPreferencesPage
+class SuProjectEncodingPreferencesPage : public SuPreferencesPage
 {
     Q_OBJECT
 public:
