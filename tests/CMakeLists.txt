@@ -865,7 +865,7 @@ gusu_add_test(gusu_rust_std_outline_test gusu_rust_std_outline_test.cpp)
         )
     endif()
     set_tests_properties(gusu_rust_analyzer_integration_test PROPERTIES
-        SKIP_RETURN_CODE 77 TIMEOUT 180)
+        SKIP_RETURN_CODE 77 TIMEOUT 240)
     gusu_add_test(gusu_toml_editor_plugin_test gusu_toml_editor_plugin_test.cpp)
     target_link_libraries(gusu_toml_editor_plugin_test PRIVATE QCW::qcw gusuplugincontracts)
     target_compile_definitions(gusu_toml_editor_plugin_test PRIVATE

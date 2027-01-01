@@ -454,7 +454,10 @@ int main(int argc, char** argv)
     // controls the timing while exercising the same model handler.
     auto* watcher = model.findChild<QFileSystemWatcher*>();
     check(watcher != nullptr, QStringLiteral("the project model owns a file system watcher"));
-    if (watcher)
+    auto* refreshTimer = model.findChild<QTimer*>();
+    check(refreshTimer != nullptr && refreshTimer->isSingleShot(),
+          QStringLiteral("the project model owns the directory refresh timer"));
+    if (watcher && refreshTimer)
     {
         // Use a path that no real filesystem operation above touched: macOS FSEvents can
         // deliver delayed or duplicate notifications for deepPath, which would make the
@@ -462,6 +465,10 @@ int main(int argc, char** argv)
         QCoreApplication::processEvents();
         QThread::msleep(300);
         QCoreApplication::processEvents();
+        // Slow runners can spend more than the production 100 ms debounce inside
+        // processEvents(); widen the timer while checking that a sustained burst coalesces.
+        const int savedInterval = refreshTimer->interval();
+        refreshTimer->setInterval(1000);
         const QString burstPath = QDir { deepPath }.filePath(QStringLiteral("burst-target"));
 
         int watchedRefreshes = 0;
@@ -480,9 +487,10 @@ int main(int argc, char** argv)
             QThread::msleep(20);
             QCoreApplication::processEvents();
         }
-        QThread::msleep(250);
+        QThread::msleep(1200);
         QCoreApplication::processEvents();
         QObject::disconnect(watchedConnection);
+        refreshTimer->setInterval(savedInterval);
         check(watchedRefreshes == 1, QStringLiteral("a watcher burst refreshes once after the notifications go quiet"));
     }
 

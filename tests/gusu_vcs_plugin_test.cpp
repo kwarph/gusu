@@ -1180,6 +1180,14 @@ int main(int argc, char** argv)
                    .contains(QStringLiteral("+LINE9"));
     }),
           QStringLiteral("Unstage Hunk puts the index back while the working tree keeps both edits"));
+    check(waitUntil(
+              [&service, &hunkFile]()
+    {
+        SuVcsFileStatus status;
+        return service->statusForPath(hunkFile, &status) && !status.hasStagedChange() &&
+               status.unstaged == SuVcsChangeKind::Modified;
+    }),
+          QStringLiteral("Unstage Hunk clears the staged status before the command test"));
 
     // --- Vcs > Show Changes ----------------------------------------------------------------
     auto* windowCreator = pluginManager->getPluginT<SuWindowCreator>(QStringLiteral("gusu.SuCppWindow"));
@@ -1477,9 +1485,10 @@ int main(int argc, char** argv)
                           [&service, &hunkFile]()
                 {
                     SuVcsFileStatus status;
-                    return service->statusForPath(hunkFile, &status) && status.hasStagedChange();
+                    return service->statusForPath(hunkFile, &status) && status.hasStagedChange() &&
+                           !status.hasUnstagedChange();
                 }),
-                      QStringLiteral("Stage File stages the editor's file"));
+                      QStringLiteral("Stage File stages the editor's file and leaves nothing unstaged"));
                 check(menuWindow->isCommandEnabled(QString(SuVcsActionIds::UnstageFile)),
                       QStringLiteral("Unstage File is enabled once the file is staged"));
                 bool unstageFinished = false;
@@ -1511,7 +1520,8 @@ int main(int argc, char** argv)
                           [&service, &hunkFile]()
                 {
                     SuVcsFileStatus status;
-                    return service->statusForPath(hunkFile, &status) && !status.hasStagedChange();
+                    return service->statusForPath(hunkFile, &status) && !status.hasStagedChange() &&
+                           status.unstaged == SuVcsChangeKind::Modified;
                 }, 20000),
                       QStringLiteral("Unstage File un-stages the editor's file; result=%1").arg(unstageError));
                 QObject::disconnect(unstageConnection);

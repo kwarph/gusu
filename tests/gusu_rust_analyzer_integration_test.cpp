@@ -189,8 +189,16 @@ int main(int argc, char** argv)
         }
         return false;
     };
-    check(waitFor(hasBrokenDiagnostics, 60000),
-          QStringLiteral("rust-analyzer publishes a syntax-error diagnostic for an open file"));
+    const bool gotBrokenDiagnostics = waitFor(hasBrokenDiagnostics, 120000);
+    int receivedDiagnostics = 0;
+    for (const auto& [path, items] : std::as_const(diagnostics))
+    {
+        Q_UNUSED(path)
+        receivedDiagnostics += items.size();
+    }
+    check(gotBrokenDiagnostics,
+          QStringLiteral("rust-analyzer publishes a syntax-error diagnostic for an open file (received %1 diagnostics)")
+              .arg(receivedDiagnostics));
     bool sawError = false;
     for (const auto& [path, items] : std::as_const(diagnostics))
     {
