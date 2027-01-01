@@ -232,6 +232,15 @@ int main(int argc, char** argv)
               QStringLiteral("the session stops on the Rust source breakpoint: %1:%2")
                   .arg(frames.isEmpty() ? QString() : frames.first().path)
                   .arg(frames.isEmpty() ? 0 : frames.first().line));
+#if defined(Q_OS_WIN)
+        // Windows Cargo builds default to the MSVC toolchain, whose PDB debug info LLDB
+        // supports only partially. LLVM 20's lldb-dap crashes while stepping such a Rust
+        // binary, so keep the launch, breakpoint and frame checks and leave stepping to the
+        // C/C++ lldb-dap test.
+        QTextStream { stdout } << "skip: Step Over for a Windows Rust/PDB target (lldb-dap crash)\n";
+#else
+        stopped = false;
+        continued = false;
         session->stepOver();
         check(waitFor(
                   [&continued]()
@@ -245,6 +254,7 @@ int main(int argc, char** argv)
             return stopped || ended;
         }, 5000),
               QStringLiteral("the stepped session settles on a stop or exit"));
+#endif
     }
 
     service->stopSession();

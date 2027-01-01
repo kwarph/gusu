@@ -113,6 +113,9 @@ path; a dedicated test runner stays out of scope.
   - a line breakpoint at `main.rs:7` stops with that Rust source frame (path and line);
   - step over reaches the adapter and the session settles;
   - stopping the session ends it.
+  On Windows the Step Over checks are skipped: Cargo's default MSVC toolchain emits PDB debug
+  info, which LLDB supports only partially, and LLVM 20's `lldb-dap` crashes when stepping such
+  a Rust binary. The C/C++ lldb-dap test still covers stepping on Windows.
 - `gusu_rust_window_test` covers the window/perspective/project view wiring.
 
 ## 7. Limits and non-goals
