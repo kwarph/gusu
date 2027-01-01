@@ -28,9 +28,7 @@ jobs:
 
       - name: Check out submodules
         run: |
-          git submodule update --init
-          git -C thirdparty/qcw config submodule.third_party/qcw-docking.url https://github.com/kwarph/qcw-docking.git
-          git -C thirdparty/qcw submodule update --init --recursive
+          git submodule update --init --recursive
 
       - name: Install build dependencies
         run: |
@@ -108,9 +106,7 @@ jobs:
       - name: Check out submodules
         shell: pwsh
         run: |
-          git submodule update --init
-          git -C thirdparty/qcw config submodule.third_party/qcw-docking.url https://github.com/kwarph/qcw-docking.git
-          git -C thirdparty/qcw submodule update --init --recursive
+          git submodule update --init --recursive
 
       - name: Set up MSVC
         # ilammy/msvc-dev-cmd still declares the deprecated Node.js 20 runtime; this

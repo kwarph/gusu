@@ -68,8 +68,8 @@ history.
 - [ ] Push a `v0.1.1` tag to trigger `.github/workflows/release.yml`; review the generated
   prerelease notes and both the Linux and Windows packages before announcing the release.
 - [ ] Confirm the QCW submodule setup documented in [README](../README.md) and
-  [Getting started](manual/getting-started.md) works for a fresh clone. The nested
-  `qcw-docking` URL is SSH; the documented explicit HTTPS configuration works around it.
+  [Getting started](manual/getting-started.md) works for a fresh clone, including the nested
+  `qcw-docking` submodule.
 
 ## Verification commands
 

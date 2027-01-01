@@ -77,9 +77,7 @@ in the UI and does not prevent the editor from opening the file.
 ```bash
 git clone https://github.com/kwarph/gusu.git
 cd gusu
-git submodule update --init
-git -C thirdparty/qcw config submodule.third_party/qcw-docking.url https://github.com/kwarph/qcw-docking.git
-git -C thirdparty/qcw submodule update --init --recursive
+git submodule update --init --recursive
 cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -G Ninja
 cmake --build build/debug -j6
 ```

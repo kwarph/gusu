@@ -34,15 +34,13 @@ usable as a text editor. Tests that need a missing tool are skipped.
 ```bash
 git clone https://github.com/kwarph/gusu.git
 cd gusu
-git submodule update --init
-git -C thirdparty/qcw config submodule.third_party/qcw-docking.url https://github.com/kwarph/qcw-docking.git
-git -C thirdparty/qcw submodule update --init --recursive
+git submodule update --init --recursive
 cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug -G Ninja
 cmake --build build/debug -j6
 ```
 
-The explicit nested update works around the qcw-docking URL that QCW currently stores as an SSH
-URL. If your network allows SSH, `git clone --recurse-submodules` also works.
+The bundled QCW and qcw-docking submodules use HTTPS URLs, so the recursive update needs no
+extra configuration. `git clone --recurse-submodules` also works.
 
 Run the C/C++ product:
 
