@@ -6,6 +6,7 @@
 // Skips when GDB is missing or older than 14.
 
 #include "TestPluginPaths.h"
+#include "TestTools.h"
 #include "SuBreakpointManager.h"
 #include "SuDebugService.h"
 #include "SuDebugSession.h"
@@ -64,6 +65,7 @@ int main(int argc, char** argv)
     QApplication app { argc, argv };
     QCoreApplication::setApplicationName(QStringLiteral("gusu-debug-gdb-service-test"));
     QCoreApplication::setOrganizationName(QStringLiteral("gusu"));
+    const QString debuggee = gusuTestToolPath();
 
     const QString gdb = QStandardPaths::findExecutable(QStringLiteral("gdb"));
     if (gdb.isEmpty())
@@ -137,7 +139,7 @@ int main(int argc, char** argv)
     {
         SuDebugLaunchRequest request;
         request.mode = SuDebugLaunchRequest::Mode::Launch;
-        request.program = QStringLiteral("/bin/true");
+        request.program = debuggee;
         request.stopOnEntry = true;
         check(service->startSession(nullptr, request), QStringLiteral("the service starts a real gdb session"));
         check(waitFor(
@@ -175,7 +177,7 @@ int main(int argc, char** argv)
     stopReason.clear();
     SuDebugLaunchRequest exitRequest;
     exitRequest.mode = SuDebugLaunchRequest::Mode::Launch;
-    exitRequest.program = QStringLiteral("/bin/true");
+    exitRequest.program = debuggee;
     exitRequest.stopOnEntry = false;
     exitRequest.stopAtMain = false;
     check(service->startSession(nullptr, exitRequest), QStringLiteral("the run-to-exit session starts"));
@@ -193,7 +195,7 @@ int main(int argc, char** argv)
     {
         QTemporaryDir directory;
         const QString sourcePath = directory.path() + QStringLiteral("/hello.cpp");
-        const QString binaryPath = directory.path() + QStringLiteral("/hello");
+        const QString binaryPath = directory.path() + QStringLiteral("/hello") + gusuTestExecutableSuffix();
         QFile sourceFile { sourcePath };
         check(sourceFile.open(QIODevice::WriteOnly | QIODevice::Truncate),
               QStringLiteral("the debuggee source is writable"));
@@ -230,7 +232,7 @@ int main(int argc, char** argv)
         const QList<SuDebugFrame> mainFrames =
             service->session() ? service->session()->frames() : QList<SuDebugFrame> {};
         check(!mainFrames.isEmpty() && mainFrames.first().name == QStringLiteral("main") &&
-                  mainFrames.first().path == sourcePath,
+                  gusuTestSamePath(mainFrames.first().path, sourcePath),
               QStringLiteral("the main stop points at the source"));
         service->stopSession();
         check(waitFor(
@@ -269,7 +271,7 @@ int main(int argc, char** argv)
         check(stopReason.contains(QStringLiteral("breakpoint")),
               QStringLiteral("the stop reason is breakpoint, got '%1'").arg(stopReason));
         const QList<SuDebugFrame> frames = service->session() ? service->session()->frames() : QList<SuDebugFrame> {};
-        check(!frames.isEmpty() && frames.first().path == sourcePath && frames.first().line == 4,
+        check(!frames.isEmpty() && gusuTestSamePath(frames.first().path, sourcePath) && frames.first().line == 4,
               QStringLiteral("the stack points at the breakpoint source line"));
 
         // Debugger Console evaluation must work on GDB too (DBG-002): GDB runs DAP's "repl"
@@ -311,7 +313,7 @@ int main(int argc, char** argv)
         // The debuggee's own stdout reaches the service with the `stdout` category, which is
         // what the Run console page consumes; it must not be mixed with the adapter console.
         const QString printerSource = directory.path() + QStringLiteral("/printer.cpp");
-        const QString binaryPathPrinter = directory.path() + QStringLiteral("/printer");
+        const QString binaryPathPrinter = directory.path() + QStringLiteral("/printer") + gusuTestExecutableSuffix();
         QFile printerFile { printerSource };
         if (printerFile.open(QIODevice::WriteOnly | QIODevice::Truncate))
         {

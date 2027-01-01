@@ -5,6 +5,7 @@
 // selection path (no gusu/debug/adapter key). Skips when lldb-dap is unavailable.
 
 #include "TestPluginPaths.h"
+#include "TestTools.h"
 #include "SuDebugService.h"
 #include "SuDebugSession.h"
 #include "SuDebuggerEntry.h"
@@ -136,8 +137,8 @@ int main(int argc, char** argv)
 
     SuDebugLaunchRequest request;
     request.mode = SuDebugLaunchRequest::Mode::Launch;
-    request.program = QStringLiteral("/bin/true");
-    request.workingDirectory = QStringLiteral("/tmp");
+    request.program = gusuTestToolPath();
+    request.workingDirectory = QDir::tempPath();
     request.stopOnEntry = true;
     request.adapterScope = QStringLiteral("cpp");
     request.debuggerId = debugger.id;

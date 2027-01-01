@@ -37,6 +37,25 @@ inline QString gusuTestToolPath()
     return directory.filePath(QStringLiteral("gusu_test_tool") + gusuTestExecutableSuffix());
 }
 
+/// Normalizes a path the same way the product does: absolute, clean and with forward slashes.
+/// Debug adapters may report a source path with native separators or different drive-letter
+/// case, so tests compare debugger-provided paths through these helpers.
+inline QString gusuTestNormalizedPath(const QString& path)
+{
+    return QDir::cleanPath(QFileInfo { path }.absoluteFilePath());
+}
+
+/// Compares two paths after normalization. Windows paths are case-insensitive, so the same file
+/// reported with different drive-letter or file-name casing is not a mismatch.
+inline bool gusuTestSamePath(const QString& left, const QString& right)
+{
+#if defined(Q_OS_WIN)
+    return gusuTestNormalizedPath(left).compare(gusuTestNormalizedPath(right), Qt::CaseInsensitive) == 0;
+#else
+    return gusuTestNormalizedPath(left) == gusuTestNormalizedPath(right);
+#endif
+}
+
 /// Copies the test helper to @p directory under @p name (without the executable suffix).
 /// Returns the installed path, or an empty string when the copy failed.
 inline QString gusuTestInstallTool(const QString& directory, const QString& name)

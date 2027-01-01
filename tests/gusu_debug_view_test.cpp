@@ -313,14 +313,16 @@ int main(int argc, char** argv)
     // Breakpoints: one flat row per breakpoint, file:line in the first column.
     auto* manager = service->breakpoints();
     manager->clear();
-    const QString firstId = manager->addBreakpoint(QStringLiteral("/tmp/fake-a.cpp"), 5, QStringLiteral("i == 1"));
-    manager->addBreakpoint(QStringLiteral("/tmp/fake-a.cpp"), 12);
-    manager->addBreakpoint(QStringLiteral("/tmp/fake-b.cpp"), 3);
+    const QString fakeA = gusuTestNormalizedPath(QStringLiteral("/tmp/fake-a.cpp"));
+    const QString fakeB = gusuTestNormalizedPath(QStringLiteral("/tmp/fake-b.cpp"));
+    const QString firstId = manager->addBreakpoint(fakeA, 5, QStringLiteral("i == 1"));
+    manager->addBreakpoint(fakeA, 12);
+    manager->addBreakpoint(fakeB, 3);
     auto* breakpointModel = breakpointsTable->model();
     check(breakpointModel->rowCount() == 3, QStringLiteral("one table row per breakpoint"));
-    check(breakpointModel->index(0, 0).data(Qt::DisplayRole).toString() == QStringLiteral("/tmp/fake-a.cpp:5") &&
-              breakpointModel->index(1, 0).data(Qt::DisplayRole).toString() == QStringLiteral("/tmp/fake-a.cpp:12") &&
-              breakpointModel->index(2, 0).data(Qt::DisplayRole).toString() == QStringLiteral("/tmp/fake-b.cpp:3"),
+    check(breakpointModel->index(0, 0).data(Qt::DisplayRole).toString() == fakeA + QStringLiteral(":5") &&
+              breakpointModel->index(1, 0).data(Qt::DisplayRole).toString() == fakeA + QStringLiteral(":12") &&
+              breakpointModel->index(2, 0).data(Qt::DisplayRole).toString() == fakeB + QStringLiteral(":3"),
           QStringLiteral("the first column merges the workspace path and line"));
     check(breakpointModel->index(0, 1).data(Qt::DisplayRole).toString() == QStringLiteral("i == 1"),
           QStringLiteral("the condition column is filled"));
@@ -357,7 +359,7 @@ int main(int argc, char** argv)
     breakpointEditAction->trigger();
     QString editedCondition;
     QString editedHitCount;
-    for (const SuBreakpoint& breakpoint : manager->breakpointsForPath(QStringLiteral("/tmp/fake-a.cpp")))
+    for (const SuBreakpoint& breakpoint : manager->breakpointsForPath(fakeA))
     {
         if (breakpoint.line == 5)
         {
@@ -374,10 +376,10 @@ int main(int argc, char** argv)
           QStringLiteral("breakpoints start enabled"));
     check(breakpointModel->setData(breakpointModel->index(0, 0), Qt::Unchecked, Qt::CheckStateRole),
           QStringLiteral("a row's check state can be toggled"));
-    const QList<SuBreakpoint> fakeA = manager->breakpointsForPath(QStringLiteral("/tmp/fake-a.cpp"));
+    const QList<SuBreakpoint> fakeAEntries = manager->breakpointsForPath(fakeA);
     bool lineFiveDisabled = false;
     bool lineTwelveEnabled = false;
-    for (const SuBreakpoint& breakpoint : fakeA)
+    for (const SuBreakpoint& breakpoint : fakeAEntries)
     {
         if (breakpoint.line == 5)
         {
@@ -389,7 +391,7 @@ int main(int argc, char** argv)
         }
     }
     check(lineFiveDisabled && lineTwelveEnabled, QStringLiteral("unchecking one row disables only that breakpoint"));
-    check(manager->breakpointsForPath(QStringLiteral("/tmp/fake-b.cpp")).first().enabled,
+    check(manager->breakpointsForPath(fakeB).first().enabled,
           QStringLiteral("another file's breakpoints stay enabled"));
     manager->setEnabled(firstId, true);
     manager->clear();

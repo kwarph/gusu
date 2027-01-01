@@ -51,6 +51,9 @@ public:
     SuMarkdownRenderer() = delete;
 
     /// Renders @p markdown, including heading ids and code-block copy links.
+    /// @note Heading plain text is extracted through Qt's HTML parser, so a QGuiApplication must
+    /// exist (the GUI application already provides one; console tools and QCoreApplication-only
+    /// tests must construct one too).
     static Result render(const QString& markdown);
 
     /// Convenience wrapper for render(markdown).html.

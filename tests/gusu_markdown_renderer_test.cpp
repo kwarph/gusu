@@ -6,6 +6,7 @@
 
 #include "SuMarkdownRenderer.h"
 
+#include <QGuiApplication>
 #include <QTextStream>
 
 namespace
@@ -23,8 +24,13 @@ void check(bool condition, const QString& message)
 }
 } // namespace
 
-int main()
+int main(int argc, char** argv)
 {
+    // QTextHtmlParser (used for the heading plain text) accesses QFontDatabase for <code> and
+    // QGuiApplication::palette() for links, so the renderer needs a GUI application instance.
+    // Without one Qt 6.10.1 on Windows crashes while rendering the first heading.
+    QGuiApplication app { argc, argv };
+
     const QString markdown = QStringLiteral("# Title\n"
                                             "\n"
                                             "- [x] done\n"

@@ -7,6 +7,7 @@
 // lldb or lldb-dap is unavailable.
 
 #include "TestPluginPaths.h"
+#include "TestTools.h"
 #include "SuBreakpointManager.h"
 #include "SuDebugService.h"
 #include "SuDebugSession.h"
@@ -117,7 +118,7 @@ int main(int argc, char** argv)
     check(build.exitStatus() == QProcess::NormalExit && build.exitCode() == 0,
           QStringLiteral("the cargo build succeeds: %1")
               .arg(QString::fromLocal8Bit(build.readAllStandardError()).trimmed()));
-    const QString program = buildDirectory + QStringLiteral("/debug/rust-debug-demo");
+    const QString program = buildDirectory + QStringLiteral("/debug/rust-debug-demo") + gusuTestExecutableSuffix();
     check(QFileInfo { program }.isExecutable(), QStringLiteral("Cargo produced the debug binary"));
 
     QcwSettings::get().remove(QStringLiteral("gusu/debug/adapter"));
@@ -216,7 +217,8 @@ int main(int argc, char** argv)
         }, 10000),
               QStringLiteral("the stopped session reports a stack frame"));
         const QList<SuDebugFrame> frames = session->frames();
-        check(!frames.isEmpty() && frames.first().path == projectDirectory + QStringLiteral("/src/main.rs") &&
+        check(!frames.isEmpty() &&
+                  gusuTestSamePath(frames.first().path, projectDirectory + QStringLiteral("/src/main.rs")) &&
                   frames.first().line == 7,
               QStringLiteral("the session stops on the Rust source breakpoint: %1:%2")
                   .arg(frames.isEmpty() ? QString() : frames.first().path)

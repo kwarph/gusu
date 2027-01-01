@@ -14,6 +14,7 @@
 #include "SuWindow.h"
 #include "SuWindowCreator.h"
 #include "TestPluginPaths.h"
+#include "TestTools.h"
 
 #include <QApplication>
 #include <QDir>
@@ -178,8 +179,8 @@ int main(int argc, char** argv)
 
     SuDebugLaunchRequest request;
     request.mode = SuDebugLaunchRequest::Mode::Launch;
-    request.program = QStringLiteral("/bin/true");
-    request.workingDirectory = QStringLiteral("/tmp");
+    request.program = gusuTestToolPath();
+    request.workingDirectory = QDir::tempPath();
     request.stopOnEntry = true;
     request.adapterScope = QStringLiteral("rust");
     request.debuggerId = debugger.id;
