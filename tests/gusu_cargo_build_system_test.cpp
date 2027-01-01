@@ -50,6 +50,12 @@ QString canonicalPath(const QString& path)
     const QString canonical = info.canonicalFilePath();
     return canonical.isEmpty() ? info.absoluteFilePath() : canonical;
 }
+
+QString argumentValue(const QStringList& arguments, const QString& name)
+{
+    const int index = arguments.indexOf(name);
+    return index >= 0 && index + 1 < arguments.size() ? arguments.at(index + 1) : QString();
+}
 } // namespace
 
 int main(int argc, char** argv)
@@ -147,8 +153,48 @@ int main(int argc, char** argv)
 
     const QList<SuBuildCommand> clean = adapter.cleanCommands(request);
     check(clean.size() == 1 && clean.first().arguments.first() == QStringLiteral("clean") &&
-              clean.first().arguments.contains(QStringLiteral("--target-dir")),
-          QStringLiteral("the clean command uses the Cargo target directory"));
+              argumentValue(clean.first().arguments, QStringLiteral("--target-dir")) == buildDirectory &&
+              argumentValue(clean.first().arguments, QStringLiteral("--profile")) == QStringLiteral("dev") &&
+              !clean.first().arguments.contains(QStringLiteral("--release")),
+          QStringLiteral("the clean command uses the target directory and only the active Debug profile"));
+
+    // Build and Clean resolve the profile the same way: Release uses Cargo's release profile,
+    // the Cargo page's profile option wins over the build type, and a target triple scopes both
+    // operations to the same artifacts.
+    {
+        SuBuildRequest releaseRequest = request;
+        releaseRequest.configuration.buildType = QStringLiteral("Release");
+        const QList<SuBuildCommand> releaseBuild = adapter.buildCommands(releaseRequest);
+        check(releaseBuild.size() == 1 && releaseBuild.first().arguments.contains(QStringLiteral("--release")),
+              QStringLiteral("the Release configuration builds with Cargo's release profile"));
+        const QList<SuBuildCommand> releaseClean = adapter.cleanCommands(releaseRequest);
+        check(releaseClean.size() == 1, QStringLiteral("the Release configuration has a clean command"));
+        if (releaseClean.size() == 1)
+        {
+            check(argumentValue(releaseClean.first().arguments, QStringLiteral("--profile")) ==
+                      QStringLiteral("release"),
+                  QStringLiteral("the Release configuration cleans only the release profile"));
+        }
+
+        SuBuildRequest customRequest = request;
+        customRequest.configuration.options.insert(QStringLiteral("profile"), QStringLiteral("bench"));
+        customRequest.configuration.options.insert(QStringLiteral("target"),
+                                                   QStringLiteral("aarch64-unknown-linux-gnu"));
+        const QList<SuBuildCommand> customBuild = adapter.buildCommands(customRequest);
+        check(customBuild.size() == 1 &&
+                  argumentValue(customBuild.first().arguments, QStringLiteral("--profile")) ==
+                      QStringLiteral("bench") &&
+                  argumentValue(customBuild.first().arguments, QStringLiteral("--target")) ==
+                      QStringLiteral("aarch64-unknown-linux-gnu"),
+              QStringLiteral("the Cargo page profile and target apply to the build"));
+        const QList<SuBuildCommand> customClean = adapter.cleanCommands(customRequest);
+        check(customClean.size() == 1 &&
+                  argumentValue(customClean.first().arguments, QStringLiteral("--profile")) ==
+                      QStringLiteral("bench") &&
+                  argumentValue(customClean.first().arguments, QStringLiteral("--target")) ==
+                      QStringLiteral("aarch64-unknown-linux-gnu"),
+              QStringLiteral("Clean mirrors the Cargo page profile and target"));
+    }
 
     // rustc diagnostics: the header and its `-->` location arrive on separate lines.
     {
@@ -413,12 +459,34 @@ int main(int argc, char** argv)
     check(matchedTests == realTests.size(),
           QStringLiteral("every registered test harness is present in the artifact list"));
 
+    // Build release too so Clean can prove that the active Debug profile goes away while the
+    // other profile and the Cargo-owned target directory stay.
+    QProcess releaseBuild;
+    releaseBuild.setWorkingDirectory(projectDirectory);
+    releaseBuild.start(cargo, QStringList { QStringLiteral("build"), QStringLiteral("--release"),
+                                           QStringLiteral("--manifest-path"),
+                                           projectDirectory + QStringLiteral("/Cargo.toml"),
+                                           QStringLiteral("--target-dir"), buildDirectory });
+    check(releaseBuild.waitForStarted(10000) && releaseBuild.waitForFinished(120000),
+          QStringLiteral("the real cargo release build runs"));
+    check(releaseBuild.exitStatus() == QProcess::NormalExit && releaseBuild.exitCode() == 0,
+          QStringLiteral("the real cargo release build succeeds: %1")
+              .arg(QString::fromLocal8Bit(releaseBuild.readAllStandardError()).trimmed()));
+    const QString releaseExecutable = QDir { buildDirectory + QStringLiteral("/release") }
+                                          .filePath(QStringLiteral("demo") + gusuTestExecutableSuffix());
+    check(QFileInfo::exists(releaseExecutable), QStringLiteral("Cargo produced the release executable"));
+
     const QList<SuBuildCommand> realClean = adapter.cleanCommands(realRequest);
     QProcess cleanProcess;
     cleanProcess.setWorkingDirectory(projectDirectory);
     cleanProcess.start(realClean.first().program, realClean.first().arguments);
     check(cleanProcess.waitForStarted(10000) && cleanProcess.waitForFinished(120000) && cleanProcess.exitCode() == 0,
           QStringLiteral("the real cargo clean succeeds"));
+    check(!QFileInfo::exists(buildDirectory + QStringLiteral("/debug")),
+          QStringLiteral("the real cargo clean removes the active Debug profile"));
+    check(QFileInfo::exists(buildDirectory + QStringLiteral("/CACHEDIR.TAG")),
+          QStringLiteral("the real cargo clean keeps the target directory"));
+    check(QFileInfo::exists(releaseExecutable), QStringLiteral("the real cargo clean keeps the release profile"));
 
     return failures == 0 ? 0 : 1;
 }

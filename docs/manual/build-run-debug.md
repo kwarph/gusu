@@ -19,6 +19,10 @@ default is one system step per action; custom process steps can be inserted and 
 actions expand to the right sequence: Build runs configure then build, Rebuild runs clean then
 configure then build.
 
+**Clean** removes only the active configuration's build output. For a Cargo project that is the
+active profile under `target/` (`target/debug` for Debug, `target/release` for Release), so other
+profiles and the target directory remain.
+
 The **Global** preferences can save modified editors before a build and can build the project
 before a Run or Debug launch. A build refuses to start if saving fails, and a second build request
 while one is active is rejected rather than silently cancelling the first.

@@ -97,6 +97,25 @@ QStringList baseArguments(const SuBuildRequest& request)
     }
     return arguments;
 }
+
+/// The Cargo profile selected by the active build configuration. Debug uses Cargo's "dev"
+/// profile, Release and MinSizeRel use "release", and the Cargo page's profile option overrides
+/// the build type. Build and Clean share this selection so Clean removes only the profile that
+/// this configuration builds.
+QString activeProfile(const SuBuildRequest& request)
+{
+    const QString configuredProfile = request.configuration.options.value(QStringLiteral("profile")).toString();
+    if (!configuredProfile.isEmpty())
+    {
+        return configuredProfile;
+    }
+    if (request.configuration.buildType.compare(QStringLiteral("release"), Qt::CaseInsensitive) == 0 ||
+        request.configuration.buildType.compare(QStringLiteral("minsizerel"), Qt::CaseInsensitive) == 0)
+    {
+        return QStringLiteral("release");
+    }
+    return QStringLiteral("dev");
+}
 } // namespace
 
 QCW_PLUGIN_IMPLEMENT(SuCargoBuildSystem, "gusu.SuCargoBuildSystem")
@@ -246,22 +265,14 @@ QList<SuBuildCommand> SuCargoBuildSystem::buildCommands(const SuBuildRequest& re
     QStringList arguments { QStringLiteral("build") };
     arguments << baseArguments(request);
 
-    const QString configuredProfile = request.configuration.options.value(QStringLiteral("profile")).toString();
-    if (!configuredProfile.isEmpty())
-    {
-        if (configuredProfile == QLatin1String { "release" })
-        {
-            arguments << QStringLiteral("--release");
-        }
-        else if (configuredProfile != QLatin1String { "dev" })
-        {
-            arguments << QStringLiteral("--profile") << configuredProfile;
-        }
-    }
-    else if (request.configuration.buildType.compare(QStringLiteral("release"), Qt::CaseInsensitive) == 0 ||
-             request.configuration.buildType.compare(QStringLiteral("minsizerel"), Qt::CaseInsensitive) == 0)
+    const QString profile = activeProfile(request);
+    if (profile == QLatin1String { "release" })
     {
         arguments << QStringLiteral("--release");
+    }
+    else if (profile != QLatin1String { "dev" })
+    {
+        arguments << QStringLiteral("--profile") << profile;
     }
 
     if (request.configuration.parallelJobs > 0)
@@ -297,6 +308,15 @@ QList<SuBuildCommand> SuCargoBuildSystem::cleanCommands(const SuBuildRequest& re
 {
     QStringList arguments { QStringLiteral("clean") };
     arguments << baseArguments(request);
+    // Clean only the active configuration's profile, like C/C++ Clean removes only its
+    // configuration's build directory. Without this, `cargo clean` deletes every profile and
+    // the target directory itself.
+    arguments << QStringLiteral("--profile") << activeProfile(request);
+    const QString target = request.configuration.options.value(QStringLiteral("target")).toString();
+    if (!target.isEmpty())
+    {
+        arguments << QStringLiteral("--target") << target;
+    }
     return { cargoCommand(request, arguments) };
 }
 

@@ -754,10 +754,15 @@ cargo build --manifest-path <project>/Cargo.toml --target-dir <buildDirectory>
             [--target <triple>] [--locked] [--offline] [extra build arguments]
 ```
 
-`clean` uses `cargo clean --target-dir`, and `install` uses `cargo install --path <project>`
-with `--root <buildDirectory>` when a build directory is configured. The configuration's
-`buildType` selects `--release` when no explicit profile is set; the Cargo page can override it
-with `profile`, and adds features/target/locked/offline options.
+`clean` uses `cargo clean --target-dir <buildDirectory> --profile <active-profile>`, plus
+`--target <triple>` when the Cargo page sets one. The active profile follows the build command:
+`buildType` Debug maps to Cargo's `dev`, Release and MinSizeRel to `release`, and the Cargo
+page's `profile` option overrides the build type. Cleaning only that profile mirrors C/C++ Clean,
+which removes only the active configuration's build directory; the target directory,
+`CACHEDIR.TAG` and other profiles stay. `install` uses `cargo install --path <project>` with
+`--root <buildDirectory>` when a build directory is configured. The Cargo page also adds
+features/target/locked/offline build options, and `buildType` selects `--release` when no
+explicit profile is set.
 
 The Cargo adapter's default build directory is `<project>/target`, not the core
 `<project>/build/<configuration-id>` default. Cargo appends its own profile directory
