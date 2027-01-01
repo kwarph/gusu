@@ -828,7 +828,11 @@ gusu_add_test(gusu_rust_std_outline_test gusu_rust_std_outline_test.cpp)
         # The probe is stopped by timeout, so it leaves the workspace lock behind. Start from a
         # clean workspace: a reused PID would otherwise make QLockFile report "workspace in use".
         add_test(NAME gusu_rust_app_startup
-            COMMAND /bin/sh -c "rm -rf '${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/config/gusu/gusu_rust/rust-smoke-startup' && timeout 3 $<TARGET_FILE:gusu_rust> --workspace rust-smoke-startup; test $? -eq 124"
+            COMMAND ${CMAKE_COMMAND}
+                -DAPP=$<TARGET_FILE:gusu_rust>
+                -DWORKSPACE=rust-smoke-startup
+                -DWORKSPACE_DIR=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/config/gusu/gusu_rust/rust-smoke-startup
+                -P ${CMAKE_SOURCE_DIR}/tests/app_startup.cmake
         )
         set_tests_properties(gusu_rust_app_startup PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/config;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/cache;APPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_rust_app/localappdata"
@@ -848,7 +852,11 @@ gusu_add_test(gusu_rust_std_outline_test gusu_rust_std_outline_test.cpp)
     )
     if(UNIX)
         add_test(NAME gusu_python_app_startup
-            COMMAND /bin/sh -c "rm -rf '${CMAKE_BINARY_DIR}/test-config/gusu_python_app/config/gusu/gusu_python/python-smoke-startup' && timeout 3 $<TARGET_FILE:gusu_python> --workspace python-smoke-startup; test $? -eq 124"
+            COMMAND ${CMAKE_COMMAND}
+                -DAPP=$<TARGET_FILE:gusu_python>
+                -DWORKSPACE=python-smoke-startup
+                -DWORKSPACE_DIR=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/config/gusu/gusu_python/python-smoke-startup
+                -P ${CMAKE_SOURCE_DIR}/tests/app_startup.cmake
         )
         set_tests_properties(gusu_python_app_startup PROPERTIES
             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_DATA_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/data;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/config;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/cache;APPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_python_app/localappdata"
@@ -1081,10 +1089,14 @@ set_tests_properties(gusu_app_help PROPERTIES
 )
 
 # The real application must reach its event loop with a writable configuration root. If it
-# exits before the timeout, startup failed; the timeout kill (124) is the expected outcome.
+# exits before the timeout, startup failed; the timeout kill is the expected outcome.
 if(UNIX)
 add_test(NAME gusu_app_startup
-    COMMAND /bin/sh -c "timeout 3 $<TARGET_FILE:gusu_cpp> --workspace smoke-startup; test $? -eq 124"
+    COMMAND ${CMAKE_COMMAND}
+        -DAPP=$<TARGET_FILE:gusu_cpp>
+        -DWORKSPACE=smoke-startup
+        -DWORKSPACE_DIR=${CMAKE_BINARY_DIR}/test-config/gusu_app_startup/gusu/gusu_cpp/smoke-startup
+        -P ${CMAKE_SOURCE_DIR}/tests/app_startup.cmake
 )
 set_tests_properties(gusu_app_startup PROPERTIES
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;XDG_CONFIG_HOME=${CMAKE_BINARY_DIR}/test-config/gusu_app_startup;APPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_app_startup/appdata;LOCALAPPDATA=${CMAKE_BINARY_DIR}/test-config/gusu_app_startup/localappdata"

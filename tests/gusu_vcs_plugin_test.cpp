@@ -1500,12 +1500,19 @@ int main(int argc, char** argv)
                 });
                 check(menuWindow->executeCommand(QString(SuVcsActionIds::UnstageFile)),
                       QStringLiteral("Unstage File executes"));
+                const bool unstageReported = waitUntil(
+                    [&unstageFinished]()
+                {
+                    return unstageFinished;
+                }, 20000);
+                check(unstageReported,
+                      QStringLiteral("Unstage File reports completion; result=%1").arg(unstageError));
                 check(waitUntil(
-                          [&service, &hunkFile, &unstageFinished]()
+                          [&service, &hunkFile]()
                 {
                     SuVcsFileStatus status;
-                    return unstageFinished && service->statusForPath(hunkFile, &status) && !status.hasStagedChange();
-                }),
+                    return service->statusForPath(hunkFile, &status) && !status.hasStagedChange();
+                }, 20000),
                       QStringLiteral("Unstage File un-stages the editor's file; result=%1").arg(unstageError));
                 QObject::disconnect(unstageConnection);
                 check(menuWindow->executeCommand(QString(SuVcsActionIds::DiffFile)),

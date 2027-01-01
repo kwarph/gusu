@@ -87,7 +87,9 @@ int main(int argc, char** argv)
 
     service.addProblems(QStringLiteral("build/p/1"), { makeProblem(QStringLiteral("a"), QStringLiteral("one-changed")) });
     check(events == 2 && updated == 1, QStringLiteral("same id with new fields is updated"));
-    const SuProblem* changed = findById(service.snapshot().problems, QStringLiteral("a"));
+    // Keep the snapshot alive while a pointer into its problem list is in use.
+    const SuProblemsSnapshot snapshot = service.snapshot();
+    const SuProblem* changed = findById(snapshot.problems, QStringLiteral("a"));
     check(changed && changed->message == QStringLiteral("one-changed"), QStringLiteral("updated record is stored"));
 
     service.replaceProblems(QStringLiteral("build/p/1"), { makeProblem(QStringLiteral("a"), QStringLiteral("one-changed")) });

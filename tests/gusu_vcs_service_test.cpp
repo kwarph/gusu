@@ -442,12 +442,19 @@ int main(int argc, char** argv)
         check(writeFile(activationFile, "changed outside the IDE\n"),
               QStringLiteral("the activation fixture is edited on disk"));
         settle(300);
-        check(!hasFileStatus(&service, activationFile),
-              QStringLiteral("a content-only edit is not seen by the directory watcher"));
+        // A directory watcher may report a content-only edit on some platforms (for example
+        // macOS FSEvents) and not on others. Do not assert which path refreshes the file:
+        // activation must start its own status job either way.
 
         service.resetActivationThrottleForTesting();
         service.resetStatusRunCountForTesting();
         qApp->applicationStateChanged(Qt::ApplicationActive);
+        check(waitUntil(
+                  [&service]()
+        {
+            return service.statusRunCountForTesting() >= 1;
+        }),
+              QStringLiteral("activation starts a status job"));
         check(waitUntil(
                   [&service, &activationFile]()
         {
@@ -455,7 +462,9 @@ int main(int argc, char** argv)
             return service.statusForPath(activationFile, &value) && value.unstaged == SuVcsChangeKind::Modified;
         }),
               QStringLiteral("application activation refreshes the repository"));
-        check(service.statusRunCountForTesting() >= 1, QStringLiteral("activation starts a status job"));
+        // Let any watcher-triggered refresh or duplicate notification finish so it cannot be
+        // mistaken for the first activation's status job.
+        settle(800);
 
         service.resetStatusRunCountForTesting();
         qApp->applicationStateChanged(Qt::ApplicationActive);

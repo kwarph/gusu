@@ -456,20 +456,28 @@ int main(int argc, char** argv)
     check(watcher != nullptr, QStringLiteral("the project model owns a file system watcher"));
     if (watcher)
     {
+        // Use a path that no real filesystem operation above touched: macOS FSEvents can
+        // deliver delayed or duplicate notifications for deepPath, which would make the
+        // manually timed burst nondeterministic. Let pending notifications drain first.
+        QCoreApplication::processEvents();
+        QThread::msleep(300);
+        QCoreApplication::processEvents();
+        const QString burstPath = QDir { deepPath }.filePath(QStringLiteral("burst-target"));
+
         int watchedRefreshes = 0;
         const auto watchedConnection = QObject::connect(&model, &SuProjectModel::watchedDirectoryChanged, &model,
-                                                        [&watchedRefreshes, &deepPath](const QString& path)
+                                                        [&watchedRefreshes, &burstPath](const QString& path)
         {
-            if (path == deepPath)
+            if (path == burstPath)
             {
                 ++watchedRefreshes;
             }
         });
-        for (int index = 0; index < 3; ++index)
+        for (int index = 0; index < 5; ++index)
         {
-            QMetaObject::invokeMethod(watcher, "directoryChanged", Qt::DirectConnection, Q_ARG(QString, deepPath));
+            QMetaObject::invokeMethod(watcher, "directoryChanged", Qt::DirectConnection, Q_ARG(QString, burstPath));
             QCoreApplication::processEvents();
-            QThread::msleep(60);
+            QThread::msleep(20);
             QCoreApplication::processEvents();
         }
         QThread::msleep(250);
