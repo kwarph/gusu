@@ -3,7 +3,9 @@
 
 #pragma once
 
-#define QCW_PLUGIN_VERSION "0.1.1"
+#include "SuVersion.h"
+
+#define QCW_PLUGIN_VERSION GUSU_VERSION_STR
 #define QCW_PLUGIN_PROVIDER "Cheng Lei <kwarph@users.noreply.github.com>"
 #define QCW_PLUGIN_UPDATE_TIME "2026-11-12 19:00:00 CST"
 #define QCW_PLUGIN_DESCRIPTION "A Meson-based C/C++ project"
