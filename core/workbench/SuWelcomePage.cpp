@@ -39,6 +39,9 @@ QT_BEGIN_NAMESPACE
 namespace
 {
 
+constexpr int RecentFileRowLimit = 10;
+constexpr int MinimumRecentListHeight = 110;
+
 QString applicationTitle()
 {
     const QString display = QApplication::applicationDisplayName();
@@ -248,8 +251,8 @@ void SuWelcomePage::buildUi()
     mRecentList->setIconSize(QSize(16, 16));
     mRecentList->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     mRecentList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    mRecentList->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    mRecentList->setMinimumHeight(110);
+    mRecentList->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    mRecentList->setMinimumHeight(MinimumRecentListHeight);
     mRecentList->setCursor(Qt::PointingHandCursor);
     connect(mRecentList, &QListWidget::itemClicked, this, [this](QListWidgetItem* item)
     {
@@ -263,7 +266,8 @@ void SuWelcomePage::buildUi()
             mWindow->openRecentFile(path);
         }
     });
-    recentColumn->addWidget(mRecentList, 1);
+    recentColumn->addWidget(mRecentList);
+    recentColumn->addStretch(1);
 
     leftColumn->addSpacing(10);
     leftColumn->addWidget(headingLabel(tr("Help"), body));
@@ -351,6 +355,15 @@ void SuWelcomePage::rebuildRecentFiles()
     {
         auto* empty = new QListWidgetItem { tr("No recent files"), mRecentList };
         empty->setFlags(Qt::NoItemFlags);
+    }
+
+    // The list keeps the height of ten rows and sits directly under its heading; more entries
+    // stay reachable through its scroll bar.
+    const int rowHeight = mRecentList->sizeHintForRow(0);
+    if (rowHeight > 0)
+    {
+        const int tenRows = rowHeight * RecentFileRowLimit + 2 * mRecentList->frameWidth();
+        mRecentList->setFixedHeight(qMax(tenRows, MinimumRecentListHeight));
     }
 }
 

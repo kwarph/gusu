@@ -147,6 +147,38 @@ int main(int argc, char** argv)
                   recent->item(0)->toolTip() == QDir::toNativeSeparators(firstFile),
               QStringLiteral("a recent row shows the file name and directory with the full path in its tooltip"));
     }
+    if (recent)
+    {
+        const int rowHeight = recent->sizeHintForRow(0);
+        const int tenRows = rowHeight * 10 + 2 * recent->frameWidth();
+        check(rowHeight > 0 && recent->maximumHeight() == qMax(tenRows, 110),
+              QStringLiteral("the recent-files list is limited to ten rows"));
+    }
+    QLabel* quickStartHeading = nullptr;
+    QLabel* recentHeading = nullptr;
+    for (QLabel* label : page->findChildren<QLabel*>())
+    {
+        if (label->text() == QStringLiteral("Quick Start"))
+        {
+            quickStartHeading = label;
+        }
+        else if (label->text() == QStringLiteral("Recent Files"))
+        {
+            recentHeading = label;
+        }
+    }
+    check(quickStartHeading && recentHeading &&
+              quickStartHeading->mapTo(page, QPoint(0, 0)).y() ==
+                  recentHeading->mapTo(page, QPoint(0, 0)).y(),
+          QStringLiteral("the Quick Start and Recent Files headings share a top edge"));
+    if (recent && recentHeading)
+    {
+        const QPoint headingTop = recentHeading->mapTo(page, QPoint(0, 0));
+        const QPoint listTop = recent->mapTo(page, QPoint(0, 0));
+        const int gap = listTop.y() - (headingTop.y() + recentHeading->height());
+        check(gap >= 0 && gap <= 20,
+              QStringLiteral("the recent-files list sits just under its heading (gap %1 px)").arg(gap));
+    }
 
     // A session restore rebuilds the shared folder from the saved XML instead of calling
     // createSharedFolder(); the welcome placeholder must still come back with the window.
