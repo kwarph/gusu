@@ -71,6 +71,15 @@ void clickAt(QWidget* target, const QPointF& position, Qt::KeyboardModifiers mod
     QApplication::sendEvent(target, &release);
 }
 
+void doubleClickAt(QWidget* target, const QPointF& position, Qt::KeyboardModifiers modifiers = Qt::NoModifier)
+{
+    QMouseEvent doubleClick { QEvent::MouseButtonDblClick, position, position, Qt::LeftButton, Qt::LeftButton,
+                              modifiers };
+    QMouseEvent release { QEvent::MouseButtonRelease, position, position, Qt::LeftButton, Qt::NoButton, modifiers };
+    QApplication::sendEvent(target, &doubleClick);
+    QApplication::sendEvent(target, &release);
+}
+
 QString sampleDocument()
 {
     return QStringLiteral(R"HTML(<!DOCTYPE html>
@@ -498,6 +507,31 @@ int main(int argc, char** argv)
           QStringLiteral("literal search finds substrings"));
     check(wordView.findMatches(QRegularExpression(QStringLiteral("cat")), true) == 2,
           QStringLiteral("whole-word search excludes substring matches"));
+
+    // Double click selects the word under the cursor; the conventional third click selects the
+    // whole visual line instead of clearing the word Qt's second click selected.
+    SuHtmlView selectionView;
+    selectionView.resize(400, 160);
+    selectionView.show();
+    selectionView.setHtml(QStringLiteral(
+        "<html><head><style>body{margin:0;font-family:monospace;font-size:16px;line-height:24px}"
+        "p{margin:0}</style></head><body>"
+        "<p>alpha beta gamma</p><p>second line delta</p></body></html>"));
+    QCoreApplication::processEvents();
+    const QPointF firstLineClick { 10, 10 };
+    clickAt(selectionView.viewport(), firstLineClick);
+    doubleClickAt(selectionView.viewport(), firstLineClick);
+    check(selectionView.selectedText() == QStringLiteral("alpha"),
+          QStringLiteral("double click selects the word under the cursor"));
+    clickAt(selectionView.viewport(), firstLineClick);
+    check(selectionView.selectedText() == QStringLiteral("alpha beta gamma"),
+          QStringLiteral("a third click selects the whole line"));
+    const QPointF secondLineClick { 10, 34 };
+    clickAt(selectionView.viewport(), secondLineClick);
+    doubleClickAt(selectionView.viewport(), secondLineClick);
+    clickAt(selectionView.viewport(), secondLineClick);
+    check(selectionView.selectedText() == QStringLiteral("second line delta"),
+          QStringLiteral("the line selection follows the clicked line"));
 
     // Image activation: a standalone image emits imageClicked; a linked image follows the link
     // on a normal click and opens the image with Ctrl.

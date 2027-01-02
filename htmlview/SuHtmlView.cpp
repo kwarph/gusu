@@ -10,6 +10,7 @@
 #include <QClipboard>
 #include <QContextMenuEvent>
 #include <QCursor>
+#include <QElapsedTimer>
 #include <QFontMetrics>
 #include <QKeyEvent>
 #include <QKeySequence>
@@ -495,6 +496,9 @@ public:
     bool findIndexValid { false };
     qreal wheelOffset { 0.0 };
     bool ctrlImageClick { false };
+    int clickCount { 0 };
+    QElapsedTimer clickTimer;
+    QPointF lastClickPosition;
     int zoomPercent { 100 };
     int renderedZoomPercent { 100 };
     QAction* copyAction { nullptr };
@@ -503,6 +507,35 @@ public:
     QAction* zoomInAction { nullptr };
     QAction* zoomOutAction { nullptr };
     QAction* zoomResetAction { nullptr };
+
+    /// Counts consecutive left-button presses at the same spot, so a triple click can be told
+    /// from the double click Qt reports on the second press and the plain press it reports on
+    /// the third.
+    int registerClick(const QPointF& position)
+    {
+        const qreal limit = QApplication::startDragDistance();
+        const qreal dx = position.x() - lastClickPosition.x();
+        const qreal dy = position.y() - lastClickPosition.y();
+        const bool near = dx * dx + dy * dy <= limit * limit;
+        if (clickCount > 0 && clickTimer.isValid() &&
+            clickTimer.elapsed() <= QApplication::doubleClickInterval() && near)
+        {
+            ++clickCount;
+        }
+        else
+        {
+            clickCount = 1;
+        }
+        clickTimer.restart();
+        lastClickPosition = position;
+        return clickCount;
+    }
+
+    void resetClicks()
+    {
+        clickCount = 0;
+        clickTimer.invalidate();
+    }
 };
 
 SuHtmlView::SuHtmlView(QWidget* parent) :
@@ -943,12 +976,14 @@ void SuHtmlView::mousePressEvent(QMouseEvent* event)
 {
     if (!impl->document || event->button() != Qt::LeftButton)
     {
+        impl->resetClicks();
         QAbstractScrollArea::mousePressEvent(event);
         return;
     }
     if (event->modifiers().testFlag(Qt::ControlModifier) && !impl->imageUrlAt(event->position()).isEmpty())
     {
         impl->ctrlImageClick = true;
+        impl->resetClicks();
         setFocus(Qt::MouseFocusReason);
         event->accept();
         return;
@@ -957,12 +992,32 @@ void SuHtmlView::mousePressEvent(QMouseEvent* event)
     impl->updateViewport();
     const QPointF viewPosition = impl->toView(event->position());
     const QPointF documentPosition = impl->toDocument(event->position());
-    impl->document->on_lbutton_down(static_cast<float>(documentPosition.x()), static_cast<float>(documentPosition.y()),
-                                    static_cast<float>(viewPosition.x()), static_cast<float>(viewPosition.y()),
-                                    modifierMask(event->modifiers()), [this](const litehtml::position& box)
+    const auto repaint = [this](const litehtml::position& box)
     {
         impl->repaintDocumentRect(box);
-    });
+    };
+    const int clicks = impl->registerClick(event->position());
+    impl->document->on_lbutton_down(static_cast<float>(documentPosition.x()), static_cast<float>(documentPosition.y()),
+                                    static_cast<float>(viewPosition.x()), static_cast<float>(viewPosition.y()),
+                                    modifierMask(event->modifiers()), repaint);
+    if (clicks >= 3)
+    {
+        // Qt reports the third press as a plain press, which would otherwise clear the word the
+        // double click selected. A conventional triple click selects the whole line instead.
+        impl->document->select_line_at(static_cast<float>(documentPosition.x()),
+                                       static_cast<float>(documentPosition.y()),
+                                       static_cast<float>(viewPosition.x()), static_cast<float>(viewPosition.y()),
+                                       repaint);
+    }
+    else if (clicks == 2)
+    {
+        // A platform (or a test) that delivers the second click as a press still gets word
+        // selection, which Qt's double-click event normally requests.
+        impl->document->on_lbutton_double_click(
+            static_cast<float>(documentPosition.x()), static_cast<float>(documentPosition.y()),
+            static_cast<float>(viewPosition.x()), static_cast<float>(viewPosition.y()),
+            modifierMask(event->modifiers()), repaint);
+    }
     event->accept();
 }
 
@@ -1022,19 +1077,30 @@ void SuHtmlView::mouseDoubleClickEvent(QMouseEvent* event)
 {
     if (!impl->document || event->button() != Qt::LeftButton)
     {
+        impl->resetClicks();
         QAbstractScrollArea::mouseDoubleClickEvent(event);
         return;
     }
     impl->updateViewport();
     const QPointF viewPosition = impl->toView(event->position());
     const QPointF documentPosition = impl->toDocument(event->position());
+    const auto repaint = [this](const litehtml::position& box)
+    {
+        impl->repaintDocumentRect(box);
+    };
+    const int clicks = impl->registerClick(event->position());
     impl->document->on_lbutton_double_click(static_cast<float>(documentPosition.x()),
                                             static_cast<float>(documentPosition.y()),
                                             static_cast<float>(viewPosition.x()), static_cast<float>(viewPosition.y()),
-                                            modifierMask(event->modifiers()), [this](const litehtml::position& box)
+                                            modifierMask(event->modifiers()), repaint);
+    if (clicks >= 3)
     {
-        impl->repaintDocumentRect(box);
-    });
+        // Some platforms deliver the third click as another double-click event.
+        impl->document->select_line_at(static_cast<float>(documentPosition.x()),
+                                       static_cast<float>(documentPosition.y()),
+                                       static_cast<float>(viewPosition.x()), static_cast<float>(viewPosition.y()),
+                                       repaint);
+    }
     event->accept();
 }
 

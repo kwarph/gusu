@@ -243,6 +243,10 @@ namespace litehtml
         // Double click on the primary button: selects the word under the cursor.
         bool on_lbutton_double_click(pixel_t x, pixel_t y, pixel_t client_x, pixel_t client_y,
                                      mouse_modifiers modifiers, const std::function<void(const position&)>& redraw_box);
+        // Triple click on the primary button: selects every word of the visual line under the
+        // cursor. Returns true when the selection changed.
+        bool select_line_at(pixel_t x, pixel_t y, pixel_t client_x, pixel_t client_y,
+                            const std::function<void(const position&)>& redraw_box);
         bool on_button_cancel(const std::function<void(const position&)>& redraw_box);
         bool on_mouse_leave(const std::function<void(const position&)>& redraw_box);
         // Move the focus to the next/previous focusable element in the sequential focus navigation order.

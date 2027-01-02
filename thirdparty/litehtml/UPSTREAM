@@ -7,3 +7,6 @@ local changes:
   reference to the temporary across the inline loop and the final intrinsic-width update
   dereferenced an uninitialized pointer, crashing while laying out any inline content on Windows
   (Markdown/HTML preview). The arithmetic result is unchanged.
+- include/litehtml/document.h, src/document.cpp: add document::select_line_at(), which selects
+  every word of the visual line under a point within the same block. The host calls it for a
+  triple click; litehtml itself still treats only clicks and double clicks.

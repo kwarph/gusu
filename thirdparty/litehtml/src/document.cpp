@@ -2323,6 +2323,88 @@ namespace litehtml
         return update_selection_range(word, word, redraw_box);
     }
 
+    bool document::select_line_at(pixel_t x, pixel_t y, pixel_t client_x, pixel_t client_y,
+                                  const std::function<void(const position&)>& redraw_box)
+    {
+        if(!m_root || !m_root_render || !m_allow_selection)
+        {
+            return false;
+        }
+
+        if(scrollbar_hit_test(x, y, client_x, client_y).on_strip)
+        {
+            return false;
+        }
+
+        element::ptr over_el = m_root_render->get_element_by_point(x, y, client_x, client_y, x, y, nullptr);
+        const auto   word    = word_at(x, y, over_el);
+        if(!word)
+        {
+            return clear_selection(redraw_box);
+        }
+
+        const auto word_render = word->get_render_item();
+        if(!word_render || !word_render->is_visible())
+        {
+            return false;
+        }
+
+        // Words of one visual line share the vertical band of the line box. The hit word's box is
+        // the reference: a word on another line does not overlap it, and restricting the candidates
+        // to the same block keeps a side-by-side column or table cell from joining the range.
+        const position          hit_box   = word_render->get_placement();
+        const litehtml::element* hit_block = block_ancestor(word.get());
+
+        std::vector<std::shared_ptr<element>> texts;
+        collect_text_elements(m_root, texts);
+
+        size_t first = texts.size();
+        size_t last  = 0;
+        bool   found = false;
+        for(size_t i = 0; i < texts.size(); i++)
+        {
+            if(!is_selectable_word(texts[i]) || block_ancestor(texts[i].get()) != hit_block)
+            {
+                continue;
+            }
+            const auto render = texts[i]->get_render_item();
+            if(!render || !render->is_visible())
+            {
+                continue;
+            }
+            const position box = render->get_placement();
+            if(box.top() >= hit_box.bottom() || hit_box.top() >= box.bottom())
+            {
+                continue;
+            }
+            if(!found)
+            {
+                first = i;
+                found = true;
+            }
+            last = i;
+        }
+
+        if(!found)
+        {
+            return clear_selection(redraw_box);
+        }
+        if(!set_selection_range(texts, first, last, redraw_box))
+        {
+            return false;
+        }
+
+        m_sel_start   = texts[first];
+        m_sel_end     = texts[last];
+        m_sel_anchor  = word;
+        m_sel_gesture = false;
+        if(m_container)
+        {
+            m_container->on_selection_change();
+        }
+        return true;
+    }
+
     bool document::flush_redraw(const std::function<void(const position&)>& redraw_box)
     {
         if(!m_redraw_requested)
