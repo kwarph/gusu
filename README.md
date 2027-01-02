@@ -6,8 +6,9 @@ intelligence, build/run/debug, search, version control, Markdown preview and an 
 one application.
 
 > **Preview status:** this is a `0.2.x` preview. Linux (X11/Wayland) is the reference platform.
-> CI builds, packages and smoke-tests Windows; macOS builds and runs the test suite in CI but has
-> no preview package. The full test suite and feature validation are still Linux-first. See the
+> CI builds, packages and smoke-tests Windows; macOS builds, tests and packages Apple Silicon
+> (arm64) bundles. The macOS package is unsigned and Intel Macs are not packaged yet. The full
+> test suite and feature validation are still Linux-first. See the
 > [user manual](docs/manual/index.md) for the complete capability and limitation list.
 
 ## Screenshots
@@ -57,7 +58,7 @@ Screenshots from the current Linux build; click an image to open it at full reso
 
 ## Requirements
 
-- Linux with X11 or Wayland
+- Linux with X11 or Wayland, Windows or macOS
 - Qt **6.10** or newer (Widgets, Concurrent, Svg, Core5Compat) to build from source
 - CMake 3.23 or newer, a C++17 compiler and Ninja
 - Git and the submodules under `thirdparty/`
@@ -98,6 +99,12 @@ Run the Python product:
 
 ```bash
 ./build/debug/bin/gusu_python --workspace my-workspace
+```
+
+On macOS the applications are built as `.app` bundles; start one from the bundle, for example:
+
+```bash
+open ./build/debug/bin/gusu_cpp.app --args --workspace my-workspace
 ```
 
 Run the checks:
@@ -145,6 +152,22 @@ redistributable folder into `bin/` (app-local deployment), so the package does n
 installing or updating the machine-wide MSVC redistributable. The Universal CRT
 is part of Windows 10 and Windows 11. The scripts run packaged smoke tests and validate the
 staged layout before creating the archive.
+
+macOS Apple Silicon releases are built with:
+
+```bash
+cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -G Ninja -DCMAKE_OSX_ARCHITECTURES=arm64
+cmake --build build/release -j6
+ctest --test-dir build/release -j6 --output-on-failure
+scripts/package-macos.sh --build-dir build/release
+```
+
+The macOS script writes `dist/gusu-<version>-macOS-<arch>.tar.gz` containing one self-contained
+`.app` per product. The bundles carry the Qt frameworks and gusu/QCW libraries in
+`Contents/Frameworks`, Qt plugins in `Contents/PlugIns`, the gusu plugins in
+`Contents/lib/gusu/plugins/`, and themes, translations and the manual in `Contents/share/`.
+The macOS package is unsigned and not notarized; Intel Macs are not packaged yet. The scripts
+run packaged smoke tests and validate the staged layout before creating the archive.
 
 See [Getting started](docs/manual/getting-started.md) for first-project instructions and
 [Preferences and key bindings](docs/manual/preferences-keybindings.md) for toolchain setup.

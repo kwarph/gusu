@@ -4,8 +4,8 @@
 
 Building the preview from source needs:
 
-- Linux (X11 or Wayland), Windows or macOS; official preview packages target Linux and Windows,
-  and the full feature validation remains Linux-first;
+- Linux (X11 or Wayland), Windows or macOS; official preview packages target Linux, Windows and
+  Apple Silicon (arm64) macOS, and the full feature validation remains Linux-first;
 - CMake 3.23 or newer and a C++17 compiler;
 - Qt 6.10 or newer with the `Widgets`, `Concurrent`, `Svg` and `Core5Compat` components (the minimum for
   source builds; the official preview packages bundle Qt 6.12.x);
@@ -60,6 +60,12 @@ Run the Python product:
 ./build/debug/bin/gusu_python --workspace my-workspace
 ```
 
+On macOS the applications are built as `.app` bundles; start one from the bundle, for example:
+
+```bash
+open ./build/debug/bin/gusu_cpp.app --args --workspace my-workspace
+```
+
 `--workspace` takes the workspace name. The platforms' application data locations hold the
 workspace lock, project list, settings and session state.
 
@@ -80,14 +86,18 @@ The staged layout uses one application prefix: executables in `bin/`, shared lib
 `lib/`, gusu plugins in `lib/gusu/plugins/<bucket>/`, and themes/translations in
 `share/gusu/`. The install step does not add Qt.
 
-Create a release package with the Qt runtime from a Release build with
-`scripts/package-linux.sh` (requires `patchelf`) or `scripts/package-windows.ps1` on Windows.
-The scripts add the Qt runtime, write `bin/qt.conf`, validate the layout and run packaged
-smoke tests. Linux packages keep the Qt libraries in `lib/` and the Qt plugins in
-`lib/qt6/plugins/`; Windows packages put the Qt, gusu and QCW DLLs in `bin/` because the
-Windows loader does not search `lib/` for an executable's imports. An MSVC Windows package
-also carries the MSVC runtime DLLs in `bin/` (app-local deployment), so it does not need the
-MSVC redistributable installer. The Universal CRT is part of Windows 10 and 11.
+Create a release package with the Qt runtime from a Release build with `scripts/package-linux.sh`
+(requires `patchelf`), `scripts/package-windows.ps1` on Windows or `scripts/package-macos.sh`
+on macOS. The scripts add the Qt runtime, validate the layout and run packaged smoke tests.
+Linux packages keep the Qt libraries in `lib/` and the Qt plugins in `lib/qt6/plugins/`; Windows
+packages put the Qt, gusu and QCW DLLs in `bin/` because the Windows loader does not search
+`lib/` for an executable's imports. An MSVC Windows package also carries the MSVC runtime DLLs
+in `bin/` (app-local deployment), so it does not need the MSVC redistributable installer. The
+Universal CRT is part of Windows 10 and 11. macOS packages contain one self-contained `.app` per
+product (Apple Silicon arm64), with the Qt frameworks and gusu/QCW libraries in
+`Contents/Frameworks`, Qt plugins in `Contents/PlugIns`, gusu plugins in
+`Contents/lib/gusu/plugins/`, and themes, translations and the manual in `Contents/share/`.
+The macOS package is unsigned and not notarized, and Intel Macs are not packaged yet.
 
 The test suite uses the offscreen Qt platform and its own per-test configuration roots. Real
 clangd/Git/GDB/LLDB/Meson/Make tests are skipped with code 77 when the corresponding tool is

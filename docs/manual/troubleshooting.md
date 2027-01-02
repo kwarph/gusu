@@ -91,11 +91,17 @@ operation actually deletes it. If a save fails, read the error dialog before clo
 reload leaves the unsaved buffer intact. See [Workspace and projects](workspace-projects.md) and
 [Editors](editors.md).
 
+## macOS package
+
+The macOS preview package is for Apple Silicon (arm64), unsigned and not notarized. Gatekeeper
+may require **Open** from the Finder context menu or allowing the application in
+**System Settings > Privacy & Security** on first launch. Intel Macs are not packaged yet.
+
 ## Supported platform and known boundaries
 
-- The public preview is Linux-first. CI builds, packages and smoke-tests Windows; macOS builds
-  and runs the test suite in CI but has no preview package. Feature validation remains
-  Linux-first, and POSIX shell commands and path assumptions remain in some build and test paths.
+- The public preview is Linux-first. CI builds, packages and smoke-tests Windows; macOS packages
+  are Apple Silicon (arm64) and unsigned. Feature validation remains Linux-first, and POSIX shell
+  commands and path assumptions remain in some build and test paths.
 - Language features for XML, CSS and Shell are syntax-only: no language server, preview,
   validation, formatter or Outline. HTML has a static preview but no language server,
   validation, formatter or Outline.
@@ -109,7 +115,7 @@ reload leaves the unsaved buffer intact. See [Workspace and projects](workspace-
 
 ## Reporting a problem
 
-Include the gusu version, Linux distribution and display server (X11/Wayland), Qt version,
-compiler/clangd/rust-analyzer/CMake/GDB versions, the exact menu path or shortcut, and whether
-the problem reproduces with an existing project or a new empty project. Attach the Build or VCS
-console excerpt when the failure comes from an external tool.
+Include the gusu version, platform and display server when applicable (X11/Wayland, macOS or
+Windows), Qt version, compiler/clangd/rust-analyzer/CMake/GDB versions, the exact menu path or
+shortcut, and whether the problem reproduces with an existing project or a new empty project.
+Attach the Build or VCS console excerpt when the failure comes from an external tool.

@@ -7,8 +7,8 @@ and preferences.
 
 !!! note "Preview status"
     The current public preview is Linux-first. CI builds, packages and smoke-tests Windows;
-    macOS builds and runs the test suite in CI but has no preview package. The full test suite
-    and feature validation remain Linux-first. See [Troubleshooting and limitations](troubleshooting.md)
+    macOS packages are Apple Silicon (arm64) and unsigned. The full test suite and feature
+    validation remain Linux-first. See [Troubleshooting and limitations](troubleshooting.md)
     for the exact boundaries of this release.
 
 ## Find a task

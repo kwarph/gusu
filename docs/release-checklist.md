@@ -6,9 +6,10 @@ history.
 
 ## Release scope
 
-- Linux and Windows are built and packaged by CI and the preview release workflow. macOS
-  packaging is not part of the preview release yet. The full ctest suite runs on Linux; the
-  Windows job currently builds, packages and smoke-tests the applications.
+- Linux, Windows and Apple Silicon (arm64) macOS are built and packaged by CI and the preview
+  release workflow. The full ctest suite runs on Linux and in the macOS CI job; the Windows CI
+  job runs the test suite, builds, packages and smoke-tests the applications. macOS packaging
+  is arm64-only, and the package is unsigned and not notarized.
 - CI builds a Qt 6.10 compatibility configuration to guard the source-build API floor and runs
   the full test and packaging flow with the pinned release Qt (currently 6.12.1). Release
   packages therefore bundle Qt 6.12.x even though source builds accept Qt 6.10 or newer.
@@ -20,7 +21,11 @@ history.
   `share/doc/gusu/` and third-party notices.
 - The Windows package bundles the same application data. Because the Windows loader does not
   search `lib/` for an executable's imports, the Qt, gusu and QCW DLLs are in `bin/`; the gusu
-  and Qt plugin buckets remain under `lib/`. Both packages include `bin/qt.conf`.
+  and Qt plugin buckets remain under `lib/`. The Linux and Windows packages include `bin/qt.conf`.
+- The macOS package contains one self-contained `.app` per product. Each bundle carries the Qt
+  frameworks and gusu/QCW dylibs in `Contents/Frameworks`, Qt plugins in `Contents/PlugIns`,
+  the gusu plugins in `Contents/lib/gusu/plugins/`, and themes, translations and the manual in
+  `Contents/share/`. The packages are unsigned and not notarized; Intel Macs are not packaged.
 - With an MSVC build, the package carries the MSVC runtime DLLs in `bin/` (copied from
   the MSVC redistributable folder; app-local deployment). It does not ship the MSVC
   redistributable installer, and no machine-wide runtime installation is required. The Universal
@@ -33,11 +38,16 @@ history.
 - [ ] On Windows 10 with the same MSVC/Qt toolchain as the package, the test suite
   (`ctest --test-dir build/release -j6 --output-on-failure`) passes; only documented
   tool-dependent tests may return the skip code.
+- [ ] On macOS with the same arm64 Qt toolchain as the package, the test suite
+  (`ctest --test-dir build/release -j6 --output-on-failure`) passes; only documented
+  tool-dependent tests may return the skip code.
 - [ ] `scripts/package-linux.sh --build-dir build/release` produces a tarball in `dist/` and
   its packaged smoke tests pass.
 - [ ] `scripts/package-windows.ps1 -BuildDir build/release` produces a zip in `dist/` and its
   packaged smoke tests pass.
-- [ ] The Linux and Windows release workflows pin Qt 6.12.1 (or the current 6.12.x) and the
+- [ ] `scripts/package-macos.sh --build-dir build/release` produces a tarball in `dist/` and
+  its packaged smoke tests pass.
+- [ ] The Linux, Windows and macOS release workflows pin Qt 6.12.1 (or the current 6.12.x) and the
   packages embed that version.
 - [ ] The Linux archive has `gusu_cpp`, `gusu_rust` and `gusu_python` in `bin/`, the Qt runtime in `lib/`, the
   gusu plugins under `lib/gusu/plugins/{gusucommon,gusucpp,gusurust,gusupython}/`, the Qt plugins under
@@ -45,8 +55,12 @@ history.
 - [ ] The Windows archive has the applications and their Qt/gusu/QCW DLLs in `bin/`, the gusu
   plugins in `lib/gusu/plugins/{gusucommon,gusucpp,gusurust,gusupython}/`, and the Qt plugins under
   `lib/qt6/plugins/`.
+- [ ] The macOS archive has `gusu_cpp.app`, `gusu_rust.app` and `gusu_python.app`, each with
+  `Contents/Info.plist`, `Contents/Resources/gusu.icns`, the Qt frameworks and Qt plugins, the
+  gusu/QCW dylibs, its two gusu plugin buckets, themes/translations/manual and no `qt.conf`
+  pointing at the build machine.
 - [ ] A package starts from an extracted directory on a machine without the build tree; the
-  Windows package starts without a Qt installation in `PATH`.
+  Windows and macOS packages start without a Qt installation in `PATH`.
 - [ ] The Windows package starts on a clean Windows 10/11 machine without the MSVC
   redistributable installed (the MSVC runtime DLLs are app-local in `bin/`).
 - [ ] If the Windows package is an MSVC build, verify `bin/` contains the MSVC runtime
@@ -69,7 +83,7 @@ history.
 - [ ] Enable GitHub Pages with **Source: GitHub Actions**, then allow the `docs` workflow to
   publish the manual.
 - [ ] Push a `v0.2.0` tag to trigger `.github/workflows/release.yml`; review the generated
-  prerelease notes and both the Linux and Windows packages before announcing the release.
+  prerelease notes and the Linux, Windows and macOS packages before announcing the release.
 - [ ] Confirm the QCW submodule setup documented in [README](../README.md) and
   [Getting started](manual/getting-started.md) works for a fresh clone, including the nested
   `qcw-docking` submodule.
@@ -93,6 +107,15 @@ cmake --build build/release
 .\scripts\package-windows.ps1 -BuildDir build/release
 ```
 
+macOS (Apple Silicon):
+
+```bash
+cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -G Ninja -DCMAKE_OSX_ARCHITECTURES=arm64
+cmake --build build/release -j6
+ctest --test-dir build/release -j6 --output-on-failure
+scripts/package-macos.sh --build-dir build/release
+```
+
 ## Manual verification
 
 - [ ] Start `gusu_cpp`, create and open a C/C++ project, edit, save, build and run it.
@@ -107,5 +130,8 @@ cmake --build build/release
   hidden by default in the Project view.
 - [ ] Check **Help > User Manual**, **Help > About** and **Help > About Plugins** in both products;
   the About dialog shows the version, Qt, platform and loaded plugins.
+- [ ] On macOS, open each packaged `.app` from the extracted directory (right-click Open if
+  Gatekeeper blocks the unsigned bundle), confirm the icon and that the product starts and
+  loads its plugins.
 - [ ] Check that each extracted release package works without the build tree and without a
   separately installed Qt.
