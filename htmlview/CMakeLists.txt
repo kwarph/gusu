@@ -14,6 +14,9 @@ set_target_properties(${TARGET} PROPERTIES
     POSITION_INDEPENDENT_CODE ON
     BUILD_RPATH "$ORIGIN"
 )
+if(APPLE)
+    set_target_properties(${TARGET} PROPERTIES INSTALL_RPATH "@loader_path")
+endif()
 
 target_include_directories(${TARGET} PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}"

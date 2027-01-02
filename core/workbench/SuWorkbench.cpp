@@ -38,6 +38,7 @@
 #include <QCheckBox>
 #include <QCommandLineParser>
 #include <QApplication>
+#include <QCoreApplication>
 
 QT_BEGIN_NAMESPACE
 
@@ -223,6 +224,23 @@ void SuWorkbench::configureResourcePaths(QcwResourcePaths& paths)
 {
     paths.setComponent(QStringLiteral("gusu"));
     paths.setPluginBuckets(impl->pluginBuckets);
+
+#if defined(Q_OS_MACOS)
+    // A packaged app bundle keeps its product resources inside Contents/. The build-tree bundle
+    // does not populate those directories and keeps the prefix derived from the bin directory.
+    const QDir applicationDirectory(QCoreApplication::applicationDirPath());
+    if (applicationDirectory.dirName() == QLatin1String("MacOS"))
+    {
+        const QDir contentsDirectory(applicationDirectory.absoluteFilePath(QStringLiteral("..")));
+        if (contentsDirectory.dirName() == QLatin1String("Contents") &&
+            (QFileInfo::exists(contentsDirectory.absoluteFilePath(QStringLiteral("share/gusu/themes"))) ||
+             QFileInfo::exists(contentsDirectory.absoluteFilePath(QStringLiteral("lib/gusu/plugins")))))
+        {
+            paths.setPrefix(contentsDirectory.absolutePath());
+        }
+    }
+#endif
+
     QcwTranslations::registerCatalogBase(QStringLiteral("gusu"));
 }
 

@@ -122,10 +122,45 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  macos-package:
+    name: macOS package
+    runs-on: macos-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Check out submodules
+        run: |
+          git submodule update --init --recursive
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.12.1'
+          modules: 'qtimageformats qt5compat'
+          cache: true
+
+      - name: Configure
+        run: cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release -G Ninja -DCMAKE_OSX_ARCHITECTURES=arm64
+
+      - name: Build
+        run: cmake --build build/release -j2
+
+      - name: Package
+        run: scripts/package-macos.sh --build-dir build/release --output-dir dist
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: gusu-macos
+          path: dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
   publish:
     name: Publish preview release
     runs-on: ubuntu-24.04
-    needs: [linux-package, windows-package]
+    needs: [linux-package, windows-package, macos-package]
     steps:
       - name: Download packages
         uses: actions/download-artifact@v8

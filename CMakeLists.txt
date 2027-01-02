@@ -176,6 +176,13 @@ function(gusu_deploy_plugin target destination)
         LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${destination}"
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/${destination}"
     )
+    if(APPLE)
+        # The packaged bundle keeps plugin modules below Contents/lib/gusu/plugins/<bucket> and
+        # the gusu/QCW libraries and Qt frameworks in Contents/Frameworks.
+        set_target_properties(${target} PROPERTIES
+            INSTALL_RPATH "@loader_path/../../../../Frameworks"
+        )
+    endif()
     install(TARGETS ${target}
         LIBRARY DESTINATION "${destination}"
         RUNTIME DESTINATION "${destination}"
@@ -211,6 +218,9 @@ if(NOT GUSU_USE_SYSTEM_QCW)
     # The bundled QCW libraries have no build-tree dependencies of their own; give them a
     # non-empty build RPATH so the install step can rewrite it for the packaged layout.
     set_target_properties(qcommonworkbench qcwdocking PROPERTIES BUILD_RPATH "$ORIGIN")
+    if(APPLE)
+        set_target_properties(qcommonworkbench qcwdocking PROPERTIES INSTALL_RPATH "@loader_path")
+    endif()
 endif()
 add_subdirectory(core)
 add_subdirectory(htmlview)

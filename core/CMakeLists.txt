@@ -12,6 +12,9 @@ set_target_properties(${TARGET} PROPERTIES
     SOVERSION ${PROJECT_VERSION_MAJOR}
     EXPORT_NAME core
 )
+if(APPLE)
+    set_target_properties(${TARGET} PROPERTIES INSTALL_RPATH "@loader_path")
+endif()
 
 target_sources(${TARGET}
     PRIVATE

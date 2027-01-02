@@ -17,6 +17,9 @@ set_target_properties(gusu_python PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
-install(TARGETS gusu_python RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(TARGETS gusu_python
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+    BUNDLE DESTINATION "${CMAKE_INSTALL_BINDIR}"
+)
 
 add_dependencies(gusu_python gusu_deploy_qcw_data)

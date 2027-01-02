@@ -111,15 +111,17 @@ jobs:
       - name: Install rust-analyzer
         run: rustup component add rust-analyzer rust-src
 
-      # macOS packaging is not implemented yet; this job verifies the build and test suite.
       - name: Configure
-        run: cmake -S . -B build/ci -DCMAKE_BUILD_TYPE=Release -G Ninja
+        run: cmake -S . -B build/ci -DCMAKE_BUILD_TYPE=Release -G Ninja -DCMAKE_OSX_ARCHITECTURES=arm64
 
       - name: Build
         run: cmake --build build/ci -j2
 
       - name: Test
         run: ctest --test-dir build/ci -j2 --output-on-failure
+
+      - name: Package
+        run: scripts/package-macos.sh --build-dir build/ci --output-dir dist
 
   windows:
     name: Windows / Qt ${{ matrix.qt }}

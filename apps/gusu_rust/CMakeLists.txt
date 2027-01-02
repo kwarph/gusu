@@ -17,6 +17,9 @@ set_target_properties(gusu_rust PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
-install(TARGETS gusu_rust RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
+install(TARGETS gusu_rust
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+    BUNDLE DESTINATION "${CMAKE_INSTALL_BINDIR}"
+)
 
 add_dependencies(gusu_rust gusu_deploy_qcw_data)
