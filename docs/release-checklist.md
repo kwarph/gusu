@@ -61,11 +61,14 @@ history.
 
 ## Release actions
 
+- [ ] Set `PROJECT_VERSION` in `CMakeLists.txt` to the release version and add the matching
+  `CHANGELOG.md` section. Plugin metadata reads `GUSU_VERSION_STR` from `SuVersion.h`, so the
+  plugin `PluginInfo.h` files do not need version edits.
 - [ ] Create or configure the public repository at <https://github.com/kwarph/gusu> and push
   `main` there.
 - [ ] Enable GitHub Pages with **Source: GitHub Actions**, then allow the `docs` workflow to
   publish the manual.
-- [ ] Push a `v0.1.1` tag to trigger `.github/workflows/release.yml`; review the generated
+- [ ] Push a `v0.2.0` tag to trigger `.github/workflows/release.yml`; review the generated
   prerelease notes and both the Linux and Windows packages before announcing the release.
 - [ ] Confirm the QCW submodule setup documented in [README](../README.md) and
   [Getting started](manual/getting-started.md) works for a fresh clone, including the nested

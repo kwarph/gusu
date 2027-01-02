@@ -4,8 +4,8 @@
 
 Building the preview from source needs:
 
-- Linux (X11 or Wayland); Windows builds and packages are covered by CI, but the full test
-  suite is currently Linux-first; macOS is not validated yet;
+- Linux (X11 or Wayland), Windows or macOS; official preview packages target Linux and Windows,
+  and the full feature validation remains Linux-first;
 - CMake 3.23 or newer and a C++17 compiler;
 - Qt 6.10 or newer with the `Widgets`, `Concurrent`, `Svg` and `Core5Compat` components (the minimum for
   source builds; the official preview packages bundle Qt 6.12.x);

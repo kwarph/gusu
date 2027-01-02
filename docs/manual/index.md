@@ -1,15 +1,15 @@
 # gusu IDE User Manual
 
-gusu is a native desktop IDE for C/C++ and Rust built on Qt 6 Widgets and the QCW workbench.
-This manual explains the capabilities and the everyday workflows: opening projects, editing and
-navigating code, building, running and debugging, version control, Markdown preview, and
-preferences.
+gusu is a native desktop IDE for C/C++, Rust and Python built on Qt 6 Widgets and the QCW
+workbench. This manual explains the capabilities and the everyday workflows: opening projects,
+editing and navigating code, building, running and debugging, version control, Markdown preview,
+and preferences.
 
 !!! note "Preview status"
-    The current public preview is Linux-first. CI builds, packages and smoke-tests
-    Windows, but the full test suite and feature validation remain Linux-first. macOS is not
-    yet supported or validated. See [Troubleshooting and limitations](troubleshooting.md) for
-    the exact boundaries of this release.
+    The current public preview is Linux-first. CI builds, packages and smoke-tests Windows;
+    macOS builds and runs the test suite in CI but has no preview package. The full test suite
+    and feature validation remain Linux-first. See [Troubleshooting and limitations](troubleshooting.md)
+    for the exact boundaries of this release.
 
 ## Find a task
 

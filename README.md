@@ -5,9 +5,9 @@ workbench. It combines project management, editors with tree-sitter syntax and l
 intelligence, build/run/debug, search, version control, Markdown preview and an image viewer in
 one application.
 
-> **Preview status:** this is a `0.1.x` preview. Linux (X11/Wayland) is the reference platform.
-> CI builds, packages and smoke-tests Windows; the full test suite and feature
-> validation are still Linux-first. macOS is not yet validated. See the
+> **Preview status:** this is a `0.2.x` preview. Linux (X11/Wayland) is the reference platform.
+> CI builds, packages and smoke-tests Windows; macOS builds and runs the test suite in CI but has
+> no preview package. The full test suite and feature validation are still Linux-first. See the
 > [user manual](docs/manual/index.md) for the complete capability and limitation list.
 
 ## Screenshots
