@@ -26,7 +26,8 @@ class QLabel;
  * hyperlink for every direct child page (or child group, which opens its own overview).
  *
  * `SuPreferenceCategories` registers one overview for every ancestor group that has no real
- * page, so every registered plugin gets a useful page without registering one itself. Descriptions come from the same module; a group without a specific description
+ * page, so every registered plugin gets a useful page without registering one itself.
+ * Descriptions come from the same module; a group without a specific description
  * gets a generic sentence naming the group.
  *
  * The page edits no settings: loadSettings()/restoreDefaults() are intentionally no-ops.
