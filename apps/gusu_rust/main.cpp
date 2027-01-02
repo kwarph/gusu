@@ -12,7 +12,8 @@ int main(int argc, char* argv[])
     QApplication app { argc, argv };
 
     SuWorkbench workbench {
-        SuProductInfo { QString(SuRustWindowTypes::ProductId), QString(SuRustWindowTypes::LanguageName) },
+        SuProductInfo { QString(SuRustWindowTypes::ProductId), QString(SuRustWindowTypes::LanguageName),
+                        QStringLiteral(":/gusu_rust/icons/gusu.svg") },
         SuRustWindowTypes::Window, QStringList { QStringLiteral("gusucommon"), QStringLiteral("gusurust") }
     };
     if (!workbench.initialize(QStringLiteral("gusu_rust"), QStringLiteral("Gusu Rust IDE"), QStringLiteral("gusu.org"),

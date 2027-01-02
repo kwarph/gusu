@@ -10,6 +10,8 @@ target_link_libraries(gusu_rust PRIVATE
     gusuplugincontracts
 )
 
+gusu_add_app_icon(gusu_rust gusu_rust)
+
 set_target_properties(gusu_rust PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
     WIN32_EXECUTABLE TRUE

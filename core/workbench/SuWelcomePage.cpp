@@ -3,6 +3,7 @@
 
 #include "SuWelcomePage.h"
 
+#include "SuAppIcon.h"
 #include "SuHelp.h"
 #include "SuIconNames.h"
 #include "SuIcons.h"
@@ -175,7 +176,7 @@ void SuWelcomePage::buildUi()
     header->addStretch(1);
     auto* iconLabel = new QLabel { body };
     iconLabel->setObjectName(QStringLiteral("welcomeIcon"));
-    iconLabel->setPixmap(QIcon { QStringLiteral(":/gusu/icons/gusu.svg") }.pixmap(72, 72));
+    iconLabel->setPixmap(SuAppIcon::icon().pixmap(72, 72));
     header->addWidget(iconLabel, 0, Qt::AlignVCenter);
 
     auto* titleColumn = new QVBoxLayout;

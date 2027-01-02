@@ -10,6 +10,8 @@ target_link_libraries(gusu_python PRIVATE
     gusuplugincontracts
 )
 
+gusu_add_app_icon(gusu_python gusu_python)
+
 set_target_properties(gusu_python PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
     WIN32_EXECUTABLE TRUE

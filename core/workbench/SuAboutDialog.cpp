@@ -3,6 +3,7 @@
 
 #include "SuAboutDialog.h"
 
+#include "SuAppIcon.h"
 #include "SuHelp.h"
 #include "SuIconNames.h"
 #include "SuIcons.h"
@@ -89,7 +90,6 @@ SuAboutDialog::SuAboutDialog(QWidget* parent, Tab initialTab) :
     QDialog { parent }
 {
     setObjectName(QStringLiteral("aboutDialog"));
-    setWindowIcon(QIcon { QStringLiteral(":/gusu/icons/gusu.svg") });
     setWindowTitle(tr("About %1").arg(applicationTitle()));
     resize(640, 520);
 
@@ -144,7 +144,7 @@ QWidget* SuAboutDialog::createAboutPage()
     header->setSpacing(16);
     auto* iconLabel = new QLabel { page };
     iconLabel->setObjectName(QStringLiteral("aboutIcon"));
-    iconLabel->setPixmap(QIcon { QStringLiteral(":/gusu/icons/gusu.svg") }.pixmap(64, 64));
+    iconLabel->setPixmap(SuAppIcon::icon().pixmap(64, 64));
     header->addWidget(iconLabel, 0, Qt::AlignTop);
 
     auto* titleLayout = new QVBoxLayout;

@@ -12,7 +12,8 @@ int main(int argc, char* argv[])
     QApplication app { argc, argv };
 
     SuWorkbench workbench {
-        SuProductInfo { QString(SuPythonWindowTypes::ProductId), QString(SuPythonWindowTypes::LanguageName) },
+        SuProductInfo { QString(SuPythonWindowTypes::ProductId), QString(SuPythonWindowTypes::LanguageName),
+                        QStringLiteral(":/gusu_python/icons/gusu.svg") },
         SuPythonWindowTypes::Window, QStringList { QStringLiteral("gusucommon"), QStringLiteral("gusupython") }
     };
     if (!workbench.initialize(QStringLiteral("gusu_python"), QStringLiteral("Gusu Python IDE"),

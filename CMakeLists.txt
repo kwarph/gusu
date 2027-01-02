@@ -18,6 +18,9 @@ endif()
 # affect that lookup. Keep the DLLs next to the applications on Windows; on other platforms
 # all shared libraries stay in lib/.
 if(WIN32)
+    # The application targets compile their per-product .ico through a resource script; the
+    # executable icon is an RT_GROUP_ICON resource Windows Explorer and the taskbar read.
+    enable_language(RC)
     set(GUSU_LIBRARY_RUNTIME_INSTALL_DIR "${CMAKE_INSTALL_BINDIR}")
 else()
     set(GUSU_LIBRARY_RUNTIME_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}")

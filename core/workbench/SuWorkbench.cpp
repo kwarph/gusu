@@ -3,6 +3,7 @@
 
 #include "SuWorkbench.h"
 
+#include "SuAppIcon.h"
 #include "SuWindow.h"
 #include "SuWindowCreator.h"
 #include "SuWorkspaceLock.h"
@@ -110,6 +111,7 @@ SuWorkbench::SuWorkbench(const SuProductInfo& product,
     impl { new SuWorkbenchPrivate { this } }
 {
     SuProduct::setInfo(product);
+    SuAppIcon::applyToApplication();
     impl->windowType = mainWindowType;
     impl->pluginBuckets = pluginBuckets;
 }
@@ -325,7 +327,6 @@ SuWorkspaceDialog::SuWorkspaceDialog(QWidget* parent) :
     QDialog { parent }
 {
     resize(600, 280);
-    setWindowIcon(QIcon { ":/gusu/icons/gusu.svg" });
 
     auto mainLayout = new QVBoxLayout(this);
     mainLayout->setObjectName("mainLayout");

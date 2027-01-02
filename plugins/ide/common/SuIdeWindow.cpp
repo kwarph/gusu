@@ -824,7 +824,6 @@ void SuIdeWindow::postSetupUi()
     }
     connectCurrentViewTitle();
     updateWindowTitle();
-    setWindowIcon(QIcon(":/gusu/icons/gusu.svg"));
 }
 
 void SuIdeWindow::retranslateUi()

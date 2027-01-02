@@ -146,6 +146,7 @@ target_sources(${TARGET}
 
         workbench/SuPerspective.cpp
         workbench/SuAboutDialog.cpp
+        workbench/SuAppIcon.cpp
         workbench/SuHelp.cpp
         workbench/SuProductInfo.cpp
         workbench/SuWindow.cpp
@@ -359,6 +360,7 @@ target_sources(${TARGET}
         FILES
             workbench/SuPerspective.h
             workbench/SuAboutDialog.h
+            workbench/SuAppIcon.h
             workbench/SuHelp.h
             workbench/SuProductInfo.h
             workbench/SuWindowCreator.h
