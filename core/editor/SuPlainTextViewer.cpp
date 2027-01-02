@@ -1348,7 +1348,7 @@ void SuPlainTextEdit::lineNumberAreaPaintEvent(QPaintEvent* event)
                     color.setAlpha(qMin(color.alpha(), WrapGutterGlyphAlpha));
                     const qreal dpr = painter.device() ? painter.device()->devicePixelRatioF() : 1.0;
                     const QPixmap icon =
-                        SuIcons::pixmap(SuIconNames::WordWrap, color, QSize(side, side), dpr);
+                        SuIcons::pixmap(SuIconNames::Indent, color, QSize(side, side), dpr);
                     for (int lineIndex = 1; lineIndex < layout->lineCount(); ++lineIndex)
                     {
                         const QTextLine textLine = layout->lineAt(lineIndex);

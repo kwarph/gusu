@@ -79,6 +79,7 @@ struct SuIconNames
     static constexpr QLatin1String References { "references" };
     static constexpr QLatin1String Wand { "wand" };
     static constexpr QLatin1String WordWrap { "word-wrap" };
+    static constexpr QLatin1String Indent { "indent" };
     static constexpr QLatin1String Whitespace { "whitespace" };
     static constexpr QLatin1String SearchStop { "search-stop" };
     static constexpr QLatin1String Link { "link" };
