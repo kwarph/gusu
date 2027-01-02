@@ -231,8 +231,8 @@ void SuWorkbench::configureResourcePaths(QcwResourcePaths& paths)
     const QDir applicationDirectory(QCoreApplication::applicationDirPath());
     if (applicationDirectory.dirName() == QLatin1String("MacOS"))
     {
-        const QDir contentsDirectory(applicationDirectory.absoluteFilePath(QStringLiteral("..")));
-        if (contentsDirectory.dirName() == QLatin1String("Contents") &&
+        QDir contentsDirectory = applicationDirectory;
+        if (contentsDirectory.cdUp() && contentsDirectory.dirName() == QLatin1String("Contents") &&
             (QFileInfo::exists(contentsDirectory.absoluteFilePath(QStringLiteral("share/gusu/themes"))) ||
              QFileInfo::exists(contentsDirectory.absoluteFilePath(QStringLiteral("lib/gusu/plugins")))))
         {
