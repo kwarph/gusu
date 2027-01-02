@@ -148,5 +148,18 @@ int main(int argc, char** argv)
               QStringLiteral("a recent row shows the file name and directory with the full path in its tooltip"));
     }
 
+    // A session restore rebuilds the shared folder from the saved XML instead of calling
+    // createSharedFolder(); the welcome placeholder must still come back with the window.
+    const QString statePath = filesDirectory.path() + QStringLiteral("/window.xml");
+    check(window.saveStateToFile(statePath), QStringLiteral("the window state is saved"));
+    TestWelcomeWindow restored;
+    restored.setId(QStringLiteral("welcome-page-test"));
+    check(restored.restoreStateFromFile(statePath), QStringLiteral("the window state is restored"));
+    QcwTabFolder* restoredShared = restored.sharedFolder();
+    auto* restoredPage = restoredShared ? qobject_cast<SuWelcomePage*>(restoredShared->placeholder()) : nullptr;
+    check(restoredPage != nullptr, QStringLiteral("the restored shared folder keeps the welcome page placeholder"));
+    check(restoredShared && restoredShared->currentWidget() == nullptr,
+          QStringLiteral("the restored welcome page is shown while the shared folder has no tabs"));
+
     return failures == 0 ? 0 : 1;
 }

@@ -553,6 +553,19 @@ void SuWindow::postSetupUi()
 {
     QcwWindow::postSetupUi();
 
+    // restoreStateFromFile() rebuilds the shared folder from the saved XML with a plain
+    // QcwTabFolder, so it does not carry the product placeholder createSharedFolder() installs.
+    // Put the welcome page back for a restored window whose shared folder has no tabs.
+    if (QcwTabFolder* shared = sharedFolder())
+    {
+        if (!qobject_cast<SuWelcomePage*>(shared->placeholder()))
+        {
+            auto* welcome = new SuWelcomePage { this, shared };
+            shared->setPlaceholder(welcome);
+            impl->welcomePage = welcome;
+        }
+    }
+
     impl->ensureVcsCommands();
     impl->connectVcsEditorService();
     impl->attachVcsContextMenus();
