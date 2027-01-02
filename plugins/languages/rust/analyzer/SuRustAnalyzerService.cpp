@@ -165,6 +165,11 @@ void SuRustAnalyzerService::extendInitializeParams(QJsonObject& params, const Su
 
     QJsonObject initialization;
     initialization.insert(QStringLiteral("diagnostics"), QJsonObject { { QStringLiteral("enable"), true } });
+    // gusu only consumes pushed diagnostics. With cache priming enabled, rust-analyzer finishes
+    // a workspace load by publishing an empty list for an open file and does not publish the
+    // real analysis until the file text changes (rust-lang/rust-analyzer#23725). Correctness of
+    // the first publication matters more than warming the analysis caches.
+    initialization.insert(QStringLiteral("cachePriming"), QJsonObject { { QStringLiteral("enable"), false } });
     // rust-analyzer watches Cargo.toml and sources itself, so the client does not have to relay
     // workspace/didChangeWatchedFiles.
     initialization.insert(QStringLiteral("files"), QJsonObject { { QStringLiteral("watcher"), QStringLiteral("server") } });
